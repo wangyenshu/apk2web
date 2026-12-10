@@ -39,7 +39,7 @@
 * setPlayerId(int): LightState.Builder  [API 31+]
 ```
 
-## LightsManager — declaration; API 31+ (3 +, 0 *, 0 ~, 0 -)
+## LightsManager — framework; API 31+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + getLightState(Light): LightState  [API 31+]
@@ -47,7 +47,7 @@
 + openSession(): LightsManager.LightsSession  [API 31+]
 ```
 
-## LightsManager.LightsSession — declaration; API 31+ (2 +, 0 *, 0 ~, 0 -)
+## LightsManager.LightsSession — framework; API 31+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + close(): void  [API 31+]

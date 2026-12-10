@@ -55,16 +55,16 @@
 + toString(): String  [API 1+]
 ```
 
-## JarEntry — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 3 -)
+## JarEntry — TeaVM class library; API 1+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + JarEntry(JarEntry)  [API 1+]
 + JarEntry(String)  [API 1+]
 + JarEntry(ZipEntry)  [API 1+]
 + getAttributes(): Attributes  [API 1+]
-- getCertificates(): Certificate[]  [API 1+]
-- getCodeSigners(): CodeSigner[]  [API 1+]
-- getRealName(): String  [API 33+]
++ getCertificates(): Certificate[]  [API 1+]
++ getCodeSigners(): CodeSigner[]  [API 1+]
++ getRealName(): String  [API 33+]
 ```
 
 ## JarException — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -74,7 +74,7 @@
 + JarException(String)  [API 1+]
 ```
 
-## JarFile — TeaVM class library; API 1+ (10 +, 0 *, 0 ~, 1 -)
+## JarFile — framework (a2w.jdk.util.jar.JarFile); API 1+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
 + JarFile(File)  [API 1+]
@@ -87,10 +87,10 @@
 + getInputStream(ZipEntry): InputStream  [API 1+]
 + getJarEntry(String): JarEntry  [API 1+]
 + getManifest(): Manifest  [API 1+]
-- stream(): Stream  [API 1+]
++ stream(): Stream  [API 1+]
 ```
 
-## JarInputStream — TeaVM class library; API 1+ (7 +, 0 *, 0 ~, 0 -)
+## JarInputStream — framework (a2w.jdk.util.jar.JarInputStream); API 1+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + JarInputStream(InputStream)  [API 1+]
@@ -127,29 +127,29 @@
 + write(OutputStream): void  [API 1+]
 ```
 
-## Pack200 — declaration; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## Pack200 — framework (a2w.jdk.util.jar.Pack200); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- newPacker(): Pack200.Packer [static]  [API 1+]
-- newUnpacker(): Pack200.Unpacker [static]  [API 1+]
++ newPacker(): Pack200.Packer [static]  [API 1+]
++ newUnpacker(): Pack200.Unpacker [static]  [API 1+]
 ```
 
-## Pack200.Packer — declaration; API 1+ (3 +, 0 *, 0 ~, 2 -)
+## Pack200.Packer — framework (a2w.jdk.util.jar.Pack200$Packer); API 1+ (3 +, 0 *, 2 ~, 0 -)
 
 ```
-- addPropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
+~ addPropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
 + pack(JarFile, OutputStream): void  [API 1+]
 + pack(JarInputStream, OutputStream): void  [API 1+]
 + properties(): SortedMap  [API 1+]
-- removePropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
+~ removePropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
 ```
 
-## Pack200.Unpacker — declaration; API 1+ (3 +, 0 *, 0 ~, 2 -)
+## Pack200.Unpacker — framework (a2w.jdk.util.jar.Pack200$Unpacker); API 1+ (3 +, 0 *, 2 ~, 0 -)
 
 ```
-- addPropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
+~ addPropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
 + properties(): SortedMap  [API 1+]
-- removePropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
+~ removePropertyChangeListener(PropertyChangeListener): void  [API 3+, deprecated in 26]
 + unpack(File, JarOutputStream): void  [API 1+]
 + unpack(InputStream, JarOutputStream): void  [API 1+]
 ```

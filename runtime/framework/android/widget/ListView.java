@@ -29,6 +29,7 @@ public class ListView extends AbsListView {
 
   public ListView(Context c) { this(c, null); }
   public ListView(Context c, AttributeSet a) { this(c, a, 0); }
+  public ListView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public ListView(Context c, AttributeSet a, int d) {
     super(c, a, d);
     Drawable div = null;
@@ -218,4 +219,27 @@ public class ListView extends AbsListView {
       }
     }
   }
+  public boolean areHeaderDividersEnabled() { return mHeaderDividersEnabled; }
+  public boolean areFooterDividersEnabled() { return mFooterDividersEnabled; }
+  /** a third of the list's height */
+  public int getMaxScrollAmount() { return (int) (0.33f * (getBottom() - getTop())); }
+  private android.graphics.drawable.Drawable mOverScrollHeader, mOverScrollFooter;
+  public void setOverscrollHeader(android.graphics.drawable.Drawable header) { mOverScrollHeader = header; invalidate(); }
+  public android.graphics.drawable.Drawable getOverscrollHeader() { return mOverScrollHeader; }
+  public void setOverscrollFooter(android.graphics.drawable.Drawable footer) { mOverScrollFooter = footer; invalidate(); }
+  public android.graphics.drawable.Drawable getOverscrollFooter() { return mOverScrollFooter; }
+  /** the checked items' ids, by position when the adapter's ids are not stable */
+  @Deprecated public long[] getCheckItemIds() {
+    ListAdapter adapter = getAdapter();
+    if (adapter != null && adapter.hasStableIds()) return getCheckedItemIds();
+    android.util.SparseBooleanArray states = getCheckedItemPositions();
+    if (states == null || adapter == null) return new long[0];
+    int n = 0;
+    for (int i = 0; i < states.size(); i++) if (states.valueAt(i)) n++;
+    long[] ids = new long[n];
+    for (int i = 0, k = 0; i < states.size(); i++) if (states.valueAt(i)) ids[k++] = adapter.getItemId(states.keyAt(i));
+    return ids;
+  }
+  /** scrolls by position steps from the first visible item */
+  public void smoothScrollByOffset(int offset) { smoothScrollToPosition(Math.max(0, Math.min(getCount() - 1, getFirstVisiblePosition() + offset))); }
 }

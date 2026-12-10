@@ -1,5 +1,4 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service.
 package android.app.admin;
 
 public class DevicePolicyManager {
@@ -186,298 +185,324 @@ public class DevicePolicyManager {
   public static final int WIPE_SILENTLY = 8;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public DevicePolicyManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void acknowledgeDeviceCompliant() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.acknowledgeDeviceCompliant"); }
-  @a2w.NotImplemented public void addCrossProfileIntentFilter(android.content.ComponentName admin, android.content.IntentFilter filter, int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.addCrossProfileIntentFilter"); }
-  @a2w.NotImplemented public boolean addCrossProfileWidgetProvider(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.addCrossProfileWidgetProvider"); return false; }
-  @a2w.NotImplemented public int addOverrideApn(android.content.ComponentName admin, android.telephony.data.ApnSetting apnSetting) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.addOverrideApn"); return 0; }
-  @a2w.NotImplemented public void addPersistentPreferredActivity(android.content.ComponentName admin, android.content.IntentFilter filter, android.content.ComponentName activity) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.addPersistentPreferredActivity"); }
-  @a2w.NotImplemented public void addUserRestriction(android.content.ComponentName admin, java.lang.String key) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.addUserRestriction"); }
-  @a2w.NotImplemented public void addUserRestrictionGlobally(java.lang.String key) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.addUserRestrictionGlobally"); }
-  @a2w.NotImplemented public boolean bindDeviceAdminServiceAsUser(android.content.ComponentName admin, android.content.Intent serviceIntent, android.content.ServiceConnection conn, int flags, android.os.UserHandle targetUser) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.bindDeviceAdminServiceAsUser"); return false; }
-  @a2w.NotImplemented public boolean bindDeviceAdminServiceAsUser(android.content.ComponentName admin, android.content.Intent serviceIntent, android.content.ServiceConnection conn, android.content.Context.BindServiceFlags flags, android.os.UserHandle targetUser) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.bindDeviceAdminServiceAsUser"); return false; }
-  @a2w.NotImplemented public boolean canAdminGrantSensorsPermissions() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.canAdminGrantSensorsPermissions"); return false; }
-  @a2w.NotImplemented public boolean canUsbDataSignalingBeDisabled() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.canUsbDataSignalingBeDisabled"); return false; }
-  @a2w.NotImplemented public void clearApplicationUserData(android.content.ComponentName admin, java.lang.String packageName, java.util.concurrent.Executor executor, android.app.admin.DevicePolicyManager.OnClearApplicationUserDataListener listener) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearApplicationUserData"); }
-  @a2w.NotImplemented public void clearCrossProfileIntentFilters(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearCrossProfileIntentFilters"); }
-  @a2w.NotImplemented public void clearDeviceOwnerApp(java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearDeviceOwnerApp"); }
-  @a2w.NotImplemented public void clearPackagePersistentPreferredActivities(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearPackagePersistentPreferredActivities"); }
-  @a2w.NotImplemented public void clearProfileOwner(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearProfileOwner"); }
-  @a2w.NotImplemented public boolean clearResetPasswordToken(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearResetPasswordToken"); return false; }
-  @a2w.NotImplemented public void clearUserRestriction(android.content.ComponentName admin, java.lang.String key) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.clearUserRestriction"); }
-  @a2w.NotImplemented public android.content.Intent createAdminSupportIntent(java.lang.String restriction) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.createAdminSupportIntent"); return null; }
-  @a2w.NotImplemented public android.os.UserHandle createAndInitializeUser(android.content.ComponentName p0, java.lang.String p1, java.lang.String p2, android.content.ComponentName p3, android.os.Bundle p4) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.createAndInitializeUser"); return null; }
-  @a2w.NotImplemented public android.os.UserHandle createAndManageUser(android.content.ComponentName admin, java.lang.String name, android.content.ComponentName profileOwner, android.os.PersistableBundle adminExtras, int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.createAndManageUser"); return null; }
-  @a2w.NotImplemented public android.os.UserHandle createUser(android.content.ComponentName p0, java.lang.String p1) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.createUser"); return null; }
-  @a2w.NotImplemented public int enableSystemApp(android.content.ComponentName admin, android.content.Intent intent) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.enableSystemApp"); return 0; }
-  @a2w.NotImplemented public void enableSystemApp(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.enableSystemApp"); }
-  @a2w.NotImplemented public android.security.AttestedKeyPair generateKeyPair(android.content.ComponentName admin, java.lang.String algorithm, android.security.keystore.KeyGenParameterSpec keySpec, int idAttestationFlags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.generateKeyPair"); return null; }
-  @a2w.NotImplemented public java.lang.String[] getAccountTypesWithManagementDisabled() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAccountTypesWithManagementDisabled"); return null; }
-  @a2w.NotImplemented public java.util.List<android.content.ComponentName> getActiveAdmins() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getActiveAdmins"); return null; }
-  @a2w.NotImplemented public java.util.Set<java.lang.String> getAffiliationIds(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAffiliationIds"); return null; }
-  @a2w.NotImplemented public java.util.Set<java.lang.String> getAlwaysOnVpnLockdownWhitelist(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAlwaysOnVpnLockdownWhitelist"); return null; }
-  @a2w.NotImplemented public java.lang.String getAlwaysOnVpnPackage(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAlwaysOnVpnPackage"); return null; }
-  @a2w.NotImplemented public android.os.Bundle getApplicationRestrictions(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getApplicationRestrictions"); return null; }
-  @a2w.NotImplemented public java.lang.String getApplicationRestrictionsManagingPackage(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getApplicationRestrictionsManagingPackage"); return null; }
-  @a2w.NotImplemented public boolean getAutoTimeEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAutoTimeEnabled"); return false; }
-  @a2w.NotImplemented public boolean getAutoTimeRequired() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAutoTimeRequired"); return false; }
-  @a2w.NotImplemented public boolean getAutoTimeZoneEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getAutoTimeZoneEnabled"); return false; }
-  @a2w.NotImplemented public java.util.List<android.os.UserHandle> getBindDeviceAdminTargetUsers(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getBindDeviceAdminTargetUsers"); return null; }
-  @a2w.NotImplemented public boolean getBluetoothContactSharingDisabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getBluetoothContactSharingDisabled"); return false; }
-  @a2w.NotImplemented public boolean getCameraDisabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCameraDisabled"); return false; }
-  @a2w.NotImplemented public java.lang.String getCertInstallerPackage(android.content.ComponentName admin) throws java.lang.SecurityException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCertInstallerPackage"); return null; }
-  @a2w.NotImplemented public int getContentProtectionPolicy(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getContentProtectionPolicy"); return 0; }
-  @a2w.NotImplemented public android.app.admin.PackagePolicy getCredentialManagerPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCredentialManagerPolicy"); return null; }
-  @a2w.NotImplemented public java.util.Set<java.lang.String> getCrossProfileCalendarPackages(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCrossProfileCalendarPackages"); return null; }
-  @a2w.NotImplemented public boolean getCrossProfileCallerIdDisabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCrossProfileCallerIdDisabled"); return false; }
-  @a2w.NotImplemented public boolean getCrossProfileContactsSearchDisabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCrossProfileContactsSearchDisabled"); return false; }
-  @a2w.NotImplemented public java.util.Set<java.lang.String> getCrossProfilePackages(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCrossProfilePackages"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getCrossProfileWidgetProviders(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCrossProfileWidgetProviders"); return null; }
-  @a2w.NotImplemented public int getCurrentFailedPasswordAttempts() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getCurrentFailedPasswordAttempts"); return 0; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getDelegatePackages(android.content.ComponentName admin, java.lang.String delegationScope) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getDelegatePackages"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getDelegatedScopes(android.content.ComponentName admin, java.lang.String delegatedPackage) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getDelegatedScopes"); return null; }
-  @a2w.NotImplemented public java.lang.CharSequence getDeviceOwnerLockScreenInfo() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getDeviceOwnerLockScreenInfo"); return null; }
-  @a2w.NotImplemented public java.lang.String getDevicePolicyManagementRoleHolderPackage() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getDevicePolicyManagementRoleHolderPackage"); return null; }
-  @a2w.NotImplemented public java.lang.CharSequence getEndUserSessionMessage(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getEndUserSessionMessage"); return null; }
-  @a2w.NotImplemented public java.lang.String getEnrollmentSpecificId() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getEnrollmentSpecificId"); return null; }
-  @a2w.NotImplemented public android.app.admin.FactoryResetProtectionPolicy getFactoryResetProtectionPolicy(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getFactoryResetProtectionPolicy"); return null; }
-  @a2w.NotImplemented public java.lang.String getGlobalPrivateDnsHost(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getGlobalPrivateDnsHost"); return null; }
-  @a2w.NotImplemented public int getGlobalPrivateDnsMode(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getGlobalPrivateDnsMode"); return 0; }
-  @a2w.NotImplemented public java.util.List<byte[]> getInstalledCaCerts(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getInstalledCaCerts"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getKeepUninstalledPackages(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getKeepUninstalledPackages"); return null; }
-  @a2w.NotImplemented public java.util.Map<java.lang.Integer, java.util.Set<java.lang.String>> getKeyPairGrants(java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getKeyPairGrants"); return null; }
-  @a2w.NotImplemented public int getKeyguardDisabledFeatures(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getKeyguardDisabledFeatures"); return 0; }
-  @a2w.NotImplemented public int getLockTaskFeatures(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getLockTaskFeatures"); return 0; }
-  @a2w.NotImplemented public java.lang.String[] getLockTaskPackages(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getLockTaskPackages"); return null; }
-  @a2w.NotImplemented public java.lang.CharSequence getLongSupportMessage(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getLongSupportMessage"); return null; }
-  @a2w.NotImplemented public android.app.admin.PackagePolicy getManagedProfileCallerIdAccessPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getManagedProfileCallerIdAccessPolicy"); return null; }
-  @a2w.NotImplemented public android.app.admin.PackagePolicy getManagedProfileContactsAccessPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getManagedProfileContactsAccessPolicy"); return null; }
-  @a2w.NotImplemented public long getManagedProfileMaximumTimeOff(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getManagedProfileMaximumTimeOff"); return 0L; }
-  @a2w.NotImplemented public android.app.admin.ManagedSubscriptionsPolicy getManagedSubscriptionsPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getManagedSubscriptionsPolicy"); return null; }
-  @a2w.NotImplemented public int getMaximumFailedPasswordsForWipe(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getMaximumFailedPasswordsForWipe"); return 0; }
-  @a2w.NotImplemented public long getMaximumTimeToLock(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getMaximumTimeToLock"); return 0L; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getMeteredDataDisabledPackages(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getMeteredDataDisabledPackages"); return null; }
-  @a2w.NotImplemented public int getMinimumRequiredWifiSecurityLevel() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getMinimumRequiredWifiSecurityLevel"); return 0; }
-  @a2w.NotImplemented public int getMtePolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getMtePolicy"); return 0; }
-  @a2w.NotImplemented public int getNearbyAppStreamingPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getNearbyAppStreamingPolicy"); return 0; }
-  @a2w.NotImplemented public int getNearbyNotificationStreamingPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getNearbyNotificationStreamingPolicy"); return 0; }
-  @a2w.NotImplemented public int getOrganizationColor(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getOrganizationColor"); return 0; }
-  @a2w.NotImplemented public java.lang.CharSequence getOrganizationName(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getOrganizationName"); return null; }
-  @a2w.NotImplemented public java.util.List<android.telephony.data.ApnSetting> getOverrideApns(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getOverrideApns"); return null; }
-  @a2w.NotImplemented public android.app.admin.DevicePolicyManager getParentProfileInstance(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getParentProfileInstance"); return null; }
-  @a2w.NotImplemented public int getPasswordComplexity() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordComplexity"); return 0; }
-  @a2w.NotImplemented public long getPasswordExpiration(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordExpiration"); return 0L; }
-  @a2w.NotImplemented public long getPasswordExpirationTimeout(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordExpirationTimeout"); return 0L; }
-  @a2w.NotImplemented public int getPasswordHistoryLength(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordHistoryLength"); return 0; }
-  @a2w.NotImplemented public int getPasswordMaximumLength(int quality) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMaximumLength"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumLength(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumLength"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumLetters(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumLetters"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumLowerCase(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumLowerCase"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumNonLetter(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumNonLetter"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumNumeric(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumNumeric"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumSymbols(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumSymbols"); return 0; }
-  @a2w.NotImplemented public int getPasswordMinimumUpperCase(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordMinimumUpperCase"); return 0; }
-  @a2w.NotImplemented public int getPasswordQuality(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPasswordQuality"); return 0; }
-  @a2w.NotImplemented public android.app.admin.SystemUpdateInfo getPendingSystemUpdate(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPendingSystemUpdate"); return null; }
-  @a2w.NotImplemented public int getPermissionGrantState(android.content.ComponentName admin, java.lang.String packageName, java.lang.String permission) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPermissionGrantState"); return 0; }
-  @a2w.NotImplemented public int getPermissionPolicy(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPermissionPolicy"); return 0; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getPermittedAccessibilityServices(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPermittedAccessibilityServices"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getPermittedCrossProfileNotificationListeners(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPermittedCrossProfileNotificationListeners"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getPermittedInputMethods(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPermittedInputMethods"); return null; }
-  @a2w.NotImplemented public int getPersonalAppsSuspendedReasons(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPersonalAppsSuspendedReasons"); return 0; }
-  @a2w.NotImplemented public java.util.List<android.app.admin.PreferentialNetworkServiceConfig> getPreferentialNetworkServiceConfigs() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getPreferentialNetworkServiceConfigs"); return null; }
-  @a2w.NotImplemented public int getRequiredPasswordComplexity() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getRequiredPasswordComplexity"); return 0; }
-  @a2w.NotImplemented public long getRequiredStrongAuthTimeout(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getRequiredStrongAuthTimeout"); return 0L; }
-  @a2w.NotImplemented public android.app.admin.DevicePolicyResourcesManager getResources() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getResources"); return null; }
-  @a2w.NotImplemented public boolean getScreenCaptureDisabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getScreenCaptureDisabled"); return false; }
-  @a2w.NotImplemented public java.util.List<android.os.UserHandle> getSecondaryUsers(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getSecondaryUsers"); return null; }
-  @a2w.NotImplemented public java.lang.CharSequence getShortSupportMessage(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getShortSupportMessage"); return null; }
-  @a2w.NotImplemented public java.lang.CharSequence getStartUserSessionMessage(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getStartUserSessionMessage"); return null; }
-  @a2w.NotImplemented public boolean getStorageEncryption(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getStorageEncryption"); return false; }
-  @a2w.NotImplemented public int getStorageEncryptionStatus() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getStorageEncryptionStatus"); return 0; }
-  @a2w.NotImplemented public java.util.Set<java.lang.Integer> getSubscriptionIds() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getSubscriptionIds"); return null; }
-  @a2w.NotImplemented public android.app.admin.SystemUpdatePolicy getSystemUpdatePolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getSystemUpdatePolicy"); return null; }
-  @a2w.NotImplemented public android.os.PersistableBundle getTransferOwnershipBundle() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getTransferOwnershipBundle"); return null; }
-  @a2w.NotImplemented public java.util.List<android.os.PersistableBundle> getTrustAgentConfiguration(android.content.ComponentName admin, android.content.ComponentName agent) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getTrustAgentConfiguration"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getUserControlDisabledPackages(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getUserControlDisabledPackages"); return null; }
-  @a2w.NotImplemented public android.os.Bundle getUserRestrictions(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getUserRestrictions"); return null; }
-  @a2w.NotImplemented public android.os.Bundle getUserRestrictionsGlobally() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getUserRestrictionsGlobally"); return null; }
-  @a2w.NotImplemented public java.lang.String getWifiMacAddress(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getWifiMacAddress"); return null; }
-  @a2w.NotImplemented public android.app.admin.WifiSsidPolicy getWifiSsidPolicy() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.getWifiSsidPolicy"); return null; }
-  @a2w.NotImplemented public boolean grantKeyPairToApp(android.content.ComponentName admin, java.lang.String alias, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.grantKeyPairToApp"); return false; }
-  @a2w.NotImplemented public boolean grantKeyPairToWifiAuth(java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.grantKeyPairToWifiAuth"); return false; }
-  @a2w.NotImplemented public boolean hasCaCertInstalled(android.content.ComponentName admin, byte[] certBuffer) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.hasCaCertInstalled"); return false; }
-  @a2w.NotImplemented public boolean hasGrantedPolicy(android.content.ComponentName admin, int usesPolicy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.hasGrantedPolicy"); return false; }
-  @a2w.NotImplemented public boolean hasKeyPair(java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.hasKeyPair"); return false; }
-  @a2w.NotImplemented public boolean hasLockdownAdminConfiguredNetworks(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.hasLockdownAdminConfiguredNetworks"); return false; }
-  @a2w.NotImplemented public boolean installCaCert(android.content.ComponentName admin, byte[] certBuffer) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.installCaCert"); return false; }
-  @a2w.NotImplemented public boolean installExistingPackage(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.installExistingPackage"); return false; }
-  @a2w.NotImplemented public boolean installKeyPair(android.content.ComponentName admin, a2w.jdk.security.PrivateKey privKey, a2w.jdk.security.cert.Certificate cert, java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.installKeyPair"); return false; }
-  @a2w.NotImplemented public boolean installKeyPair(android.content.ComponentName admin, a2w.jdk.security.PrivateKey privKey, a2w.jdk.security.cert.Certificate[] certs, java.lang.String alias, int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.installKeyPair"); return false; }
-  @a2w.NotImplemented public boolean installKeyPair(android.content.ComponentName admin, a2w.jdk.security.PrivateKey privKey, a2w.jdk.security.cert.Certificate[] certs, java.lang.String alias, boolean requestAccess) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.installKeyPair"); return false; }
-  @a2w.NotImplemented public void installSystemUpdate(android.content.ComponentName admin, android.net.Uri updateFilePath, java.util.concurrent.Executor executor, android.app.admin.DevicePolicyManager.InstallSystemUpdateCallback callback) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.installSystemUpdate"); }
-  @a2w.NotImplemented public boolean isActivePasswordSufficient() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isActivePasswordSufficient"); return false; }
-  @a2w.NotImplemented public boolean isActivePasswordSufficientForDeviceRequirement() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isActivePasswordSufficientForDeviceRequirement"); return false; }
-  @a2w.NotImplemented public boolean isAdminActive(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isAdminActive"); return false; }
-  @a2w.NotImplemented public boolean isAffiliatedUser() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isAffiliatedUser"); return false; }
-  @a2w.NotImplemented public boolean isAlwaysOnVpnLockdownEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isAlwaysOnVpnLockdownEnabled"); return false; }
-  @a2w.NotImplemented public boolean isApplicationHidden(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isApplicationHidden"); return false; }
-  @a2w.NotImplemented public boolean isBackupServiceEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isBackupServiceEnabled"); return false; }
-  @a2w.NotImplemented public boolean isCallerApplicationRestrictionsManagingPackage() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isCallerApplicationRestrictionsManagingPackage"); return false; }
-  @a2w.NotImplemented public boolean isCommonCriteriaModeEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isCommonCriteriaModeEnabled"); return false; }
-  @a2w.NotImplemented public boolean isComplianceAcknowledgementRequired() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isComplianceAcknowledgementRequired"); return false; }
-  @a2w.NotImplemented public boolean isDeviceFinanced() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isDeviceFinanced"); return false; }
-  @a2w.NotImplemented public boolean isDeviceIdAttestationSupported() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isDeviceIdAttestationSupported"); return false; }
-  @a2w.NotImplemented public boolean isDeviceOwnerApp(java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isDeviceOwnerApp"); return false; }
-  @a2w.NotImplemented public boolean isEphemeralUser(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isEphemeralUser"); return false; }
-  @a2w.NotImplemented public boolean isKeyPairGrantedToWifiAuth(java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isKeyPairGrantedToWifiAuth"); return false; }
-  @a2w.NotImplemented public boolean isLockTaskPermitted(java.lang.String pkg) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isLockTaskPermitted"); return false; }
-  @a2w.NotImplemented public boolean isLogoutEnabled() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isLogoutEnabled"); return false; }
-  @a2w.NotImplemented public boolean isManagedProfile(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isManagedProfile"); return false; }
-  @a2w.NotImplemented public boolean isMasterVolumeMuted(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isMasterVolumeMuted"); return false; }
-  @a2w.NotImplemented public static boolean isMtePolicyEnforced() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isMtePolicyEnforced"); return false; }
-  @a2w.NotImplemented public boolean isNetworkLoggingEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isNetworkLoggingEnabled"); return false; }
-  @a2w.NotImplemented public boolean isOrganizationOwnedDeviceWithManagedProfile() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isOrganizationOwnedDeviceWithManagedProfile"); return false; }
-  @a2w.NotImplemented public boolean isOverrideApnEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isOverrideApnEnabled"); return false; }
-  @a2w.NotImplemented public boolean isPackageSuspended(android.content.ComponentName admin, java.lang.String packageName) throws android.content.pm.PackageManager.NameNotFoundException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isPackageSuspended"); return false; }
-  @a2w.NotImplemented public boolean isPreferentialNetworkServiceEnabled() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isPreferentialNetworkServiceEnabled"); return false; }
-  @a2w.NotImplemented public boolean isProfileOwnerApp(java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isProfileOwnerApp"); return false; }
-  @a2w.NotImplemented public boolean isProvisioningAllowed(java.lang.String action) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isProvisioningAllowed"); return false; }
-  @a2w.NotImplemented public boolean isResetPasswordTokenActive(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isResetPasswordTokenActive"); return false; }
-  @a2w.NotImplemented public boolean isSafeOperation(int reason) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isSafeOperation"); return false; }
-  @a2w.NotImplemented public boolean isSecurityLoggingEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isSecurityLoggingEnabled"); return false; }
-  @a2w.NotImplemented public boolean isStatusBarDisabled() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isStatusBarDisabled"); return false; }
-  @a2w.NotImplemented public boolean isUninstallBlocked(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isUninstallBlocked"); return false; }
-  @a2w.NotImplemented public boolean isUniqueDeviceAttestationSupported() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isUniqueDeviceAttestationSupported"); return false; }
-  @a2w.NotImplemented public boolean isUsbDataSignalingEnabled() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isUsbDataSignalingEnabled"); return false; }
-  @a2w.NotImplemented public boolean isUsingUnifiedPassword(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.isUsingUnifiedPassword"); return false; }
-  @a2w.NotImplemented public java.util.List<android.os.UserHandle> listForegroundAffiliatedUsers() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.listForegroundAffiliatedUsers"); return null; }
-  @a2w.NotImplemented public void lockNow() { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.lockNow"); }
-  @a2w.NotImplemented public void lockNow(int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.lockNow"); }
-  @a2w.NotImplemented public int logoutUser(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.logoutUser"); return 0; }
-  @a2w.NotImplemented public void reboot(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.reboot"); }
-  @a2w.NotImplemented public void removeActiveAdmin(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.removeActiveAdmin"); }
-  @a2w.NotImplemented public boolean removeCrossProfileWidgetProvider(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.removeCrossProfileWidgetProvider"); return false; }
-  @a2w.NotImplemented public boolean removeKeyPair(android.content.ComponentName admin, java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.removeKeyPair"); return false; }
-  @a2w.NotImplemented public boolean removeOverrideApn(android.content.ComponentName admin, int apnId) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.removeOverrideApn"); return false; }
-  @a2w.NotImplemented public boolean removeUser(android.content.ComponentName admin, android.os.UserHandle userHandle) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.removeUser"); return false; }
-  @a2w.NotImplemented public boolean requestBugreport(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.requestBugreport"); return false; }
-  @a2w.NotImplemented public boolean resetPassword(java.lang.String password, int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.resetPassword"); return false; }
-  @a2w.NotImplemented public boolean resetPasswordWithToken(android.content.ComponentName admin, java.lang.String password, byte[] token, int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.resetPasswordWithToken"); return false; }
-  @a2w.NotImplemented public java.util.List<android.app.admin.NetworkEvent> retrieveNetworkLogs(android.content.ComponentName admin, long batchToken) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.retrieveNetworkLogs"); return null; }
-  @a2w.NotImplemented public java.util.List<android.app.admin.SecurityLog.SecurityEvent> retrievePreRebootSecurityLogs(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.retrievePreRebootSecurityLogs"); return null; }
-  @a2w.NotImplemented public java.util.List<android.app.admin.SecurityLog.SecurityEvent> retrieveSecurityLogs(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.retrieveSecurityLogs"); return null; }
-  @a2w.NotImplemented public boolean revokeKeyPairFromApp(android.content.ComponentName admin, java.lang.String alias, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.revokeKeyPairFromApp"); return false; }
-  @a2w.NotImplemented public boolean revokeKeyPairFromWifiAuth(java.lang.String alias) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.revokeKeyPairFromWifiAuth"); return false; }
-  @a2w.NotImplemented public void setAccountManagementDisabled(android.content.ComponentName admin, java.lang.String accountType, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAccountManagementDisabled"); }
-  @a2w.NotImplemented public void setAffiliationIds(android.content.ComponentName admin, java.util.Set<java.lang.String> ids) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAffiliationIds"); }
-  @a2w.NotImplemented public void setAlwaysOnVpnPackage(android.content.ComponentName admin, java.lang.String vpnPackage, boolean lockdownEnabled) throws android.content.pm.PackageManager.NameNotFoundException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAlwaysOnVpnPackage"); }
-  @a2w.NotImplemented public void setAlwaysOnVpnPackage(android.content.ComponentName admin, java.lang.String vpnPackage, boolean lockdownEnabled, java.util.Set<java.lang.String> lockdownAllowlist) throws android.content.pm.PackageManager.NameNotFoundException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAlwaysOnVpnPackage"); }
-  @a2w.NotImplemented public boolean setApplicationHidden(android.content.ComponentName admin, java.lang.String packageName, boolean p2) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setApplicationHidden"); return false; }
-  @a2w.NotImplemented public void setApplicationRestrictions(android.content.ComponentName admin, java.lang.String packageName, android.os.Bundle settings) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setApplicationRestrictions"); }
-  @a2w.NotImplemented public void setApplicationRestrictionsManagingPackage(android.content.ComponentName admin, java.lang.String packageName) throws android.content.pm.PackageManager.NameNotFoundException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setApplicationRestrictionsManagingPackage"); }
-  @a2w.NotImplemented public void setAutoTimeEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAutoTimeEnabled"); }
-  @a2w.NotImplemented public void setAutoTimeRequired(android.content.ComponentName admin, boolean required) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAutoTimeRequired"); }
-  @a2w.NotImplemented public void setAutoTimeZoneEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setAutoTimeZoneEnabled"); }
-  @a2w.NotImplemented public void setBackupServiceEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setBackupServiceEnabled"); }
-  @a2w.NotImplemented public void setBluetoothContactSharingDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setBluetoothContactSharingDisabled"); }
-  @a2w.NotImplemented public void setCameraDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCameraDisabled"); }
-  @a2w.NotImplemented public void setCertInstallerPackage(android.content.ComponentName admin, java.lang.String installerPackage) throws java.lang.SecurityException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCertInstallerPackage"); }
-  @a2w.NotImplemented public void setCommonCriteriaModeEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCommonCriteriaModeEnabled"); }
-  @a2w.NotImplemented public void setConfiguredNetworksLockdownState(android.content.ComponentName admin, boolean lockdown) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setConfiguredNetworksLockdownState"); }
-  @a2w.NotImplemented public void setContentProtectionPolicy(android.content.ComponentName admin, int policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setContentProtectionPolicy"); }
-  @a2w.NotImplemented public void setCredentialManagerPolicy(android.app.admin.PackagePolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCredentialManagerPolicy"); }
-  @a2w.NotImplemented public void setCrossProfileCalendarPackages(android.content.ComponentName admin, java.util.Set<java.lang.String> packageNames) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCrossProfileCalendarPackages"); }
-  @a2w.NotImplemented public void setCrossProfileCallerIdDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCrossProfileCallerIdDisabled"); }
-  @a2w.NotImplemented public void setCrossProfileContactsSearchDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCrossProfileContactsSearchDisabled"); }
-  @a2w.NotImplemented public void setCrossProfilePackages(android.content.ComponentName admin, java.util.Set<java.lang.String> packageNames) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setCrossProfilePackages"); }
-  @a2w.NotImplemented public void setDefaultDialerApplication(java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setDefaultDialerApplication"); }
-  @a2w.NotImplemented public void setDefaultSmsApplication(android.content.ComponentName admin, java.lang.String packageName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setDefaultSmsApplication"); }
-  @a2w.NotImplemented public void setDelegatedScopes(android.content.ComponentName admin, java.lang.String delegatePackage, java.util.List<java.lang.String> scopes) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setDelegatedScopes"); }
-  @a2w.NotImplemented public void setDeviceOwnerLockScreenInfo(android.content.ComponentName admin, java.lang.CharSequence info) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setDeviceOwnerLockScreenInfo"); }
-  @a2w.NotImplemented public void setEndUserSessionMessage(android.content.ComponentName admin, java.lang.CharSequence endUserSessionMessage) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setEndUserSessionMessage"); }
-  @a2w.NotImplemented public void setFactoryResetProtectionPolicy(android.content.ComponentName admin, android.app.admin.FactoryResetProtectionPolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setFactoryResetProtectionPolicy"); }
-  @a2w.NotImplemented public int setGlobalPrivateDnsModeOpportunistic(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setGlobalPrivateDnsModeOpportunistic"); return 0; }
-  @a2w.NotImplemented public int setGlobalPrivateDnsModeSpecifiedHost(android.content.ComponentName admin, java.lang.String privateDnsHost) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setGlobalPrivateDnsModeSpecifiedHost"); return 0; }
-  @a2w.NotImplemented public void setGlobalSetting(android.content.ComponentName admin, java.lang.String setting, java.lang.String value) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setGlobalSetting"); }
-  @a2w.NotImplemented public void setKeepUninstalledPackages(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setKeepUninstalledPackages"); }
-  @a2w.NotImplemented public boolean setKeyPairCertificate(android.content.ComponentName admin, java.lang.String alias, java.util.List<a2w.jdk.security.cert.Certificate> certs, boolean isUserSelectable) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setKeyPairCertificate"); return false; }
-  @a2w.NotImplemented public boolean setKeyguardDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setKeyguardDisabled"); return false; }
-  @a2w.NotImplemented public void setKeyguardDisabledFeatures(android.content.ComponentName admin, int which) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setKeyguardDisabledFeatures"); }
-  @a2w.NotImplemented public void setLocationEnabled(android.content.ComponentName admin, boolean locationEnabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setLocationEnabled"); }
-  @a2w.NotImplemented public void setLockTaskFeatures(android.content.ComponentName admin, int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setLockTaskFeatures"); }
-  @a2w.NotImplemented public void setLockTaskPackages(android.content.ComponentName admin, java.lang.String[] packages) throws java.lang.SecurityException { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setLockTaskPackages"); }
-  @a2w.NotImplemented public void setLogoutEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setLogoutEnabled"); }
-  @a2w.NotImplemented public void setLongSupportMessage(android.content.ComponentName admin, java.lang.CharSequence message) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setLongSupportMessage"); }
-  @a2w.NotImplemented public void setManagedProfileCallerIdAccessPolicy(android.app.admin.PackagePolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setManagedProfileCallerIdAccessPolicy"); }
-  @a2w.NotImplemented public void setManagedProfileContactsAccessPolicy(android.app.admin.PackagePolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setManagedProfileContactsAccessPolicy"); }
-  @a2w.NotImplemented public void setManagedProfileMaximumTimeOff(android.content.ComponentName admin, long timeoutMillis) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setManagedProfileMaximumTimeOff"); }
-  @a2w.NotImplemented public void setManagedSubscriptionsPolicy(android.app.admin.ManagedSubscriptionsPolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setManagedSubscriptionsPolicy"); }
-  @a2w.NotImplemented public void setMasterVolumeMuted(android.content.ComponentName admin, boolean on) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setMasterVolumeMuted"); }
-  @a2w.NotImplemented public void setMaximumFailedPasswordsForWipe(android.content.ComponentName admin, int num) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setMaximumFailedPasswordsForWipe"); }
-  @a2w.NotImplemented public void setMaximumTimeToLock(android.content.ComponentName admin, long timeMs) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setMaximumTimeToLock"); }
-  @a2w.NotImplemented public java.util.List<java.lang.String> setMeteredDataDisabledPackages(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setMeteredDataDisabledPackages"); return null; }
-  @a2w.NotImplemented public void setMinimumRequiredWifiSecurityLevel(int level) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setMinimumRequiredWifiSecurityLevel"); }
-  @a2w.NotImplemented public void setMtePolicy(int policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setMtePolicy"); }
-  @a2w.NotImplemented public void setNearbyAppStreamingPolicy(int policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setNearbyAppStreamingPolicy"); }
-  @a2w.NotImplemented public void setNearbyNotificationStreamingPolicy(int policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setNearbyNotificationStreamingPolicy"); }
-  @a2w.NotImplemented public void setNetworkLoggingEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setNetworkLoggingEnabled"); }
-  @a2w.NotImplemented public void setOrganizationColor(android.content.ComponentName admin, int color) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setOrganizationColor"); }
-  @a2w.NotImplemented public void setOrganizationId(java.lang.String enterpriseId) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setOrganizationId"); }
-  @a2w.NotImplemented public void setOrganizationName(android.content.ComponentName admin, java.lang.CharSequence title) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setOrganizationName"); }
-  @a2w.NotImplemented public void setOverrideApnsEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setOverrideApnsEnabled"); }
-  @a2w.NotImplemented public java.lang.String[] setPackagesSuspended(android.content.ComponentName admin, java.lang.String[] packageNames, boolean suspended) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPackagesSuspended"); return null; }
-  @a2w.NotImplemented public void setPasswordExpirationTimeout(android.content.ComponentName admin, long timeout) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordExpirationTimeout"); }
-  @a2w.NotImplemented public void setPasswordHistoryLength(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordHistoryLength"); }
-  @a2w.NotImplemented public void setPasswordMinimumLength(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumLength"); }
-  @a2w.NotImplemented public void setPasswordMinimumLetters(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumLetters"); }
-  @a2w.NotImplemented public void setPasswordMinimumLowerCase(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumLowerCase"); }
-  @a2w.NotImplemented public void setPasswordMinimumNonLetter(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumNonLetter"); }
-  @a2w.NotImplemented public void setPasswordMinimumNumeric(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumNumeric"); }
-  @a2w.NotImplemented public void setPasswordMinimumSymbols(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumSymbols"); }
-  @a2w.NotImplemented public void setPasswordMinimumUpperCase(android.content.ComponentName admin, int length) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordMinimumUpperCase"); }
-  @a2w.NotImplemented public void setPasswordQuality(android.content.ComponentName admin, int quality) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPasswordQuality"); }
-  @a2w.NotImplemented public boolean setPermissionGrantState(android.content.ComponentName admin, java.lang.String packageName, java.lang.String permission, int grantState) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPermissionGrantState"); return false; }
-  @a2w.NotImplemented public void setPermissionPolicy(android.content.ComponentName admin, int policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPermissionPolicy"); }
-  @a2w.NotImplemented public boolean setPermittedAccessibilityServices(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPermittedAccessibilityServices"); return false; }
-  @a2w.NotImplemented public boolean setPermittedCrossProfileNotificationListeners(android.content.ComponentName admin, java.util.List<java.lang.String> packageList) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPermittedCrossProfileNotificationListeners"); return false; }
-  @a2w.NotImplemented public boolean setPermittedInputMethods(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPermittedInputMethods"); return false; }
-  @a2w.NotImplemented public void setPersonalAppsSuspended(android.content.ComponentName admin, boolean suspended) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPersonalAppsSuspended"); }
-  @a2w.NotImplemented public void setPreferentialNetworkServiceConfigs(java.util.List<android.app.admin.PreferentialNetworkServiceConfig> preferentialNetworkServiceConfigs) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPreferentialNetworkServiceConfigs"); }
-  @a2w.NotImplemented public void setPreferentialNetworkServiceEnabled(boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setPreferentialNetworkServiceEnabled"); }
-  @a2w.NotImplemented public void setProfileEnabled(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setProfileEnabled"); }
-  @a2w.NotImplemented public void setProfileName(android.content.ComponentName admin, java.lang.String profileName) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setProfileName"); }
-  @a2w.NotImplemented public void setRecommendedGlobalProxy(android.content.ComponentName admin, android.net.ProxyInfo proxyInfo) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setRecommendedGlobalProxy"); }
-  @a2w.NotImplemented public void setRequiredPasswordComplexity(int passwordComplexity) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setRequiredPasswordComplexity"); }
-  @a2w.NotImplemented public void setRequiredStrongAuthTimeout(android.content.ComponentName admin, long timeoutMs) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setRequiredStrongAuthTimeout"); }
-  @a2w.NotImplemented public boolean setResetPasswordToken(android.content.ComponentName admin, byte[] token) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setResetPasswordToken"); return false; }
-  @a2w.NotImplemented public void setRestrictionsProvider(android.content.ComponentName admin, android.content.ComponentName provider) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setRestrictionsProvider"); }
-  @a2w.NotImplemented public void setScreenCaptureDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setScreenCaptureDisabled"); }
-  @a2w.NotImplemented public void setSecureSetting(android.content.ComponentName admin, java.lang.String setting, java.lang.String value) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setSecureSetting"); }
-  @a2w.NotImplemented public void setSecurityLoggingEnabled(android.content.ComponentName admin, boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setSecurityLoggingEnabled"); }
-  @a2w.NotImplemented public void setShortSupportMessage(android.content.ComponentName admin, java.lang.CharSequence message) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setShortSupportMessage"); }
-  @a2w.NotImplemented public void setStartUserSessionMessage(android.content.ComponentName admin, java.lang.CharSequence startUserSessionMessage) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setStartUserSessionMessage"); }
-  @a2w.NotImplemented public boolean setStatusBarDisabled(android.content.ComponentName admin, boolean disabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setStatusBarDisabled"); return false; }
-  @a2w.NotImplemented public int setStorageEncryption(android.content.ComponentName admin, boolean encrypt) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setStorageEncryption"); return 0; }
-  @a2w.NotImplemented public void setSystemSetting(android.content.ComponentName admin, java.lang.String setting, java.lang.String value) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setSystemSetting"); }
-  @a2w.NotImplemented public void setSystemUpdatePolicy(android.content.ComponentName admin, android.app.admin.SystemUpdatePolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setSystemUpdatePolicy"); }
-  @a2w.NotImplemented public boolean setTime(android.content.ComponentName admin, long millis) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setTime"); return false; }
-  @a2w.NotImplemented public boolean setTimeZone(android.content.ComponentName admin, java.lang.String timeZone) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setTimeZone"); return false; }
-  @a2w.NotImplemented public void setTrustAgentConfiguration(android.content.ComponentName admin, android.content.ComponentName target, android.os.PersistableBundle configuration) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setTrustAgentConfiguration"); }
-  @a2w.NotImplemented public void setUninstallBlocked(android.content.ComponentName admin, java.lang.String packageName, boolean uninstallBlocked) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setUninstallBlocked"); }
-  @a2w.NotImplemented public void setUsbDataSignalingEnabled(boolean enabled) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setUsbDataSignalingEnabled"); }
-  @a2w.NotImplemented public void setUserControlDisabledPackages(android.content.ComponentName admin, java.util.List<java.lang.String> packages) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setUserControlDisabledPackages"); }
-  @a2w.NotImplemented public void setUserIcon(android.content.ComponentName admin, android.graphics.Bitmap icon) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setUserIcon"); }
-  @a2w.NotImplemented public void setWifiSsidPolicy(android.app.admin.WifiSsidPolicy policy) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.setWifiSsidPolicy"); }
-  @a2w.NotImplemented public int startUserInBackground(android.content.ComponentName admin, android.os.UserHandle userHandle) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.startUserInBackground"); return 0; }
-  @a2w.NotImplemented public int stopUser(android.content.ComponentName admin, android.os.UserHandle userHandle) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.stopUser"); return 0; }
-  @a2w.NotImplemented public boolean switchUser(android.content.ComponentName admin, android.os.UserHandle userHandle) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.switchUser"); return false; }
-  @a2w.NotImplemented public void transferOwnership(android.content.ComponentName admin, android.content.ComponentName target, android.os.PersistableBundle bundle) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.transferOwnership"); }
-  @a2w.NotImplemented public void uninstallAllUserCaCerts(android.content.ComponentName admin) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.uninstallAllUserCaCerts"); }
-  @a2w.NotImplemented public void uninstallCaCert(android.content.ComponentName admin, byte[] certBuffer) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.uninstallCaCert"); }
-  @a2w.NotImplemented public boolean updateOverrideApn(android.content.ComponentName admin, int apnId, android.telephony.data.ApnSetting apnSetting) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.updateOverrideApn"); return false; }
-  @a2w.NotImplemented public void wipeData(int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.wipeData"); }
-  @a2w.NotImplemented public void wipeData(int flags, java.lang.CharSequence reason) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.wipeData"); }
-  @a2w.NotImplemented public void wipeDevice(int flags) { a2w.Stubs.hit("android.app.admin.DevicePolicyManager.wipeDevice"); }
+  // a converted app is never a device admin, device owner or profile owner: policies keep their defaults, and calls
+  // that need an admin throw SecurityException, as DevicePolicyManagerService answers such an app
+  private static SecurityException notAdmin(android.content.ComponentName admin) { return new SecurityException("No active admin " + admin); }
+  private static SecurityException noAdmin() {
+    return new SecurityException("No active admin owned by uid " + android.os.Process.myUid());
+  }
+  private static SecurityException notOwner() {
+    return new SecurityException("Calling identity is not authorized: uid " + android.os.Process.myUid() + " is not a device or profile owner");
+  }
+  public void acknowledgeDeviceCompliant() { throw notOwner(); }
+  public void addCrossProfileIntentFilter(android.content.ComponentName admin, android.content.IntentFilter filter, int flags) { throw notAdmin(admin); }
+  public boolean addCrossProfileWidgetProvider(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public int addOverrideApn(android.content.ComponentName admin, android.telephony.data.ApnSetting apnSetting) { throw notAdmin(admin); }
+  public void addPersistentPreferredActivity(android.content.ComponentName admin, android.content.IntentFilter filter, android.content.ComponentName activity) { throw notAdmin(admin); }
+  public void addUserRestriction(android.content.ComponentName admin, java.lang.String key) { throw notAdmin(admin); }
+  public void addUserRestrictionGlobally(java.lang.String key) { throw notOwner(); }
+  public boolean bindDeviceAdminServiceAsUser(android.content.ComponentName admin, android.content.Intent serviceIntent, android.content.ServiceConnection conn, int flags, android.os.UserHandle targetUser) { throw notAdmin(admin); }
+  public boolean bindDeviceAdminServiceAsUser(android.content.ComponentName admin, android.content.Intent serviceIntent, android.content.ServiceConnection conn, android.content.Context.BindServiceFlags flags, android.os.UserHandle targetUser) { throw notAdmin(admin); }
+  public boolean canAdminGrantSensorsPermissions() { return false; }
+  public boolean canUsbDataSignalingBeDisabled() { return false; }
+  public void clearApplicationUserData(android.content.ComponentName admin, java.lang.String packageName, java.util.concurrent.Executor executor, android.app.admin.DevicePolicyManager.OnClearApplicationUserDataListener listener) { throw notAdmin(admin); }
+  public void clearCrossProfileIntentFilters(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public void clearDeviceOwnerApp(java.lang.String packageName) { throw new SecurityException("clearDeviceOwner can only be called by the device owner"); }
+  public void clearPackagePersistentPreferredActivities(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public void clearProfileOwner(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean clearResetPasswordToken(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public void clearUserRestriction(android.content.ComponentName admin, java.lang.String key) { throw notAdmin(admin); }
+  public android.content.Intent createAdminSupportIntent(java.lang.String restriction) { return null; }
+  public android.os.UserHandle createAndInitializeUser(android.content.ComponentName p0, java.lang.String p1, java.lang.String p2, android.content.ComponentName p3, android.os.Bundle p4) { throw notAdmin(p0); }
+  public android.os.UserHandle createAndManageUser(android.content.ComponentName admin, java.lang.String name, android.content.ComponentName profileOwner, android.os.PersistableBundle adminExtras, int flags) { throw notAdmin(admin); }
+  public android.os.UserHandle createUser(android.content.ComponentName p0, java.lang.String p1) { throw notAdmin(p0); }
+  public int enableSystemApp(android.content.ComponentName admin, android.content.Intent intent) { throw notAdmin(admin); }
+  public void enableSystemApp(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public android.security.AttestedKeyPair generateKeyPair(android.content.ComponentName admin, java.lang.String algorithm, android.security.keystore.KeyGenParameterSpec keySpec, int idAttestationFlags) { throw notAdmin(admin); }
+  public java.lang.String[] getAccountTypesWithManagementDisabled() { return new String[0]; }
+  public java.util.List<android.content.ComponentName> getActiveAdmins() { return null; }
+  public java.util.Set<java.lang.String> getAffiliationIds(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.Set<java.lang.String> getAlwaysOnVpnLockdownWhitelist(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.String getAlwaysOnVpnPackage(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.os.Bundle getApplicationRestrictions(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public java.lang.String getApplicationRestrictionsManagingPackage(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getAutoTimeEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getAutoTimeRequired() { return false; }
+  public boolean getAutoTimeZoneEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<android.os.UserHandle> getBindDeviceAdminTargetUsers(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getBluetoothContactSharingDisabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getCameraDisabled(android.content.ComponentName admin) { return false; }
+  public java.lang.String getCertInstallerPackage(android.content.ComponentName admin) throws java.lang.SecurityException { throw notAdmin(admin); }
+  public int getContentProtectionPolicy(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.app.admin.PackagePolicy getCredentialManagerPolicy() { return null; }
+  public java.util.Set<java.lang.String> getCrossProfileCalendarPackages(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getCrossProfileCallerIdDisabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getCrossProfileContactsSearchDisabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.Set<java.lang.String> getCrossProfilePackages(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> getCrossProfileWidgetProviders(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int getCurrentFailedPasswordAttempts() { throw noAdmin(); }
+  public java.util.List<java.lang.String> getDelegatePackages(android.content.ComponentName admin, java.lang.String delegationScope) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> getDelegatedScopes(android.content.ComponentName admin, java.lang.String delegatedPackage) {
+    if (admin == null && android.app.ActivityThread.currentPackageName().equals(delegatedPackage)) return new java.util.ArrayList<>();   // no scopes delegated
+    throw notAdmin(admin);
+  }
+  public java.lang.CharSequence getDeviceOwnerLockScreenInfo() { return null; }
+  public java.lang.String getDevicePolicyManagementRoleHolderPackage() { return null; }
+  public java.lang.CharSequence getEndUserSessionMessage(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.String getEnrollmentSpecificId() { throw notOwner(); }
+  public android.app.admin.FactoryResetProtectionPolicy getFactoryResetProtectionPolicy(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.String getGlobalPrivateDnsHost(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int getGlobalPrivateDnsMode(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<byte[]> getInstalledCaCerts(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> getKeepUninstalledPackages(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.Map<java.lang.Integer, java.util.Set<java.lang.String>> getKeyPairGrants(java.lang.String alias) { throw notOwner(); }
+  public int getKeyguardDisabledFeatures(android.content.ComponentName admin) { return KEYGUARD_DISABLE_FEATURES_NONE; }
+  public int getLockTaskFeatures(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.String[] getLockTaskPackages(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.CharSequence getLongSupportMessage(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.app.admin.PackagePolicy getManagedProfileCallerIdAccessPolicy() { return null; }
+  public android.app.admin.PackagePolicy getManagedProfileContactsAccessPolicy() { return null; }
+  public long getManagedProfileMaximumTimeOff(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.app.admin.ManagedSubscriptionsPolicy getManagedSubscriptionsPolicy() { return new android.app.admin.ManagedSubscriptionsPolicy(android.app.admin.ManagedSubscriptionsPolicy.TYPE_ALL_PERSONAL_SUBSCRIPTIONS); }
+  public int getMaximumFailedPasswordsForWipe(android.content.ComponentName admin) { return 0; }
+  public long getMaximumTimeToLock(android.content.ComponentName admin) { return 0; }
+  public java.util.List<java.lang.String> getMeteredDataDisabledPackages(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int getMinimumRequiredWifiSecurityLevel() { return WIFI_SECURITY_OPEN; }
+  public int getMtePolicy() { throw notOwner(); }
+  public int getNearbyAppStreamingPolicy() { throw notOwner(); }
+  public int getNearbyNotificationStreamingPolicy() { throw notOwner(); }
+  public int getOrganizationColor(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.CharSequence getOrganizationName(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<android.telephony.data.ApnSetting> getOverrideApns(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.app.admin.DevicePolicyManager getParentProfileInstance(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int getPasswordComplexity() { return PASSWORD_COMPLEXITY_NONE; }
+  public long getPasswordExpiration(android.content.ComponentName admin) { return 0; }
+  public long getPasswordExpirationTimeout(android.content.ComponentName admin) { return 0; }
+  public int getPasswordHistoryLength(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMaximumLength(int quality) { return 0; }   // no secure lock screen on the page
+  public int getPasswordMinimumLength(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMinimumLetters(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMinimumLowerCase(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMinimumNonLetter(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMinimumNumeric(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMinimumSymbols(android.content.ComponentName admin) { return 0; }
+  public int getPasswordMinimumUpperCase(android.content.ComponentName admin) { return 0; }
+  public int getPasswordQuality(android.content.ComponentName admin) { return PASSWORD_QUALITY_UNSPECIFIED; }
+  public android.app.admin.SystemUpdateInfo getPendingSystemUpdate(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int getPermissionGrantState(android.content.ComponentName admin, java.lang.String packageName, java.lang.String permission) { throw notAdmin(admin); }
+  public int getPermissionPolicy(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> getPermittedAccessibilityServices(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> getPermittedCrossProfileNotificationListeners(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> getPermittedInputMethods(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int getPersonalAppsSuspendedReasons(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<android.app.admin.PreferentialNetworkServiceConfig> getPreferentialNetworkServiceConfigs() { throw notOwner(); }
+  public int getRequiredPasswordComplexity() { throw noAdmin(); }
+  public long getRequiredStrongAuthTimeout(android.content.ComponentName admin) { return 72L * 60 * 60 * 1000; }   // the platform default: 72 hours
+  public android.app.admin.DevicePolicyResourcesManager getResources() {
+    synchronized (this) {
+      if (mResources == null) mResources = new DevicePolicyResourcesManager(a2w.ActivityThread.baseContext(), a2w.DevicePolicyResourceStore.get());
+      return mResources;
+    }
+  }
+  private DevicePolicyResourcesManager mResources;
+  /** @hide (AOSP's) */
+  public static final boolean PREFERENTIAL_NETWORK_SERVICE_ENABLED_DEFAULT = false;
+  /** @hide (AOSP's) whether a reason is one of the operation safety reasons */
+  public static boolean isValidOperationSafetyReason(int reason) { return reason == OPERATION_SAFETY_REASON_DRIVING_DISTRACTION; }
+  /** @hide (AOSP's, as DebugUtils.constantToString names the OPERATION_SAFETY_REASON_ constants) */
+  public static String operationSafetyReasonToString(int reason) {
+    return reason == OPERATION_SAFETY_REASON_DRIVING_DISTRACTION ? "DRIVING_DISTRACTION" : "OPERATION_SAFETY_REASON_" + reason;
+  }
+  public boolean getScreenCaptureDisabled(android.content.ComponentName admin) { return false; }
+  public java.util.List<android.os.UserHandle> getSecondaryUsers(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.CharSequence getShortSupportMessage(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.lang.CharSequence getStartUserSessionMessage(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean getStorageEncryption(android.content.ComponentName admin) { return false; }
+  public int getStorageEncryptionStatus() { return ENCRYPTION_STATUS_UNSUPPORTED; }
+  public java.util.Set<java.lang.Integer> getSubscriptionIds() { throw notOwner(); }
+  public android.app.admin.SystemUpdatePolicy getSystemUpdatePolicy() { return null; }
+  public android.os.PersistableBundle getTransferOwnershipBundle() { throw notOwner(); }
+  public java.util.List<android.os.PersistableBundle> getTrustAgentConfiguration(android.content.ComponentName admin, android.content.ComponentName agent) { return null; }
+  public java.util.List<java.lang.String> getUserControlDisabledPackages(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.os.Bundle getUserRestrictions(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.os.Bundle getUserRestrictionsGlobally() { throw notOwner(); }
+  public java.lang.String getWifiMacAddress(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public android.app.admin.WifiSsidPolicy getWifiSsidPolicy() { throw notOwner(); }
+  public boolean grantKeyPairToApp(android.content.ComponentName admin, java.lang.String alias, java.lang.String packageName) { throw notAdmin(admin); }
+  public boolean grantKeyPairToWifiAuth(java.lang.String alias) { throw notOwner(); }
+  public boolean hasCaCertInstalled(android.content.ComponentName admin, byte[] certBuffer) { throw notAdmin(admin); }
+  public boolean hasGrantedPolicy(android.content.ComponentName admin, int usesPolicy) { throw new SecurityException("No active admin " + admin); }
+  public boolean hasKeyPair(java.lang.String alias) { throw notOwner(); }
+  public boolean hasLockdownAdminConfiguredNetworks(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean installCaCert(android.content.ComponentName admin, byte[] certBuffer) { throw notAdmin(admin); }
+  public boolean installExistingPackage(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public boolean installKeyPair(android.content.ComponentName admin, a2w.jdk.security.PrivateKey privKey, a2w.jdk.security.cert.Certificate cert, java.lang.String alias) { throw notAdmin(admin); }
+  public boolean installKeyPair(android.content.ComponentName admin, a2w.jdk.security.PrivateKey privKey, a2w.jdk.security.cert.Certificate[] certs, java.lang.String alias, int flags) { throw notAdmin(admin); }
+  public boolean installKeyPair(android.content.ComponentName admin, a2w.jdk.security.PrivateKey privKey, a2w.jdk.security.cert.Certificate[] certs, java.lang.String alias, boolean requestAccess) { throw notAdmin(admin); }
+  public void installSystemUpdate(android.content.ComponentName admin, android.net.Uri updateFilePath, java.util.concurrent.Executor executor, android.app.admin.DevicePolicyManager.InstallSystemUpdateCallback callback) { throw notAdmin(admin); }
+  public boolean isActivePasswordSufficient() { throw noAdmin(); }
+  public boolean isActivePasswordSufficientForDeviceRequirement() { throw noAdmin(); }
+  public boolean isAdminActive(android.content.ComponentName admin) { return false; }
+  public boolean isAffiliatedUser() { return false; }
+  public boolean isAlwaysOnVpnLockdownEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isApplicationHidden(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public boolean isBackupServiceEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isCallerApplicationRestrictionsManagingPackage() { return false; }
+  public boolean isCommonCriteriaModeEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isComplianceAcknowledgementRequired() { return false; }
+  public boolean isDeviceFinanced() { return false; }
+  public boolean isDeviceIdAttestationSupported() { return false; }
+  public boolean isDeviceOwnerApp(java.lang.String packageName) { return false; }
+  public boolean isEphemeralUser(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isKeyPairGrantedToWifiAuth(java.lang.String alias) { throw notOwner(); }
+  public boolean isLockTaskPermitted(java.lang.String pkg) { return false; }
+  public boolean isLogoutEnabled() { return false; }
+  public boolean isManagedProfile(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isMasterVolumeMuted(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public static boolean isMtePolicyEnforced() { return false; }
+  public boolean isNetworkLoggingEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isOrganizationOwnedDeviceWithManagedProfile() { return false; }
+  public boolean isOverrideApnEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isPackageSuspended(android.content.ComponentName admin, java.lang.String packageName) throws android.content.pm.PackageManager.NameNotFoundException { throw notAdmin(admin); }
+  public boolean isPreferentialNetworkServiceEnabled() { throw notOwner(); }
+  public boolean isProfileOwnerApp(java.lang.String packageName) { return false; }
+  public boolean isProvisioningAllowed(java.lang.String action) { return false; }
+  public boolean isResetPasswordTokenActive(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isSafeOperation(int reason) { return true; }
+  public boolean isSecurityLoggingEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean isStatusBarDisabled() { throw notOwner(); }
+  public boolean isUninstallBlocked(android.content.ComponentName admin, java.lang.String packageName) { return false; }
+  public boolean isUniqueDeviceAttestationSupported() { return false; }
+  public boolean isUsbDataSignalingEnabled() { return true; }
+  public boolean isUsingUnifiedPassword(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<android.os.UserHandle> listForegroundAffiliatedUsers() { throw notOwner(); }
+  public void lockNow() { throw noAdmin(); }
+  public void lockNow(int flags) { throw noAdmin(); }
+  public int logoutUser(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public void reboot(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public void removeActiveAdmin(android.content.ComponentName admin) {  }
+  public boolean removeCrossProfileWidgetProvider(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public boolean removeKeyPair(android.content.ComponentName admin, java.lang.String alias) { throw notAdmin(admin); }
+  public boolean removeOverrideApn(android.content.ComponentName admin, int apnId) { throw notAdmin(admin); }
+  public boolean removeUser(android.content.ComponentName admin, android.os.UserHandle userHandle) { throw notAdmin(admin); }
+  public boolean requestBugreport(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean resetPassword(java.lang.String password, int flags) { throw noAdmin(); }
+  public boolean resetPasswordWithToken(android.content.ComponentName admin, java.lang.String password, byte[] token, int flags) { throw notAdmin(admin); }
+  public java.util.List<android.app.admin.NetworkEvent> retrieveNetworkLogs(android.content.ComponentName admin, long batchToken) { throw notAdmin(admin); }
+  public java.util.List<android.app.admin.SecurityLog.SecurityEvent> retrievePreRebootSecurityLogs(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public java.util.List<android.app.admin.SecurityLog.SecurityEvent> retrieveSecurityLogs(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public boolean revokeKeyPairFromApp(android.content.ComponentName admin, java.lang.String alias, java.lang.String packageName) { throw notAdmin(admin); }
+  public boolean revokeKeyPairFromWifiAuth(java.lang.String alias) { throw notOwner(); }
+  public void setAccountManagementDisabled(android.content.ComponentName admin, java.lang.String accountType, boolean disabled) { throw notAdmin(admin); }
+  public void setAffiliationIds(android.content.ComponentName admin, java.util.Set<java.lang.String> ids) { throw notAdmin(admin); }
+  public void setAlwaysOnVpnPackage(android.content.ComponentName admin, java.lang.String vpnPackage, boolean lockdownEnabled) throws android.content.pm.PackageManager.NameNotFoundException { throw notAdmin(admin); }
+  public void setAlwaysOnVpnPackage(android.content.ComponentName admin, java.lang.String vpnPackage, boolean lockdownEnabled, java.util.Set<java.lang.String> lockdownAllowlist) throws android.content.pm.PackageManager.NameNotFoundException { throw notAdmin(admin); }
+  public boolean setApplicationHidden(android.content.ComponentName admin, java.lang.String packageName, boolean p2) { throw notAdmin(admin); }
+  public void setApplicationRestrictions(android.content.ComponentName admin, java.lang.String packageName, android.os.Bundle settings) { throw notAdmin(admin); }
+  public void setApplicationRestrictionsManagingPackage(android.content.ComponentName admin, java.lang.String packageName) throws android.content.pm.PackageManager.NameNotFoundException { throw notAdmin(admin); }
+  public void setAutoTimeEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setAutoTimeRequired(android.content.ComponentName admin, boolean required) { throw notAdmin(admin); }
+  public void setAutoTimeZoneEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setBackupServiceEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setBluetoothContactSharingDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public void setCameraDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public void setCertInstallerPackage(android.content.ComponentName admin, java.lang.String installerPackage) throws java.lang.SecurityException { throw notAdmin(admin); }
+  public void setCommonCriteriaModeEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setConfiguredNetworksLockdownState(android.content.ComponentName admin, boolean lockdown) { throw notAdmin(admin); }
+  public void setContentProtectionPolicy(android.content.ComponentName admin, int policy) { throw notAdmin(admin); }
+  public void setCredentialManagerPolicy(android.app.admin.PackagePolicy policy) { throw notOwner(); }
+  public void setCrossProfileCalendarPackages(android.content.ComponentName admin, java.util.Set<java.lang.String> packageNames) { throw notAdmin(admin); }
+  public void setCrossProfileCallerIdDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public void setCrossProfileContactsSearchDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public void setCrossProfilePackages(android.content.ComponentName admin, java.util.Set<java.lang.String> packageNames) { throw notAdmin(admin); }
+  public void setDefaultDialerApplication(java.lang.String packageName) { throw notOwner(); }
+  public void setDefaultSmsApplication(android.content.ComponentName admin, java.lang.String packageName) { throw notAdmin(admin); }
+  public void setDelegatedScopes(android.content.ComponentName admin, java.lang.String delegatePackage, java.util.List<java.lang.String> scopes) { throw notAdmin(admin); }
+  public void setDeviceOwnerLockScreenInfo(android.content.ComponentName admin, java.lang.CharSequence info) { throw notAdmin(admin); }
+  public void setEndUserSessionMessage(android.content.ComponentName admin, java.lang.CharSequence endUserSessionMessage) { throw notAdmin(admin); }
+  public void setFactoryResetProtectionPolicy(android.content.ComponentName admin, android.app.admin.FactoryResetProtectionPolicy policy) { throw notAdmin(admin); }
+  public int setGlobalPrivateDnsModeOpportunistic(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public int setGlobalPrivateDnsModeSpecifiedHost(android.content.ComponentName admin, java.lang.String privateDnsHost) { throw notAdmin(admin); }
+  public void setGlobalSetting(android.content.ComponentName admin, java.lang.String setting, java.lang.String value) { throw notAdmin(admin); }
+  public void setKeepUninstalledPackages(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { throw notAdmin(admin); }
+  public boolean setKeyPairCertificate(android.content.ComponentName admin, java.lang.String alias, java.util.List<a2w.jdk.security.cert.Certificate> certs, boolean isUserSelectable) { throw notAdmin(admin); }
+  public boolean setKeyguardDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public void setKeyguardDisabledFeatures(android.content.ComponentName admin, int which) { throw notAdmin(admin); }
+  public void setLocationEnabled(android.content.ComponentName admin, boolean locationEnabled) { throw notAdmin(admin); }
+  public void setLockTaskFeatures(android.content.ComponentName admin, int flags) { throw notAdmin(admin); }
+  public void setLockTaskPackages(android.content.ComponentName admin, java.lang.String[] packages) throws java.lang.SecurityException { throw notAdmin(admin); }
+  public void setLogoutEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setLongSupportMessage(android.content.ComponentName admin, java.lang.CharSequence message) { throw notAdmin(admin); }
+  public void setManagedProfileCallerIdAccessPolicy(android.app.admin.PackagePolicy policy) { throw notOwner(); }
+  public void setManagedProfileContactsAccessPolicy(android.app.admin.PackagePolicy policy) { throw notOwner(); }
+  public void setManagedProfileMaximumTimeOff(android.content.ComponentName admin, long timeoutMillis) { throw notAdmin(admin); }
+  public void setManagedSubscriptionsPolicy(android.app.admin.ManagedSubscriptionsPolicy policy) { throw notOwner(); }
+  public void setMasterVolumeMuted(android.content.ComponentName admin, boolean on) { throw notAdmin(admin); }
+  public void setMaximumFailedPasswordsForWipe(android.content.ComponentName admin, int num) { throw notAdmin(admin); }
+  public void setMaximumTimeToLock(android.content.ComponentName admin, long timeMs) { throw notAdmin(admin); }
+  public java.util.List<java.lang.String> setMeteredDataDisabledPackages(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { throw notAdmin(admin); }
+  public void setMinimumRequiredWifiSecurityLevel(int level) { throw notOwner(); }
+  public void setMtePolicy(int policy) { throw notOwner(); }
+  public void setNearbyAppStreamingPolicy(int policy) { throw notOwner(); }
+  public void setNearbyNotificationStreamingPolicy(int policy) { throw notOwner(); }
+  public void setNetworkLoggingEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setOrganizationColor(android.content.ComponentName admin, int color) { throw notAdmin(admin); }
+  public void setOrganizationId(java.lang.String enterpriseId) { throw notOwner(); }
+  public void setOrganizationName(android.content.ComponentName admin, java.lang.CharSequence title) { throw notAdmin(admin); }
+  public void setOverrideApnsEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public java.lang.String[] setPackagesSuspended(android.content.ComponentName admin, java.lang.String[] packageNames, boolean suspended) { throw notAdmin(admin); }
+  public void setPasswordExpirationTimeout(android.content.ComponentName admin, long timeout) { throw notAdmin(admin); }
+  public void setPasswordHistoryLength(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumLength(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumLetters(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumLowerCase(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumNonLetter(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumNumeric(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumSymbols(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordMinimumUpperCase(android.content.ComponentName admin, int length) { throw notAdmin(admin); }
+  public void setPasswordQuality(android.content.ComponentName admin, int quality) { throw notAdmin(admin); }
+  public boolean setPermissionGrantState(android.content.ComponentName admin, java.lang.String packageName, java.lang.String permission, int grantState) { throw notAdmin(admin); }
+  public void setPermissionPolicy(android.content.ComponentName admin, int policy) { throw notAdmin(admin); }
+  public boolean setPermittedAccessibilityServices(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { throw notAdmin(admin); }
+  public boolean setPermittedCrossProfileNotificationListeners(android.content.ComponentName admin, java.util.List<java.lang.String> packageList) { throw notAdmin(admin); }
+  public boolean setPermittedInputMethods(android.content.ComponentName admin, java.util.List<java.lang.String> packageNames) { throw notAdmin(admin); }
+  public void setPersonalAppsSuspended(android.content.ComponentName admin, boolean suspended) { throw notAdmin(admin); }
+  public void setPreferentialNetworkServiceConfigs(java.util.List<android.app.admin.PreferentialNetworkServiceConfig> preferentialNetworkServiceConfigs) { throw notOwner(); }
+  public void setPreferentialNetworkServiceEnabled(boolean enabled) { throw notOwner(); }
+  public void setProfileEnabled(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public void setProfileName(android.content.ComponentName admin, java.lang.String profileName) { throw notAdmin(admin); }
+  public void setRecommendedGlobalProxy(android.content.ComponentName admin, android.net.ProxyInfo proxyInfo) { throw notAdmin(admin); }
+  public void setRequiredPasswordComplexity(int passwordComplexity) { throw noAdmin(); }
+  public void setRequiredStrongAuthTimeout(android.content.ComponentName admin, long timeoutMs) { throw notAdmin(admin); }
+  public boolean setResetPasswordToken(android.content.ComponentName admin, byte[] token) { throw notAdmin(admin); }
+  public void setRestrictionsProvider(android.content.ComponentName admin, android.content.ComponentName provider) { throw notAdmin(admin); }
+  public void setScreenCaptureDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public void setSecureSetting(android.content.ComponentName admin, java.lang.String setting, java.lang.String value) { throw notAdmin(admin); }
+  public void setSecurityLoggingEnabled(android.content.ComponentName admin, boolean enabled) { throw notAdmin(admin); }
+  public void setShortSupportMessage(android.content.ComponentName admin, java.lang.CharSequence message) { throw notAdmin(admin); }
+  public void setStartUserSessionMessage(android.content.ComponentName admin, java.lang.CharSequence startUserSessionMessage) { throw notAdmin(admin); }
+  public boolean setStatusBarDisabled(android.content.ComponentName admin, boolean disabled) { throw notAdmin(admin); }
+  public int setStorageEncryption(android.content.ComponentName admin, boolean encrypt) { throw notAdmin(admin); }
+  public void setSystemSetting(android.content.ComponentName admin, java.lang.String setting, java.lang.String value) { throw notAdmin(admin); }
+  public void setSystemUpdatePolicy(android.content.ComponentName admin, android.app.admin.SystemUpdatePolicy policy) { throw notAdmin(admin); }
+  public boolean setTime(android.content.ComponentName admin, long millis) { throw notAdmin(admin); }
+  public boolean setTimeZone(android.content.ComponentName admin, java.lang.String timeZone) { throw notAdmin(admin); }
+  public void setTrustAgentConfiguration(android.content.ComponentName admin, android.content.ComponentName target, android.os.PersistableBundle configuration) { throw notAdmin(admin); }
+  public void setUninstallBlocked(android.content.ComponentName admin, java.lang.String packageName, boolean uninstallBlocked) { throw notAdmin(admin); }
+  public void setUsbDataSignalingEnabled(boolean enabled) { throw notOwner(); }
+  public void setUserControlDisabledPackages(android.content.ComponentName admin, java.util.List<java.lang.String> packages) { throw notAdmin(admin); }
+  public void setUserIcon(android.content.ComponentName admin, android.graphics.Bitmap icon) { throw notAdmin(admin); }
+  public void setWifiSsidPolicy(android.app.admin.WifiSsidPolicy policy) { throw notOwner(); }
+  public int startUserInBackground(android.content.ComponentName admin, android.os.UserHandle userHandle) { throw notAdmin(admin); }
+  public int stopUser(android.content.ComponentName admin, android.os.UserHandle userHandle) { throw notAdmin(admin); }
+  public boolean switchUser(android.content.ComponentName admin, android.os.UserHandle userHandle) { throw notAdmin(admin); }
+  public void transferOwnership(android.content.ComponentName admin, android.content.ComponentName target, android.os.PersistableBundle bundle) { throw notAdmin(admin); }
+  public void uninstallAllUserCaCerts(android.content.ComponentName admin) { throw notAdmin(admin); }
+  public void uninstallCaCert(android.content.ComponentName admin, byte[] certBuffer) { throw notAdmin(admin); }
+  public boolean updateOverrideApn(android.content.ComponentName admin, int apnId, android.telephony.data.ApnSetting apnSetting) { throw notAdmin(admin); }
+  public void wipeData(int flags) { throw noAdmin(); }
+  public void wipeData(int flags, java.lang.CharSequence reason) { throw noAdmin(); }
+  public void wipeDevice(int flags) { throw noAdmin(); }
 
     public static abstract class InstallSystemUpdateCallback {
     public static final int UPDATE_ERROR_BATTERY_LOW = 5;

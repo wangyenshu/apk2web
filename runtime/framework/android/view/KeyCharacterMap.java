@@ -147,4 +147,10 @@ public class KeyCharacterMap implements android.os.Parcelable {
     public KeyCharacterMap createFromParcel(android.os.Parcel in) { in.readInt(); return INSTANCE; }
     public KeyCharacterMap[] newArray(int size) { return new KeyCharacterMap[size]; }
   };
+  /** the same key character map (the page has one: a full keyboard) */
+  @Override public boolean equals(Object obj) {
+    if (!(obj instanceof KeyCharacterMap)) return false;
+    return ((KeyCharacterMap) obj).getKeyboardType() == getKeyboardType();
+  }
+  @Override public int hashCode() { return getKeyboardType(); }
 }

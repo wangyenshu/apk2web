@@ -75,8 +75,16 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     public MarginLayoutParams(MarginLayoutParams s) { super(s); leftMargin = s.leftMargin; topMargin = s.topMargin; rightMargin = s.rightMargin; bottomMargin = s.bottomMargin; }
     public MarginLayoutParams(LayoutParams s) { super(s); }
     public void setMargins(int l, int t, int r, int b) { leftMargin = l; topMargin = t; rightMargin = r; bottomMargin = b; }
-    public void setMarginStart(int s) { leftMargin = s; }
-    public void setMarginEnd(int e) { rightMargin = e; }
+    public void setMarginStart(int s) { leftMargin = s; mMarginRelative = true; }
+    public void setMarginEnd(int e) { rightMargin = e; mMarginRelative = true; }
+    private boolean mMarginRelative;
+    private int mLayoutDirection = View.LAYOUT_DIRECTION_LTR;
+    /** whether start or end margins were set */
+    public boolean isMarginRelative() { return mMarginRelative; }
+    public void setLayoutDirection(int layoutDirection) {
+      if (layoutDirection == View.LAYOUT_DIRECTION_LTR || layoutDirection == View.LAYOUT_DIRECTION_RTL) mLayoutDirection = layoutDirection;
+    }
+    public int getLayoutDirection() { return mLayoutDirection; }
     public int getMarginStart() { return leftMargin; }
     public int getMarginEnd() { return rightMargin; }
   }
@@ -147,7 +155,10 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     return true;
   }
   private void addViewInner(View child, int index, LayoutParams p, boolean preventRequestLayout) {
+    // (as AOSP) other add transitions continue; remove transitions complete before the child is added
+    if (mTransition != null) mTransition.cancel(android.animation.LayoutTransition.DISAPPEARING);
     if (child.getParent() != null) throw new IllegalStateException("The specified child already has a parent. You must call removeView() on the child's parent first.");
+    if (mTransition != null) mTransition.addChild(this, child);
     if (!checkLayoutParams(p)) p = generateLayoutParams(p);
     child.mLayoutParams = p;
     if (!preventRequestLayout) child.requestLayout(); else child.mPrivateFlags |= PFLAG_FORCE_LAYOUT;
@@ -169,8 +180,11 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     mChildrenCount++;
   }
   private void removeFromArray(int index) {
+    View c = mChildren[index];
     System.arraycopy(mChildren, index + 1, mChildren, index, mChildrenCount - index - 1);
     mChildren[--mChildrenCount] = null;
+    // a view in a transition keeps its parent until the transition ends
+    if (!(mTransitioningViews != null && mTransitioningViews.contains(c))) c.mParent = null;
   }
   public void removeView(View v) { removeViewInternal(v); requestLayout(); invalidate(); }
   public void removeViewInLayout(View v) { removeViewInternal(v); }
@@ -182,15 +196,62 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
   private void removeViewInternal(View v) { int i = indexOfChild(v); if (i >= 0) removeViewInternal(i, v); }
   private void removeViewInternal(int index, View v) {
     if (v == null) return;
+    if (mTransition != null) mTransition.removeChild(this, v);
     boolean clearFocus = v == mFocused;
     if (clearFocus) { v.clearFocus(); mFocused = null; }
     cancelTouchTarget(v);
-    if (v.mAttachInfo != null) v.dispatchDetachedFromWindow();
+    // a view animating out (a view animation, or a layout transition's) stays drawn until it ends
+    if (v.getAnimation() != null || (mTransitioningViews != null && mTransitioningViews.contains(v))) addDisappearingView(v);
+    else if (v.mAttachInfo != null) v.dispatchDetachedFromWindow();
     onViewRemoved(v);
     if (mOnHierarchyChangeListener != null) mOnHierarchyChangeListener.onChildViewRemoved(this, v);
     removeFromArray(index);
-    v.mParent = null;
   }
+  private java.util.ArrayList<View> mTransitioningViews, mDisappearingChildren, mVisibilityChangingChildren;
+  private void addDisappearingView(View v) {
+    if (mDisappearingChildren == null) mDisappearingChildren = new java.util.ArrayList<>();
+    if (!mDisappearingChildren.contains(v)) mDisappearingChildren.add(v);
+  }
+  /** the view stays drawn (and attached) after it is removed or hidden, until endViewTransition */
+  public void startViewTransition(View view) {
+    if (view.mParent == this) {
+      if (mTransitioningViews == null) mTransitioningViews = new java.util.ArrayList<>();
+      mTransitioningViews.add(view);
+    }
+  }
+  public void endViewTransition(View view) {
+    if (mTransitioningViews != null) {
+      mTransitioningViews.remove(view);
+      final java.util.ArrayList<View> disappearingChildren = mDisappearingChildren;
+      if (disappearingChildren != null && disappearingChildren.contains(view)) {
+        disappearingChildren.remove(view);
+        if (mVisibilityChangingChildren != null && mVisibilityChangingChildren.contains(view)) {
+          mVisibilityChangingChildren.remove(view);
+        } else {
+          if (view.mAttachInfo != null) view.dispatchDetachedFromWindow();
+          if (view.mParent != null) view.mParent = null;
+        }
+        invalidate();
+      }
+    }
+  }
+  /** (hidden) the layout transition's changes are ready to start before the next draw */
+  public void requestTransitionStart(android.animation.LayoutTransition transition) {
+    if (mAttachInfo != null) mAttachInfo.root.requestTransitionStart(transition);
+  }
+  private final android.animation.LayoutTransition.TransitionListener mLayoutTransitionListener = new android.animation.LayoutTransition.TransitionListener() {
+    @Override public void startTransition(android.animation.LayoutTransition transition, ViewGroup container, View view, int transitionType) {
+      // disappearing views stay drawn after they are removed
+      if (transitionType == android.animation.LayoutTransition.DISAPPEARING) startViewTransition(view);
+    }
+    @Override public void endTransition(android.animation.LayoutTransition transition, ViewGroup container, View view, int transitionType) {
+      if (mLayoutCalledWhileSuppressed && !transition.isChangingLayout()) {
+        requestLayout();
+        mLayoutCalledWhileSuppressed = false;
+      }
+      if (transitionType == android.animation.LayoutTransition.DISAPPEARING && mTransitioningViews != null) endViewTransition(view);
+    }
+  };
   private void removeViewsInternal(int start, int count) {
     int end = Math.min(mChildrenCount, start + count);
     for (int i = end - 1; i >= start; i--) removeViewInternal(i, mChildren[i]);
@@ -217,7 +278,20 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     if (i >= 0) { removeFromArray(i); addInArray(child, mChildrenCount); child.mParent = this; requestLayout(); invalidate(); }
   }
   void onSetLayoutParams(View child, LayoutParams p) {}
-  void onChildVisibilityChanged(View child, int oldVis, int newVis) {}
+  void onChildVisibilityChanged(View child, int oldVis, int newVis) {
+    if (mTransition != null) {
+      if (newVis == VISIBLE) {
+        mTransition.showChild(this, child, oldVis);
+      } else {
+        mTransition.hideChild(this, child, newVis);
+        if (mTransitioningViews != null && mTransitioningViews.contains(child)) {
+          if (mVisibilityChangingChildren == null) mVisibilityChangingChildren = new java.util.ArrayList<>();
+          mVisibilityChangingChildren.add(child);
+          addDisappearingView(child);
+        }
+      }
+    }
+  }
   public boolean shouldDelayChildPressedState() { return true; }
 
   // ---------------------------------------------------------------- layout params
@@ -270,6 +344,18 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
   public void setClipToPadding(boolean c) { mClipToPadding = c; invalidate(); }
   public boolean getClipToPadding() { return mClipToPadding; }
   protected void setStaticTransformationsEnabled(boolean e) { mStaticTransformationsEnabled = e; }
+  /** (hidden) whether a point (in this view) falls in a child, its transformation applied; outLocalPoint: where in it */
+  public boolean isTransformedTouchPointInView(float x, float y, View child, android.graphics.PointF outLocalPoint) {
+    float[] point = {x + getScrollX() - child.getLeft(), y + getScrollY() - child.getTop()};
+    android.graphics.Matrix m = child.getMatrix();
+    if (!m.isIdentity()) {
+      android.graphics.Matrix inverse = new android.graphics.Matrix();
+      if (m.invert(inverse)) inverse.mapPoints(point);
+    }
+    boolean in = point[0] >= 0 && point[1] >= 0 && point[0] < child.getWidth() && point[1] < child.getHeight();
+    if (in && outLocalPoint != null) outLocalPoint.set(point[0], point[1]);
+    return in;
+  }
   protected boolean getChildStaticTransformation(View child, Transformation t) { return false; }
   @Override protected void dispatchDraw(Canvas canvas) {
     if (mRunLayoutAnimation && canAnimate() && mChildrenCount > 0) runLayoutAnimation();
@@ -291,10 +377,27 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
       if (child == null) continue;
       if ((child.mViewFlags & VISIBILITY_MASK) == VISIBLE || child.getAnimation() != null) drawChild(canvas, child, drawingTime);
     }
+    // views animating out after their removal (or hiding), over the others
+    if (mDisappearingChildren != null && !mDisappearingChildren.isEmpty()) {
+      View[] disappearing = mDisappearingChildren.toArray(new View[0]);
+      for (int i = disappearing.length - 1; i >= 0; i--) drawChild(canvas, disappearing[i], drawingTime);
+    }
     if (clip) canvas.restoreToCount(save);
+  }
+  /** a layer over the group: drawables, and views drawn over the children without taking part in the layout */
+  @Override public ViewGroupOverlay getOverlay() {
+    if (mOverlay == null) mOverlay = new ViewGroupOverlay(mContext, this);
+    return (ViewGroupOverlay) mOverlay;
   }
   protected boolean drawChild(Canvas canvas, View child, long drawingTime) { return child.drawAsChild(canvas, this, drawingTime); }
   void finishAnimatingView(View view, Animation animation) {
+    final java.util.ArrayList<View> disappearingChildren = mDisappearingChildren;
+    if (disappearingChildren != null && disappearingChildren.contains(view)) {
+      disappearingChildren.remove(view);
+      if (view.mAttachInfo != null) view.dispatchDetachedFromWindow();
+      view.clearAnimation();
+      invalidate();
+    }
     if (animation != null && !animation.getFillAfter()) view.clearAnimation();
     if ((view.mPrivateFlags & PFLAG_ANIMATION_STARTED) == PFLAG_ANIMATION_STARTED) {
       view.onAnimationEnd();
@@ -348,11 +451,37 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
   public static final int LAYOUT_MODE_CLIP_BOUNDS = 0, LAYOUT_MODE_OPTICAL_BOUNDS = 1;
   public void setMotionEventSplittingEnabled(boolean s) { mSplitMotionEvents = s; }
   public boolean isMotionEventSplittingEnabled() { return mSplitMotionEvents; }
-  public void setLayoutTransition(android.animation.LayoutTransition t) { mTransition = t; }
+  public void setLayoutTransition(android.animation.LayoutTransition t) {
+    if (mTransition != null) {
+      android.animation.LayoutTransition previousTransition = mTransition;
+      previousTransition.cancel();
+      previousTransition.removeTransitionListener(mLayoutTransitionListener);
+    }
+    mTransition = t;
+    if (mTransition != null) mTransition.addTransitionListener(mLayoutTransitionListener);
+  }
   public android.animation.LayoutTransition getLayoutTransition() { return mTransition; }
   public void setTouchscreenBlocksFocus(boolean b) { mTouchscreenBlocksFocus = b; }
   public boolean getTouchscreenBlocksFocus() { return mTouchscreenBlocksFocus; }
   public void setTransitionGroup(boolean isTransitionGroup) { mTransitionGroup = isTransitionGroup; }
+  /** @hide a transition group moves as one; otherwise its children are captured */
+  @Override public void captureTransitioningViews(java.util.List<View> transitioningViews) {
+    if (getVisibility() != VISIBLE) return;
+    if (isTransitionGroup()) {
+      transitioningViews.add(this);
+    } else {
+      for (int i = 0, n = getChildCount(); i < n; i++) getChildAt(i).captureTransitioningViews(transitioningViews);
+    }
+  }
+  /** @hide */
+  @Override public void findNamedViews(java.util.Map<String, View> namedElements) {
+    if (getVisibility() != VISIBLE && mGhostView == null) return;
+    super.findNamedViews(namedElements);
+    for (int i = 0, n = getChildCount(); i < n; i++) {
+      View child = getChildAt(i);
+      child.findNamedViews(namedElements);
+    }
+  }
   public boolean isTransitionGroup() { return mTransitionGroup != null ? mTransitionGroup : getBackground() != null || getTransitionName() != null; }
   public int getLayoutMode() { return mLayoutMode; }
   public void setLayoutMode(int layoutMode) { if (mLayoutMode != layoutMode) { mLayoutMode = layoutMode; requestLayout(); } }
@@ -362,9 +491,14 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     if (!suppress && mLayoutCalledWhileSuppressed) { requestLayout(); mLayoutCalledWhileSuppressed = false; }
   }
   public boolean isLayoutSuppressed() { return mSuppressLayout; }
-  @Override public void requestLayout() {
-    if (mSuppressLayout) { mLayoutCalledWhileSuppressed = true; return; }
-    super.requestLayout();
+  /** (as AOSP) not laid out while layout is suppressed or a layout transition changes it; the change runs first */
+  @Override public void layout(int l, int t, int r, int b) {
+    if (!mSuppressLayout && (mTransition == null || !mTransition.isChangingLayout())) {
+      if (mTransition != null) mTransition.layoutChange(this);
+      super.layout(l, t, r, b);
+    } else {
+      mLayoutCalledWhileSuppressed = true;
+    }
   }
   @Deprecated protected boolean isChildrenDrawnWithCacheEnabled() { return mChildrenDrawnWithCache; }
   public final int getChildDrawingOrder(int drawingPosition) { return getChildDrawingOrder(getChildCount(), drawingPosition); }
@@ -375,7 +509,17 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
     p.count = count; p.index = index;
   }
   protected boolean canAnimate() { return mLayoutAnimation != null; }
-  public void clearDisappearingChildren() { invalidate(); }
+  public void clearDisappearingChildren() {
+    final java.util.ArrayList<View> disappearingChildren = mDisappearingChildren;
+    if (disappearingChildren != null) {
+      for (View view : disappearingChildren) {
+        if (view.mAttachInfo != null) view.dispatchDetachedFromWindow();
+        view.clearAnimation();
+      }
+      disappearingChildren.clear();
+      invalidate();
+    }
+  }
   public void debug(int depth) {
     StringBuilder b = new StringBuilder();
     for (int i = 0; i < depth; i++) b.append("  ");
@@ -572,6 +716,37 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
   @Override public boolean requestChildRectangleOnScreen(View child, Rect r, boolean immediate) { return false; }
 
   // ---------------------------------------------------------------- keys
+  // ---------------------------------------------------------------- assist structure, as AOSP's: every child
+  @Override public void dispatchProvideStructure(ViewStructure structure) {
+    super.dispatchProvideStructure(structure);
+    if (structure.getChildCount() != 0) return;
+    int n = getChildCount();
+    structure.setChildCount(n);
+    for (int i = 0; i < n; i++) getChildAt(i).dispatchProvideStructure(structure.newChild(i));
+  }
+  // ---------------------------------------------------------------- autofill structure, as AOSP's
+  @Override public void dispatchProvideAutofillStructure(ViewStructure structure, int flags) {
+    super.dispatchProvideAutofillStructure(structure, flags);
+    if (structure.getChildCount() != 0) return;
+    java.util.ArrayList<View> children = new java.util.ArrayList<>();
+    populateChildrenForAutofill(children, flags);
+    structure.setChildCount(children.size());
+    for (int i = 0; i < children.size(); i++) children.get(i).dispatchProvideAutofillStructure(structure.newChild(i), flags);
+  }
+  /** the children in the structure: important ones (or all with the flag); an unimportant group's own children instead */
+  private void populateChildrenForAutofill(java.util.ArrayList<View> list, int flags) {
+    for (int i = 0; i < getChildCount(); i++) {
+      View child = getChildAt(i);
+      if ((flags & AUTOFILL_FLAG_INCLUDE_NOT_IMPORTANT_VIEWS) != 0 || child.isImportantForAutofill()) list.add(child);
+      else if (child instanceof ViewGroup) ((ViewGroup) child).populateChildrenForAutofill(list, flags);
+    }
+  }
+  /** as AOSP's: the pre-IME key goes to the focused child (or this group when it has the focus) */
+  @Override public boolean dispatchKeyEventPreIme(KeyEvent event) {
+    if ((mPrivateFlags & PFLAG_FOCUSED) != 0) return super.dispatchKeyEventPreIme(event);
+    if (mFocused != null && (mFocused.mViewFlags & VISIBILITY_MASK) == VISIBLE) return mFocused.dispatchKeyEventPreIme(event);
+    return false;
+  }
   @Override public boolean dispatchKeyEvent(KeyEvent event) {
     if ((mPrivateFlags & PFLAG_FOCUSED) != 0) return super.dispatchKeyEvent(event);
     if (mFocused != null && (mFocused.mViewFlags & VISIBILITY_MASK) == VISIBLE) return mFocused.dispatchKeyEvent(event);
@@ -826,6 +1001,48 @@ public abstract class ViewGroup extends View implements ViewParent, ViewManager 
   public boolean isAlwaysDrawnWithCacheEnabled() { return false; }
   public boolean isAnimationCacheEnabled() { return false; }
   public boolean onRequestSendAccessibilityEvent(View c, Object e) { return true; }
-  public void startViewTransition(View v) {}
-  public void endViewTransition(View v) {}
+  @Override public void findViewsWithText(java.util.ArrayList<View> outViews, CharSequence text, int flags) {
+    super.findViewsWithText(outViews, text, flags);
+    for (int i = 0; i < getChildCount(); i++) {
+      View child = getChildAt(i);
+      if ((child.mViewFlags & VISIBILITY_MASK) == VISIBLE && (child.mPrivateFlags & PFLAG_IS_ROOT_NAMESPACE) == 0) {
+        child.findViewsWithText(outViews, text, flags);
+      }
+    }
+  }
+  @Override public View findViewByAccessibilityIdTraversal(int accessibilityId) {
+    View found = super.findViewByAccessibilityIdTraversal(accessibilityId);
+    if (found != null) return found;
+    if (getAccessibilityNodeProvider() != null) return null;
+    for (int i = 0; i < getChildCount(); i++) {
+      found = getChildAt(i).findViewByAccessibilityIdTraversal(accessibilityId);
+      if (found != null) return found;
+    }
+    return null;
+  }
+  @Override public CharSequence getAccessibilityClassName() { return ViewGroup.class.getName(); }
+  /** the children that are nodes, or the nodes among their descendants (in child order) */
+  @Override public void addChildrenForAccessibility(java.util.ArrayList<View> outChildren) {
+    if (getAccessibilityNodeProvider() != null) return;
+    for (int i = 0; i < getChildCount(); i++) {
+      View child = getChildAt(i);
+      if ((child.mViewFlags & VISIBILITY_MASK) == VISIBLE) {
+        if (child.includeForAccessibility()) outChildren.add(child);
+        else child.addChildrenForAccessibility(outChildren);
+      }
+    }
+  }
+  @Override public void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfoInternal(info);
+    if (getAccessibilityNodeProvider() != null) return;
+    if (mAttachInfo != null) {
+      java.util.ArrayList<View> children = new java.util.ArrayList<>();
+      addChildrenForAccessibility(children);
+      for (View child : children) info.addChildUnchecked(child);
+    }
+    info.setAvailableExtraData(java.util.Collections.singletonList(android.view.accessibility.AccessibilityNodeInfo.EXTRA_DATA_RENDERING_INFO_KEY));
+  }
+  /** (hidden API) layout and text directions are resolved again: the children's too */
+  public void resetResolvedLayoutDirection() { for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof ViewGroup) ((ViewGroup) getChildAt(i)).resetResolvedLayoutDirection(); requestLayout(); }
+  public void resetResolvedTextDirection() { for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof ViewGroup) ((ViewGroup) getChildAt(i)).resetResolvedTextDirection(); invalidate(); }
 }

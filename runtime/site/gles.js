@@ -39,6 +39,11 @@ export function createGLES(gl, log = console.warn) {
   // uniform locations: per program, name -> int
   const progLocs = new Map(), locObjs = [null];
   let curProgram = 0, arrayBuf = 0, elemBuf = 0, unpackAlign = 4, packAlign = 4, activeTex = 0;
+  // ---- external textures (a SurfaceTexture's): WebGL has none, so they are 2D textures the frames are uploaded to,
+  // sampled as sampler2D; the shaders' extension directive goes (its line stays, empty, so line numbers hold)
+  const ext = (t) => (t === 0x8D65 ? 0x0DE1 : t);
+  const externalSamplers = (src) => (src.indexOf('samplerExternalOES') < 0 && src.indexOf('GL_OES_EGL_image_external') < 0 ? src
+    : src.replace(/^[ \t]*#[ \t]*extension[ \t]+GL_OES_EGL_image_external(_essl3)?[ \t]*:[^\n]*$/gm, '').replace(/\bsamplerExternalOES\b/g, 'sampler2D'));
   // ---- client-side arrays (GLES lets vertex data and indices live in app memory; WebGL doesn't)
   const MAXA = Math.min(16, gl.getParameter(gl.MAX_VERTEX_ATTRIBS));
   const attribs = []; for (let i = 0; i < MAXA; i++) attribs.push({ enabled: false, client: null, off: 0, size: 4, type: 0x1406, norm: false, stride: 0, buf: 0 });
@@ -130,7 +135,7 @@ export function createGLES(gl, log = console.warn) {
     },
     bindFramebuffer(t, f) { gl.bindFramebuffer(t, f ? named(f, 'fb', () => gl.createFramebuffer()) : null); },
     bindRenderbuffer(t, r) { gl.bindRenderbuffer(t, r ? named(r, 'rb', () => gl.createRenderbuffer()) : null); },
-    bindTexture(t, x) { gl.bindTexture(t, x ? named(x, 'tex', () => gl.createTexture()) : null); },
+    bindTexture(t, x) { gl.bindTexture(ext(t), x ? named(x, 'tex', () => gl.createTexture()) : null); },
     blendColor: (r, g, b, a) => gl.blendColor(r, g, b, a),
     blendEquation: (m) => gl.blendEquation(m),
     blendEquationSeparate: (a, b) => gl.blendEquationSeparate(a, b),
@@ -160,8 +165,8 @@ export function createGLES(gl, log = console.warn) {
       try { gl.compressedTexImage2D(t, level, ifmt, w, h, 0, data); } catch (e) { warn('compressed format 0x' + ifmt.toString(16) + ' is not supported by this browser'); }
     },
     compressedTexSubImage2D(t, level, x, y, w, h, fmt, size, u8, off) { try { gl.compressedTexSubImage2D(t, level, x, y, w, h, fmt, u8view(u8, off, size)); } catch (e) { warn('compressedTexSubImage2D 0x' + fmt.toString(16)); } },
-    copyTexImage2D: (t, l, f, x, y, w, h, b) => gl.copyTexImage2D(t, l, f, x, y, w, h, 0),
-    copyTexSubImage2D: (t, l, xo, yo, x, y, w, h) => gl.copyTexSubImage2D(t, l, xo, yo, x, y, w, h),
+    copyTexImage2D: (t, l, f, x, y, w, h, b) => gl.copyTexImage2D(ext(t), l, f, x, y, w, h, 0),
+    copyTexSubImage2D: (t, l, xo, yo, x, y, w, h) => gl.copyTexSubImage2D(ext(t), l, xo, yo, x, y, w, h),
     createProgram: () => add(gl.createProgram(), 'program'),
     createShader: (t) => add(gl.createShader(t), 'shader'),
     cullFace: (m) => gl.cullFace(m),
@@ -201,10 +206,10 @@ export function createGLES(gl, log = console.warn) {
     finish: () => gl.finish(),
     flush: () => gl.flush(),
     framebufferRenderbuffer: (t, a, rt, r) => gl.framebufferRenderbuffer(t, a, rt, get(r, 'rb')),
-    framebufferTexture2D: (t, a, tt, x, l) => gl.framebufferTexture2D(t, a, tt, get(x, 'tex'), l),
+    framebufferTexture2D: (t, a, tt, x, l) => gl.framebufferTexture2D(t, a, ext(tt), get(x, 'tex'), l),
     frontFace: (m) => gl.frontFace(m),
     genBuffers(n, u8, off) { const ids = []; for (let i = 0; i < n; i++) ids.push(add(gl.createBuffer(), 'buffer')); writeI32(u8, off, ids); },
-    generateMipmap: (t) => gl.generateMipmap(t),
+    generateMipmap: (t) => gl.generateMipmap(ext(t)),
     genFramebuffers(n, u8, off) { const ids = []; for (let i = 0; i < n; i++) ids.push(add(gl.createFramebuffer(), 'fb')); writeI32(u8, off, ids); },
     genRenderbuffers(n, u8, off) { const ids = []; for (let i = 0; i < n; i++) ids.push(add(gl.createRenderbuffer(), 'rb')); writeI32(u8, off, ids); },
     genTextures(n, u8, off) { const ids = []; for (let i = 0; i < n; i++) ids.push(add(gl.createTexture(), 'tex')); writeI32(u8, off, ids); },
@@ -237,6 +242,7 @@ export function createGLES(gl, log = console.warn) {
         case 0x821D: return (G.getString(0x1F03) || '').split(' ').filter((x) => x).length;   // NUM_EXTENSIONS
         case 0x8894: return arrayBuf;    // ARRAY_BUFFER_BINDING
         case 0x8895: return elemBuf;
+        case 0x8D67: return gl.getParameter(gl.TEXTURE_BINDING_2D);   // TEXTURE_BINDING_EXTERNAL_OES (external textures are 2D ones)
         case 0x0D33: return gl.getParameter(gl.MAX_TEXTURE_SIZE);
         case 0x0D31: return 8;           // MAX_LIGHTS (GLES 1)
         case 0x0D32: return 8;           // MAX_CLIP_PLANES
@@ -281,12 +287,12 @@ export function createGLES(gl, log = console.warn) {
         case 0x1F01: return 'WebGL 2';
         case 0x1F02: return ffUsed ? 'OpenGL ES-CM 1.1' : clientVersion >= 3 ? 'OpenGL ES 3.0 (WebGL 2)' : 'OpenGL ES 2.0 (WebGL 2)';
         case 0x8B8C: return clientVersion >= 3 ? 'OpenGL ES GLSL ES 3.00' : 'OpenGL ES GLSL ES 1.00';
-        case 0x1F03: return 'GL_OES_compressed_ETC1_RGB8_texture GL_OES_rgb8_rgba8 GL_OES_depth24 GL_OES_element_index_uint GL_OES_packed_depth_stencil GL_OES_texture_npot GL_OES_vertex_array_object GL_OES_standard_derivatives GL_OES_draw_texture GL_OES_framebuffer_object GL_OES_point_sprite GL_OES_blend_subtract GL_OES_blend_func_separate GL_OES_matrix_get GL_EXT_texture_format_BGRA8888' + (s3tc ? ' GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1' : '');
+        case 0x1F03: return 'GL_OES_compressed_ETC1_RGB8_texture GL_OES_rgb8_rgba8 GL_OES_depth24 GL_OES_element_index_uint GL_OES_packed_depth_stencil GL_OES_texture_npot GL_OES_vertex_array_object GL_OES_standard_derivatives GL_OES_draw_texture GL_OES_framebuffer_object GL_OES_point_sprite GL_OES_blend_subtract GL_OES_blend_func_separate GL_OES_matrix_get GL_EXT_texture_format_BGRA8888 GL_OES_EGL_image_external' + (s3tc ? ' GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1' : '');
         default: setErr(0x500); return null;
       }
     },
-    getTexParameterfv(t, pname, u8, off) { writeF32(u8, off, [+gl.getTexParameter(t, pname)]); },
-    getTexParameteriv(t, pname, u8, off) { writeI32(u8, off, [gl.getTexParameter(t, pname) | 0]); },
+    getTexParameterfv(t, pname, u8, off) { writeF32(u8, off, [+gl.getTexParameter(ext(t), pname)]); },
+    getTexParameteriv(t, pname, u8, off) { writeI32(u8, off, [gl.getTexParameter(ext(t), pname) | 0]); },
     getUniformfv(p, l, u8, off) { const v = gl.getUniform(get(p, 'program'), locObjs[l]); writeF32(u8, off, typeof v === 'number' ? [v] : Array.from(v)); },
     getUniformiv(p, l, u8, off) { const v = gl.getUniform(get(p, 'program'), locObjs[l]); writeI32(u8, off, typeof v === 'number' || typeof v === 'boolean' ? [+v] : Array.from(v, Number)); },
     getUniformLocation(p, name) {
@@ -342,7 +348,7 @@ export function createGLES(gl, log = console.warn) {
     sampleCoverage: (v, i) => gl.sampleCoverage(v, !!i),
     scissor: (x, y, w, h) => gl.scissor(x, y, w, h),
     shaderBinary() { setErr(0x500); },
-    shaderSource(s, src) { gl.shaderSource(get(s, 'shader'), src); },
+    shaderSource(s, src) { gl.shaderSource(get(s, 'shader'), externalSamplers(src)); },
     stencilFunc: (f, r, m) => gl.stencilFunc(f, r, m),
     stencilFuncSeparate: (fc, f, r, m) => gl.stencilFuncSeparate(fc, f, r, m),
     stencilMask: (m) => gl.stencilMask(m),
@@ -354,23 +360,23 @@ export function createGLES(gl, log = console.warn) {
       if (ifmt !== fmt && !(ifmt > 0x8000)) ifmt = fmt;   // GLES requires them equal; old code passes 3/4 or GL_RGBA8
       if (ifmt === 3) ifmt = gl.RGB; else if (ifmt === 4) ifmt = gl.RGBA;
       if (type === 0x8D61) type = gl.HALF_FLOAT;
-      gl.texImage2D(t, level, ifmt, w, h, 0, fmt, type, pixels(u8, off, w, h, fmt, type));
+      gl.texImage2D(ext(t), level, ifmt, w, h, 0, fmt, type, pixels(u8, off, w, h, fmt, type));
     },
     /** a page image (android.graphics.Bitmap) as a texture: GLUtils.texImage2D */
     texImageSource(t, level, ifmt, type, img, premultiplied) {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premultiplied);
       const f = ifmt === gl.RGB || ifmt === gl.ALPHA || ifmt === gl.LUMINANCE || ifmt === gl.LUMINANCE_ALPHA ? ifmt : gl.RGBA;
-      gl.texImage2D(t, level, f, f, type || gl.UNSIGNED_BYTE, img);
+      gl.texImage2D(ext(t), level, f, f, type || gl.UNSIGNED_BYTE, img);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     },
-    texSubImageSource(t, level, x, y, img, fmt, type) { gl.texSubImage2D(t, level, x, y, fmt || gl.RGBA, type || gl.UNSIGNED_BYTE, img); },
-    texParameterf(t, p, v) { if (p === 0x8191) { if (v) gl.generateMipmap(t); return; } if (p === 0x84FE) return; gl.texParameterf(t, p, v); },
+    texSubImageSource(t, level, x, y, img, fmt, type) { gl.texSubImage2D(ext(t), level, x, y, fmt || gl.RGBA, type || gl.UNSIGNED_BYTE, img); },
+    texParameterf(t, p, v) { t = ext(t); if (p === 0x8191) { if (v) gl.generateMipmap(t); return; } if (p === 0x84FE) return; gl.texParameterf(t, p, v); },
     texParameterfv(t, p, u8, off) { G.texParameterf(t, p, f32view(u8, off, 1)[0]); },
-    texParameteri(t, p, v) { if (p === 0x8191) { if (v) genMipmapOn.add(t); return; } gl.texParameteri(t, p, v); },
+    texParameteri(t, p, v) { t = ext(t); if (p === 0x8191) { if (v) genMipmapOn.add(t); return; } gl.texParameteri(t, p, v); },
     texParameteriv(t, p, u8, off) { G.texParameteri(t, p, i32view(u8, off, 1)[0]); },
     texSubImage2D(t, level, x, y, w, h, fmt, type, u8, off) {
       if (fmt === BGRA) fmt = gl.RGBA;
-      gl.texSubImage2D(t, level, x, y, w, h, fmt, type, pixels(u8, off, w, h, fmt, type));
+      gl.texSubImage2D(ext(t), level, x, y, w, h, fmt, type, pixels(u8, off, w, h, fmt, type));
     },
     useProgram(p) { curProgram = p; gl.useProgram(get(p, 'program')); },
     validateProgram: (p) => gl.validateProgram(get(p, 'program')),

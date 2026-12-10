@@ -45,4 +45,5 @@ public class ImageSpan extends DynamicDrawableSpan {
     return drawable;
   }
   public String getSource() { return source; }
+  @Override public String toString() { return "ImageSpan{" + "drawable=" + getDrawable() + ", source='" + getSource() + '\'' + ", verticalAlignment=" + getVerticalAlignment() + '}'; }
 }

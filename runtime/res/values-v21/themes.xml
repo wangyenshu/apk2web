@@ -28,6 +28,7 @@
     <style name="Theme.DeviceDefault.Light.DialogWhenLarge.NoActionBar" parent="@android:style/Theme.Material.Light.DialogWhenLarge.NoActionBar" />
     <style name="Theme.DeviceDefault.Panel" parent="@android:style/Theme.Material.Panel" />
     <style name="Theme.DeviceDefault.Light.Panel" parent="@android:style/Theme.Material.Light.Panel" />
+    <style name="Theme.DeviceDefault.InputMethod" parent="@android:style/Theme.Material.InputMethod" />
     <style name="Theme.DeviceDefault.Wallpaper" parent="@android:style/Theme.Material.Wallpaper" />
     <style name="Theme.DeviceDefault.Wallpaper.NoTitleBar" parent="@android:style/Theme.Material.Wallpaper.NoTitleBar" />
     <style name="Theme.DeviceDefault.Settings" parent="@android:style/Theme.Material.Light.DarkActionBar" />

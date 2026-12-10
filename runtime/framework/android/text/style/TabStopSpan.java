@@ -6,5 +6,6 @@ public interface TabStopSpan extends ParagraphStyle {
     private final int tab;
     public Standard(int where) { tab = where; }
     @Override public int getTabStop() { return tab; }
+    @Override public String toString() { return "TabStopSpan.Standard{tabOffset=" + getTabStop() + '}'; }
   }
 }

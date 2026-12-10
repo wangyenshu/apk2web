@@ -5,8 +5,24 @@ package android.net;
 public class ConnectivityDiagnosticsManager {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public ConnectivityDiagnosticsManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void registerConnectivityDiagnosticsCallback(android.net.NetworkRequest request, java.util.concurrent.Executor e, android.net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback callback) { a2w.Stubs.hit("android.net.ConnectivityDiagnosticsManager.registerConnectivityDiagnosticsCallback"); }
-  @a2w.NotImplemented public void unregisterConnectivityDiagnosticsCallback(android.net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback callback) { a2w.Stubs.hit("android.net.ConnectivityDiagnosticsManager.unregisterConnectivityDiagnosticsCallback"); }
+  private static final java.util.Map<ConnectivityDiagnosticsCallback, java.util.concurrent.Executor> sCallbacks = new java.util.HashMap<>();
+  /** Registers a callback for the networks the app administers (a carrier app's, a VPN's): none on the page, so it
+   *  receives no report. */
+  public void registerConnectivityDiagnosticsCallback(android.net.NetworkRequest request, java.util.concurrent.Executor e,
+      ConnectivityDiagnosticsCallback callback) {
+    java.util.Objects.requireNonNull(request, "Request must be non-null");
+    java.util.Objects.requireNonNull(e, "Executor must be non-null");
+    java.util.Objects.requireNonNull(callback, "Callback must be non-null");
+    synchronized (sCallbacks) {
+      if (sCallbacks.containsKey(callback)) throw new IllegalArgumentException("Callback is currently registered");
+      sCallbacks.put(callback, e);
+    }
+  }
+  /** Unregisters a callback (nothing happens if it is not registered). */
+  public void unregisterConnectivityDiagnosticsCallback(ConnectivityDiagnosticsCallback callback) {
+    java.util.Objects.requireNonNull(callback, "Callback must be non-null");
+    synchronized (sCallbacks) { sCallbacks.remove(callback); }
+  }
 
     public static abstract class ConnectivityDiagnosticsCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */

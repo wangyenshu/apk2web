@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ports Java sources from AOSP (Apache License 2.0) into runtime/framework.
+"""Ports Java sources from AOSP (Apache License 2.0; external/icu: the Unicode license) into runtime/framework.
 
   tools/aosp.py SRC-PATH... [--repo platform/frameworks/base] [--to runtime/framework]
 
@@ -10,12 +10,34 @@ Each file is fetched at the pinned commit of its repository (cached in .cache/ao
 The result usually needs hand edits (native methods, hidden dependencies); those are made in runtime/framework and
 listed in the file's header.
 """
-import argparse, base64, os, re, sys, urllib.request
+import argparse, base64, os, re, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PINS = {   # repository -> commit
     'platform/frameworks/base': 'cc8bb19595c661f5cf42f330457000e643c67d1b',   # android15-release, 2024-09-30
+    'platform/external/icu': 'cf305aeb6df416fa81cfc98bd73d913ee781175d',      # android15-release, 2024-06-15 (ICU 74)
+    'platform/frameworks/av': '1863cb0ea5a9e1340f11a435618ff863e017da29',    # android15-release, 2024-07-25
+    'platform/system/media': '0287f16fc74c607c04a9570ee3ae914e1285cd2c',     # android15-release, 2024-06-15
+    'platform/packages/providers/MediaProvider': '1dd3a03eae6dbf5c979e946c0ebae9b7196c23d0',   # android15-release, 2024-09-20
+    'platform/packages/providers/DownloadProvider': '898a97c966275417e11f3d6bba476fce300ec669',   # android15-release, 2024-07-12
+    'platform/libcore': 'a996d969fdd17c6707b84544e5d1c35e0c25b5cb',   # android15-release, 2024-07-09 (luni only: Apache License 2.0)
+    'platform/frameworks/libs/modules-utils': '810bd8c57bb39c232cad66e5aa007839dd4e55e3',   # android15-release, 2024-06-06
+    'platform/frameworks/native': '9224694e64b2464dcdc03fe42740d06c08b27a88',   # android15-release, 2024-09-20
+    # mainline modules (Apache License 2.0), at their android15-release heads
+    'platform/packages/modules/AppSearch': '5776d8d321cc3525886ff4b507eb7b448b865951',   # 2024-06-15
+    'platform/packages/modules/Wifi': '63706364976a853d17fade3ca0340f56f3e0503d',   # 2024-09-20
+    'platform/packages/modules/IPsec': '46aaa93155c50ceac2840703cbf42201e20394d7',   # 2024-06-11
+    'platform/packages/modules/HealthFitness': '37f52da6d15b630868ff4338652a9f9e225e2bc6',   # 2024-08-06
+    'platform/packages/modules/Connectivity': '355670c19612b43b73d496fee4b4fc7d4c13bf01',   # 2024-08-06
+    'platform/packages/modules/OnDevicePersonalization': '3195f6b6babad2ab7c63bc7b28f9876c58e245ef',   # 2024-06-15
+    'platform/packages/modules/AdServices': '563c714668050f1f628f74ac14e8655dbd391cbe',   # 2024-08-06
+    'platform/packages/modules/Uwb': '01ad2a49e395348e7bcbe7f932860702fbaaff6b',   # 2024-08-28
+    'platform/packages/modules/Bluetooth': '888558ec2d589a8193886140d9dd17b19b54b5b6',   # 2024-10-08
+    'platform/packages/modules/Permission': 'd7374497d3ac1a1257af7df777e7fdf5a4a46501',   # 2024-08-09
+    # libphonenumber 8.13.39 as AOSP repackages it (com.android.i18n.phonenumbers; Apache License 2.0)
+    'platform/external/libphonenumber': '5096f223825860ab38a488496efd6fb37a15c388',   # android15-release, 2024-06-15
 }
+LICENSES = {'platform/external/icu': 'Unicode license (ICU)'}
 STRIP_PACKAGES = ('android.annotation.', 'android.compat.annotation.', 'dalvik.annotation.', 'com.android.internal.annotations.',
                   'androidx.annotation.', 'android.ravenwood.annotation.')
 STRIP_ALWAYS = {'UnsupportedAppUsage', 'FlaggedApi', 'SystemApi', 'TestApi', 'NonNull', 'Nullable', 'IntDef', 'LongDef',
@@ -30,7 +52,7 @@ STRIP_ALWAYS = {'UnsupportedAppUsage', 'FlaggedApi', 'SystemApi', 'TestApi', 'No
                 'TestApi', 'Hide', 'KeepForWeakReference', 'PermissionManuallyEnforced', 'RequiresNoPermission',
                 'EnforcePermission', 'SuppressWarnings_', 'RavenwoodKeepWholeClass', 'RavenwoodKeep', 'IgnoreUnderRavenwood',
                 'RemotableViewMethod', 'InspectableProperty', 'ViewDebug.ExportedProperty', 'ExportedProperty', 'ViewDebug.CapturedViewProperty',
-                'CapturedViewProperty', 'ViewDebug.IntToString', 'ViewDebug.FlagToString'}
+                'CapturedViewProperty', 'ViewDebug.IntToString', 'ViewDebug.FlagToString', 'Column'}
 
 
 def fetch(repo, path):
@@ -38,7 +60,14 @@ def fetch(repo, path):
     cache = os.path.join(ROOT, '.cache', 'aosp', repo.replace('/', '_'), commit, path)
     if not os.path.exists(cache):
         url = 'https://android.googlesource.com/%s/+/%s/%s?format=TEXT' % (repo, commit, path)
-        data = base64.b64decode(urllib.request.urlopen(url).read())
+        for attempt in range(6):
+            try:
+                data = base64.b64decode(urllib.request.urlopen(url).read())
+                break
+            except urllib.error.HTTPError as e:
+                # googlesource answers 429/503 when it is busy: wait and ask again
+                if e.code not in (429, 500, 502, 503) or attempt == 5: raise
+                time.sleep(5 * (attempt + 1))
         os.makedirs(os.path.dirname(cache), exist_ok=True)
         open(cache, 'wb').write(data)
     return open(cache, encoding='utf-8').read()
@@ -113,7 +142,8 @@ def main():
         rel = p.split('/java/', 1)[1] if a.strip_prefix is None and '/java/' in p else p[len(a.strip_prefix or ''):]
         dst = os.path.join(a.to, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        header = '// Ported from AOSP %s@%s %s (Apache License 2.0); annotations removed.\n' % (a.repo, PINS[a.repo][:12], p)
+        header = '// Ported from AOSP %s@%s %s (%s); annotations removed.\n' % (a.repo, PINS[a.repo][:12], p,
+                                                                                 LICENSES.get(a.repo, 'Apache License 2.0'))
         open(dst, 'w', encoding='utf-8').write(header + src)
         print(dst)
 

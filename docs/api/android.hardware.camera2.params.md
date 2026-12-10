@@ -2,10 +2,10 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## BlackLevelPattern — declaration; API 21+ (5 +, 0 *, 0 ~, 1 -)
+## BlackLevelPattern — framework; API 21+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- BlackLevelPattern(int[])  [API 34+]
++ BlackLevelPattern(int[])  [API 34+]
 + copyTo(int[], int): void  [API 21+]
 + equals(Object): boolean  [API 21+]
 + getOffsetForIndex(int, int): int  [API 21+]
@@ -13,33 +13,33 @@
 + toString(): String  [API 21+]
 ```
 
-## Capability — declaration; API 30+ (0 +, 7 *, 0 ~, 0 -)
+## Capability — framework; API 30+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-* Capability(int, Size, Range)  [API 34+]
-* equals(Object): boolean  [API 30+]
-* getMaxStreamingSize(): Size  [API 30+]
-* getMode(): int  [API 30+]
-* getZoomRatioRange(): Range  [API 30+]
-* hashCode(): int  [API 30+]
-* toString(): String  [API 30+]
++ Capability(int, Size, Range)  [API 34+]
++ equals(Object): boolean  [API 30+]
++ getMaxStreamingSize(): Size  [API 30+]
++ getMode(): int  [API 30+]
++ getZoomRatioRange(): Range  [API 30+]
++ hashCode(): int  [API 30+]
++ toString(): String  [API 30+]
 ```
 
-## ColorSpaceProfiles — declaration; API 34+ (4 +, 0 *, 0 ~, 1 -)
+## ColorSpaceProfiles — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- ColorSpaceProfiles(long[])  [API 34+]
++ ColorSpaceProfiles(long[])  [API 34+]
 + getSupportedColorSpaces(int): Set  [API 34+]
 + getSupportedColorSpacesForDynamicRange(int, long): Set  [API 34+]
 + getSupportedDynamicRangeProfiles(ColorSpace.Named, int): Set  [API 34+]
 + getSupportedImageFormatsForColorSpace(ColorSpace.Named): Set  [API 34+]
 ```
 
-## ColorSpaceTransform — declaration; API 21+ (6 +, 0 *, 0 ~, 2 -)
+## ColorSpaceTransform — framework; API 21+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- ColorSpaceTransform(Rational[])  [API 21+]
-- ColorSpaceTransform(int[])  [API 21+]
++ ColorSpaceTransform(Rational[])  [API 21+]
++ ColorSpaceTransform(int[])  [API 21+]
 + copyElements(Rational[], int): void  [API 21+]
 + copyElements(int[], int): void  [API 21+]
 + equals(Object): boolean  [API 21+]
@@ -48,7 +48,7 @@
 + toString(): String  [API 21+]
 ```
 
-## DeviceStateSensorOrientationMap — declaration; API 32+ (3 +, 0 *, 0 ~, 0 -)
+## DeviceStateSensorOrientationMap — framework; API 32+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 32+]
@@ -56,82 +56,82 @@
 + hashCode(): int  [API 32+]
 ```
 
-## DeviceStateSensorOrientationMap.Builder — declaration; API 34+ (2 +, 0 *, 0 ~, 1 -)
+## DeviceStateSensorOrientationMap.Builder — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 34+]
++ Builder()  [API 34+]
 + addOrientationForState(long, long): DeviceStateSensorOrientationMap.Builder  [API 34+]
 + build(): DeviceStateSensorOrientationMap  [API 34+]
 ```
 
-## DynamicRangeProfiles — declaration; API 33+ (3 +, 0 *, 0 ~, 1 -)
+## DynamicRangeProfiles — framework; API 33+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- DynamicRangeProfiles(long[])  [API 33+]
++ DynamicRangeProfiles(long[])  [API 33+]
 + getProfileCaptureRequestConstraints(long): Set  [API 33+]
 + getSupportedProfiles(): Set  [API 33+]
 + isExtraLatencyPresent(long): boolean  [API 33+]
 ```
 
-## ExtensionSessionConfiguration — declaration; API 31+ (7 +, 2 *, 0 ~, 1 -)
+## ExtensionSessionConfiguration — framework; API 31+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- ExtensionSessionConfiguration(int, List, Executor, CameraExtensionSession.StateCallback)  [API 31+]
++ ExtensionSessionConfiguration(int, List, Executor, CameraExtensionSession.StateCallback)  [API 31+]
 + clearColorSpace(): void  [API 35+]
 + getColorSpace(): ColorSpace  [API 35+]
 + getExecutor(): Executor  [API 31+]
 + getExtension(): int  [API 31+]
 + getOutputConfigurations(): List  [API 31+]
-* getPostviewOutputConfiguration(): OutputConfiguration  [API 34+]
++ getPostviewOutputConfiguration(): OutputConfiguration  [API 34+]
 + getStateCallback(): CameraExtensionSession.StateCallback  [API 31+]
 + setColorSpace(ColorSpace.Named): void  [API 35+]
-* setPostviewOutputConfiguration(OutputConfiguration): void  [API 34+]
++ setPostviewOutputConfiguration(OutputConfiguration): void  [API 34+]
 ```
 
-## Face — declaration; API 21+ (0 +, 7 *, 0 ~, 0 -)
+## Face — framework; API 21+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-* getBounds(): Rect  [API 21+]
-* getId(): int  [API 21+]
-* getLeftEyePosition(): Point  [API 21+]
-* getMouthPosition(): Point  [API 21+]
-* getRightEyePosition(): Point  [API 21+]
-* getScore(): int  [API 21+]
-* toString(): String  [API 21+]
++ getBounds(): Rect  [API 21+]
++ getId(): int  [API 21+]
++ getLeftEyePosition(): Point  [API 21+]
++ getMouthPosition(): Point  [API 21+]
++ getRightEyePosition(): Point  [API 21+]
++ getScore(): int  [API 21+]
++ toString(): String  [API 21+]
 ```
 
-## Face.Builder — declaration; API 34+ (0 +, 9 *, 0 ~, 0 -)
+## Face.Builder — framework; API 34+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* Builder(Face)  [API 34+]
-* build(): Face  [API 34+]
-* setBounds(Rect): Face.Builder  [API 34+]
-* setId(int): Face.Builder  [API 34+]
-* setLeftEyePosition(Point): Face.Builder  [API 34+]
-* setMouthPosition(Point): Face.Builder  [API 34+]
-* setRightEyePosition(Point): Face.Builder  [API 34+]
-* setScore(int): Face.Builder  [API 34+]
++ Builder()  [API 34+]
++ Builder(Face)  [API 34+]
++ build(): Face  [API 34+]
++ setBounds(Rect): Face.Builder  [API 34+]
++ setId(int): Face.Builder  [API 34+]
++ setLeftEyePosition(Point): Face.Builder  [API 34+]
++ setMouthPosition(Point): Face.Builder  [API 34+]
++ setRightEyePosition(Point): Face.Builder  [API 34+]
++ setScore(int): Face.Builder  [API 34+]
 ```
 
-## InputConfiguration — declaration; API 23+ (4 +, 4 *, 0 ~, 1 -)
+## InputConfiguration — framework; API 23+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- InputConfiguration(Collection, int)  [API 31+]
-* InputConfiguration(int, int, int)  [API 23+]
++ InputConfiguration(Collection, int)  [API 31+]
++ InputConfiguration(int, int, int)  [API 23+]
 + equals(Object): boolean  [API 23+]
-* getFormat(): int  [API 23+]
-* getHeight(): int  [API 23+]
-* getWidth(): int  [API 23+]
++ getFormat(): int  [API 23+]
++ getHeight(): int  [API 23+]
++ getWidth(): int  [API 23+]
 + hashCode(): int  [API 23+]
 + isMultiResolution(): boolean  [API 31+]
 + toString(): String  [API 23+]
 ```
 
-## LensIntrinsicsSample — declaration; API 35+ (5 +, 0 *, 0 ~, 1 -)
+## LensIntrinsicsSample — framework; API 35+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- LensIntrinsicsSample(long, float[])  [API 35+]
++ LensIntrinsicsSample(long, float[])  [API 35+]
 + equals(Object): boolean  [API 35+]
 + getLensIntrinsics(): float[]  [API 35+]
 + getTimestampNanos(): long  [API 35+]
@@ -139,7 +139,7 @@
 + toString(): String  [API 35+]
 ```
 
-## LensShadingMap — declaration; API 21+ (9 +, 0 *, 0 ~, 0 -)
+## LensShadingMap — framework; API 21+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
 + copyGainFactors(float[], int): void  [API 21+]
@@ -153,7 +153,7 @@
 + toString(): String  [API 21+]
 ```
 
-## MandatoryStreamCombination — declaration; API 29+ (5 +, 0 *, 0 ~, 0 -)
+## MandatoryStreamCombination — framework; API 29+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 29+]
@@ -163,7 +163,7 @@
 + isReprocessable(): boolean  [API 29+]
 ```
 
-## MandatoryStreamCombination.MandatoryStreamInformation — declaration; API 29+ (10 +, 0 *, 0 ~, 0 -)
+## MandatoryStreamCombination.MandatoryStreamInformation — framework; API 29+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 29+]
@@ -178,27 +178,27 @@
 + isUltraHighResolution(): boolean  [API 31+]
 ```
 
-## MeteringRectangle — declaration; API 21+ (6 +, 8 *, 0 ~, 1 -)
+## MeteringRectangle — framework; API 21+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- MeteringRectangle(Point, Size, int)  [API 21+]
-* MeteringRectangle(Rect, int)  [API 21+]
-* MeteringRectangle(int, int, int, int, int)  [API 21+]
++ MeteringRectangle(Point, Size, int)  [API 21+]
++ MeteringRectangle(Rect, int)  [API 21+]
++ MeteringRectangle(int, int, int, int, int)  [API 21+]
 + equals(MeteringRectangle): boolean  [API 21+]
 + equals(Object): boolean  [API 21+]
-* getHeight(): int  [API 21+]
-* getMeteringWeight(): int  [API 21+]
-* getRect(): Rect  [API 21+]
++ getHeight(): int  [API 21+]
++ getMeteringWeight(): int  [API 21+]
++ getRect(): Rect  [API 21+]
 + getSize(): Size  [API 21+]
 + getUpperLeftPoint(): Point  [API 21+]
-* getWidth(): int  [API 21+]
-* getX(): int  [API 21+]
-* getY(): int  [API 21+]
++ getWidth(): int  [API 21+]
++ getX(): int  [API 21+]
++ getY(): int  [API 21+]
 + hashCode(): int  [API 21+]
 + toString(): String  [API 21+]
 ```
 
-## MultiResolutionStreamConfigurationMap — declaration; API 31+ (7 +, 0 *, 0 ~, 0 -)
+## MultiResolutionStreamConfigurationMap — framework; API 31+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 31+]
@@ -210,10 +210,10 @@
 + toString(): String  [API 31+]
 ```
 
-## MultiResolutionStreamInfo — declaration; API 31+ (5 +, 0 *, 0 ~, 1 -)
+## MultiResolutionStreamInfo — framework; API 31+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- MultiResolutionStreamInfo(int, int, String)  [API 31+]
++ MultiResolutionStreamInfo(int, int, String)  [API 31+]
 + equals(Object): boolean  [API 31+]
 + getHeight(): int  [API 31+]
 + getPhysicalCameraId(): String  [API 31+]
@@ -221,59 +221,59 @@
 + hashCode(): int  [API 31+]
 ```
 
-## OisSample — declaration; API 28+ (0 +, 7 *, 0 ~, 0 -)
+## OisSample — framework; API 28+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-* OisSample(long, float, float)  [API 28+]
-* equals(Object): boolean  [API 28+]
-* getTimestamp(): long  [API 28+]
-* getXshift(): float  [API 28+]
-* getYshift(): float  [API 28+]
-* hashCode(): int  [API 28+]
-* toString(): String  [API 28+]
++ OisSample(long, float, float)  [API 28+]
++ equals(Object): boolean  [API 28+]
++ getTimestamp(): long  [API 28+]
++ getXshift(): float  [API 28+]
++ getYshift(): float  [API 28+]
++ hashCode(): int  [API 28+]
++ toString(): String  [API 28+]
 ```
 
-## OutputConfiguration — declaration; API 24+ (15 +, 14 *, 0 ~, 5 -)
+## OutputConfiguration — framework; API 24+ (32 +, 0 *, 2 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 24+]
-- OutputConfiguration(Size, Class)  [API 26+]
-* OutputConfiguration(Surface)  [API 24+]
-- OutputConfiguration(int, Size)  [API 35+]
-- OutputConfiguration(int, Size, long)  [API 35+]
-* OutputConfiguration(int, Surface)  [API 24+]
-- OutputConfiguration(int, int, Size)  [API 35+]
-- OutputConfiguration(int, int, Size, long)  [API 35+]
++ CREATOR [field]  [API 24+]
++ OutputConfiguration(Size, Class)  [API 26+]
++ OutputConfiguration(Surface)  [API 24+]
++ OutputConfiguration(int, Size)  [API 35+]
++ OutputConfiguration(int, Size, long)  [API 35+]
++ OutputConfiguration(int, Surface)  [API 24+]
++ OutputConfiguration(int, int, Size)  [API 35+]
++ OutputConfiguration(int, int, Size, long)  [API 35+]
 + addSensorPixelModeUsed(int): void  [API 31+]
 + addSurface(Surface): void  [API 26+]
 + createInstancesForMultiResolutionOutput(Collection, int): List [static]  [API 35+]
 + createInstancesForMultiResolutionOutput(MultiResolutionImageReader): Collection [static]  [API 31+]
-+ describeContents(): int  [API 24+]
+~ describeContents(): int  [API 24+]
 + enableSurfaceSharing(): void  [API 26+]
 + equals(Object): boolean  [API 24+]
-* getDynamicRangeProfile(): long  [API 33+]
-+ getMaxSharedSurfaceCount(): int  [API 28+]
-* getMirrorMode(): int  [API 33+]
-* getStreamUseCase(): long  [API 33+]
-* getSurface(): Surface  [API 24+]
-* getSurfaceGroupId(): int  [API 24+]
++ getDynamicRangeProfile(): long  [API 33+]
+~ getMaxSharedSurfaceCount(): int  [API 28+]
++ getMirrorMode(): int  [API 33+]
++ getStreamUseCase(): long  [API 33+]
++ getSurface(): Surface  [API 24+]
++ getSurfaceGroupId(): int  [API 24+]
 + getSurfaces(): List  [API 26+]
-* getTimestampBase(): int  [API 33+]
++ getTimestampBase(): int  [API 33+]
 + hashCode(): int  [API 24+]
-* isReadoutTimestampEnabled(): boolean  [API 34+]
++ isReadoutTimestampEnabled(): boolean  [API 34+]
 + removeSensorPixelModeUsed(int): void  [API 31+]
 + removeSurface(Surface): void  [API 28+]
-* setDynamicRangeProfile(long): void  [API 33+]
-* setMirrorMode(int): void  [API 33+]
++ setDynamicRangeProfile(long): void  [API 33+]
++ setMirrorMode(int): void  [API 33+]
 + setPhysicalCameraId(String): void  [API 28+]
-* setReadoutTimestampEnabled(boolean): void  [API 34+]
-* setStreamUseCase(long): void  [API 33+]
++ setReadoutTimestampEnabled(boolean): void  [API 34+]
++ setStreamUseCase(long): void  [API 33+]
 + setSurfacesForMultiResolutionOutput(Collection, MultiResolutionImageReader): void [static]  [API 35+]
-* setTimestampBase(int): void  [API 33+]
++ setTimestampBase(int): void  [API 33+]
 + writeToParcel(Parcel, int): void  [API 24+]
 ```
 
-## RecommendedStreamConfigurationMap — declaration; API 29+ (18 +, 0 *, 0 ~, 0 -)
+## RecommendedStreamConfigurationMap — framework; API 29+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
 + getHighResolutionOutputSizes(int): Set  [API 29+]
@@ -296,46 +296,46 @@
 + isOutputSupportedFor(int): boolean  [API 29+]
 ```
 
-## RggbChannelVector — declaration; API 21+ (2 +, 8 *, 0 ~, 0 -)
+## RggbChannelVector — framework; API 21+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-* RggbChannelVector(float, float, float, float)  [API 21+]
++ RggbChannelVector(float, float, float, float)  [API 21+]
 + copyTo(float[], int): void  [API 21+]
-* equals(Object): boolean  [API 21+]
-* getBlue(): float  [API 21+]
++ equals(Object): boolean  [API 21+]
++ getBlue(): float  [API 21+]
 + getComponent(int): float  [API 21+]
-* getGreenEven(): float  [API 21+]
-* getGreenOdd(): float  [API 21+]
-* getRed(): float  [API 21+]
-* hashCode(): int  [API 21+]
-* toString(): String  [API 21+]
++ getGreenEven(): float  [API 21+]
++ getGreenOdd(): float  [API 21+]
++ getRed(): float  [API 21+]
++ hashCode(): int  [API 21+]
++ toString(): String  [API 21+]
 ```
 
-## SessionConfiguration — declaration; API 28+ (12 +, 4 *, 0 ~, 2 -)
+## SessionConfiguration — framework; API 28+ (17 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-- SessionConfiguration(int, List)  [API 35+]
-- SessionConfiguration(int, List, Executor, CameraCaptureSession.StateCallback)  [API 28+]
++ CREATOR [field]  [API 29+]
++ SessionConfiguration(int, List)  [API 35+]
++ SessionConfiguration(int, List, Executor, CameraCaptureSession.StateCallback)  [API 28+]
 + clearColorSpace(): void  [API 34+]
-+ describeContents(): int  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getColorSpace(): ColorSpace  [API 34+]
 + getExecutor(): Executor  [API 28+]
-* getInputConfiguration(): InputConfiguration  [API 28+]
++ getInputConfiguration(): InputConfiguration  [API 28+]
 + getOutputConfigurations(): List  [API 28+]
-* getSessionParameters(): CaptureRequest  [API 28+]
++ getSessionParameters(): CaptureRequest  [API 28+]
 + getSessionType(): int  [API 28+]
 + getStateCallback(): CameraCaptureSession.StateCallback  [API 28+]
 + hashCode(): int  [API 28+]
 + setColorSpace(ColorSpace.Named): void  [API 34+]
-* setInputConfiguration(InputConfiguration): void  [API 28+]
-* setSessionParameters(CaptureRequest): void  [API 28+]
++ setInputConfiguration(InputConfiguration): void  [API 28+]
++ setSessionParameters(CaptureRequest): void  [API 28+]
 + setStateCallback(Executor, CameraCaptureSession.StateCallback): void  [API 35+]
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## StreamConfigurationMap — declaration; API 21+ (21 +, 0 *, 0 ~, 0 -)
+## StreamConfigurationMap — framework; API 21+ (21 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 21+]
@@ -361,10 +361,10 @@
 + toString(): String  [API 21+]
 ```
 
-## TonemapCurve — declaration; API 21+ (6 +, 0 *, 0 ~, 1 -)
+## TonemapCurve — framework; API 21+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- TonemapCurve(float[], float[], float[])  [API 21+]
++ TonemapCurve(float[], float[], float[])  [API 21+]
 + copyColorCurve(int, float[], int): void  [API 21+]
 + equals(Object): boolean  [API 21+]
 + getPoint(int, int): PointF  [API 21+]

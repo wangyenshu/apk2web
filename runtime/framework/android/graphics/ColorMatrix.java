@@ -37,4 +37,11 @@ public class ColorMatrix {
   public void postConcat(ColorMatrix post) { setConcat(post, this); }
   public void setRGB2YUV() { set(new float[] {0.299f, 0.587f, 0.114f, 0, 0, -0.16874f, -0.33126f, 0.5f, 0, 0, 0.5f, -0.41869f, -0.08131f, 0, 0, 0, 0, 0, 1, 0}); }
   public void setYUV2RGB() { set(new float[] {1, 0, 1.402f, 0, 0, 1, -0.34414f, -0.71414f, 0, 0, 1, 1.772f, 0, 0, 0, 0, 0, 0, 1, 0}); }
+  /** equal entries (NaN equals nothing, as AOSP compares them) */
+  @Override public boolean equals(Object obj) {
+    if (!(obj instanceof ColorMatrix)) return false;
+    float[] other = ((ColorMatrix) obj).a;
+    for (int i = 0; i < 20; i++) if (other[i] != a[i]) return false;
+    return true;
+  }
 }

@@ -1,5 +1,4 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in.
 package android.os;
 
 public class BatteryManager {
@@ -50,10 +49,20 @@ public class BatteryManager {
   public static final java.lang.String EXTRA_VOLTAGE = "voltage";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BatteryManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public BatteryManager() { this((a2w.Hidden) null); a2w.Stubs.hit("android.os.BatteryManager.<init>"); }
-  @a2w.NotImplemented public long computeChargeTimeRemaining() { a2w.Stubs.hit("android.os.BatteryManager.computeChargeTimeRemaining"); return 0L; }
-  @a2w.NotImplemented public int getIntProperty(int id) { a2w.Stubs.hit("android.os.BatteryManager.getIntProperty"); return 0; }
-  @a2w.NotImplemented public long getLongProperty(int id) { a2w.Stubs.hit("android.os.BatteryManager.getLongProperty"); return 0L; }
-  @a2w.NotImplemented public java.lang.String getStringProperty(int id) { a2w.Stubs.hit("android.os.BatteryManager.getStringProperty"); return null; }
-  @a2w.NotImplemented public boolean isCharging() { a2w.Stubs.hit("android.os.BatteryManager.isCharging"); return false; }
+  public BatteryManager() { this((a2w.Hidden) null); }
+  public long computeChargeTimeRemaining() { a2w.Battery.ensure(); return a2w.Battery.chargeTimeRemaining(); }
+  public int getIntProperty(int id) { a2w.Battery.ensure();
+    switch (id) {
+      case BATTERY_PROPERTY_CAPACITY: return a2w.Battery.level();
+      case BATTERY_PROPERTY_STATUS: return a2w.Battery.status();
+      default: return Integer.MIN_VALUE;   // the page reads no charge counter, current or energy
+    } }
+  public long getLongProperty(int id) { a2w.Battery.ensure();
+    switch (id) {
+      case BATTERY_PROPERTY_CAPACITY: return a2w.Battery.level();
+      case BATTERY_PROPERTY_STATUS: return a2w.Battery.status();
+      default: return Long.MIN_VALUE;
+    } }
+  public java.lang.String getStringProperty(int id) { return null;   /* the serial number and part status need a permission apps cannot hold */ }
+  public boolean isCharging() { a2w.Battery.ensure(); return a2w.Battery.charging(); }
 }

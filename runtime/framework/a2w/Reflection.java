@@ -19,18 +19,61 @@ public final class Reflection {
   /** int constants (R classes: thousands of them), packed by the linker and unpacked when the class is looked at */
   static HashMap<Class<?>, ArrayList<String>> packedInts;
 
+  /** class -> {enclosing class, method name, parameter count (a constructor: its shape)} */
+  static HashMap<Class<?>, Object[]> enclosing;
+  static java.util.HashSet<Class<?>> synthetic;
+  /** method id -> {class, name, parameter types, return type, access flags, exception types, generic signature} */
+  static HashMap<Integer, Object[]> methodInfo;
+  /** "class#shape" -> {access flags, exception types, generic signature} of a constructor */
+  static HashMap<String, Object[]> ctorInfo;
+  /** method id -> an annotation element's default value */
+  static HashMap<Integer, Object> methodDefaults;
+  /** "class.name" -> the ids of its methods of that name (overloads) */
+  static HashMap<String, ArrayList<Integer>> methodIds;
+
   static void ensure() {
     if (classes != null) return;
     classes = new HashMap<>(); ctors = new HashMap<>(); methods = new HashMap<>(); methodNames = new HashMap<>();
     methodParams = new HashMap<>(); sigs = new ArrayList<>(); fields = new HashMap<>(); packedInts = new HashMap<>();
+    enclosing = new HashMap<>(); synthetic = new java.util.HashSet<>();
+    methodInfo = new HashMap<>(); ctorInfo = new HashMap<>(); methodDefaults = new HashMap<>(); methodIds = new HashMap<>();
     a2w.gen.Reflect.register();
   }
 
   // ---- registration (called by the generated code)
+  /** a local or anonymous class's EnclosingMethod (Class.getEnclosingMethod and getEnclosingConstructor) */
+  public static void enclosing(Class<?> c, Class<?> owner, String name, int paramsOrShape) { enclosing.put(c, new Object[] {owner, name, paramsOrShape}); }
+  public static void synthetic(Class<?> c) { synthetic.add(c); }
+  public static Object[] enclosing(Class<?> c) { ensure(); return enclosing.get(c); }
+  public static boolean isSynthetic(Class<?> c) { ensure(); return synthetic.contains(c); }
   public static void sig(Class<?>[] params) { sigs.add(params); }
   public static void cls(String name, Class<?> c) { classes.put(name, c); }
   public static void ctor(Class<?> c, int sig, int id) { ctors.put(c.getName() + "#" + sig, id); }
+  /** a constructor with its access flags, declared exceptions and generic signature (null when none) */
+  public static void ctor(Class<?> c, int sig, int id, int access, Class<?>[] exceptions, String signature) {
+    ctor(c, sig, id);
+    ctorInfo.put(c.getName() + "#" + sig, new Object[] {access, exceptions, signature});
+  }
+  /** a method with its return type, access flags, declared exceptions and generic signature (null when none) */
+  public static void method(Class<?> c, String name, Class<?>[] params, Class<?> ret, int access, Class<?>[] exceptions, String signature, int id) {
+    method(c, name, params, id);
+    methodInfo.put(id, new Object[] {c, name, params, ret, access, exceptions, signature});
+  }
+  public static void methodDefault(int id, Object value) { methodDefaults.put(id, value); }
+  public static Object[] methodInfo(int id) { ensure(); return methodInfo.get(id); }
+  public static Object[] ctorInfo(Class<?> c, int sig) { ensure(); return ctorInfo.get(c.getName() + "#" + sig); }
+  public static Object methodDefault(int id) { ensure(); return methodDefaults.get(id); }
+  /** the ids of c's registered methods named name (every overload) */
+  public static int[] methodIds(Class<?> c, String name) {
+    ensure();
+    ArrayList<Integer> l = methodIds.get(c.getName() + "." + name);
+    if (l == null) return new int[0];
+    int[] out = new int[l.size()];
+    for (int i = 0; i < out.length; i++) out[i] = l.get(i);
+    return out;
+  }
   public static void method(Class<?> c, String name, Class<?>[] params, int id) {
+    methodIds.computeIfAbsent(c.getName() + "." + name, k -> new ArrayList<>()).add(id);
     methods.put(c.getName() + "." + name + "/" + params.length, id);
     methods.putIfAbsent(c.getName() + "." + name + "/-1", id);
     methodParams.put(id, params);
@@ -83,6 +126,8 @@ public final class Reflection {
   }
   public static Class<?> forName(String name, boolean init, ClassLoader loader) throws ClassNotFoundException { return forName(name); }
   public static boolean known(String name) { ensure(); return classes.containsKey(name); }
+  /** the tables registered (their registration also registers proxy classes and annotations) */
+  public static void ready() { ensure(); }
   /** the names Class.forName can find (DexFile.entries) */
   public static String[] classNames() { ensure(); return classes.keySet().toArray(new String[0]); }
 

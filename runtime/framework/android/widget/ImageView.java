@@ -27,10 +27,14 @@ public class ImageView extends View {
   int mLevel;
   int mDrawableWidth, mDrawableHeight;
   int mBaseline = -1;
+  android.content.res.ColorStateList mDrawableTintList;
+  BlendMode mDrawableBlendMode;
+  boolean mHasDrawableTint, mHasDrawableBlendMode;
   private final RectF mTempSrc = new RectF(), mTempDst = new RectF();
 
   public ImageView(Context c) { super(c); }
   public ImageView(Context c, AttributeSet a) { this(c, a, 0); }
+  public ImageView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public ImageView(Context c, AttributeSet a, int d) {
     super(c, a, d);
     if (a instanceof Attrs) {
@@ -44,8 +48,30 @@ public class ImageView extends View {
       if ((v = at.a("maxWidth")) != null) mMaxWidth = (int) dim(v);
       if ((v = at.a("maxHeight")) != null) mMaxHeight = (int) dim(v);
       if ((v = at.a("scaleType")) != null) setScaleType(scaleType(v));
-      if ((v = at.a("tint")) != null) setColorFilter(Values.isRef(v) ? getResources().getColor(Values.refId(v)) : Values.parseColor(v), PorterDuff.Mode.SRC_ATOP);
+      if ((v = at.a("tint")) != null) {
+        mDrawableTintList = Values.isRef(v) ? getResources().getColorStateList(Values.refId(v), c.getTheme())
+            : android.content.res.ColorStateList.valueOf(Values.parseColor(v));
+        mHasDrawableTint = true;
+        mDrawableBlendMode = BlendMode.SRC_ATOP;
+        mHasDrawableBlendMode = true;
+      }
+      if ((v = at.a("tintMode")) != null) {
+        mDrawableBlendMode = tintMode(v);
+        mHasDrawableBlendMode = true;
+      }
+      if (mHasDrawableTint || mHasDrawableBlendMode) applyImageTint();
       if ((v = at.a("cropToPadding")) != null) mCropToPadding = v.equals("true");
+    }
+  }
+  static BlendMode tintMode(String v) {
+    switch (v) {
+      case "src_over": case "3": return BlendMode.SRC_OVER;
+      case "src_in": case "5": return BlendMode.SRC_IN;
+      case "src_atop": case "9": return BlendMode.SRC_ATOP;
+      case "multiply": case "14": return BlendMode.MODULATE;
+      case "screen": case "15": return BlendMode.SCREEN;
+      case "add": case "16": return BlendMode.PLUS;
+      default: return BlendMode.SRC_IN;
     }
   }
   static ScaleType scaleType(String v) {
@@ -67,6 +93,60 @@ public class ImageView extends View {
   public boolean getAdjustViewBounds() { return mAdjustViewBounds; }
   public void setMaxWidth(int w) { mMaxWidth = w; }
   public void setMaxHeight(int h) { mMaxHeight = h; }
+  public int getMaxWidth() { return mMaxWidth; }
+  public int getMaxHeight() { return mMaxHeight; }
+  public boolean getBaselineAlignBottom() { return mBaselineAlignBottom; }
+  /** loads the icon's drawable (synchronously: resources and bitmaps are in the page) */
+  public void setImageIcon(android.graphics.drawable.Icon icon) { setImageDrawable(icon == null ? null : icon.loadDrawable(getContext())); }
+  public void setImageTintList(android.content.res.ColorStateList tint) {
+    mDrawableTintList = tint;
+    mHasDrawableTint = true;
+    applyImageTint();
+  }
+  public android.content.res.ColorStateList getImageTintList() { return mDrawableTintList; }
+  public void setImageTintMode(PorterDuff.Mode tintMode) { setImageTintBlendMode(blendMode(tintMode)); }
+  static BlendMode blendMode(PorterDuff.Mode m) {
+    if (m == null) return null;
+    return m == PorterDuff.Mode.ADD ? BlendMode.PLUS : m == PorterDuff.Mode.MULTIPLY ? BlendMode.MODULATE : BlendMode.valueOf(m.name());
+  }
+  public void setImageTintBlendMode(BlendMode blendMode) {
+    mDrawableBlendMode = blendMode;
+    mHasDrawableBlendMode = true;
+    applyImageTint();
+  }
+  /** the Porter-Duff mode of the blend mode, or null for a blend mode without one */
+  public PorterDuff.Mode getImageTintMode() {
+    if (mDrawableBlendMode == null) return null;
+    for (PorterDuff.Mode m : PorterDuff.Mode.values()) if (blendMode(m) == mDrawableBlendMode) return m;
+    return null;
+  }
+  public BlendMode getImageTintBlendMode() { return mDrawableBlendMode; }
+  private void applyImageTint() {
+    if (mDrawable != null && (mHasDrawableTint || mHasDrawableBlendMode)) {
+      mDrawable = mDrawable.mutate();
+      if (mHasDrawableTint) mDrawable.setTintList(mDrawableTintList);
+      if (mHasDrawableBlendMode) mDrawable.setTintBlendMode(mDrawableBlendMode);
+      if (mDrawable.isStateful()) mDrawable.setState(getDrawableState());
+    }
+  }
+  /** draws the drawable through the matrix (null: fit to the view) for a transition */
+  public void animateTransform(Matrix matrix) {
+    if (mDrawable == null) return;
+    if (matrix == null) {
+      mDrawable.setBounds(0, 0, getWidth() - mPaddingLeft - mPaddingRight, getHeight() - mPaddingTop - mPaddingBottom);
+      mDrawMatrix = null;
+    } else {
+      mDrawable.setBounds(0, 0, mDrawableWidth, mDrawableHeight);
+      if (mDrawMatrix == null) mDrawMatrix = new Matrix();
+      mDrawMatrix.set(matrix);
+    }
+    invalidate();
+  }
+  @Override public void jumpDrawablesToCurrentState() {
+    super.jumpDrawablesToCurrentState();
+    if (mDrawable != null) mDrawable.jumpToCurrentState();
+  }
+  @Override public boolean hasOverlappingRendering() { return getBackground() != null && getBackground().getCurrent() != null; }
   public Drawable getDrawable() { return mDrawable; }
   public void setImageResource(int resId) {
     if (mUri != null || mResource != resId) {
@@ -138,6 +218,7 @@ public class ImageView extends View {
       d.setVisible(getVisibility() == VISIBLE, true);
       mDrawableWidth = d.getIntrinsicWidth();
       mDrawableHeight = d.getIntrinsicHeight();
+      applyImageTint();
       applyColorMod();
       configureBounds();
     } else {

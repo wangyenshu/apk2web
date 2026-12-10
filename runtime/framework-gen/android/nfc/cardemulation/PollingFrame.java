@@ -19,6 +19,6 @@ public final class PollingFrame implements android.os.Parcelable {
   @a2w.Absent public boolean getTriggeredAutoTransact() { return false; }
   @a2w.Absent public int getType() { return 0; }
   @a2w.Absent public int getVendorSpecificGain() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

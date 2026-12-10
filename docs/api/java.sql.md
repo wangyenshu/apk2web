@@ -18,20 +18,20 @@
 + getResultSet(long, int, Map): ResultSet  [API 1+]
 ```
 
-## BatchUpdateException — declaration; API 1+ (2 +, 0 *, 0 ~, 9 -)
+## BatchUpdateException — framework (a2w.jdk.sql.BatchUpdateException); API 1+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
 + BatchUpdateException()  [API 1+]
-- BatchUpdateException(String, String, int, int[])  [API 1+]
-- BatchUpdateException(String, String, int, int[], Throwable)  [API 9+]
-- BatchUpdateException(String, String, int[])  [API 1+]
-- BatchUpdateException(String, String, int[], Throwable)  [API 9+]
-- BatchUpdateException(String, int[])  [API 1+]
-- BatchUpdateException(String, int[], Throwable)  [API 9+]
++ BatchUpdateException(String, String, int, int[])  [API 1+]
++ BatchUpdateException(String, String, int, int[], Throwable)  [API 9+]
++ BatchUpdateException(String, String, int[])  [API 1+]
++ BatchUpdateException(String, String, int[], Throwable)  [API 9+]
++ BatchUpdateException(String, int[])  [API 1+]
++ BatchUpdateException(String, int[], Throwable)  [API 9+]
 + BatchUpdateException(Throwable)  [API 9+]
-- BatchUpdateException(int[])  [API 1+]
-- BatchUpdateException(int[], Throwable)  [API 9+]
-- getUpdateCounts(): int[]  [API 1+]
++ BatchUpdateException(int[])  [API 1+]
++ BatchUpdateException(int[], Throwable)  [API 9+]
++ getUpdateCounts(): int[]  [API 1+]
 ```
 
 ## Blob — declaration; API 1+ (11 +, 0 *, 0 ~, 0 -)
@@ -247,16 +247,16 @@
 + setTypeMap(Map): void  [API 1+]
 ```
 
-## DataTruncation — declaration; API 1+ (0 +, 0 *, 0 ~, 7 -)
+## DataTruncation — framework (a2w.jdk.sql.DataTruncation); API 1+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- DataTruncation(int, boolean, boolean, int, int)  [API 1+]
-- DataTruncation(int, boolean, boolean, int, int, Throwable)  [API 9+]
-- getDataSize(): int  [API 1+]
-- getIndex(): int  [API 1+]
-- getParameter(): boolean  [API 1+]
-- getRead(): boolean  [API 1+]
-- getTransferSize(): int  [API 1+]
++ DataTruncation(int, boolean, boolean, int, int)  [API 1+]
++ DataTruncation(int, boolean, boolean, int, int, Throwable)  [API 9+]
++ getDataSize(): int  [API 1+]
++ getIndex(): int  [API 1+]
++ getParameter(): boolean  [API 1+]
++ getRead(): boolean  [API 1+]
++ getTransferSize(): int  [API 1+]
 ```
 
 ## DatabaseMetaData — declaration; API 1+ (172 +, 0 *, 0 ~, 0 -)
@@ -436,20 +436,20 @@
 + usesLocalFiles(): boolean  [API 1+]
 ```
 
-## Date — declaration; API 1+ (0 +, 0 *, 0 ~, 11 -)
+## Date — framework (a2w.jdk.sql.Date); API 1+ (5 +, 0 *, 6 ~, 0 -)
 
 ```
-- Date(int, int, int)  [API 1+, deprecated in 15]
-- Date(long)  [API 1+]
-- getHours(): int  [API 1+]
-- getMinutes(): int  [API 1+]
-- getSeconds(): int  [API 1+]
-- setHours(int): void  [API 1+]
-- setMinutes(int): void  [API 1+]
-- setSeconds(int): void  [API 1+]
-- setTime(long): void  [API 1+]
-- toString(): String  [API 1+]
-- valueOf(String): Date [static]  [API 1+]
++ Date(int, int, int)  [API 1+, deprecated in 15]
++ Date(long)  [API 1+]
+~ getHours(): int  [API 1+]
+~ getMinutes(): int  [API 1+]
+~ getSeconds(): int  [API 1+]
+~ setHours(int): void  [API 1+]
+~ setMinutes(int): void  [API 1+]
+~ setSeconds(int): void  [API 1+]
++ setTime(long): void  [API 1+]
++ toString(): String  [API 1+]
++ valueOf(String): Date [static]  [API 1+]
 ```
 
 ## Driver — declaration; API 1+ (6 +, 0 *, 0 ~, 0 -)
@@ -463,23 +463,23 @@
 + jdbcCompliant(): boolean  [API 1+]
 ```
 
-## DriverManager — declaration; API 1+ (0 +, 0 *, 0 ~, 14 -)
+## DriverManager — framework (a2w.jdk.sql.DriverManager); API 1+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-- deregisterDriver(Driver): void [static]  [API 1+]
-- getConnection(String): Connection [static]  [API 1+]
-- getConnection(String, Properties): Connection [static]  [API 1+]
-- getConnection(String, String, String): Connection [static]  [API 1+]
-- getDriver(String): Driver [static]  [API 1+]
-- getDrivers(): Enumeration [static]  [API 1+]
-- getLogStream(): PrintStream [static]  [API 1+, deprecated in 15]
-- getLogWriter(): PrintWriter [static]  [API 1+]
-- getLoginTimeout(): int [static]  [API 1+]
-- println(String): void [static]  [API 1+]
-- registerDriver(Driver): void [static]  [API 1+]
-- setLogStream(PrintStream): void [static]  [API 1+, deprecated in 15]
-- setLogWriter(PrintWriter): void [static]  [API 1+]
-- setLoginTimeout(int): void [static]  [API 1+]
++ deregisterDriver(Driver): void [static]  [API 1+]
++ getConnection(String): Connection [static]  [API 1+]
++ getConnection(String, Properties): Connection [static]  [API 1+]
++ getConnection(String, String, String): Connection [static]  [API 1+]
++ getDriver(String): Driver [static]  [API 1+]
++ getDrivers(): Enumeration [static]  [API 1+]
++ getLogStream(): PrintStream [static]  [API 1+, deprecated in 15]
++ getLogWriter(): PrintWriter [static]  [API 1+]
++ getLoginTimeout(): int [static]  [API 1+]
++ println(String): void [static]  [API 1+]
++ registerDriver(Driver): void [static]  [API 1+]
++ setLogStream(PrintStream): void [static]  [API 1+, deprecated in 15]
++ setLogWriter(PrintWriter): void [static]  [API 1+]
++ setLoginTimeout(int): void [static]  [API 1+]
 ```
 
 ## DriverPropertyInfo — declaration; API 1+ (0 +, 1 *, 0 ~, 0 -)
@@ -817,19 +817,19 @@
 + values(): RowIdLifetime[] [static]  [API 9+]
 ```
 
-## SQLClientInfoException — declaration; API 9+ (1 +, 0 *, 0 ~, 9 -)
+## SQLClientInfoException — framework (a2w.jdk.sql.SQLClientInfoException); API 9+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLClientInfoException()  [API 9+]
-- SQLClientInfoException(Map)  [API 9+]
-- SQLClientInfoException(Map, Throwable)  [API 9+]
-- SQLClientInfoException(String, Map)  [API 9+]
-- SQLClientInfoException(String, Map, Throwable)  [API 9+]
-- SQLClientInfoException(String, String, Map)  [API 9+]
-- SQLClientInfoException(String, String, Map, Throwable)  [API 9+]
-- SQLClientInfoException(String, String, int, Map)  [API 9+]
-- SQLClientInfoException(String, String, int, Map, Throwable)  [API 9+]
-- getFailedProperties(): Map  [API 9+]
++ SQLClientInfoException(Map)  [API 9+]
++ SQLClientInfoException(Map, Throwable)  [API 9+]
++ SQLClientInfoException(String, Map)  [API 9+]
++ SQLClientInfoException(String, Map, Throwable)  [API 9+]
++ SQLClientInfoException(String, String, Map)  [API 9+]
++ SQLClientInfoException(String, String, Map, Throwable)  [API 9+]
++ SQLClientInfoException(String, String, int, Map)  [API 9+]
++ SQLClientInfoException(String, String, int, Map, Throwable)  [API 9+]
++ getFailedProperties(): Map  [API 9+]
 ```
 
 ## SQLData — declaration; API 1+ (3 +, 0 *, 0 ~, 0 -)
@@ -840,46 +840,46 @@
 + writeSQL(SQLOutput): void  [API 1+]
 ```
 
-## SQLDataException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLDataException — framework (a2w.jdk.sql.SQLDataException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLDataException()  [API 9+]
 + SQLDataException(String)  [API 9+]
-- SQLDataException(String, String)  [API 9+]
-- SQLDataException(String, String, Throwable)  [API 9+]
-- SQLDataException(String, String, int)  [API 9+]
-- SQLDataException(String, String, int, Throwable)  [API 9+]
++ SQLDataException(String, String)  [API 9+]
++ SQLDataException(String, String, Throwable)  [API 9+]
++ SQLDataException(String, String, int)  [API 9+]
++ SQLDataException(String, String, int, Throwable)  [API 9+]
 + SQLDataException(String, Throwable)  [API 9+]
 + SQLDataException(Throwable)  [API 9+]
 ```
 
-## SQLException — declaration; API 1+ (4 +, 0 *, 0 ~, 9 -)
+## SQLException — framework (a2w.jdk.sql.SQLException); API 1+ (13 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLException()  [API 1+]
 + SQLException(String)  [API 1+]
-- SQLException(String, String)  [API 1+]
-- SQLException(String, String, Throwable)  [API 9+]
-- SQLException(String, String, int)  [API 1+]
-- SQLException(String, String, int, Throwable)  [API 9+]
++ SQLException(String, String)  [API 1+]
++ SQLException(String, String, Throwable)  [API 9+]
++ SQLException(String, String, int)  [API 1+]
++ SQLException(String, String, int, Throwable)  [API 9+]
 + SQLException(String, Throwable)  [API 9+]
 + SQLException(Throwable)  [API 9+]
-- getErrorCode(): int  [API 1+]
-- getNextException(): SQLException  [API 1+]
-- getSQLState(): String  [API 1+]
-- iterator(): Iterator  [API 1+]
-- setNextException(SQLException): void  [API 1+]
++ getErrorCode(): int  [API 1+]
++ getNextException(): SQLException  [API 1+]
++ getSQLState(): String  [API 1+]
++ iterator(): Iterator  [API 1+]
++ setNextException(SQLException): void  [API 1+]
 ```
 
-## SQLFeatureNotSupportedException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLFeatureNotSupportedException — framework (a2w.jdk.sql.SQLFeatureNotSupportedException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLFeatureNotSupportedException()  [API 9+]
 + SQLFeatureNotSupportedException(String)  [API 9+]
-- SQLFeatureNotSupportedException(String, String)  [API 9+]
-- SQLFeatureNotSupportedException(String, String, Throwable)  [API 9+]
-- SQLFeatureNotSupportedException(String, String, int)  [API 9+]
-- SQLFeatureNotSupportedException(String, String, int, Throwable)  [API 9+]
++ SQLFeatureNotSupportedException(String, String)  [API 9+]
++ SQLFeatureNotSupportedException(String, String, Throwable)  [API 9+]
++ SQLFeatureNotSupportedException(String, String, int)  [API 9+]
++ SQLFeatureNotSupportedException(String, String, int, Throwable)  [API 9+]
 + SQLFeatureNotSupportedException(String, Throwable)  [API 9+]
 + SQLFeatureNotSupportedException(Throwable)  [API 9+]
 ```
@@ -916,54 +916,54 @@
 + wasNull(): boolean  [API 1+]
 ```
 
-## SQLIntegrityConstraintViolationException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLIntegrityConstraintViolationException — framework (a2w.jdk.sql.SQLIntegrityConstraintViolationException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLIntegrityConstraintViolationException()  [API 9+]
 + SQLIntegrityConstraintViolationException(String)  [API 9+]
-- SQLIntegrityConstraintViolationException(String, String)  [API 9+]
-- SQLIntegrityConstraintViolationException(String, String, Throwable)  [API 9+]
-- SQLIntegrityConstraintViolationException(String, String, int)  [API 9+]
-- SQLIntegrityConstraintViolationException(String, String, int, Throwable)  [API 9+]
++ SQLIntegrityConstraintViolationException(String, String)  [API 9+]
++ SQLIntegrityConstraintViolationException(String, String, Throwable)  [API 9+]
++ SQLIntegrityConstraintViolationException(String, String, int)  [API 9+]
++ SQLIntegrityConstraintViolationException(String, String, int, Throwable)  [API 9+]
 + SQLIntegrityConstraintViolationException(String, Throwable)  [API 9+]
 + SQLIntegrityConstraintViolationException(Throwable)  [API 9+]
 ```
 
-## SQLInvalidAuthorizationSpecException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLInvalidAuthorizationSpecException — framework (a2w.jdk.sql.SQLInvalidAuthorizationSpecException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLInvalidAuthorizationSpecException()  [API 9+]
 + SQLInvalidAuthorizationSpecException(String)  [API 9+]
-- SQLInvalidAuthorizationSpecException(String, String)  [API 9+]
-- SQLInvalidAuthorizationSpecException(String, String, Throwable)  [API 9+]
-- SQLInvalidAuthorizationSpecException(String, String, int)  [API 9+]
-- SQLInvalidAuthorizationSpecException(String, String, int, Throwable)  [API 9+]
++ SQLInvalidAuthorizationSpecException(String, String)  [API 9+]
++ SQLInvalidAuthorizationSpecException(String, String, Throwable)  [API 9+]
++ SQLInvalidAuthorizationSpecException(String, String, int)  [API 9+]
++ SQLInvalidAuthorizationSpecException(String, String, int, Throwable)  [API 9+]
 + SQLInvalidAuthorizationSpecException(String, Throwable)  [API 9+]
 + SQLInvalidAuthorizationSpecException(Throwable)  [API 9+]
 ```
 
-## SQLNonTransientConnectionException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLNonTransientConnectionException — framework (a2w.jdk.sql.SQLNonTransientConnectionException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLNonTransientConnectionException()  [API 9+]
 + SQLNonTransientConnectionException(String)  [API 9+]
-- SQLNonTransientConnectionException(String, String)  [API 9+]
-- SQLNonTransientConnectionException(String, String, Throwable)  [API 9+]
-- SQLNonTransientConnectionException(String, String, int)  [API 9+]
-- SQLNonTransientConnectionException(String, String, int, Throwable)  [API 9+]
++ SQLNonTransientConnectionException(String, String)  [API 9+]
++ SQLNonTransientConnectionException(String, String, Throwable)  [API 9+]
++ SQLNonTransientConnectionException(String, String, int)  [API 9+]
++ SQLNonTransientConnectionException(String, String, int, Throwable)  [API 9+]
 + SQLNonTransientConnectionException(String, Throwable)  [API 9+]
 + SQLNonTransientConnectionException(Throwable)  [API 9+]
 ```
 
-## SQLNonTransientException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLNonTransientException — framework (a2w.jdk.sql.SQLNonTransientException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLNonTransientException()  [API 9+]
 + SQLNonTransientException(String)  [API 9+]
-- SQLNonTransientException(String, String)  [API 9+]
-- SQLNonTransientException(String, String, Throwable)  [API 9+]
-- SQLNonTransientException(String, String, int)  [API 9+]
-- SQLNonTransientException(String, String, int, Throwable)  [API 9+]
++ SQLNonTransientException(String, String)  [API 9+]
++ SQLNonTransientException(String, String, Throwable)  [API 9+]
++ SQLNonTransientException(String, String, int)  [API 9+]
++ SQLNonTransientException(String, String, int, Throwable)  [API 9+]
 + SQLNonTransientException(String, Throwable)  [API 9+]
 + SQLNonTransientException(Throwable)  [API 9+]
 ```
@@ -1000,104 +1000,104 @@
 + writeURL(URL): void  [API 1+]
 ```
 
-## SQLPermission — declaration; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## SQLPermission — framework (a2w.jdk.sql.SQLPermission); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- SQLPermission(String)  [API 1+]
-- SQLPermission(String, String)  [API 1+]
++ SQLPermission(String)  [API 1+]
++ SQLPermission(String, String)  [API 1+]
 ```
 
-## SQLRecoverableException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLRecoverableException — framework (a2w.jdk.sql.SQLRecoverableException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLRecoverableException()  [API 9+]
 + SQLRecoverableException(String)  [API 9+]
-- SQLRecoverableException(String, String)  [API 9+]
-- SQLRecoverableException(String, String, Throwable)  [API 9+]
-- SQLRecoverableException(String, String, int)  [API 9+]
-- SQLRecoverableException(String, String, int, Throwable)  [API 9+]
++ SQLRecoverableException(String, String)  [API 9+]
++ SQLRecoverableException(String, String, Throwable)  [API 9+]
++ SQLRecoverableException(String, String, int)  [API 9+]
++ SQLRecoverableException(String, String, int, Throwable)  [API 9+]
 + SQLRecoverableException(String, Throwable)  [API 9+]
 + SQLRecoverableException(Throwable)  [API 9+]
 ```
 
-## SQLSyntaxErrorException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLSyntaxErrorException — framework (a2w.jdk.sql.SQLSyntaxErrorException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLSyntaxErrorException()  [API 9+]
 + SQLSyntaxErrorException(String)  [API 9+]
-- SQLSyntaxErrorException(String, String)  [API 9+]
-- SQLSyntaxErrorException(String, String, Throwable)  [API 9+]
-- SQLSyntaxErrorException(String, String, int)  [API 9+]
-- SQLSyntaxErrorException(String, String, int, Throwable)  [API 9+]
++ SQLSyntaxErrorException(String, String)  [API 9+]
++ SQLSyntaxErrorException(String, String, Throwable)  [API 9+]
++ SQLSyntaxErrorException(String, String, int)  [API 9+]
++ SQLSyntaxErrorException(String, String, int, Throwable)  [API 9+]
 + SQLSyntaxErrorException(String, Throwable)  [API 9+]
 + SQLSyntaxErrorException(Throwable)  [API 9+]
 ```
 
-## SQLTimeoutException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLTimeoutException — framework (a2w.jdk.sql.SQLTimeoutException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLTimeoutException()  [API 9+]
 + SQLTimeoutException(String)  [API 9+]
-- SQLTimeoutException(String, String)  [API 9+]
-- SQLTimeoutException(String, String, Throwable)  [API 9+]
-- SQLTimeoutException(String, String, int)  [API 9+]
-- SQLTimeoutException(String, String, int, Throwable)  [API 9+]
++ SQLTimeoutException(String, String)  [API 9+]
++ SQLTimeoutException(String, String, Throwable)  [API 9+]
++ SQLTimeoutException(String, String, int)  [API 9+]
++ SQLTimeoutException(String, String, int, Throwable)  [API 9+]
 + SQLTimeoutException(String, Throwable)  [API 9+]
 + SQLTimeoutException(Throwable)  [API 9+]
 ```
 
-## SQLTransactionRollbackException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLTransactionRollbackException — framework (a2w.jdk.sql.SQLTransactionRollbackException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLTransactionRollbackException()  [API 9+]
 + SQLTransactionRollbackException(String)  [API 9+]
-- SQLTransactionRollbackException(String, String)  [API 9+]
-- SQLTransactionRollbackException(String, String, Throwable)  [API 9+]
-- SQLTransactionRollbackException(String, String, int)  [API 9+]
-- SQLTransactionRollbackException(String, String, int, Throwable)  [API 9+]
++ SQLTransactionRollbackException(String, String)  [API 9+]
++ SQLTransactionRollbackException(String, String, Throwable)  [API 9+]
++ SQLTransactionRollbackException(String, String, int)  [API 9+]
++ SQLTransactionRollbackException(String, String, int, Throwable)  [API 9+]
 + SQLTransactionRollbackException(String, Throwable)  [API 9+]
 + SQLTransactionRollbackException(Throwable)  [API 9+]
 ```
 
-## SQLTransientConnectionException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLTransientConnectionException — framework (a2w.jdk.sql.SQLTransientConnectionException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLTransientConnectionException()  [API 9+]
 + SQLTransientConnectionException(String)  [API 9+]
-- SQLTransientConnectionException(String, String)  [API 9+]
-- SQLTransientConnectionException(String, String, Throwable)  [API 9+]
-- SQLTransientConnectionException(String, String, int)  [API 9+]
-- SQLTransientConnectionException(String, String, int, Throwable)  [API 9+]
++ SQLTransientConnectionException(String, String)  [API 9+]
++ SQLTransientConnectionException(String, String, Throwable)  [API 9+]
++ SQLTransientConnectionException(String, String, int)  [API 9+]
++ SQLTransientConnectionException(String, String, int, Throwable)  [API 9+]
 + SQLTransientConnectionException(String, Throwable)  [API 9+]
 + SQLTransientConnectionException(Throwable)  [API 9+]
 ```
 
-## SQLTransientException — declaration; API 9+ (4 +, 0 *, 0 ~, 4 -)
+## SQLTransientException — framework (a2w.jdk.sql.SQLTransientException); API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLTransientException()  [API 9+]
 + SQLTransientException(String)  [API 9+]
-- SQLTransientException(String, String)  [API 9+]
-- SQLTransientException(String, String, Throwable)  [API 9+]
-- SQLTransientException(String, String, int)  [API 9+]
-- SQLTransientException(String, String, int, Throwable)  [API 9+]
++ SQLTransientException(String, String)  [API 9+]
++ SQLTransientException(String, String, Throwable)  [API 9+]
++ SQLTransientException(String, String, int)  [API 9+]
++ SQLTransientException(String, String, int, Throwable)  [API 9+]
 + SQLTransientException(String, Throwable)  [API 9+]
 + SQLTransientException(Throwable)  [API 9+]
 ```
 
-## SQLWarning — declaration; API 1+ (4 +, 0 *, 0 ~, 6 -)
+## SQLWarning — framework (a2w.jdk.sql.SQLWarning); API 1+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLWarning()  [API 1+]
 + SQLWarning(String)  [API 1+]
-- SQLWarning(String, String)  [API 1+]
-- SQLWarning(String, String, Throwable)  [API 9+]
-- SQLWarning(String, String, int)  [API 1+]
-- SQLWarning(String, String, int, Throwable)  [API 9+]
++ SQLWarning(String, String)  [API 1+]
++ SQLWarning(String, String, Throwable)  [API 9+]
++ SQLWarning(String, String, int)  [API 1+]
++ SQLWarning(String, String, int, Throwable)  [API 9+]
 + SQLWarning(String, Throwable)  [API 9+]
 + SQLWarning(Throwable)  [API 9+]
-- getNextWarning(): SQLWarning  [API 1+]
-- setNextWarning(SQLWarning): void  [API 1+]
++ getNextWarning(): SQLWarning  [API 1+]
++ setNextWarning(SQLWarning): void  [API 1+]
 ```
 
 ## SQLXML — declaration; API 9+ (9 +, 0 *, 0 ~, 0 -)
@@ -1174,41 +1174,41 @@
 + getSQLTypeName(): String  [API 1+]
 ```
 
-## Time — declaration; API 1+ (0 +, 0 *, 0 ~, 12 -)
+## Time — framework (a2w.jdk.sql.Time); API 1+ (5 +, 0 *, 7 ~, 0 -)
 
 ```
-- Time(int, int, int)  [API 1+, deprecated in 15]
-- Time(long)  [API 1+]
-- getDate(): int  [API 1+]
-- getDay(): int  [API 1+]
-- getMonth(): int  [API 1+]
-- getYear(): int  [API 1+]
-- setDate(int): void  [API 1+]
-- setMonth(int): void  [API 1+]
-- setTime(long): void  [API 1+]
-- setYear(int): void  [API 1+]
-- toString(): String  [API 1+]
-- valueOf(String): Time [static]  [API 1+]
++ Time(int, int, int)  [API 1+, deprecated in 15]
++ Time(long)  [API 1+]
+~ getDate(): int  [API 1+]
+~ getDay(): int  [API 1+]
+~ getMonth(): int  [API 1+]
+~ getYear(): int  [API 1+]
+~ setDate(int): void  [API 1+]
+~ setMonth(int): void  [API 1+]
++ setTime(long): void  [API 1+]
+~ setYear(int): void  [API 1+]
++ toString(): String  [API 1+]
++ valueOf(String): Time [static]  [API 1+]
 ```
 
-## Timestamp — declaration; API 1+ (0 +, 0 *, 0 ~, 15 -)
+## Timestamp — framework (a2w.jdk.sql.Timestamp); API 1+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- Timestamp(int, int, int, int, int, int, int)  [API 1+, deprecated in 15]
-- Timestamp(long)  [API 1+]
-- after(Timestamp): boolean  [API 1+]
-- before(Timestamp): boolean  [API 1+]
-- compareTo(Date): int  [API 1+]
-- compareTo(Timestamp): int  [API 1+]
-- equals(Object): boolean  [API 1+]
-- equals(Timestamp): boolean  [API 1+]
-- getNanos(): int  [API 1+]
-- getTime(): long  [API 1+]
-- hashCode(): int  [API 1+]
-- setNanos(int): void  [API 1+]
-- setTime(long): void  [API 1+]
-- toString(): String  [API 1+]
-- valueOf(String): Timestamp [static]  [API 1+]
++ Timestamp(int, int, int, int, int, int, int)  [API 1+, deprecated in 15]
++ Timestamp(long)  [API 1+]
++ after(Timestamp): boolean  [API 1+]
++ before(Timestamp): boolean  [API 1+]
++ compareTo(Date): int  [API 1+]
++ compareTo(Timestamp): int  [API 1+]
++ equals(Object): boolean  [API 1+]
++ equals(Timestamp): boolean  [API 1+]
++ getNanos(): int  [API 1+]
++ getTime(): long  [API 1+]
++ hashCode(): int  [API 1+]
++ setNanos(int): void  [API 1+]
++ setTime(long): void  [API 1+]
++ toString(): String  [API 1+]
++ valueOf(String): Timestamp [static]  [API 1+]
 ```
 
 ## Types — declaration; API 1+ (0 +, 0 *, 0 ~, 0 -)

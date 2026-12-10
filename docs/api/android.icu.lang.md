@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## UCharacter — framework; API 24+ (75 +, 0 *, 0 ~, 29 -)
+## UCharacter — framework; API 24+ (103 +, 0 *, 1 ~, 0 -)
 
 ```
 + charCount(int): int [static]  [API 24+]
@@ -21,39 +21,39 @@
 + foldCase(int, boolean): int [static]  [API 24+]
 + foldCase(int, int): int [static]  [API 24+]
 + forDigit(int, int): char [static]  [API 24+]
-- getAge(int): VersionInfo [static]  [API 24+]
++ getAge(int): VersionInfo [static]  [API 24+]
 + getBidiPairedBracket(int): int [static]  [API 24+]
-- getCharFromExtendedName(String): int [static]  [API 24+]
-- getCharFromName(String): int [static]  [API 24+]
-- getCharFromNameAlias(String): int [static]  [API 24+]
++ getCharFromExtendedName(String): int [static]  [API 24+]
++ getCharFromName(String): int [static]  [API 24+]
++ getCharFromNameAlias(String): int [static]  [API 24+]
 + getCodePoint(char): int [static]  [API 24+]
 + getCodePoint(char, char): int [static]  [API 24+]
 + getCodePoint(int, int): int [static]  [API 33+]
 + getCombiningClass(int): int [static]  [API 24+]
 + getDirection(int): int [static]  [API 24+]
 + getDirectionality(int): byte [static]  [API 24+]
-- getExtendedName(int): String [static]  [API 24+]
-- getExtendedNameIterator(): ValueIterator [static]  [API 24+]
-- getHanNumericValue(int): int [static]  [API 24+]
-- getIntPropertyMaxValue(int): int [static]  [API 24+]
-- getIntPropertyMinValue(int): int [static]  [API 24+]
-- getIntPropertyValue(int, int): int [static]  [API 24+]
++ getExtendedName(int): String [static]  [API 24+]
++ getExtendedNameIterator(): ValueIterator [static]  [API 24+]
++ getHanNumericValue(int): int [static]  [API 24+]
++ getIntPropertyMaxValue(int): int [static]  [API 24+]
+~ getIntPropertyMinValue(int): int [static]  [API 24+]
++ getIntPropertyValue(int, int): int [static]  [API 24+]
 + getMirror(int): int [static]  [API 24+]
-- getName(String, String): String [static]  [API 24+]
-- getName(int): String [static]  [API 24+]
-- getNameAlias(int): String [static]  [API 24+]
-- getNameIterator(): ValueIterator [static]  [API 24+]
++ getName(String, String): String [static]  [API 24+]
++ getName(int): String [static]  [API 24+]
++ getNameAlias(int): String [static]  [API 24+]
++ getNameIterator(): ValueIterator [static]  [API 24+]
 + getNumericValue(int): int [static]  [API 24+]
-- getPropertyEnum(CharSequence): int [static]  [API 24+]
-- getPropertyName(int, int): String [static]  [API 24+]
-- getPropertyValueEnum(int, CharSequence): int [static]  [API 24+]
-- getPropertyValueName(int, int, int): String [static]  [API 24+]
++ getPropertyEnum(CharSequence): int [static]  [API 24+]
++ getPropertyName(int, int): String [static]  [API 24+]
++ getPropertyValueEnum(int, CharSequence): int [static]  [API 24+]
++ getPropertyValueName(int, int, int): String [static]  [API 24+]
 + getType(int): int [static]  [API 24+]
-- getTypeIterator(): RangeValueIterator [static]  [API 24+]
++ getTypeIterator(): RangeValueIterator [static]  [API 24+]
 + getUnicodeNumericValue(int): double [static]  [API 24+]
-- getUnicodeVersion(): VersionInfo [static]  [API 24+]
-- hasBinaryProperty(CharSequence, int): boolean [static]  [API 34+]
-- hasBinaryProperty(int, int): boolean [static]  [API 24+]
++ getUnicodeVersion(): VersionInfo [static]  [API 24+]
++ hasBinaryProperty(CharSequence, int): boolean [static]  [API 34+]
++ hasBinaryProperty(int, int): boolean [static]  [API 24+]
 + isBMP(int): boolean [static]  [API 24+]
 + isBaseForm(int): boolean [static]  [API 24+]
 + isDefined(int): boolean [static]  [API 24+]
@@ -96,18 +96,18 @@
 + toCodePoint(int, int): int [static]  [API 33+]
 + toLowerCase(Locale, String): String [static]  [API 24+]
 + toLowerCase(String): String [static]  [API 24+]
-- toLowerCase(ULocale, String): String [static]  [API 24+]
++ toLowerCase(ULocale, String): String [static]  [API 24+]
 + toLowerCase(int): int [static]  [API 24+]
 + toString(int): String [static]  [API 24+]
-- toTitleCase(Locale, String, BreakIterator): String [static]  [API 24+]
-- toTitleCase(Locale, String, BreakIterator, int): String [static]  [API 24+]
-- toTitleCase(String, BreakIterator): String [static]  [API 24+]
-- toTitleCase(ULocale, String, BreakIterator): String [static]  [API 24+]
-- toTitleCase(ULocale, String, BreakIterator, int): String [static]  [API 24+]
++ toTitleCase(Locale, String, BreakIterator): String [static]  [API 24+]
++ toTitleCase(Locale, String, BreakIterator, int): String [static]  [API 24+]
++ toTitleCase(String, BreakIterator): String [static]  [API 24+]
++ toTitleCase(ULocale, String, BreakIterator): String [static]  [API 24+]
++ toTitleCase(ULocale, String, BreakIterator, int): String [static]  [API 24+]
 + toTitleCase(int): int [static]  [API 24+]
 + toUpperCase(Locale, String): String [static]  [API 24+]
 + toUpperCase(String): String [static]  [API 24+]
-- toUpperCase(ULocale, String): String [static]  [API 24+]
++ toUpperCase(ULocale, String): String [static]  [API 24+]
 + toUpperCase(int): int [static]  [API 24+]
 ```
 
@@ -480,16 +480,16 @@
 
 ## UCharacter.WordBreak — framework; API 24+ (0 +, 0 *, 0 ~, 0 -)
 
-## UCharacterCategory — declaration; API 24+ (0 +, 0 *, 0 ~, 1 -)
+## UCharacterCategory — framework; API 24+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- toString(int): String [static]  [API 24+]
++ toString(int): String [static]  [API 24+]
 ```
 
-## UCharacterDirection — declaration; API 24+ (0 +, 0 *, 0 ~, 1 -)
+## UCharacterDirection — framework; API 24+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- toString(int): String [static]  [API 24+]
++ toString(int): String [static]  [API 24+]
 ```
 
 ## UCharacterEnums — declaration; API 24+ (0 +, 0 *, 0 ~, 0 -)
@@ -498,30 +498,30 @@
 
 ## UCharacterEnums.ECharacterDirection — declaration; API 24+ (0 +, 0 *, 0 ~, 0 -)
 
-## UProperty — declaration; API 24+ (0 +, 0 *, 0 ~, 0 -)
+## UProperty — framework; API 24+ (0 +, 0 *, 0 ~, 0 -)
 
-## UProperty.NameChoice — declaration; API 24+ (0 +, 0 *, 0 ~, 0 -)
+## UProperty.NameChoice — framework; API 24+ (0 +, 0 *, 0 ~, 0 -)
 
-## UScript — declaration; API 24+ (0 +, 0 *, 0 ~, 14 -)
+## UScript — framework; API 24+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-- breaksBetweenLetters(int): boolean [static]  [API 24+]
-- getCode(Locale): int[] [static]  [API 24+]
-- getCode(String): int[] [static]  [API 24+]
-- getCode(ULocale): int[] [static]  [API 24+]
-- getCodeFromName(String): int [static]  [API 24+]
-- getName(int): String [static]  [API 24+]
-- getSampleString(int): String [static]  [API 24+]
-- getScript(int): int [static]  [API 24+]
-- getScriptExtensions(int, BitSet): int [static]  [API 24+]
-- getShortName(int): String [static]  [API 24+]
-- getUsage(int): UScript.ScriptUsage [static]  [API 24+]
-- hasScript(int, int): boolean [static]  [API 24+]
-- isCased(int): boolean [static]  [API 24+]
-- isRightToLeft(int): boolean [static]  [API 24+]
++ breaksBetweenLetters(int): boolean [static]  [API 24+]
++ getCode(Locale): int[] [static]  [API 24+]
++ getCode(String): int[] [static]  [API 24+]
++ getCode(ULocale): int[] [static]  [API 24+]
++ getCodeFromName(String): int [static]  [API 24+]
++ getName(int): String [static]  [API 24+]
++ getSampleString(int): String [static]  [API 24+]
++ getScript(int): int [static]  [API 24+]
++ getScriptExtensions(int, BitSet): int [static]  [API 24+]
++ getShortName(int): String [static]  [API 24+]
++ getUsage(int): UScript.ScriptUsage [static]  [API 24+]
++ hasScript(int, int): boolean [static]  [API 24+]
++ isCased(int): boolean [static]  [API 24+]
++ isRightToLeft(int): boolean [static]  [API 24+]
 ```
 
-## UScript.ScriptUsage — declaration; API 24+ (2 +, 0 *, 0 ~, 0 -)
+## UScript.ScriptUsage — framework; API 24+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + ASPIRATIONAL [field]  [API 24+]

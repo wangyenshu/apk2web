@@ -60,4 +60,13 @@ public final class Rect implements android.os.Parcelable {
   public boolean contains(int l, int t, int r, int b) { return left < right && top < bottom && left <= l && top <= t && right >= r && bottom >= b; }
   public void inset(Insets insets) { left += insets.left; top += insets.top; right -= insets.right; bottom -= insets.bottom; }
   public void inset(int l, int t, int r, int b) { left += l; top += t; right -= r; bottom -= b; }
+  /** @hide scales the rectangle's coordinates (rounded to the nearest int) */
+  public void scale(float scale) {
+    if (scale != 1.0f) {
+      left = (int) (left * scale + 0.5f);
+      top = (int) (top * scale + 0.5f);
+      right = (int) (right * scale + 0.5f);
+      bottom = (int) (bottom * scale + 0.5f);
+    }
+  }
 }

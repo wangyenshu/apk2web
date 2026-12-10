@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SlidingDrawer xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/drawer"
+    android:layout_width="200px" android:layout_height="300px" android:handle="@+id/drawer_handle" android:content="@+id/drawer_content">
+    <TextView android:id="@+id/drawer_handle" android:layout_width="match_parent" android:layout_height="40px" android:text="handle" />
+    <TextView android:id="@+id/drawer_content" android:layout_width="match_parent" android:layout_height="match_parent" android:text="content" />
+</SlidingDrawer>

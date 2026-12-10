@@ -279,6 +279,8 @@ public class Intent implements Parcelable, Cloneable {
   public static final String EXTRA_QUIET_MODE = "android.intent.extra.QUIET_MODE";
   public static final String EXTRA_REFERRER = "android.intent.extra.REFERRER";
   public static final String EXTRA_REFERRER_NAME = "android.intent.extra.REFERRER_NAME";
+  /** (hidden) the role a role request asks for */
+  public static final String EXTRA_ROLE_NAME = "android.intent.extra.ROLE_NAME";
   public static final String EXTRA_REMOTE_INTENT_TOKEN = "android.intent.extra.remote_intent_token";
   public static final String EXTRA_REPLACEMENT_EXTRAS = "android.intent.extra.REPLACEMENT_EXTRAS";
   public static final String EXTRA_REPLACING = "android.intent.extra.REPLACING";
@@ -349,6 +351,8 @@ public class Intent implements Parcelable, Cloneable {
   public static final int FLAG_GRANT_WRITE_URI_PERMISSION = 2;
   public static final int FLAG_INCLUDE_STOPPED_PACKAGES = 32;
   public static final int FLAG_RECEIVER_FOREGROUND = 268435456;
+  /** @hide delivered to receivers of apps in the background too */
+  public static final int FLAG_RECEIVER_INCLUDE_BACKGROUND = 0x01000000;
   public static final int FLAG_RECEIVER_NO_ABORT = 134217728;
   public static final int FLAG_RECEIVER_REGISTERED_ONLY = 1073741824;
   public static final int FLAG_RECEIVER_REPLACE_PENDING = 536870912;
@@ -556,6 +560,8 @@ public class Intent implements Parcelable, Cloneable {
   public Intent putExtra(String k, Parcelable v) { ex().putParcelable(k, v); return this; }
   public Intent putExtra(String k, Serializable v) { ex().putSerializable(k, v); return this; }
   public Intent putExtra(String k, Bundle v) { ex().putBundle(k, v); return this; }
+  /** @hide a binder extra */
+  @Deprecated public Intent putExtra(String k, android.os.IBinder v) { ex().putBinder(k, v); return this; }
   public Intent putExtra(String k, boolean[] v) { ex().putBooleanArray(k, v); return this; }
   public Intent putExtra(String k, byte[] v) { ex().putByteArray(k, v); return this; }
   public Intent putExtra(String k, short[] v) { ex().putShortArray(k, v); return this; }
@@ -590,6 +596,8 @@ public class Intent implements Parcelable, Cloneable {
   public Serializable getSerializableExtra(String k) { return extras == null ? null : extras.getSerializable(k); }
   public <T extends Serializable> T getSerializableExtra(String k, Class<T> clazz) { return extras == null ? null : extras.getSerializable(k, clazz); }
   public Bundle getBundleExtra(String k) { return extras == null ? null : extras.getBundle(k); }
+  /** @hide */
+  @Deprecated public android.os.IBinder getIBinderExtra(String k) { return extras == null ? null : extras.getBinder(k); }
   public boolean[] getBooleanArrayExtra(String k) { return extras == null ? null : extras.getBooleanArray(k); }
   public byte[] getByteArrayExtra(String k) { return extras == null ? null : extras.getByteArray(k); }
   public short[] getShortArrayExtra(String k) { return extras == null ? null : extras.getShortArray(k); }

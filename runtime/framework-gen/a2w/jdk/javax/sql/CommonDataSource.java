@@ -6,7 +6,7 @@ package a2w.jdk.javax.sql;
 public interface CommonDataSource {
   java.io.PrintWriter getLogWriter() throws a2w.jdk.sql.SQLException;
   int getLoginTimeout() throws a2w.jdk.sql.SQLException;
-  java.util.logging.Logger getParentLogger() throws a2w.jdk.sql.SQLFeatureNotSupportedException;
+  a2w.jdk.util.logging.Logger getParentLogger() throws a2w.jdk.sql.SQLFeatureNotSupportedException;
   void setLogWriter(java.io.PrintWriter p0) throws a2w.jdk.sql.SQLException;
   void setLoginTimeout(int p0) throws a2w.jdk.sql.SQLException;
 }

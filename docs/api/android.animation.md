@@ -71,7 +71,7 @@
 + onAnimationStart(Animator): void  [API 11+]
 ```
 
-## AnimatorSet — framework; API 11+ (26 +, 0 *, 1 ~, 2 -)
+## AnimatorSet — framework; API 11+ (29 +, 0 *, 0 ~, 0 -)
 
 ```
 + AnimatorSet()  [API 11+]
@@ -79,7 +79,7 @@
 + clone(): AnimatorSet  [API 11+]
 + end(): void  [API 11+]
 + getChildAnimations(): ArrayList  [API 11+]
-- getCurrentPlayTime(): long  [API 26+]
++ getCurrentPlayTime(): long  [API 26+]
 + getDuration(): long  [API 11+]
 + getInterpolator(): TimeInterpolator  [API 11+]
 + getStartDelay(): long  [API 11+]
@@ -93,8 +93,8 @@
 + playTogether(Animator[]): void  [API 11+]
 + playTogether(Collection): void  [API 11+]
 + resume(): void  [API 11+]
-~ reverse(): void  [API 26+]
-- setCurrentPlayTime(long): void  [API 26+]
++ reverse(): void  [API 26+]
++ setCurrentPlayTime(long): void  [API 26+]
 + setDuration(long): AnimatorSet  [API 11+]
 + setInterpolator(TimeInterpolator): void  [API 11+]
 + setStartDelay(long): void  [API 11+]
@@ -180,36 +180,36 @@
 + setValue(Object): void  [API 11+]
 ```
 
-## LayoutTransition — framework; API 11+ (9 +, 0 *, 16 ~, 2 -)
+## LayoutTransition — framework; API 11+ (27 +, 0 *, 0 ~, 0 -)
 
 ```
 + LayoutTransition()  [API 11+]
-~ addChild(ViewGroup, View): void  [API 11+]
++ addChild(ViewGroup, View): void  [API 11+]
 + addTransitionListener(LayoutTransition.TransitionListener): void  [API 11+]
-~ disableTransitionType(int): void  [API 16+]
-~ enableTransitionType(int): void  [API 16+]
++ disableTransitionType(int): void  [API 16+]
++ enableTransitionType(int): void  [API 16+]
 + getAnimator(int): Animator  [API 11+]
 + getDuration(int): long  [API 11+]
-~ getInterpolator(int): TimeInterpolator  [API 11+]
-~ getStagger(int): long  [API 11+]
-~ getStartDelay(int): long  [API 11+]
++ getInterpolator(int): TimeInterpolator  [API 11+]
++ getStagger(int): long  [API 11+]
++ getStartDelay(int): long  [API 11+]
 + getTransitionListeners(): List  [API 11+]
-~ hideChild(ViewGroup, View): void  [API 11+, deprecated in 16]
-- hideChild(ViewGroup, View, int): void  [API 16+]
-~ isChangingLayout(): boolean  [API 11+]
-~ isRunning(): boolean  [API 11+]
-~ isTransitionTypeEnabled(int): boolean  [API 16+]
-~ removeChild(ViewGroup, View): void  [API 11+]
++ hideChild(ViewGroup, View): void  [API 11+, deprecated in 16]
++ hideChild(ViewGroup, View, int): void  [API 16+]
++ isChangingLayout(): boolean  [API 11+]
++ isRunning(): boolean  [API 11+]
++ isTransitionTypeEnabled(int): boolean  [API 16+]
++ removeChild(ViewGroup, View): void  [API 11+]
 + removeTransitionListener(LayoutTransition.TransitionListener): void  [API 11+]
-~ setAnimateParentHierarchy(boolean): void  [API 14+]
++ setAnimateParentHierarchy(boolean): void  [API 14+]
 + setAnimator(int, Animator): void  [API 11+]
 + setDuration(int, long): void  [API 11+]
 + setDuration(long): void  [API 11+]
-~ setInterpolator(int, TimeInterpolator): void  [API 11+]
-~ setStagger(int, long): void  [API 11+]
-~ setStartDelay(int, long): void  [API 11+]
-~ showChild(ViewGroup, View): void  [API 11+, deprecated in 16]
-- showChild(ViewGroup, View, int): void  [API 16+]
++ setInterpolator(int, TimeInterpolator): void  [API 11+]
++ setStagger(int, long): void  [API 11+]
++ setStartDelay(int, long): void  [API 11+]
++ showChild(ViewGroup, View): void  [API 11+, deprecated in 16]
++ showChild(ViewGroup, View, int): void  [API 16+]
 ```
 
 ## LayoutTransition.TransitionListener — framework; API 11+ (2 +, 0 *, 0 ~, 0 -)
@@ -219,7 +219,7 @@
 + startTransition(LayoutTransition, ViewGroup, View, int): void  [API 11+]
 ```
 
-## ObjectAnimator — framework; API 11+ (25 +, 0 *, 1 ~, 12 -)
+## ObjectAnimator — framework; API 11+ (38 +, 0 *, 0 ~, 0 -)
 
 ```
 + ObjectAnimator()  [API 11+]
@@ -228,24 +228,24 @@
 + getTarget(): Object  [API 11+]
 + ofArgb(Object, Property, int[]): ObjectAnimator [static]  [API 21+]
 + ofArgb(Object, String, int[]): ObjectAnimator [static]  [API 21+]
-- ofFloat(Object, Property, Property, Path): ObjectAnimator [static]  [API 21+]
++ ofFloat(Object, Property, Property, Path): ObjectAnimator [static]  [API 21+]
 + ofFloat(Object, Property, float[]): ObjectAnimator [static]  [API 14+]
-- ofFloat(Object, String, String, Path): ObjectAnimator [static]  [API 21+]
++ ofFloat(Object, String, String, Path): ObjectAnimator [static]  [API 21+]
 + ofFloat(Object, String, float[]): ObjectAnimator [static]  [API 11+]
-- ofInt(Object, Property, Property, Path): ObjectAnimator [static]  [API 21+]
++ ofInt(Object, Property, Property, Path): ObjectAnimator [static]  [API 21+]
 + ofInt(Object, Property, int[]): ObjectAnimator [static]  [API 14+]
 + ofInt(Object, String, String, Path): ObjectAnimator [static]  [API 21+]
 + ofInt(Object, String, int[]): ObjectAnimator [static]  [API 11+]
-- ofMultiFloat(Object, String, Path): ObjectAnimator [static]  [API 21+]
-- ofMultiFloat(Object, String, TypeConverter, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 21+]
-- ofMultiFloat(Object, String, float[][]): ObjectAnimator [static]  [API 21+]
-- ofMultiInt(Object, String, Path): ObjectAnimator [static]  [API 21+]
-- ofMultiInt(Object, String, TypeConverter, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 21+]
-- ofMultiInt(Object, String, int[][]): ObjectAnimator [static]  [API 21+]
-- ofObject(Object, Property, TypeConverter, Path): ObjectAnimator [static]  [API 21+]
-- ofObject(Object, Property, TypeConverter, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 21+]
++ ofMultiFloat(Object, String, Path): ObjectAnimator [static]  [API 21+]
++ ofMultiFloat(Object, String, TypeConverter, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 21+]
++ ofMultiFloat(Object, String, float[][]): ObjectAnimator [static]  [API 21+]
++ ofMultiInt(Object, String, Path): ObjectAnimator [static]  [API 21+]
++ ofMultiInt(Object, String, TypeConverter, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 21+]
++ ofMultiInt(Object, String, int[][]): ObjectAnimator [static]  [API 21+]
++ ofObject(Object, Property, TypeConverter, Path): ObjectAnimator [static]  [API 21+]
++ ofObject(Object, Property, TypeConverter, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 21+]
 + ofObject(Object, Property, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 14+]
-- ofObject(Object, String, TypeConverter, Path): ObjectAnimator [static]  [API 21+]
++ ofObject(Object, String, TypeConverter, Path): ObjectAnimator [static]  [API 21+]
 + ofObject(Object, String, TypeEvaluator, Object[]): ObjectAnimator [static]  [API 11+]
 + ofPropertyValuesHolder(Object, PropertyValuesHolder[]): ObjectAnimator [static]  [API 11+]
 + setAutoCancel(boolean): void  [API 18+]
@@ -256,7 +256,7 @@
 + setProperty(Property): void  [API 14+]
 + setPropertyName(String): void  [API 11+]
 + setTarget(Object): void  [API 11+]
-~ setupEndValues(): void  [API 11+]
++ setupEndValues(): void  [API 11+]
 + setupStartValues(): void  [API 11+]
 + start(): void  [API 11+]
 + toString(): String  [API 11+]
@@ -270,7 +270,7 @@
 + evaluate(float, PointF, PointF): PointF  [API 21+]
 ```
 
-## PropertyValuesHolder — framework; API 11+ (18 +, 0 *, 0 ~, 12 -)
+## PropertyValuesHolder — framework; API 11+ (30 +, 0 *, 0 ~, 0 -)
 
 ```
 + clone(): PropertyValuesHolder  [API 11+]
@@ -279,26 +279,26 @@
 + ofFloat(String, float[]): PropertyValuesHolder [static]  [API 11+]
 + ofInt(Property, int[]): PropertyValuesHolder [static]  [API 14+]
 + ofInt(String, int[]): PropertyValuesHolder [static]  [API 11+]
-- ofKeyframe(Property, Keyframe[]): PropertyValuesHolder [static]  [API 14+]
++ ofKeyframe(Property, Keyframe[]): PropertyValuesHolder [static]  [API 14+]
 + ofKeyframe(String, Keyframe[]): PropertyValuesHolder [static]  [API 11+]
-- ofMultiFloat(String, Path): PropertyValuesHolder [static]  [API 21+]
-- ofMultiFloat(String, TypeConverter, TypeEvaluator, Keyframe[]): PropertyValuesHolder [static]  [API 21+]
-- ofMultiFloat(String, TypeConverter, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 21+]
++ ofMultiFloat(String, Path): PropertyValuesHolder [static]  [API 21+]
++ ofMultiFloat(String, TypeConverter, TypeEvaluator, Keyframe[]): PropertyValuesHolder [static]  [API 21+]
++ ofMultiFloat(String, TypeConverter, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 21+]
 + ofMultiFloat(String, float[][]): PropertyValuesHolder [static]  [API 21+]
-- ofMultiInt(String, Path): PropertyValuesHolder [static]  [API 21+]
-- ofMultiInt(String, TypeConverter, TypeEvaluator, Keyframe[]): PropertyValuesHolder [static]  [API 21+]
-- ofMultiInt(String, TypeConverter, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 21+]
++ ofMultiInt(String, Path): PropertyValuesHolder [static]  [API 21+]
++ ofMultiInt(String, TypeConverter, TypeEvaluator, Keyframe[]): PropertyValuesHolder [static]  [API 21+]
++ ofMultiInt(String, TypeConverter, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 21+]
 + ofMultiInt(String, int[][]): PropertyValuesHolder [static]  [API 21+]
-- ofObject(Property, TypeConverter, Path): PropertyValuesHolder [static]  [API 21+]
-- ofObject(Property, TypeConverter, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 21+]
++ ofObject(Property, TypeConverter, Path): PropertyValuesHolder [static]  [API 21+]
++ ofObject(Property, TypeConverter, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 21+]
 + ofObject(Property, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 14+]
-- ofObject(String, TypeConverter, Path): PropertyValuesHolder [static]  [API 21+]
++ ofObject(String, TypeConverter, Path): PropertyValuesHolder [static]  [API 21+]
 + ofObject(String, TypeEvaluator, Object[]): PropertyValuesHolder [static]  [API 11+]
-- setConverter(TypeConverter): void  [API 21+]
++ setConverter(TypeConverter): void  [API 21+]
 + setEvaluator(TypeEvaluator): void  [API 11+]
 + setFloatValues(float[]): void  [API 11+]
 + setIntValues(int[]): void  [API 11+]
-- setKeyframes(Keyframe[]): void  [API 11+]
++ setKeyframes(Keyframe[]): void  [API 11+]
 + setObjectValues(Object[]): void  [API 11+]
 + setProperty(Property): void  [API 14+]
 + setPropertyName(String): void  [API 11+]
@@ -313,13 +313,13 @@
 + evaluate(float, Rect, Rect): Rect  [API 18+]
 ```
 
-## StateListAnimator — framework; API 21+ (2 +, 0 *, 2 ~, 0 -)
+## StateListAnimator — framework; API 21+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + StateListAnimator()  [API 21+]
-~ addState(int[], Animator): void  [API 21+]
++ addState(int[], Animator): void  [API 21+]
 + clone(): StateListAnimator  [API 22+]
-~ jumpToCurrentState(): void  [API 21+]
++ jumpToCurrentState(): void  [API 21+]
 ```
 
 ## TimeAnimator — framework; API 16+ (4 +, 0 *, 0 ~, 0 -)
@@ -356,7 +356,7 @@
 + evaluate(float, Object, Object): Object  [API 11+]
 ```
 
-## ValueAnimator — framework; API 11+ (46 +, 0 *, 0 ~, 2 -)
+## ValueAnimator — framework; API 11+ (48 +, 0 *, 0 ~, 0 -)
 
 ```
 + ValueAnimator()  [API 11+]
@@ -386,7 +386,7 @@
 + ofObject(TypeEvaluator, Object[]): ValueAnimator [static]  [API 11+]
 + ofPropertyValuesHolder(PropertyValuesHolder[]): ValueAnimator [static]  [API 11+]
 + pause(): void  [API 11+]
-- registerDurationScaleChangeListener(ValueAnimator.DurationScaleChangeListener): boolean [static]  [API 33+]
++ registerDurationScaleChangeListener(ValueAnimator.DurationScaleChangeListener): boolean [static]  [API 33+]
 + removeAllUpdateListeners(): void  [API 11+]
 + removeUpdateListener(ValueAnimator.AnimatorUpdateListener): void  [API 11+]
 + resume(): void  [API 11+]
@@ -406,7 +406,7 @@
 + setValues(PropertyValuesHolder[]): void  [API 11+]
 + start(): void  [API 11+]
 + toString(): String  [API 11+]
-- unregisterDurationScaleChangeListener(ValueAnimator.DurationScaleChangeListener): boolean [static]  [API 33+]
++ unregisterDurationScaleChangeListener(ValueAnimator.DurationScaleChangeListener): boolean [static]  [API 33+]
 ```
 
 ## ValueAnimator.AnimatorUpdateListener — framework; API 11+ (1 +, 0 *, 0 ~, 0 -)
@@ -415,7 +415,7 @@
 + onAnimationUpdate(ValueAnimator): void  [API 11+]
 ```
 
-## ValueAnimator.DurationScaleChangeListener — declaration; API 33+ (1 +, 0 *, 0 ~, 0 -)
+## ValueAnimator.DurationScaleChangeListener — framework; API 33+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onChanged(float): void  [API 33+]

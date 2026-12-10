@@ -32,6 +32,11 @@ public class ColorStateList implements android.os.Parcelable {
     return a2w.Drawables.colorList(r, n);
   }
   public boolean isStateful() { return specs.length >= 1 && specs[0].length > 0; }
+  /** (hidden) whether a state spec names the focused state */
+  public boolean hasFocusStateSpecified() {
+    for (int[] spec : specs) for (int st : spec) if (st == android.R.attr.state_focused || st == -android.R.attr.state_focused) return true;
+    return false;
+  }
   public boolean isOpaque() { return opaque; }
   public int getColorForState(int[] state, int defaultColor) {
     for (int i = 0; i < specs.length; i++) if (StateSet.stateSetMatches(specs[i], state)) return colors[i];

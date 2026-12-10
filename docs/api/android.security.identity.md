@@ -196,14 +196,14 @@
 ## ResultData — declaration; API 30+, deprecated in 33 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-+ getAuthenticatedData(): byte[]  [API 30+]
-+ getEntry(String, String): byte[]  [API 30+]
-+ getEntryNames(String): Collection  [API 30+]
-+ getMessageAuthenticationCode(): byte[]  [API 30+]
-+ getNamespaces(): Collection  [API 30+]
-+ getRetrievedEntryNames(String): Collection  [API 30+]
-+ getStaticAuthenticationData(): byte[]  [API 30+]
-+ getStatus(String, String): int  [API 30+]
++ getAuthenticatedData(): byte[]  [API 30+, deprecated in 33]
++ getEntry(String, String): byte[]  [API 30+, deprecated in 33]
++ getEntryNames(String): Collection  [API 30+, deprecated in 33]
++ getMessageAuthenticationCode(): byte[]  [API 30+, deprecated in 33]
++ getNamespaces(): Collection  [API 30+, deprecated in 33]
++ getRetrievedEntryNames(String): Collection  [API 30+, deprecated in 33]
++ getStaticAuthenticationData(): byte[]  [API 30+, deprecated in 33]
++ getStatus(String, String): int  [API 30+, deprecated in 33]
 ```
 
 ## SessionTranscriptMismatchException — declaration; API 30+ (2 +, 0 *, 0 ~, 0 -)

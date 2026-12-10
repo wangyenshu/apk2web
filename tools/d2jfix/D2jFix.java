@@ -38,4 +38,13 @@ public final class D2jFix {
     n.valueType = op.valueType;
     s.op = n;
   }
+
+  /**
+   * Dex2Asm writes an EnclosingMethod attribute only for anonymous classes (no inner name); a local class has a name
+   * and a dalvik EnclosingMethod annotation too, and gets the attribute as well (see jarproc's D2jPatch). Whether to
+   * skip it: a member class (a name, no enclosing method).
+   */
+  public static boolean skipOuter(String innerName, Object enclosingMethod) {
+    return innerName != null && enclosingMethod == null;
+  }
 }

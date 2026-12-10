@@ -7,6 +7,8 @@ import org.teavm.jso.JSBody;
 /**
  * The soft keyboard: a real DOM text field laid over the focused EditText. The EditText stops
  * drawing its own text while the field is shown; the field's value is pushed back on every edit.
+ * While one of the app's own input methods is current ({@link Imes}), it serves the editors instead: these
+ * calls go to it, and the editor draws its own text, cursor and composing text.
  */
 public final class TextInput {
   private TextInput() {}
@@ -15,11 +17,16 @@ public final class TextInput {
 
   public static boolean show(View v) {
     if (!(v instanceof TextView)) return false;
+    if (Imes.appImeCurrent()) {
+      A11yServices.startInput((TextView) v);
+      return Imes.show(v, 0, null);
+    }
     TextView t = (TextView) v;
     if (target != null && target != t) hide();
     target = t;
     place();
     t.webHideText(true);
+    A11yServices.startInput(t);   // an accessibility service's input method starts input on it
     return true;
   }
   static void place() {
@@ -36,24 +43,42 @@ public final class TextInput {
     selectJS(t.getSelectionStart(), t.getSelectionEnd());
   }
   public static boolean hide() {
+    if (Imes.appImeCurrent() && target == null) {
+      View v = Imes.servedView();
+      if (v instanceof TextView) A11yServices.finishInput((TextView) v);
+      return Imes.hide(0, null);
+    }
     if (target == null) return false;
     TextView t = target;
     target = null;
     hideJS();
     t.webHideText(false);
+    A11yServices.finishInput(t);
     return true;
   }
   public static void toggle() {
     if (target != null) { hide(); return; }
   }
-  public static boolean isActive(View v) { return target != null && (v == null || v == target); }
+  /** the keyboard is shown for the view (any view when null) */
+  public static boolean isActive(View v) { return Imes.appImeCurrent() ? Imes.isShown(v) : fieldActive(v); }
+  /** the page's field is over the view: it takes typing */
+  public static boolean fieldActive(View v) { return target != null && (v == null || v == target); }
+  /** a key typed into the editor itself (no field over it): the page's field opens for what follows */
+  public static void typed(TextView t) { if (!Imes.appImeCurrent()) show(t); }
   /** the EditText's text changed from code */
   public static void textChanged(TextView t) {
+    Imes.changed(t);
     if (t == target && !pushing) setJS(t.getText().toString());
   }
-  public static void blurred(TextView t) { if (t == target) hide(); }
+  public static void blurred(TextView t) {
+    if (t == target) hide();
+    if (Imes.isServed(t)) { A11yServices.finishInput(t); Imes.focusOut(t); }
+  }
   /** the TextView's selection changed from code */
-  public static void selectionChanged(TextView t) { if (t == target && !pushing) selectJS(t.getSelectionStart(), t.getSelectionEnd()); }
+  public static void selectionChanged(TextView t) {
+    Imes.changed(t);
+    if (t == target && !pushing) selectJS(t.getSelectionStart(), t.getSelectionEnd());
+  }
   /** from the page: the field's selection */
   public static void onSelection(int start, int end) {
     TextView t = target;

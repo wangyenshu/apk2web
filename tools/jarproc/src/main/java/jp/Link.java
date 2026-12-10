@@ -88,6 +88,9 @@ public class Link {
       {"java/lang/reflect/Method", "a2w/jdk/reflect/Method"},
       {"java/lang/reflect/Field", "a2w/jdk/reflect/Field"},
       {"java/lang/reflect/AccessibleObject", "a2w/jdk/reflect/AccessibleObject"},
+      {"java/lang/reflect/Executable", "a2w/jdk/reflect/Executable"},
+      {"java/lang/reflect/Proxy", "a2w/jdk/reflect/Proxy"},
+      {"java/lang/reflect/InvocationHandler", "a2w/jdk/reflect/InvocationHandler"},
       {"java/lang/reflect/InvocationTargetException", "a2w/jdk/reflect/InvocationTargetException"},
   };
   /** whole packages with hand-written replacements in the framework (it cannot declare them under their own names) */
@@ -138,7 +141,7 @@ public class Link {
     for (String t : templateJars) android.add(new ZipFile(t));
 
     // declarations generated from the SDK are linked only when something refers to them
-    for (ClassNode cn : readJar(fw)) add(cn, FW).lazy = ApiReport.generated(cn);
+    for (ClassNode cn : readJar(fw)) { reparent(cn); add(cn, FW).lazy = ApiReport.generated(cn); }
     for (ClassNode cn : readJar(jdk)) {
       if (!cn.name.startsWith("org/teavm/classlib/") && !jdkExtra(cn.name)) continue;
       ClassNode m = jdkMapped(cn);
@@ -160,6 +163,7 @@ public class Link {
       if (dropped(cn.name, drop)) { droppedPkg++; continue; }
       appClasses.add(cn);
       appNames.add(cn.name);
+      origNodes.put(cn.name, cn);
     }
 
     // renames: preferred hand-written replacements, then JDK classes TeaVM lacks -> a2w/jdkx/
@@ -239,7 +243,9 @@ public class Link {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         c.node.accept(cw);
         byte[] bytes = cw.toByteArray();
-        if (!verified(c, bytes)) { cw = new ClassWriter(ClassWriter.COMPUTE_MAXS); c.node.accept(cw); bytes = cw.toByteArray(); }
+        byte[] checked = verified(c, bytes);
+        if (checked == null) { cw = new ClassWriter(ClassWriter.COMPUTE_MAXS); c.node.accept(cw); bytes = cw.toByteArray(); }
+        else bytes = checked;
         zo.putNextEntry(new ZipEntry(c.name + ".class"));
         zo.write(bytes);
         zo.closeEntry();
@@ -369,18 +375,31 @@ public class Link {
   }
 
   /** checks every method's stack and local types (as the compiler after us parses them); an app method that does not
-   *  verify gets a body that throws LinkageError (VerifyError on a device). Returns false when it changed c. */
-  boolean verified(CI c, byte[] bytes) {
+   *  verify gets a body that throws LinkageError (VerifyError on a device). Returns the class's bytes (with corrected
+   *  maximum stack sizes), or null when it changed c. ASM's COMPUTE_MAXS can count fewer stack slots than a method
+   *  needs (some of dex2jar's try/catch layouts): the analysis gives the method the size it needs. */
+  byte[] verified(CI c, byte[] bytes) {
     ClassNode cn = new ClassNode();
     new ClassReader(bytes).accept(cn, 0);
-    boolean ok = true;
+    boolean ok = true, resized = false;
     for (MethodNode m : cn.methods) {
       if (m.instructions.size() == 0) continue;
       try { new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier()).analyze(cn.name, m); }
       catch (org.objectweb.asm.tree.analysis.AnalyzerException e) {
+        if (e.getMessage() != null && e.getMessage().contains("Insufficient maximum stack size")) {
+          int need = neededStack(cn.name, m);
+          if (need > 0) { m.maxStack = need; resized = true; continue; }
+        }
         String where = c.name + "." + m.name + m.desc + ": " + e.getMessage();
         if (c.origin == GEN) throw new IllegalStateException("generated code does not verify: " + where);
         System.out.println("warning: method does not verify, it throws LinkageError: " + where);
+        if (System.getenv("A2W_VERIFY_DEBUG") != null) {
+          org.objectweb.asm.util.Textifier tx = new org.objectweb.asm.util.Textifier();
+          m.accept(new org.objectweb.asm.util.TraceMethodVisitor(tx));
+          java.io.PrintWriter pw = new java.io.PrintWriter(System.out);
+          tx.print(pw);
+          pw.flush();
+        }
         for (MethodNode o : c.node.methods)
           if (o.name.equals(m.name) && o.desc.equals(m.desc)) {
             o.instructions = new InsnList();
@@ -395,7 +414,49 @@ public class Link {
         ok = false;
       }
     }
-    return ok;
+    if (!ok) return null;
+    if (!resized) return bytes;
+    ClassWriter cw = new ClassWriter(0);
+    cn.accept(cw);
+    return cw.toByteArray();
+  }
+
+  /** the stack slots a method needs, when it verifies with room enough (else 0) */
+  static int neededStack(String owner, MethodNode m) {
+    int saved = m.maxStack;
+    m.maxStack = 0xFFFF;
+    try {
+      var frames = new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier()).analyze(owner, m);
+      int max = 0;
+      for (var f : frames) {
+        if (f == null) continue;
+        int sz = 0;
+        for (int k = 0; k < f.getStackSize(); k++) sz += f.getStack(k).getSize();
+        max = Math.max(max, sz);
+      }
+      // (an instruction's result is pushed after its frame: one more slot, two for a long or double)
+      return max + 2;
+    } catch (org.objectweb.asm.tree.analysis.AnalyzerException e) {
+      return 0;
+    } finally {
+      m.maxStack = saved;
+    }
+  }
+
+  /**
+   * ASM's source analysis of m. dex2jar can declare too small a stack for its code (it undercounts some array
+   * initializations): the declared size grows until the analysis passes, as the class writer would size it anyway.
+   */
+  static org.objectweb.asm.tree.analysis.Frame<org.objectweb.asm.tree.analysis.SourceValue>[] sources(String owner, MethodNode m)
+      throws org.objectweb.asm.tree.analysis.AnalyzerException {
+    while (true) {
+      try {
+        return new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.SourceInterpreter()).analyze(owner, m);
+      } catch (org.objectweb.asm.tree.analysis.AnalyzerException e) {
+        if (e.getMessage() == null || !e.getMessage().contains("Insufficient maximum stack size") || m.maxStack >= 1024) throw e;
+        m.maxStack += 4;
+      }
+    }
   }
 
   static boolean dropped(String n, Set<String> drop) {
@@ -465,6 +526,22 @@ public class Link {
   static AnnotationNode annotation(List<AnnotationNode> l, String desc) {
     if (l != null) for (AnnotationNode a : l) if (a.desc.equals(desc)) return a;
     return null;
+  }
+
+  /** @a2w.Super("X"): the class extends X (whose constructors source cannot call), calling X's constructor of the same
+   *  signature where it called its declared superclass's */
+  static void reparent(ClassNode cn) {
+    if (cn.invisibleAnnotations == null) return;
+    for (AnnotationNode an : cn.invisibleAnnotations) {
+      if (!an.desc.equals("La2w/Super;") || an.values == null) continue;
+      String to = (String) an.values.get(1), from = cn.superName;
+      for (MethodNode m : cn.methods) {
+        if (m.instructions == null) continue;
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext())
+          if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESPECIAL && mi.owner.equals(from)) mi.owner = to;
+      }
+      cn.superName = to;
+    }
   }
 
   CI add(ClassNode cn, int origin) {
@@ -629,6 +706,8 @@ public class Link {
     for (String i : c.itfs) { CI f = findFieldItf(world.get(i), name); if (f != null) return f; }
     return null;
   }
+  /** the app's classes as it shipped them (before renaming and patching): serialization hashes them */
+  final Map<String, ClassNode> origNodes = new HashMap<>();
   boolean isSubclass(String sub, String sup) {
     Set<String> seen = new HashSet<>();
     ArrayDeque<String> q = new ArrayDeque<>();
@@ -659,7 +738,12 @@ public class Link {
       if (m.instructions == null) continue;
       for (AbstractInsnNode n = m.instructions.getFirst(); n != null; ) {
         AbstractInsnNode next = n.getNext();
-        if (n instanceof MethodInsnNode mi) { if (nullSafe) nullSafeAppend(mi); resolveCall(c, m, mi); }
+        if (n instanceof MethodInsnNode mi) {
+          if (nullSafe) nullSafeAppend(mi);
+          if (c.origin == FW) fixedFrameworkNew(c, m, mi);
+          if (c.origin == FW && !c.name.equals("a2w/jdk/Compat")) threadCall(mi);
+          resolveCall(c, m, mi);
+        }
         else if (n instanceof FieldInsnNode fi) resolveFieldInsn(c, m, fi);
         else if (n instanceof TypeInsnNode ti) ensureType(ti.desc.startsWith("[") ? Type.getType(ti.desc) : Type.getObjectType(ti.desc));
         else if (n instanceof LdcInsnNode li && li.cst instanceof Type t) { if (t.getSort() != Type.METHOD) ensureType(t); }
@@ -690,20 +774,27 @@ public class Link {
     if (decl != null && !forced) { fixInvokeKind(owner, mi); return; }
     boolean isStatic = mi.getOpcode() == Opcodes.INVOKESTATIC;
     if (owner.mutable() && !forced) {
+      // a JDK superclass's member TeaVM lacks, called on a subclass (findLoadedClass(name) in an app's ClassLoader)
+      if (inheritedShim(owner, mi, key, isStatic)) return;
       addMethodStub(owner, mi.name, mi.desc, isStatic);
       return;
     }
     // a JDK or library class without this member: redirect the call site
-    if (mi.name.equals("<init>")) { if (!ctorSubclass(from, m, mi)) redirectCtor(m, mi, owner); return; }
+    if (mi.name.equals("<init>")) { if (!ctorSubclass(from, m, mi)) redirectCtor(from, m, mi, owner); return; }
     String sdesc = isStatic ? mi.desc : "(L" + mi.owner + ";" + mi.desc.substring(1);
     String simple = mi.owner.substring(mi.owner.lastIndexOf('/') + 1).replace('$', '_');
     CI compat = world.get("a2w/jdk/Compat");
     String cname = simple + "_" + mi.name;
     if (compat != null && compat.methods.containsKey(cname + sdesc)) {
+      // the shim itself calling the member it stands in for: TeaVM's own, which is not public there
+      // (Deflater.deflate(b, off, len, flush)), left as it is
+      if (from.name.equals("a2w/jdk/Compat") && m.name.equals(cname) && m.desc.equals(sdesc)) return;
       mi.setOpcode(Opcodes.INVOKESTATIC); mi.owner = "a2w/jdk/Compat"; mi.name = cname; mi.desc = sdesc; mi.itf = false;
       redirects.add(key + " -> Compat." + cname);
       return;
     }
+    // an inherited method a supertype's shim provides (list.parallelStream() -> Compat.Collection_parallelStream)
+    if (inheritedShim(owner, mi, key, isStatic)) return;
     String mname = mangle(mi.owner) + "$" + mi.name;
     if (!hasMethod(missing, mname, sdesc)) {
       MethodNode s = stubBody(missing, Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, mname, sdesc, mi.owner.replace('/', '.') + "." + mi.name, false, null);
@@ -728,40 +819,190 @@ public class Link {
     CI sc = world.get(sub);
     if (sc == null || !sc.methods.containsKey("<init>" + mi.desc) || !mi.owner.equals(sc.sup)) return false;
     TypeInsnNode alloc = allocationOf(from, m, mi);
-    if (alloc == null) return false;
+    if (alloc == null) return rebase(from, m, mi, sc);
     redirects.add(mi.owner + ".<init>" + mi.desc + " -> " + sub);
     alloc.desc = sub;
     mi.owner = sub;
     return true;
   }
+  /**
+   * A subclass's constructor calls a JDK superclass constructor TeaVM lacks (new SecureRandom(spi, provider) as
+   * super(...)): the class now extends the constructor subclass, which declares it and every other super constructor
+   * the class calls; its super.x() calls go there too.
+   */
+  boolean rebase(CI from, MethodNode m, MethodInsnNode mi, CI sc) {
+    if (!m.name.equals("<init>") || from.node == null || from.name.equals(sc.name) || !mi.owner.equals(from.node.superName)) return false;
+    List<MethodInsnNode> supers = new ArrayList<>();
+    for (MethodNode k : from.node.methods) {
+      if (k.instructions == null) continue;
+      for (AbstractInsnNode n = k.instructions.getFirst(); n != null; n = n.getNext()) {
+        if (!(n instanceof MethodInsnNode c) || c.getOpcode() != Opcodes.INVOKESPECIAL || !c.owner.equals(mi.owner)) continue;
+        if (c.name.equals("<init>")) {
+          if (!k.name.equals("<init>") || allocationOf(from, k, c) != null) continue;   // a new X(...) of the superclass's own
+          if (!sc.methods.containsKey("<init>" + c.desc)) return false;
+        }
+        supers.add(c);
+      }
+    }
+    String old = mi.owner;
+    for (MethodInsnNode c : supers) c.owner = sc.name;
+    from.node.superName = sc.name;
+    from.sup = sc.name;
+    redirects.add(from.name + " extends " + old + " -> " + sc.name);
+    return true;
+  }
+  /** JDK classes TeaVM gets wrong that framework code makes: made as a2w/jdk/ctor/X (app code has its own replacements) */
+  static final Set<String> FW_FIXED_CTORS = Set.of("java/io/FileInputStream", "java/io/FileOutputStream");
+  void fixedFrameworkNew(CI from, MethodNode m, MethodInsnNode mi) {
+    if (mi.getOpcode() != Opcodes.INVOKESPECIAL || !mi.name.equals("<init>") || !FW_FIXED_CTORS.contains(mi.owner)) return;
+    if (from.name.startsWith("a2w/jdk/ctor/")) return;
+    String sub = "a2w/jdk/ctor/" + mi.owner.substring(mi.owner.lastIndexOf('/') + 1);
+    CI sc = world.get(sub);
+    if (sc == null || !sc.methods.containsKey("<init>" + mi.desc)) return;
+    TypeInsnNode alloc = allocationOf(from, m, mi);
+    if (alloc == null) return;
+    redirects.add(mi.owner + ".<init>" + mi.desc + " -> " + sub + " (framework)");
+    alloc.desc = sub;
+    mi.owner = sub;
+  }
+  /** a call of a member c's JDK supertypes lack, sent to a2w.jdk.Compat's shim for the nearest that has one */
+  boolean inheritedShim(CI c, MethodInsnNode mi, String key, boolean isStatic) {
+    CI compat = world.get("a2w/jdk/Compat");
+    if (compat == null) return false;
+    for (String sup : supertypes(c)) {
+      CI sc = world.get(sup);
+      if (sc == null || sc.origin != JDK) continue;
+      String ss = sup.substring(sup.lastIndexOf('/') + 1).replace('$', '_') + "_" + mi.name;
+      String sd = isStatic ? mi.desc : "(L" + sup + ";" + mi.desc.substring(1);
+      if (!compat.methods.containsKey(ss + sd)) continue;
+      mi.setOpcode(Opcodes.INVOKESTATIC); mi.owner = "a2w/jdk/Compat"; mi.name = ss; mi.desc = sd; mi.itf = false;
+      redirects.add(key + " -> Compat." + ss);
+      return true;
+    }
+    return false;
+  }
+
+  /** the superclasses and interfaces of c, nearest first */
+  List<String> supertypes(CI c) {
+    List<String> out = new ArrayList<>();
+    ArrayDeque<String> todo = new ArrayDeque<>();
+    if (c.sup != null) todo.add(c.sup);
+    todo.addAll(c.itfs);
+    while (!todo.isEmpty()) {
+      String n = todo.poll();
+      if (out.contains(n)) continue;
+      out.add(n);
+      CI k = world.get(n);
+      if (k == null) continue;
+      if (k.sup != null) todo.add(k.sup);
+      todo.addAll(k.itfs);
+    }
+    return out;
+  }
+
+  /**
+   * new X(args) of a final JDK class without a copy constructor, made by a2w.jdk.Compat.X_new(args): the allocation
+   * goes. NEW X; DUP; args; INVOKESPECIAL becomes args; INVOKESTATIC. Dex code keeps the new object in a register
+   * (NEW X; ASTORE r; ... ALOAD r; args; INVOKESPECIAL): the register holds null until the factory's value is stored in
+   * it.
+   */
+  boolean factoryNew(CI from, MethodNode m, MethodInsnNode mi, String factory, String fdesc) {
+    org.objectweb.asm.tree.analysis.Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames;
+    try {
+      frames = sources(from.name, m);
+    } catch (org.objectweb.asm.tree.analysis.AnalyzerException e) { return false; }
+    var f = frames[m.instructions.indexOf(mi)];
+    if (f == null) return false;
+    int recv = f.getStackSize() - Type.getArgumentTypes(mi.desc).length - 1;
+    if (recv < 0 || f.getStack(recv).insns.size() != 1) return false;
+    AbstractInsnNode src = f.getStack(recv).insns.iterator().next();
+    MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/jdk/Compat", factory, fdesc, false);
+    if (src.getOpcode() == Opcodes.DUP) {
+      AbstractInsnNode nw = src.getPrevious();
+      while (nw != null && nw.getOpcode() < 0) nw = nw.getPrevious();
+      if (!(nw instanceof TypeInsnNode t) || t.getOpcode() != Opcodes.NEW || !t.desc.equals(mi.owner)) return false;
+      // the NEW's value must be the DUP's only source, and the copy left behind is what the INVOKESPECIAL leaves
+      m.instructions.remove(nw);
+      m.instructions.remove(src);
+      m.instructions.set(mi, call);
+      return true;
+    }
+    if (src instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD) {
+      var lv = f.getLocal(load.var);
+      if (lv.insns.size() != 1 || !(lv.insns.iterator().next() instanceof VarInsnNode store) || store.getOpcode() != Opcodes.ASTORE) return false;
+      var sf = frames[m.instructions.indexOf(store)];
+      if (sf == null || sf.getStack(sf.getStackSize() - 1).insns.size() != 1) return false;
+      AbstractInsnNode nw = sf.getStack(sf.getStackSize() - 1).insns.iterator().next();
+      if (!(nw instanceof TypeInsnNode t) || t.getOpcode() != Opcodes.NEW || !t.desc.equals(mi.owner)) return false;
+      AbstractInsnNode next = nw.getNext();
+      while (next != null && next.getOpcode() < 0) next = next.getNext();
+      if (next != store) return false;   // (a copy kept on the stack would stay null)
+      m.instructions.set(nw, new InsnNode(Opcodes.ACONST_NULL));
+      InsnList after = new InsnList();
+      after.add(new VarInsnNode(Opcodes.ASTORE, load.var));
+      after.add(new InsnNode(Opcodes.POP));
+      m.instructions.insert(mi, after);
+      m.instructions.set(mi, call);
+      return true;
+    }
+    return false;
+  }
+
   /** the NEW whose object an INVOKESPECIAL <init> initializes (through the DUP that copied it) */
   TypeInsnNode allocationOf(CI from, MethodNode m, MethodInsnNode mi) {
     org.objectweb.asm.tree.analysis.Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames;
     try {
-      frames = new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.SourceInterpreter()).analyze(from.name, m);
+      frames = sources(from.name, m);
     } catch (org.objectweb.asm.tree.analysis.AnalyzerException e) { return null; }
     int idx = m.instructions.indexOf(mi);
     var f = frames[idx];
     if (f == null) return null;
     int recv = f.getStackSize() - Type.getArgumentTypes(mi.desc).length - 1;
     if (recv < 0) return null;
-    for (int hops = 0; hops < 4; hops++) {
-      var v = f.getStack(recv);
+    var v = f.getStack(recv);
+    for (int hops = 0; hops < 8; hops++) {
       if (v.insns.size() != 1) return null;
       AbstractInsnNode src = v.insns.iterator().next();
       if (src instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW) return t;
-      if (src.getOpcode() != Opcodes.DUP) return null;
       f = frames[m.instructions.indexOf(src)];
       if (f == null) return null;
-      recv = f.getStackSize() - 1;
+      if (src.getOpcode() == Opcodes.DUP || src.getOpcode() == Opcodes.ASTORE) v = f.getStack(f.getStackSize() - 1);
+      // dex code keeps the new object in a register: back through the load to the store
+      else if (src instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD) v = f.getLocal(vi.var);
+      else return null;
     }
     return null;
   }
 
   /** new X(args) for a constructor the JDK class lacks: drop the args, use X(), or else X's shortest constructor with
    *  default arguments */
-  void redirectCtor(MethodNode m, MethodInsnNode mi, CI owner) {
+  void redirectCtor(CI from, MethodNode m, MethodInsnNode mi, CI owner) {
     String key = mi.owner + ".<init>" + mi.desc;
+    // a final class's constructor (new String(ascii, hibyte)): a2w.jdk.Compat.X_new(args) makes the value, which the
+    // class's copy constructor takes, or which replaces the allocation (factoryNew)
+    String simple = mi.owner.substring(mi.owner.lastIndexOf('/') + 1).replace('$', '_');
+    CI compat = world.get("a2w/jdk/Compat");
+    String fdesc = mi.desc.substring(0, mi.desc.indexOf(')') + 1) + "L" + mi.owner + ";";
+    if (compat != null && compat.methods.containsKey(simple + "_new" + fdesc)) {
+      if (findMethod(owner, "<init>", "(L" + mi.owner + ";)V") != null) {
+        m.instructions.insertBefore(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/jdk/Compat", simple + "_new", fdesc, false));
+        mi.desc = "(L" + mi.owner + ";)V";
+        redirects.add(key + " -> Compat." + simple + "_new");
+        return;
+      }
+      if (factoryNew(from, m, mi, simple + "_new", fdesc)) {
+        redirects.add(key + " -> Compat." + simple + "_new (factory)");
+        return;
+      }
+    }
+    // a constructor whose parameters are supertypes of the call's (new CoderMalfunctionError(exception) where
+    // TeaVM's takes a Throwable): the call's arguments go to it as they are
+    String wider = widerConstructor(owner, mi.desc);
+    if (wider != null) {
+      mi.desc = wider;
+      redirects.add(key + " -> " + mi.owner + wider);
+      return;
+    }
     String use = "()V";
     if (findMethod(owner, "<init>", "()V") == null) {
       use = null;
@@ -783,7 +1024,35 @@ public class Link {
     redirects.add(key + " -> " + mi.owner + use);
   }
 
+  /** an accessible constructor of c taking as many arguments, each a supertype of (or the same as) the call's */
+  String widerConstructor(CI c, String desc) {
+    Type[] want = Type.getArgumentTypes(desc);
+    for (String k : c.methods.keySet()) {
+      if (!k.startsWith("<init>(") || (c.methods.get(k) & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) == 0) continue;
+      Type[] have = Type.getArgumentTypes(k.substring(6));
+      if (have.length != want.length || want.length == 0) continue;
+      boolean ok = true;
+      for (int i = 0; i < want.length && ok; i++) {
+        Type w = want[i], h = have[i];
+        if (w.equals(h)) continue;
+        ok = w.getSort() == Type.OBJECT && h.getSort() == Type.OBJECT
+            && (h.getInternalName().equals("java/lang/Object") || isSubclass(w.getInternalName(), h.getInternalName()));
+      }
+      if (ok) return k.substring(6);
+    }
+    return null;
+  }
+
   void resolveFieldInsn(CI from, MethodNode m, FieldInsnNode fi) {
+    // System.in read by app code is what System.setIn last set (TeaVM's System.in cannot be set)
+    if (from.origin == APP && fi.getOpcode() == Opcodes.GETSTATIC && fi.owner.equals("java/lang/System") && fi.name.equals("in")) {
+      CI compat = world.get("a2w/jdk/Compat");
+      if (compat != null && compat.methods.containsKey("System_in()Ljava/io/InputStream;")) {
+        m.instructions.set(fi, new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/jdk/Compat", "System_in", "()Ljava/io/InputStream;", false));
+        redirects.add("java/lang/System.in -> Compat.System_in");
+        return;
+      }
+    }
     CI owner = ensureClass(fi.owner);
     ensureDesc(fi.desc);
     CI decl = findField(owner, fi.name);
@@ -847,7 +1116,7 @@ public class Link {
         for (MethodNode m : c.node.methods) {
           if (m.instructions == null || m.instructions.size() == 0 || !mentionsLooseStub(m)) continue;
           org.objectweb.asm.tree.analysis.Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames;
-          try { frames = new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.SourceInterpreter()).analyze(c.name, m); }
+          try { frames = sources(c.name, m); }
           catch (org.objectweb.asm.tree.analysis.AnalyzerException e) { continue; }
           for (int i = 0; i < frames.length; i++) {
             var f = frames[i];
@@ -1146,25 +1415,30 @@ public class Link {
   // ================================================================ app patches
   /** JDK members patchClass sends elsewhere (the API report counts them as implemented) */
   static final Set<String> RETARGETED = Set.of("java/lang/System.loadLibrary(Ljava/lang/String;)V", "java/lang/System.load(Ljava/lang/String;)V",
-      "java/lang/Runtime.loadLibrary(Ljava/lang/String;)V", "java/lang/System.exit(I)V", "java/lang/Runtime.exit(I)V", "java/lang/Runtime.halt(I)V",
+      "java/lang/Runtime.loadLibrary(Ljava/lang/String;)V", "java/lang/Runtime.load(Ljava/lang/String;)V", "java/lang/System.exit(I)V", "java/lang/Runtime.exit(I)V", "java/lang/Runtime.halt(I)V",
       "java/lang/Class.forName(Ljava/lang/String;)Ljava/lang/Class;", "java/lang/Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;",
       "java/lang/Class.newInstance()Ljava/lang/Object;", "java/lang/Class.getCanonicalName()Ljava/lang/String;",
       "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;", "java/lang/Thread.getContextClassLoader()Ljava/lang/ClassLoader;",
-      "java/lang/ClassLoader.getSystemClassLoader()Ljava/lang/ClassLoader;", "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;");
-  /** new RandomAccessFile(f, "rw") must create a missing file (TeaVM's throws FileNotFoundException) */
-  static final Set<String> FIXED_CTORS = Set.of("java/io/RandomAccessFile");
+      "java/lang/ClassLoader.getSystemClassLoader()Ljava/lang/ClassLoader;", "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;",
+      "java/security/SecureRandom.getInstance(Ljava/lang/String;)Ljava/security/SecureRandom;",
+      "java/nio/file/Files.readAttributes(Ljava/nio/file/Path;Ljava/lang/Class;[Ljava/nio/file/LinkOption;)Ljava/nio/file/attribute/BasicFileAttributes;");
+  /** new RandomAccessFile(f, "rw") must create a missing file (TeaVM's throws FileNotFoundException); a FileOutputStream
+   *  remembers its file (getFD, getChannel) */
+  static final Set<String> FIXED_CTORS = Set.of("java/io/RandomAccessFile", "java/io/FileOutputStream");
   void patchClass(CI c) {
     ClassNode cn = c.node;
     for (MethodNode m : cn.methods) {
       if ((m.access & Opcodes.ACC_NATIVE) != 0) bridgeNative(cn, m);
       if (m.instructions == null) continue;
       for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+        if (n instanceof LdcInsnNode ld) { methodConstant(m, ld); continue; }
         if (!(n instanceof MethodInsnNode mi)) continue;
         String k = mi.owner + "." + mi.name + mi.desc;
         switch (k) {
           case "java/lang/System.loadLibrary(Ljava/lang/String;)V": retarget(mi, "a2w/Jni", "loadLibrary", mi.desc); break;
           case "java/lang/System.load(Ljava/lang/String;)V": retarget(mi, "a2w/Jni", "load", mi.desc); break;
           case "java/lang/Runtime.loadLibrary(Ljava/lang/String;)V": popReceiver(m, mi); retarget(mi, "a2w/Jni", "loadLibrary", "(Ljava/lang/String;)V"); break;
+          case "java/lang/Runtime.load(Ljava/lang/String;)V": popReceiver(m, mi); retarget(mi, "a2w/Jni", "load", "(Ljava/lang/String;)V"); break;
           case "java/lang/System.exit(I)V": retarget(mi, "a2w/Host", "exit", mi.desc); break;
           case "java/lang/Runtime.exit(I)V": case "java/lang/Runtime.halt(I)V": popReceiver(m, mi); retarget(mi, "a2w/Host", "exit", "(I)V"); break;
           case "java/lang/Class.forName(Ljava/lang/String;)Ljava/lang/Class;": retarget(mi, "a2w/Reflection", "forName", mi.desc); break;
@@ -1175,9 +1449,23 @@ public class Link {
           case "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;": retarget(mi, "a2w/jdk/Compat", "Class_getClassLoader", "(Ljava/lang/Class;)Ljava/lang/ClassLoader;"); break;
           case "java/lang/Thread.getContextClassLoader()Ljava/lang/ClassLoader;": retarget(mi, "a2w/jdk/Compat", "Thread_getContextClassLoader", "(Ljava/lang/Thread;)Ljava/lang/ClassLoader;"); break;
           case "java/lang/ClassLoader.getSystemClassLoader()Ljava/lang/ClassLoader;": retarget(mi, "a2w/jdk/Compat", "ClassLoader_getSystemClassLoader", mi.desc); break;
+          // through the providers: their SHA1PRNG, an app provider's SecureRandomSpi, java.security's exception
+          case "java/security/SecureRandom.getInstance(Ljava/lang/String;)Ljava/security/SecureRandom;":
+            retarget(mi, "a2w/jdk/Compat", "SecureRandom_getInstance", mi.desc); break;
+          // the POSIX attributes too (TeaVM's provider reads only the basic ones)
+          case "java/nio/file/Files.readAttributes(Ljava/nio/file/Path;Ljava/lang/Class;[Ljava/nio/file/LinkOption;)Ljava/nio/file/attribute/BasicFileAttributes;":
+            retarget(mi, "a2w/jdk/Compat", "Files_readAttributes", mi.desc); break;
           default:
             if (mi.name.equals("loadClass") && mi.desc.equals("(Ljava/lang/String;)Ljava/lang/Class;") && isSubclass(mi.owner, "java/lang/ClassLoader"))
               retarget(mi, "a2w/jdk/Compat", "ClassLoader_loadClass", "(Ljava/lang/ClassLoader;Ljava/lang/String;)Ljava/lang/Class;");
+            else if (threadCall(mi)) { }
+            else if (polymorphic(mi)) { }
+            // MethodHandles.lookup(): a lookup in the calling class
+            else if (mi.getOpcode() == Opcodes.INVOKESTATIC && mi.owner.equals(MHS) && mi.name.equals("lookup") && mi.desc.equals("()L" + MHS + "$Lookup;")) {
+              m.instructions.insertBefore(mi, new LdcInsnNode(Type.getObjectType(cn.name)));
+              m.maxStack += 1;
+              retarget(mi, MHS, "a2w$lookup", "(Ljava/lang/Class;)L" + MHS + "$Lookup;");
+            }
             // a render loop's frame limiter: sleeping would block the page, so it becomes a frame delay
             else if (k.equals("java/lang/Thread.sleep(J)V") && m.name.equals("onDrawFrame"))
               retarget(mi, "a2w/Host", "frameSleep", "(J)V");
@@ -1187,6 +1475,117 @@ public class Link {
         }
       }
     }
+  }
+  // ---------------------------------------------------------------- java.lang.invoke (a2w.jdk.lang.invoke)
+  static final String MH = "a2w/jdk/lang/invoke/MethodHandle", VH = "a2w/jdk/lang/invoke/VarHandle", MHS = "a2w/jdk/lang/invoke/MethodHandles";
+  /** VarHandle's access methods, in AccessMode's order */
+  static final List<String> VH_MODES = List.of("get", "set", "getVolatile", "setVolatile", "getAcquire", "setRelease", "getOpaque", "setOpaque",
+      "compareAndSet", "compareAndExchange", "compareAndExchangeAcquire", "compareAndExchangeRelease", "weakCompareAndSetPlain", "weakCompareAndSet",
+      "weakCompareAndSetAcquire", "weakCompareAndSetRelease", "getAndSet", "getAndSetAcquire", "getAndSetRelease", "getAndAdd", "getAndAddAcquire",
+      "getAndAddRelease", "getAndBitwiseOr", "getAndBitwiseOrRelease", "getAndBitwiseOrAcquire", "getAndBitwiseAnd", "getAndBitwiseAndRelease",
+      "getAndBitwiseAndAcquire", "getAndBitwiseXor", "getAndBitwiseXorRelease", "getAndBitwiseXorAcquire");
+  final Map<String, String> polyBridges = new HashMap<>();
+
+  /**
+   * A signature-polymorphic call (MethodHandle.invokeExact/invoke, a VarHandle access mode) of any descriptor: a static
+   * bridge in a2w.gen.Missing per descriptor boxes the arguments and calls MethodHandle.a2w$invoke or
+   * VarHandle.a2w$access with the call site's types, then unboxes or casts the result.
+   */
+  boolean polymorphic(MethodInsnNode mi) {
+    if (mi.getOpcode() != Opcodes.INVOKEVIRTUAL) return false;
+    boolean mh = mi.owner.equals(MH) && (mi.name.equals("invokeExact") || mi.name.equals("invoke"));
+    int mode = mi.owner.equals(VH) ? VH_MODES.indexOf(mi.name) : -1;
+    if (!mh && mode < 0) return false;
+    if (mi.desc.startsWith("([Ljava/lang/Object;)")) return false;   // the declared form itself
+    boolean exact = mi.name.equals("invokeExact");
+    String key = (mh ? mi.name : "vh" + mode) + mi.desc;
+    String name = polyBridges.get(key);
+    if (name == null) {
+      name = "poly$" + polyBridges.size();
+      polyBridges.put(key, name);
+      polyBridge(name, mh, exact, mode, mi.desc);
+    }
+    retarget(mi, missing.name, name, "(L" + (mh ? MH : VH) + ";" + mi.desc.substring(1));
+    return true;
+  }
+
+  void polyBridge(String name, boolean mh, boolean exact, int mode, String desc) {
+    String owner = mh ? MH : VH;
+    String bdesc = "(L" + owner + ";" + desc.substring(1);
+    MethodNode b = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, name, bdesc, null, null);
+    InsnList il = b.instructions;
+    il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+    il.add(push(mh ? (exact ? 1 : 0) : mode));
+    Type[] ps = Type.getArgumentTypes(desc);
+    Type rt = Type.getReturnType(desc);
+    il.add(push(ps.length + 1));
+    il.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Class"));
+    for (int i = 0; i <= ps.length; i++) {
+      Type t = i == 0 ? rt : ps[i - 1];
+      il.add(new InsnNode(Opcodes.DUP));
+      il.add(push(i));
+      if (t.getSort() == Type.VOID) il.add(new FieldInsnNode(Opcodes.GETSTATIC, "java/lang/Void", "TYPE", "Ljava/lang/Class;"));
+      else Gen.pushClass(il, t);
+      il.add(new InsnNode(Opcodes.AASTORE));
+    }
+    il.add(push(ps.length));
+    il.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+    int slot = 1;
+    for (int i = 0; i < ps.length; i++) {
+      il.add(new InsnNode(Opcodes.DUP));
+      il.add(push(i));
+      il.add(new VarInsnNode(ps[i].getOpcode(Opcodes.ILOAD), slot));
+      Gen.box(il, ps[i]);
+      il.add(new InsnNode(Opcodes.AASTORE));
+      slot += ps[i].getSize();
+    }
+    il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, owner, mh ? "a2w$invoke" : "a2w$access",
+        "(L" + owner + ";" + (mh ? "Z" : "I") + "[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+    String bx = Gen.boxName(rt);
+    if (rt.getSort() == Type.VOID) { il.add(new InsnNode(Opcodes.POP)); il.add(new InsnNode(Opcodes.RETURN)); }
+    else if (bx != null) {
+      il.add(new TypeInsnNode(Opcodes.CHECKCAST, bx));
+      il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, bx, rt.getClassName() + "Value", "()" + rt.getDescriptor(), false));
+      il.add(new InsnNode(rt.getOpcode(Opcodes.IRETURN)));
+    } else {
+      il.add(new TypeInsnNode(Opcodes.CHECKCAST, rt.getSort() == Type.ARRAY ? rt.getDescriptor() : rt.getInternalName()));
+      il.add(new InsnNode(Opcodes.ARETURN));
+    }
+    missing.methods.add(b);
+    world.get(missing.name).methods.put(name + bdesc, b.access);
+  }
+
+  /** a method handle or method type constant (dex's const-method-handle, const-method-type): made at run time */
+  void methodConstant(MethodNode m, LdcInsnNode ld) {
+    if (ld.cst instanceof Type t && t.getSort() == Type.METHOD) {
+      ld.cst = t.getDescriptor();
+      InsnList after = new InsnList();
+      after.add(new InsnNode(Opcodes.ACONST_NULL));
+      after.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/jdk/lang/invoke/MethodType", "fromMethodDescriptorString",
+          "(Ljava/lang/String;Ljava/lang/ClassLoader;)La2w/jdk/lang/invoke/MethodType;", false));
+      m.instructions.insert(ld, after);
+      m.maxStack += 1;
+    } else if (ld.cst instanceof Handle h) {
+      InsnList before = new InsnList();
+      before.add(push(h.getTag()));
+      before.add(new LdcInsnNode(Type.getObjectType(h.getOwner())));
+      before.add(new LdcInsnNode(h.getName()));
+      m.instructions.insertBefore(ld, before);
+      m.maxStack += 3;
+      ld.cst = h.getDesc();
+      m.instructions.insert(ld, new MethodInsnNode(Opcodes.INVOKESTATIC, MHS, "a2w$handle",
+          "(ILjava/lang/Class;Ljava/lang/String;Ljava/lang/String;)L" + MH + ";", false));
+    }
+  }
+
+  /** Thread.start() and isAlive() go through Compat, which knows the threads started (TeaVM's Thread is alive from the
+   *  moment it is made, so it cannot tell a new thread from a running one) */
+  boolean threadCall(MethodInsnNode mi) {
+    if (mi.getOpcode() != Opcodes.INVOKEVIRTUAL || !isSubclass(mi.owner, "java/lang/Thread")) return false;
+    if (mi.name.equals("start") && mi.desc.equals("()V")) retarget(mi, "a2w/jdk/Compat", "Thread_start", "(Ljava/lang/Thread;)V");
+    else if (mi.name.equals("isAlive") && mi.desc.equals("()Z")) retarget(mi, "a2w/jdk/Compat", "Thread_isAlive", "(Ljava/lang/Thread;)Z");
+    else return false;
+    return true;
   }
   /** TeaVM's StringBuilder and StringBuffer throw NullPointerException for a null CharSequence or StringBuffer, where
    *  Java appends or inserts "null": those calls go to a2w.jdk.Compat */

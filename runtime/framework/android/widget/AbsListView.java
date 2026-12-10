@@ -15,7 +15,7 @@ import java.util.ArrayList;
  * Shared machinery of ListView and GridView: adapter views recycled by type, rows filled to the
  * visible area, touch scrolling and flinging, item clicks and the selector, after Android 4.x.
  */
-public abstract class AbsListView extends AdapterView<ListAdapter> implements android.text.TextWatcher,
+public abstract class AbsListView extends AdapterView<ListAdapter> implements RemoteViewsAdapter.RemoteAdapterConnectionCallback, android.text.TextWatcher,
     ViewTreeObserver.OnGlobalLayoutListener, Filter.FilterListener, ViewTreeObserver.OnTouchModeChangeListener {
   /** the callback of CHOICE_MODE_MULTIPLE_MODAL: an action mode that also hears item check changes */
   public interface MultiChoiceModeListener extends ActionMode.Callback {
@@ -51,7 +51,7 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements an
   int mLastScrollState = OnScrollListener.SCROLL_STATE_IDLE;
   int mTouchSlop, mMinimumVelocity, mMaximumVelocity;
   int mPendingSelection = INVALID_POSITION, mPendingSelectionTop;
-  boolean mStackFromBottom, mScrollingCacheEnabled, mSmoothScrollbarEnabled = true, mFastScrollEnabled, mBlockLayoutRequests, mInLayout;
+  boolean mStackFromBottom, mScrollingCacheEnabled, mSmoothScrollbarEnabled = true, mFastScrollEnabled;
   int mTranscriptMode, mCacheColorHint;
   int mChoiceMode = CHOICE_MODE_NONE;
   android.util.SparseBooleanArray mCheckStates;
@@ -192,7 +192,42 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements an
     else lp = (LayoutParams) vlp;
     lp.viewType = mAdapter.getItemViewType(position);
     child.setLayoutParams2(lp);
+    // the items are list items to accessibility: their nodes click (and select) the item
+    if (child.getImportantForAccessibility() == IMPORTANT_FOR_ACCESSIBILITY_AUTO) child.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+    if (mItemAccessibilityDelegate == null) mItemAccessibilityDelegate = new ListItemAccessibilityDelegate();
+    if (child.getAccessibilityDelegate() == null) child.setAccessibilityDelegate(mItemAccessibilityDelegate);
     return child;
+  }
+
+  private ListItemAccessibilityDelegate mItemAccessibilityDelegate;
+  /** AOSP's AbsListView.ListItemAccessibilityDelegate */
+  class ListItemAccessibilityDelegate extends AccessibilityDelegate {
+    @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+      super.onInitializeAccessibilityNodeInfo(host, info);
+      onInitializeAccessibilityNodeInfoForItem(host, getPositionForView(host), info);
+    }
+    @Override public boolean performAccessibilityAction(View host, int action, android.os.Bundle arguments) {
+      if (super.performAccessibilityAction(host, action, arguments)) return true;
+      final int position = getPositionForView(host);
+      if (position == INVALID_POSITION || mAdapter == null) return false;
+      if (position >= mAdapter.getCount()) return false;
+      if (!isEnabled() || !mAdapter.isEnabled(position)) return false;
+      switch (action) {
+        case android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_SELECTION:
+          if (getSelectedItemPosition() == position) { setSelection(INVALID_POSITION); return true; }
+          return false;
+        case android.view.accessibility.AccessibilityNodeInfo.ACTION_SELECT:
+          if (getSelectedItemPosition() != position) { setSelection(position); return true; }
+          return false;
+        case android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK:
+          if (isClickable()) return performItemClick(host, position, getItemIdAtPosition(position));
+          return false;
+        case android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK:
+          if (isLongClickable()) return performLongPress(host, position, getItemIdAtPosition(position));
+          return false;
+      }
+      return false;
+    }
   }
 
   // ---------------------------------------------------------------- measure/layout
@@ -697,8 +732,7 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements an
   boolean shouldShowSelector() { return isFocused() && !isInTouchMode(); }
 
   // ---------------------------------------------------------------- selection (out of touch mode) and keys
-  int mResurrectToPosition = INVALID_POSITION, mOldSelectedPosition = INVALID_POSITION;
-  long mSelectedRowId = INVALID_ROW_ID, mOldSelectedRowId = INVALID_ROW_ID;
+  int mResurrectToPosition = INVALID_POSITION;
   private View mSelectedChildView;
   private Runnable mSelectionNotifier, mPendingCheckForKeyLongPress;
   private ViewTreeObserver.OnTouchModeChangeListener mTouchModeListener;
@@ -981,17 +1015,58 @@ public abstract class AbsListView extends AdapterView<ListAdapter> implements an
   public boolean isSmoothScrollbarEnabled() { return mSmoothScrollbarEnabled; }
   /** the adapter's data changed (layoutChildren reconciles positions); no remote adapters */
   protected void handleDataChanged() { mDataChanged = true; }
-  public void deferNotifyDataSetChanged() {}
-  public void setRemoteViewsAdapter(android.content.Intent intent) {}
-  public boolean onRemoteAdapterConnected() { return false; }
+  // ---- a collection fed by a RemoteViewsService of this app
+  private RemoteViewsAdapter mRemoteAdapter;
+  private boolean mDeferNotifyDataSetChanged;
+  public void setRemoteViewsAdapter(android.content.Intent intent) { setRemoteViewsAdapter(intent, false); }
+  /** (hidden) */
+  public Runnable setRemoteViewsAdapterAsync(android.content.Intent intent) { return new RemoteViewsAdapter.AsyncRemoteAdapterAction(this, intent); }
+  /** (hidden) */
+  public void setRemoteViewsAdapter(android.content.Intent intent, boolean isAsync) {
+    if (mRemoteAdapter != null && new android.content.Intent.FilterComparison(intent).equals(
+        new android.content.Intent.FilterComparison(mRemoteAdapter.getRemoteViewsServiceIntent()))) {
+      return;
+    }
+    mDeferNotifyDataSetChanged = false;
+    mRemoteAdapter = new RemoteViewsAdapter(getContext(), intent, this, isAsync);
+    if (mRemoteAdapter.isDataReady()) setAdapter(mRemoteAdapter);
+  }
+  /** (hidden) */
+  public void setRemoteViewsInteractionHandler(RemoteViews.InteractionHandler handler) {
+    if (mRemoteAdapter != null) mRemoteAdapter.setRemoteViewsInteractionHandler(handler);
+  }
+  /** (hidden) */
+  public void deferNotifyDataSetChanged() { mDeferNotifyDataSetChanged = true; }
+  /** (hidden) the service is bound: its adapter is the list's */
+  public boolean onRemoteAdapterConnected() {
+    if (mRemoteAdapter != mAdapter) {
+      setAdapter(mRemoteAdapter);
+      if (mDeferNotifyDataSetChanged) {
+        mRemoteAdapter.notifyDataSetChanged();
+        mDeferNotifyDataSetChanged = false;
+      }
+      return false;
+    } else if (mRemoteAdapter != null) {
+      mRemoteAdapter.superNotifyDataSetChanged();
+      return true;
+    }
+    return false;
+  }
+  /** (hidden) */
   public void onRemoteAdapterDisconnected() {}
   public void onInitializeAccessibilityNodeInfoForItem(View view, int position, android.view.accessibility.AccessibilityNodeInfo info) {
     if (position == INVALID_POSITION || mAdapter == null) return;
     boolean enabled = mAdapter.isEnabled(position);
     info.setEnabled(enabled && isEnabled());
     if (position == getSelectedItemPosition()) info.setSelected(true);
-    if (enabled && isClickable()) info.setClickable(true);
-    if (enabled && isLongClickable()) info.setLongClickable(true);
+    if (enabled && isClickable()) {
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+      info.setClickable(true);
+    }
+    if (enabled && isLongClickable()) {
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_LONG_CLICK);
+      info.setLongClickable(true);
+    }
   }
   @Override protected boolean verifyDrawable(Drawable dr) { return mSelector == dr || super.verifyDrawable(dr); }
 

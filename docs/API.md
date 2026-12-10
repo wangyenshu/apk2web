@@ -54,16 +54,11 @@ level:
 <!-- conflicts -->
 Methods with the same name and parameters and different return types at different levels:
 
-* `android.net.wifi.WifiInfo.makeCopy(long)`: `-` returns `android.net.TransportInfo` [API 31-34, removed in 35]; `-` returns `android.net.wifi.WifiInfo` [API 31+]
+* `android.net.wifi.WifiInfo.makeCopy(long)`: `+` returns `android.net.TransportInfo` [API 31-34, removed in 35]; `+` returns `android.net.wifi.WifiInfo` [API 31+]
 
 Methods missing while the runtime has the same name and parameters with another return type (a call with the SDK's descriptor gets the stub):
 
-* `android.sax.RootElement.getContentHandler(): ContentHandler` [API 1+]: the runtime has `getContentHandler()Lorg/xml/sax/ContentHandler;`
-* `android.view.WindowManager.registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl, Choreographer, SurfaceControlInputReceiver): InputTransferToken` [API 35+]: the runtime has `registerBatchedSurfaceControlInputReceiver(Landroid/window/InputTransferToken;Landroid/view/SurfaceControl;Landroid/view/Choreographer;Landroid/view/SurfaceControlInputReceiver;)Z`
-* `android.view.WindowManager.registerUnbatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl, Looper, SurfaceControlInputReceiver): InputTransferToken` [API 35+]: the runtime has `registerUnbatchedSurfaceControlInputReceiver(Landroid/window/InputTransferToken;Landroid/view/SurfaceControl;Landroid/os/Looper;Landroid/view/SurfaceControlInputReceiver;)Z`
-* `java.time.Period.getChronology(): IsoChronology` [API 26+]: the runtime has `getChronology()Ljava/time/chrono/Chronology;`
-* `java.time.chrono.IsoChronology.period(int, int, int): Period` [API 26+]: the runtime has `period(III)Ljava/time/chrono/ChronoPeriod;`
-* `java.util.logging.LogRecord.getThreadID(): int` [API 1+]: the runtime has `getThreadID()J`
+* none
 <!-- /conflicts -->
 
 ## Legend
@@ -90,42 +85,41 @@ The methods that exist at each level (added at or before it, not removed), and h
 <!-- levels -->
 | API level | Methods | + | * | ~ | - | + and * share |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 19668 | 15168 | 476 | 663 | 3361 | 79.5% |
-| 2 | 19674 | 15169 | 476 | 669 | 3360 | 79.5% |
-| 3 | 20900 | 15772 | 493 | 774 | 3861 | 77.8% |
-| 4 | 21593 | 16356 | 500 | 794 | 3943 | 78.1% |
-| 5 | 22141 | 16657 | 516 | 838 | 4130 | 77.6% |
-| 6 | 22141 | 16657 | 516 | 838 | 4130 | 77.6% |
-| 7 | 22249 | 16698 | 516 | 841 | 4194 | 77.4% |
-| 8 | 23414 | 17451 | 555 | 867 | 4541 | 76.9% |
-| 9 | 24818 | 18404 | 660 | 913 | 4841 | 76.8% |
-| 10 | 24950 | 18513 | 661 | 913 | 4863 | 76.8% |
-| 11 | 26873 | 19627 | 694 | 1012 | 5540 | 75.6% |
-| 12 | 27102 | 19775 | 719 | 1023 | 5585 | 75.6% |
-| 13 | 27122 | 19790 | 719 | 1025 | 5588 | 75.6% |
-| 14 | 27947 | 20201 | 789 | 1076 | 5881 | 75.1% |
-| 15 | 27985 | 20224 | 795 | 1076 | 5890 | 75.1% |
-| 16 | 28716 | 20504 | 833 | 1118 | 6261 | 74.3% |
-| 17 | 29153 | 20762 | 829 | 1129 | 6433 | 74.1% |
-| 18 | 29686 | 21157 | 880 | 1135 | 6514 | 74.2% |
-| 19 | 30557 | 21427 | 985 | 1180 | 6965 | 73.3% |
-| 20 | 30671 | 21445 | 1030 | 1182 | 7014 | 73.3% |
-| 21 | 33627 | 23151 | 1216 | 1283 | 7977 | 72.5% |
-| 22 | 33750 | 23214 | 1237 | 1286 | 8013 | 72.4% |
-| 23 | 34248 | 22815 | 1480 | 1304 | 8649 | 70.9% |
-| 24 | 38246 | 24487 | 1841 | 1351 | 10567 | 68.8% |
-| 25 | 38359 | 24523 | 1864 | 1355 | 10617 | 68.8% |
-| 26 | 42125 | 27028 | 2096 | 1403 | 11598 | 69.1% |
-| 27 | 42255 | 27059 | 2105 | 1409 | 11682 | 69.0% |
-| 28 | 43798 | 27561 | 2460 | 1423 | 12354 | 68.5% |
-| 29 | 45851 | 28230 | 2713 | 1456 | 13452 | 67.5% |
-| 30 | 47599 | 28695 | 3067 | 1483 | 14354 | 66.7% |
-| 31 | 49806 | 29158 | 3756 | 1508 | 15384 | 66.1% |
-| 32 | 49838 | 29166 | 3756 | 1508 | 15408 | 66.1% |
-| 33 | 51859 | 29988 | 4265 | 1515 | 16091 | 66.1% |
-| 34 | 54933 | 30717 | 5601 | 1551 | 17064 | 66.1% |
-| 35 | 56986 | 31185 | 6465 | 1568 | 17768 | 66.1% |
-| 36 | 57375 | 31232 | 6665 | 1570 | 17908 | 66.1% |
+| 1 | 19693 | 18650 | 85 | 879 | 79 | 95.1% |
+| 2 | 19699 | 18650 | 85 | 885 | 79 | 95.1% |
+| 3 | 20925 | 19787 | 85 | 951 | 102 | 95.0% |
+| 4 | 21618 | 20472 | 85 | 963 | 98 | 95.1% |
+| 5 | 22166 | 20986 | 85 | 997 | 98 | 95.1% |
+| 6 | 22166 | 20986 | 85 | 997 | 98 | 95.1% |
+| 7 | 22274 | 21052 | 85 | 1019 | 118 | 94.9% |
+| 8 | 23439 | 22143 | 93 | 1082 | 121 | 94.9% |
+| 9 | 24843 | 23489 | 128 | 1118 | 108 | 95.1% |
+| 10 | 24975 | 23621 | 129 | 1118 | 107 | 95.1% |
+| 11 | 26898 | 25334 | 129 | 1198 | 237 | 94.7% |
+| 12 | 27127 | 25511 | 143 | 1219 | 254 | 94.6% |
+| 13 | 27147 | 25530 | 143 | 1220 | 254 | 94.6% |
+| 14 | 27972 | 26298 | 152 | 1261 | 261 | 94.6% |
+| 15 | 28010 | 26335 | 152 | 1261 | 262 | 94.6% |
+| 16 | 28741 | 27022 | 152 | 1295 | 272 | 94.5% |
+| 17 | 29178 | 27450 | 152 | 1304 | 272 | 94.6% |
+| 18 | 29711 | 28086 | 170 | 1327 | 128 | 95.1% |
+| 19 | 30582 | 28898 | 170 | 1385 | 129 | 95.0% |
+| 20 | 30696 | 29010 | 170 | 1387 | 129 | 95.1% |
+| 21 | 33652 | 31776 | 225 | 1516 | 135 | 95.1% |
+| 22 | 33775 | 31879 | 234 | 1521 | 141 | 95.1% |
+| 23 | 34273 | 32225 | 351 | 1545 | 152 | 95.0% |
+| 24 | 38271 | 36067 | 386 | 1658 | 160 | 95.2% |
+| 25 | 38384 | 36168 | 388 | 1668 | 160 | 95.2% |
+| 26 | 42150 | 39767 | 434 | 1790 | 159 | 95.4% |
+| 27 | 42280 | 39884 | 434 | 1801 | 161 | 95.4% |
+| 28 | 43461 | 40934 | 481 | 1884 | 162 | 95.3% |
+| 29 | 45514 | 42847 | 502 | 1998 | 167 | 95.2% |
+| 30 | 47262 | 44357 | 604 | 2106 | 195 | 95.1% |
+| 31 | 49469 | 46307 | 715 | 2245 | 202 | 95.1% |
+| 32 | 49501 | 46332 | 715 | 2252 | 202 | 95.0% |
+| 33 | 51522 | 48030 | 929 | 2327 | 236 | 95.0% |
+| 34 | 54597 | 50428 | 1309 | 2459 | 401 | 94.8% |
+| 35 | 56650 | 51877 | 1734 | 2537 | 502 | 94.6% |
 <!-- /levels -->
 
 ## Totals by package
@@ -135,273 +129,270 @@ All levels together, removed APIs included:
 <!-- summary -->
 | Package | Classes (written / declared / all) | Methods + | * | ~ | - | Fields + | - |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [android](api/android.md) | 22 / 3 / 25 | 25 | 0 | 0 | 0 | 0 | 2 |
-| [android.accessibilityservice](api/android.accessibilityservice.md) | 0 / 25 / 25 | 32 | 37 | 0 | 129 | 7 | 1 |
-| [android.accounts](api/android.accounts.md) | 2 / 11 / 13 | 34 | 0 | 2 | 73 | 2 | 10 |
+| [android](api/android.md) | 22 / 3 / 25 | 25 | 0 | 0 | 0 | 0 | 0 |
+| [android.accessibilityservice](api/android.accessibilityservice.md) | 23 / 2 / 25 | 188 | 0 | 10 | 0 | 8 | 0 |
+| [android.accounts](api/android.accounts.md) | 13 / 0 / 13 | 106 | 0 | 3 | 0 | 12 | 0 |
 | [android.adservices](api/android.adservices.md) | 0 / 2 / 2 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [android.adservices.adid](api/android.adservices.adid.md) | 0 / 2 / 2 | 0 | 6 | 0 | 3 | 0 | 0 |
-| [android.adservices.adselection](api/android.adservices.adselection.md) | 0 / 33 / 33 | 0 | 145 | 0 | 30 | 5 | 3 |
+| [android.adservices.adselection](api/android.adservices.adselection.md) | 0 / 29 / 29 | 0 | 131 | 0 | 30 | 5 | 3 |
 | [android.adservices.appsetid](api/android.adservices.appsetid.md) | 0 / 2 / 2 | 0 | 0 | 0 | 7 | 0 | 0 |
 | [android.adservices.common](api/android.adservices.common.md) | 0 / 14 / 14 | 2 | 65 | 0 | 12 | 5 | 3 |
-| [android.adservices.customaudience](api/android.adservices.customaudience.md) | 0 / 20 / 20 | 0 | 113 | 0 | 11 | 3 | 0 |
+| [android.adservices.customaudience](api/android.adservices.customaudience.md) | 0 / 20 / 20 | 0 | 111 | 0 | 9 | 3 | 0 |
 | [android.adservices.exceptions](api/android.adservices.exceptions.md) | 0 / 1 / 1 | 2 | 0 | 0 | 0 | 0 | 0 |
 | [android.adservices.measurement](api/android.adservices.measurement.md) | 0 / 13 / 13 | 0 | 50 | 0 | 30 | 3 | 2 |
-| [android.adservices.ondevicepersonalization](api/android.adservices.ondevicepersonalization.md) | 0 / 57 / 57 | 12 | 181 | 0 | 52 | 3 | 3 |
+| [android.adservices.ondevicepersonalization](api/android.adservices.ondevicepersonalization.md) | 0 / 53 / 53 | 12 | 161 | 0 | 45 | 3 | 3 |
 | [android.adservices.signals](api/android.adservices.signals.md) | 0 / 3 / 3 | 0 | 7 | 0 | 2 | 0 | 0 |
 | [android.adservices.topics](api/android.adservices.topics.md) | 0 / 7 / 7 | 0 | 25 | 0 | 4 | 0 | 0 |
-| [android.animation](api/android.animation.md) | 28 / 1 / 29 | 217 | 0 | 27 | 30 | 0 | 0 |
+| [android.animation](api/android.animation.md) | 29 / 0 / 29 | 267 | 0 | 7 | 0 | 0 | 0 |
 | [android.annotation](api/android.annotation.md) | 0 / 2 / 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [android.app](api/android.app.md) | 77 / 101 / 178 | 1014 | 310 | 167 | 937 | 102 | 80 |
-| [android.app.admin](api/android.app.admin.md) | 3 / 27 / 30 | 9 | 56 | 0 | 411 | 5 | 13 |
-| [android.app.appfunctions](api/android.app.appfunctions.md) | 0 / 5 / 5 | 1 | 8 | 0 | 9 | 0 | 0 |
-| [android.app.appsearch](api/android.app.appsearch.md) | 3 / 66 / 69 | 6 | 209 | 0 | 254 | 4 | 11 |
-| [android.app.appsearch.exceptions](api/android.app.appsearch.exceptions.md) | 0 / 1 / 1 | 0 | 0 | 0 | 5 | 0 | 0 |
-| [android.app.appsearch.functions](api/android.app.appsearch.functions.md) | 0 / 6 / 6 | 1 | 13 | 0 | 5 | 0 | 0 |
-| [android.app.appsearch.observer](api/android.app.appsearch.observer.md) | 0 / 5 / 5 | 2 | 7 | 0 | 16 | 0 | 1 |
-| [android.app.appsearch.util](api/android.app.appsearch.util.md) | 0 / 1 / 1 | 0 | 0 | 0 | 2 | 0 | 0 |
-| [android.app.assist](api/android.app.assist.md) | 0 / 4 / 4 | 0 | 9 | 0 | 80 | 0 | 2 |
-| [android.app.backup](api/android.app.backup.md) | 0 / 11 / 11 | 13 | 0 | 0 | 40 | 0 | 0 |
-| [android.app.blob](api/android.app.blob.md) | 2 / 1 / 3 | 0 | 0 | 0 | 33 | 0 | 1 |
+| [android.app](api/android.app.md) | 174 / 4 / 178 | 2198 | 44 | 168 | 18 | 182 | 0 |
+| [android.app.admin](api/android.app.admin.md) | 22 / 8 / 30 | 380 | 33 | 63 | 0 | 18 | 0 |
+| [android.app.appsearch](api/android.app.appsearch.md) | 66 / 0 / 66 | 415 | 0 | 16 | 0 | 15 | 0 |
+| [android.app.appsearch.exceptions](api/android.app.appsearch.exceptions.md) | 1 / 0 / 1 | 5 | 0 | 0 | 0 | 0 | 0 |
+| [android.app.appsearch.observer](api/android.app.appsearch.observer.md) | 5 / 0 / 5 | 24 | 0 | 1 | 0 | 1 | 0 |
+| [android.app.appsearch.util](api/android.app.appsearch.util.md) | 1 / 0 / 1 | 2 | 0 | 0 | 0 | 0 | 0 |
+| [android.app.assist](api/android.app.assist.md) | 4 / 0 / 4 | 87 | 0 | 2 | 0 | 2 | 0 |
+| [android.app.backup](api/android.app.backup.md) | 11 / 0 / 11 | 51 | 0 | 2 | 0 | 0 | 0 |
+| [android.app.blob](api/android.app.blob.md) | 3 / 0 / 3 | 32 | 0 | 1 | 0 | 1 | 0 |
 | [android.app.job](api/android.app.job.md) | 9 / 0 / 9 | 124 | 0 | 21 | 0 | 4 | 0 |
-| [android.app.people](api/android.app.people.md) | 1 / 2 / 3 | 0 | 19 | 0 | 4 | 1 | 0 |
-| [android.app.role](api/android.app.role.md) | 1 / 0 / 1 | 0 | 0 | 0 | 3 | 0 | 0 |
+| [android.app.people](api/android.app.people.md) | 3 / 0 / 3 | 22 | 0 | 1 | 0 | 1 | 0 |
+| [android.app.role](api/android.app.role.md) | 1 / 0 / 1 | 3 | 0 | 0 | 0 | 0 | 0 |
 | [android.app.sdksandbox](api/android.app.sdksandbox.md) | 0 / 7 / 7 | 3 | 0 | 0 | 39 | 0 | 3 |
-| [android.app.sdksandbox.sdkprovider](api/android.app.sdksandbox.sdkprovider.md) | 0 / 3 / 3 | 2 | 0 | 0 | 9 | 0 | 0 |
-| [android.app.slice](api/android.app.slice.md) | 0 / 7 / 7 | 2 | 13 | 0 | 61 | 1 | 2 |
-| [android.app.usage](api/android.app.usage.md) | 4 / 11 / 15 | 2 | 6 | 0 | 105 | 0 | 7 |
-| [android.appwidget](api/android.appwidget.md) | 1 / 4 / 5 | 0 | 1 | 0 | 81 | 23 | 1 |
+| [android.app.sdksandbox.sdkprovider](api/android.app.sdksandbox.sdkprovider.md) | 0 / 2 / 2 | 1 | 0 | 0 | 7 | 0 | 0 |
+| [android.app.slice](api/android.app.slice.md) | 7 / 0 / 7 | 66 | 0 | 10 | 0 | 3 | 0 |
+| [android.app.usage](api/android.app.usage.md) | 15 / 0 / 15 | 104 | 0 | 9 | 0 | 7 | 0 |
+| [android.appwidget](api/android.appwidget.md) | 5 / 0 / 5 | 81 | 0 | 1 | 0 | 24 | 0 |
 | [android.bluetooth](api/android.bluetooth.md) | 1 / 41 / 42 | 303 | 88 | 0 | 4 | 7 | 12 |
 | [android.bluetooth.le](api/android.bluetooth.le.md) | 0 / 22 / 22 | 118 | 92 | 0 | 2 | 3 | 6 |
-| [android.companion](api/android.companion.md) | 2 / 14 / 16 | 88 | 17 | 0 | 4 | 1 | 5 |
+| [android.companion](api/android.companion.md) | 16 / 0 / 16 | 101 | 0 | 7 | 1 | 6 | 0 |
 | [android.companion.virtual](api/android.companion.virtual.md) | 2 / 1 / 3 | 15 | 0 | 0 | 0 | 0 | 1 |
-| [android.content](api/android.content.md) | 70 / 15 / 85 | 982 | 35 | 96 | 105 | 60 | 5 |
+| [android.content](api/android.content.md) | 83 / 2 / 85 | 1109 | 35 | 74 | 0 | 65 | 0 |
 | [android.content.om](api/android.content.om.md) | 1 / 4 / 5 | 0 | 0 | 0 | 30 | 0 | 3 |
-| [android.content.pm](api/android.content.pm.md) | 19 / 52 / 71 | 78 | 87 | 11 | 612 | 114 | 92 |
-| [android.content.pm.verify.domain](api/android.content.pm.verify.domain.md) | 1 / 1 / 2 | 0 | 0 | 0 | 10 | 0 | 1 |
-| [android.content.res](api/android.content.res.md) | 9 / 5 / 15 | 155 | 0 | 16 | 42 | 25 | 2 |
+| [android.content.pm](api/android.content.pm.md) | 66 / 4 / 70 | 666 | 28 | 86 | 4 | 206 | 0 |
+| [android.content.pm.verify.domain](api/android.content.pm.verify.domain.md) | 2 / 0 / 2 | 9 | 0 | 1 | 0 | 1 | 0 |
+| [android.content.res](api/android.content.res.md) | 15 / 0 / 15 | 195 | 0 | 16 | 2 | 27 | 0 |
 | [android.content.res.loader](api/android.content.res.loader.md) | 0 / 3 / 3 | 0 | 3 | 0 | 13 | 0 | 0 |
-| [android.credentials](api/android.credentials.md) | 1 / 18 / 19 | 6 | 62 | 0 | 38 | 8 | 2 |
-| [android.crypto.hpke](api/android.crypto.hpke.md) | 0 / 11 / 11 | 7 | 4 | 0 | 30 | 0 | 0 |
-| [android.database](api/android.database.md) | 25 / 2 / 27 | 292 | 0 | 8 | 52 | 12 | 2 |
-| [android.database.sqlite](api/android.database.sqlite.md) | 30 / 1 / 31 | 190 | 0 | 27 | 49 | 1 | 2 |
-| [android.devicelock](api/android.devicelock.md) | 1 / 1 / 2 | 0 | 0 | 0 | 7 | 0 | 0 |
-| [android.drm](api/android.drm.md) | 0 / 22 / 22 | 9 | 16 | 0 | 72 | 0 | 7 |
+| [android.credentials](api/android.credentials.md) | 19 / 0 / 19 | 96 | 0 | 10 | 0 | 10 | 0 |
+| [android.crypto.hpke](api/android.crypto.hpke.md) | 2 / 0 / 2 | 11 | 0 | 1 | 0 | 0 | 0 |
+| [android.database](api/android.database.md) | 27 / 0 / 27 | 343 | 0 | 9 | 0 | 14 | 0 |
+| [android.database.sqlite](api/android.database.sqlite.md) | 31 / 0 / 31 | 242 | 0 | 16 | 8 | 1 | 2 |
+| [android.devicelock](api/android.devicelock.md) | 2 / 0 / 2 | 7 | 0 | 0 | 0 | 0 | 0 |
+| [android.drm](api/android.drm.md) | 22 / 0 / 22 | 96 | 0 | 0 | 1 | 7 | 0 |
 | [android.gesture](api/android.gesture.md) | 13 / 0 / 13 | 119 | 0 | 2 | 0 | 16 | 0 |
-| [android.graphics](api/android.graphics.md) | 71 / 47 / 118 | 915 | 43 | 28 | 369 | 218 | 4 |
-| [android.graphics.drawable](api/android.graphics.drawable.md) | 35 / 1 / 36 | 666 | 0 | 102 | 28 | 9 | 0 |
+| [android.graphics](api/android.graphics.md) | 111 / 7 / 118 | 1271 | 9 | 39 | 36 | 222 | 0 |
+| [android.graphics.drawable](api/android.graphics.drawable.md) | 36 / 0 / 36 | 702 | 0 | 94 | 0 | 9 | 0 |
 | [android.graphics.drawable.shapes](api/android.graphics.drawable.shapes.md) | 6 / 0 / 6 | 41 | 0 | 3 | 0 | 0 | 0 |
-| [android.graphics.fonts](api/android.graphics.fonts.md) | 0 / 7 / 7 | 0 | 20 | 0 | 27 | 0 | 0 |
-| [android.graphics.pdf](api/android.graphics.pdf.md) | 0 / 12 / 12 | 0 | 9 | 0 | 71 | 0 | 0 |
-| [android.graphics.pdf.content](api/android.graphics.pdf.content.md) | 0 / 5 / 5 | 0 | 27 | 0 | 0 | 5 | 0 |
-| [android.graphics.pdf.models](api/android.graphics.pdf.models.md) | 0 / 6 / 6 | 0 | 54 | 0 | 0 | 4 | 0 |
-| [android.graphics.pdf.models.selection](api/android.graphics.pdf.models.selection.md) | 0 / 2 / 2 | 0 | 4 | 0 | 10 | 0 | 2 |
-| [android.graphics.text](api/android.graphics.text.md) | 8 / 2 / 10 | 50 | 0 | 3 | 19 | 1 | 0 |
-| [android.hardware](api/android.hardware.md) | 8 / 28 / 36 | 132 | 39 | 18 | 71 | 20 | 9 |
-| [android.hardware.biometrics](api/android.hardware.biometrics.md) | 3 / 13 / 16 | 32 | 39 | 0 | 5 | 1 | 3 |
-| [android.hardware.camera2](api/android.hardware.camera2.md) | 3 / 27 / 30 | 199 | 8 | 0 | 10 | 0 | 284 |
-| [android.hardware.camera2.params](api/android.hardware.camera2.params.md) | 0 / 25 / 25 | 155 | 70 | 0 | 19 | 0 | 2 |
-| [android.hardware.display](api/android.hardware.display.md) | 2 / 6 / 8 | 7 | 36 | 0 | 23 | 2 | 1 |
+| [android.graphics.fonts](api/android.graphics.fonts.md) | 7 / 0 / 7 | 47 | 0 | 0 | 0 | 0 | 0 |
+| [android.graphics.pdf](api/android.graphics.pdf.md) | 12 / 0 / 12 | 80 | 0 | 0 | 0 | 0 | 0 |
+| [android.graphics.pdf.content](api/android.graphics.pdf.content.md) | 5 / 0 / 5 | 22 | 0 | 5 | 0 | 5 | 0 |
+| [android.graphics.pdf.models](api/android.graphics.pdf.models.md) | 6 / 0 / 6 | 50 | 0 | 4 | 0 | 4 | 0 |
+| [android.graphics.pdf.models.selection](api/android.graphics.pdf.models.selection.md) | 2 / 0 / 2 | 12 | 0 | 2 | 0 | 2 | 0 |
+| [android.graphics.text](api/android.graphics.text.md) | 10 / 0 / 10 | 69 | 0 | 3 | 0 | 1 | 0 |
+| [android.hardware](api/android.hardware.md) | 30 / 6 / 36 | 250 | 0 | 10 | 0 | 29 | 0 |
+| [android.hardware.biometrics](api/android.hardware.biometrics.md) | 14 / 2 / 16 | 70 | 0 | 6 | 0 | 4 | 0 |
+| [android.hardware.camera2](api/android.hardware.camera2.md) | 29 / 1 / 30 | 196 | 0 | 20 | 1 | 284 | 0 |
+| [android.hardware.camera2.params](api/android.hardware.camera2.params.md) | 25 / 0 / 25 | 241 | 0 | 3 | 0 | 2 | 0 |
+| [android.hardware.display](api/android.hardware.display.md) | 7 / 1 / 8 | 54 | 9 | 3 | 0 | 3 | 0 |
 | [android.hardware.fingerprint](api/android.hardware.fingerprint.md) | 0 / 4 / 4 | 9 | 6 | 0 | 0 | 0 | 0 |
-| [android.hardware.input](api/android.hardware.input.md) | 0 / 3 / 3 | 3 | 0 | 0 | 16 | 0 | 1 |
-| [android.hardware.lights](api/android.hardware.lights.md) | 0 / 7 / 7 | 22 | 9 | 0 | 1 | 1 | 1 |
+| [android.hardware.input](api/android.hardware.input.md) | 3 / 0 / 3 | 16 | 0 | 3 | 0 | 1 | 0 |
+| [android.hardware.lights](api/android.hardware.lights.md) | 2 / 5 / 7 | 22 | 9 | 0 | 1 | 1 | 1 |
 | [android.hardware.location](api/android.hardware.location.md) | 0 / 4 / 4 | 20 | 9 | 0 | 0 | 0 | 0 |
-| [android.hardware.usb](api/android.hardware.usb.md) | 1 / 8 / 9 | 95 | 3 | 0 | 0 | 0 | 5 |
-| [android.health.connect](api/android.health.connect.md) | 1 / 35 / 36 | 0 | 65 | 0 | 77 | 0 | 0 |
-| [android.health.connect.changelog](api/android.health.connect.changelog.md) | 0 / 7 / 7 | 0 | 7 | 0 | 20 | 1 | 3 |
-| [android.health.connect.datatypes](api/android.health.connect.datatypes.md) | 0 / 152 / 152 | 0 | 612 | 0 | 100 | 2 | 91 |
-| [android.health.connect.datatypes.units](api/android.health.connect.datatypes.units.md) | 0 / 11 / 11 | 0 | 0 | 0 | 66 | 0 | 0 |
-| [android.icu.lang](api/android.icu.lang.md) | 16 / 9 / 25 | 81 | 0 | 0 | 45 | 338 | 0 |
-| [android.icu.math](api/android.icu.math.md) | 0 / 2 / 2 | 0 | 0 | 0 | 73 | 0 | 4 |
-| [android.icu.number](api/android.icu.number.md) | 0 / 28 / 28 | 18 | 0 | 0 | 95 | 38 | 0 |
-| [android.icu.text](api/android.icu.text.md) | 0 / 118 / 118 | 169 | 194 | 0 | 1097 | 248 | 59 |
-| [android.icu.util](api/android.icu.util.md) | 0 / 41 / 41 | 38 | 50 | 0 | 488 | 54 | 233 |
-| [android.inputmethodservice](api/android.inputmethodservice.md) | 0 / 13 / 13 | 15 | 10 | 0 | 210 | 27 | 1 |
-| [android.location](api/android.location.md) | 4 / 34 / 38 | 74 | 122 | 18 | 333 | 6 | 10 |
+| [android.hardware.usb](api/android.hardware.usb.md) | 6 / 3 / 9 | 90 | 3 | 5 | 0 | 5 | 0 |
+| [android.health.connect](api/android.health.connect.md) | 21 / 0 / 21 | 75 | 0 | 0 | 0 | 0 | 0 |
+| [android.health.connect.changelog](api/android.health.connect.changelog.md) | 7 / 0 / 7 | 23 | 0 | 4 | 0 | 4 | 0 |
+| [android.health.connect.datatypes](api/android.health.connect.datatypes.md) | 143 / 0 / 143 | 660 | 0 | 2 | 0 | 93 | 0 |
+| [android.health.connect.datatypes.units](api/android.health.connect.datatypes.units.md) | 11 / 0 / 11 | 66 | 0 | 0 | 0 | 0 | 0 |
+| [android.icu.lang](api/android.icu.lang.md) | 22 / 3 / 25 | 125 | 0 | 1 | 0 | 338 | 0 |
+| [android.icu.math](api/android.icu.math.md) | 2 / 0 / 2 | 73 | 0 | 0 | 0 | 4 | 0 |
+| [android.icu.number](api/android.icu.number.md) | 28 / 0 / 28 | 113 | 0 | 0 | 0 | 38 | 0 |
+| [android.icu.text](api/android.icu.text.md) | 115 / 3 / 118 | 1433 | 0 | 27 | 0 | 307 | 0 |
+| [android.icu.util](api/android.icu.util.md) | 36 / 5 / 41 | 563 | 0 | 13 | 0 | 287 | 0 |
+| [android.inputmethodservice](api/android.inputmethodservice.md) | 13 / 0 / 13 | 231 | 0 | 4 | 0 | 28 | 0 |
+| [android.location](api/android.location.md) | 37 / 1 / 38 | 521 | 0 | 26 | 0 | 16 | 0 |
 | [android.location.altitude](api/android.location.altitude.md) | 0 / 1 / 1 | 0 | 0 | 0 | 3 | 0 | 0 |
-| [android.location.provider](api/android.location.provider.md) | 0 / 2 / 2 | 0 | 12 | 0 | 14 | 1 | 0 |
-| [android.media](api/android.media.md) | 27 / 247 / 274 | 285 | 324 | 38 | 1339 | 40 | 78 |
-| [android.media.audiofx](api/android.media.audiofx.md) | 0 / 39 / 39 | 10 | 103 | 0 | 188 | 23 | 11 |
-| [android.media.browse](api/android.media.browse.md) | 0 / 5 / 5 | 12 | 3 | 0 | 19 | 0 | 1 |
+| [android.location.provider](api/android.location.provider.md) | 2 / 0 / 2 | 25 | 0 | 1 | 0 | 1 | 0 |
+| [android.media](api/android.media.md) | 260 / 14 / 274 | 1841 | 28 | 89 | 28 | 118 | 0 |
+| [android.media.audiofx](api/android.media.audiofx.md) | 39 / 0 / 39 | 300 | 0 | 1 | 0 | 34 | 0 |
+| [android.media.browse](api/android.media.browse.md) | 5 / 0 / 5 | 33 | 0 | 1 | 0 | 1 | 0 |
 | [android.media.effect](api/android.media.effect.md) | 0 / 4 / 4 | 5 | 0 | 0 | 7 | 0 | 0 |
-| [android.media.metrics](api/android.media.metrics.md) | 1 / 21 / 22 | 0 | 154 | 0 | 66 | 3 | 5 |
+| [android.media.metrics](api/android.media.metrics.md) | 22 / 0 / 22 | 213 | 0 | 7 | 0 | 8 | 0 |
 | [android.media.midi](api/android.media.midi.md) | 3 / 11 / 14 | 76 | 2 | 0 | 4 | 0 | 2 |
-| [android.media.projection](api/android.media.projection.md) | 1 / 3 / 4 | 4 | 0 | 0 | 14 | 0 | 1 |
-| [android.media.session](api/android.media.session.md) | 5 / 12 / 17 | 32 | 39 | 0 | 104 | 2 | 3 |
+| [android.media.projection](api/android.media.projection.md) | 4 / 0 / 4 | 17 | 0 | 1 | 0 | 1 | 0 |
+| [android.media.session](api/android.media.session.md) | 17 / 0 / 17 | 168 | 0 | 7 | 0 | 5 | 0 |
 | [android.media.tv](api/android.media.tv.md) | 2 / 48 / 50 | 319 | 113 | 0 | 17 | 2 | 29 |
 | [android.media.tv.interactive](api/android.media.tv.interactive.md) | 2 / 7 / 9 | 177 | 0 | 0 | 7 | 0 | 2 |
-| [android.mtp](api/android.mtp.md) | 0 / 7 / 7 | 0 | 43 | 0 | 57 | 0 | 0 |
-| [android.net](api/android.net.md) | 22 / 56 / 78 | 144 | 127 | 16 | 408 | 41 | 16 |
-| [android.net.eap](api/android.net.eap.md) | 0 / 13 / 13 | 0 | 14 | 0 | 38 | 0 | 0 |
-| [android.net.http](api/android.net.http.md) | 1 / 32 / 33 | 101 | 40 | 3 | 67 | 0 | 0 |
-| [android.net.ipsec.ike](api/android.net.ipsec.ike.md) | 0 / 41 / 41 | 12 | 60 | 0 | 102 | 0 | 10 |
-| [android.net.ipsec.ike.exceptions](api/android.net.ipsec.ike.exceptions.md) | 0 / 10 / 10 | 1 | 0 | 0 | 15 | 0 | 0 |
-| [android.net.nsd](api/android.net.nsd.md) | 5 / 3 / 8 | 18 | 27 | 0 | 19 | 1 | 1 |
+| [android.mtp](api/android.mtp.md) | 7 / 0 / 7 | 100 | 0 | 0 | 0 | 0 | 0 |
+| [android.net](api/android.net.md) | 70 / 2 / 72 | 586 | 37 | 61 | 0 | 57 | 0 |
+| [android.net.eap](api/android.net.eap.md) | 13 / 0 / 13 | 52 | 0 | 0 | 0 | 0 | 0 |
+| [android.net.http](api/android.net.http.md) | 16 / 17 / 33 | 172 | 32 | 7 | 0 | 0 | 0 |
+| [android.net.ipsec.ike](api/android.net.ipsec.ike.md) | 41 / 0 / 41 | 174 | 0 | 0 | 0 | 10 | 0 |
+| [android.net.ipsec.ike.exceptions](api/android.net.ipsec.ike.exceptions.md) | 10 / 0 / 10 | 15 | 0 | 1 | 0 | 0 | 0 |
+| [android.net.nsd](api/android.net.nsd.md) | 8 / 0 / 8 | 62 | 0 | 2 | 0 | 2 | 0 |
 | [android.net.rtp](api/android.net.rtp.md) | 0 / 4 / 4 | 0 | 9 | 0 | 19 | 0 | 8 |
 | [android.net.sip](api/android.net.sip.md) | 0 / 11 / 11 | 87 | 25 | 0 | 2 | 1 | 0 |
-| [android.net.ssl](api/android.net.ssl.md) | 0 / 2 / 2 | 0 | 0 | 0 | 6 | 0 | 0 |
-| [android.net.vcn](api/android.net.vcn.md) | 0 / 11 / 11 | 3 | 44 | 0 | 35 | 0 | 1 |
-| [android.net.wifi](api/android.net.wifi.md) | 3 / 36 / 39 | 25 | 75 | 7 | 312 | 48 | 19 |
-| [android.net.wifi.aware](api/android.net.wifi.aware.md) | 0 / 25 / 25 | 149 | 42 | 0 | 3 | 3 | 7 |
-| [android.net.wifi.hotspot2](api/android.net.wifi.hotspot2.md) | 0 / 2 / 2 | 0 | 7 | 0 | 11 | 0 | 1 |
-| [android.net.wifi.hotspot2.omadm](api/android.net.wifi.hotspot2.omadm.md) | 0 / 1 / 1 | 0 | 0 | 0 | 1 | 0 | 0 |
-| [android.net.wifi.hotspot2.pps](api/android.net.wifi.hotspot2.pps.md) | 0 / 5 / 5 | 0 | 74 | 0 | 5 | 5 | 0 |
-| [android.net.wifi.p2p](api/android.net.wifi.p2p.md) | 0 / 26 / 26 | 134 | 27 | 0 | 11 | 12 | 6 |
-| [android.net.wifi.p2p.nsd](api/android.net.wifi.p2p.nsd.md) | 0 / 6 / 6 | 17 | 0 | 0 | 0 | 0 | 0 |
-| [android.net.wifi.rtt](api/android.net.wifi.rtt.md) | 0 / 10 / 10 | 61 | 69 | 0 | 0 | 3 | 1 |
+| [android.net.ssl](api/android.net.ssl.md) | 2 / 0 / 2 | 6 | 0 | 0 | 0 | 0 | 0 |
+| [android.net.vcn](api/android.net.vcn.md) | 11 / 0 / 11 | 81 | 0 | 1 | 0 | 1 | 0 |
+| [android.net.wifi](api/android.net.wifi.md) | 39 / 0 / 39 | 341 | 0 | 78 | 0 | 67 | 0 |
+| [android.net.wifi.aware](api/android.net.wifi.aware.md) | 25 / 0 / 25 | 184 | 0 | 10 | 0 | 10 | 0 |
+| [android.net.wifi.hotspot2](api/android.net.wifi.hotspot2.md) | 2 / 0 / 2 | 17 | 0 | 1 | 0 | 1 | 0 |
+| [android.net.wifi.hotspot2.omadm](api/android.net.wifi.hotspot2.omadm.md) | 1 / 0 / 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| [android.net.wifi.hotspot2.pps](api/android.net.wifi.hotspot2.pps.md) | 5 / 0 / 5 | 74 | 0 | 5 | 0 | 5 | 0 |
+| [android.net.wifi.p2p](api/android.net.wifi.p2p.md) | 26 / 0 / 26 | 164 | 0 | 8 | 0 | 18 | 0 |
+| [android.net.wifi.p2p.nsd](api/android.net.wifi.p2p.nsd.md) | 6 / 0 / 6 | 15 | 0 | 2 | 0 | 0 | 0 |
+| [android.net.wifi.rtt](api/android.net.wifi.rtt.md) | 10 / 0 / 10 | 122 | 0 | 8 | 0 | 4 | 0 |
 | [android.nfc](api/android.nfc.md) | 1 / 14 / 15 | 59 | 27 | 0 | 3 | 3 | 12 |
 | [android.nfc.cardemulation](api/android.nfc.cardemulation.md) | 0 / 6 / 6 | 49 | 0 | 0 | 2 | 0 | 1 |
 | [android.nfc.tech](api/android.nfc.tech.md) | 0 / 11 / 11 | 109 | 10 | 0 | 0 | 0 | 3 |
-| [android.opengl](api/android.opengl.md) | 28 / 8 / 36 | 971 | 4 | 16 | 54 | 3 | 5 |
-| [android.os](api/android.os.md) | 70 / 37 / 107 | 630 | 23 | 79 | 386 | 73 | 23 |
+| [android.opengl](api/android.opengl.md) | 36 / 0 / 36 | 1031 | 0 | 11 | 3 | 8 | 0 |
+| [android.os](api/android.os.md) | 97 / 10 / 107 | 940 | 11 | 167 | 0 | 96 | 0 |
 | [android.os.ext](api/android.os.ext.md) | 0 / 1 / 1 | 0 | 0 | 0 | 2 | 0 | 0 |
-| [android.os.health](api/android.os.health.md) | 1 / 7 / 8 | 0 | 8 | 0 | 29 | 1 | 0 |
-| [android.os.storage](api/android.os.storage.md) | 2 / 2 / 4 | 4 | 0 | 0 | 44 | 0 | 2 |
-| [android.os.strictmode](api/android.os.strictmode.md) | 0 / 23 / 23 | 0 | 0 | 0 | 8 | 0 | 0 |
-| [android.preference](api/android.preference.md) | 24 / 0 / 24 | 350 | 0 | 30 | 9 | 15 | 1 |
-| [android.print](api/android.print.md) | 1 / 20 / 21 | 11 | 80 | 0 | 69 | 4 | 101 |
-| [android.print.pdf](api/android.print.pdf.md) | 0 / 1 / 1 | 0 | 0 | 0 | 5 | 0 | 0 |
-| [android.printservice](api/android.printservice.md) | 0 / 5 / 5 | 12 | 0 | 0 | 39 | 0 | 0 |
-| [android.provider](api/android.provider.md) | 9 / 232 / 241 | 54 | 15 | 2 | 407 | 8 | 161 |
-| [android.renderscript](api/android.renderscript.md) | 0 / 109 / 109 | 57 | 27 | 0 | 813 | 123 | 0 |
-| [android.sax](api/android.sax.md) | 7 / 0 / 7 | 14 | 0 | 0 | 2 | 0 | 0 |
+| [android.os.health](api/android.os.health.md) | 8 / 0 / 8 | 36 | 0 | 1 | 0 | 1 | 0 |
+| [android.os.storage](api/android.os.storage.md) | 3 / 1 / 4 | 45 | 0 | 3 | 0 | 2 | 0 |
+| [android.os.strictmode](api/android.os.strictmode.md) | 23 / 0 / 23 | 8 | 0 | 0 | 0 | 0 | 0 |
+| [android.preference](api/android.preference.md) | 24 / 0 / 24 | 379 | 0 | 10 | 0 | 16 | 0 |
+| [android.print](api/android.print.md) | 21 / 0 / 21 | 152 | 0 | 8 | 0 | 105 | 0 |
+| [android.print.pdf](api/android.print.pdf.md) | 1 / 0 / 1 | 5 | 0 | 0 | 0 | 0 | 0 |
+| [android.printservice](api/android.printservice.md) | 5 / 0 / 5 | 51 | 0 | 0 | 0 | 0 | 0 |
+| [android.provider](api/android.provider.md) | 240 / 1 / 241 | 428 | 0 | 47 | 0 | 169 | 0 |
+| [android.renderscript](api/android.renderscript.md) | 73 / 12 / 109 | 735 | 0 | 7 | 155 | 123 | 0 |
+| [android.sax](api/android.sax.md) | 7 / 0 / 7 | 16 | 0 | 0 | 0 | 0 | 0 |
 | [android.se.omapi](api/android.se.omapi.md) | 0 / 5 / 5 | 27 | 0 | 0 | 1 | 0 | 0 |
-| [android.security](api/android.security.md) | 1 / 17 / 18 | 14 | 21 | 0 | 46 | 0 | 1 |
+| [android.security](api/android.security.md) | 13 / 5 / 18 | 71 | 0 | 10 | 0 | 1 | 0 |
 | [android.security.identity](api/android.security.identity.md) | 0 / 26 / 26 | 61 | 18 | 0 | 22 | 0 | 0 |
-| [android.security.keystore](api/android.security.keystore.md) | 0 / 15 / 15 | 18 | 94 | 0 | 48 | 0 | 0 |
+| [android.security.keystore](api/android.security.keystore.md) | 15 / 0 / 15 | 160 | 0 | 0 | 0 | 0 | 0 |
 | [android.service.assist.classification](api/android.service.assist.classification.md) | 0 / 1 / 1 | 0 | 6 | 0 | 0 | 1 | 0 |
-| [android.service.autofill](api/android.service.autofill.md) | 0 / 45 / 45 | 13 | 35 | 0 | 182 | 1 | 18 |
+| [android.service.autofill](api/android.service.autofill.md) | 45 / 0 / 45 | 211 | 0 | 19 | 0 | 19 | 0 |
 | [android.service.carrier](api/android.service.carrier.md) | 0 / 9 / 9 | 12 | 24 | 0 | 14 | 1 | 1 |
-| [android.service.chooser](api/android.service.chooser.md) | 0 / 9 / 9 | 1 | 17 | 0 | 9 | 2 | 1 |
-| [android.service.controls](api/android.service.controls.md) | 0 / 5 / 5 | 3 | 0 | 0 | 49 | 0 | 1 |
-| [android.service.controls.actions](api/android.service.controls.actions.md) | 0 / 5 / 5 | 1 | 13 | 0 | 6 | 0 | 0 |
-| [android.service.controls.templates](api/android.service.controls.templates.md) | 0 / 8 / 8 | 1 | 21 | 0 | 17 | 1 | 0 |
-| [android.service.credentials](api/android.service.credentials.md) | 0 / 17 / 17 | 4 | 91 | 0 | 5 | 13 | 0 |
-| [android.service.dreams](api/android.service.dreams.md) | 0 / 1 / 1 | 0 | 0 | 0 | 48 | 0 | 0 |
-| [android.service.media](api/android.service.media.md) | 0 / 4 / 4 | 7 | 3 | 0 | 14 | 0 | 0 |
-| [android.service.notification](api/android.service.notification.md) | 0 / 10 / 10 | 18 | 3 | 0 | 156 | 0 | 13 |
+| [android.service.chooser](api/android.service.chooser.md) | 2 / 7 / 9 | 9 | 17 | 1 | 0 | 3 | 0 |
+| [android.service.controls](api/android.service.controls.md) | 5 / 0 / 5 | 50 | 0 | 2 | 0 | 1 | 0 |
+| [android.service.controls.actions](api/android.service.controls.actions.md) | 5 / 0 / 5 | 16 | 0 | 4 | 0 | 0 | 0 |
+| [android.service.controls.templates](api/android.service.controls.templates.md) | 8 / 0 / 8 | 32 | 0 | 7 | 0 | 1 | 0 |
+| [android.service.credentials](api/android.service.credentials.md) | 17 / 0 / 17 | 87 | 0 | 13 | 0 | 13 | 0 |
+| [android.service.dreams](api/android.service.dreams.md) | 1 / 0 / 1 | 47 | 0 | 1 | 0 | 0 | 0 |
+| [android.service.media](api/android.service.media.md) | 3 / 1 / 4 | 20 | 0 | 1 | 3 | 0 | 0 |
+| [android.service.notification](api/android.service.notification.md) | 10 / 0 / 10 | 172 | 0 | 5 | 0 | 13 | 0 |
 | [android.service.persistentdata](api/android.service.persistentdata.md) | 1 / 0 / 1 | 0 | 0 | 0 | 1 | 0 | 0 |
-| [android.service.quickaccesswallet](api/android.service.quickaccesswallet.md) | 0 / 9 / 9 | 5 | 38 | 0 | 9 | 5 | 1 |
-| [android.service.quicksettings](api/android.service.quicksettings.md) | 0 / 2 / 2 | 0 | 16 | 0 | 17 | 1 | 0 |
+| [android.service.quickaccesswallet](api/android.service.quickaccesswallet.md) | 2 / 7 / 9 | 12 | 38 | 2 | 0 | 6 | 0 |
+| [android.service.quicksettings](api/android.service.quicksettings.md) | 2 / 0 / 2 | 32 | 0 | 1 | 0 | 1 | 0 |
 | [android.service.restrictions](api/android.service.restrictions.md) | 0 / 1 / 1 | 3 | 0 | 0 | 0 | 0 | 0 |
-| [android.service.textservice](api/android.service.textservice.md) | 0 / 2 / 2 | 5 | 0 | 0 | 8 | 0 | 0 |
-| [android.service.voice](api/android.service.voice.md) | 0 / 18 / 18 | 14 | 0 | 0 | 128 | 1 | 3 |
+| [android.service.textservice](api/android.service.textservice.md) | 2 / 0 / 2 | 13 | 0 | 0 | 0 | 0 | 0 |
+| [android.service.voice](api/android.service.voice.md) | 18 / 0 / 18 | 140 | 0 | 1 | 1 | 4 | 0 |
 | [android.service.vr](api/android.service.vr.md) | 0 / 1 / 1 | 1 | 0 | 0 | 3 | 0 | 0 |
 | [android.service.wallpaper](api/android.service.wallpaper.md) | 0 / 2 / 2 | 3 | 0 | 0 | 30 | 0 | 0 |
-| [android.speech](api/android.speech.md) | 0 / 15 / 15 | 29 | 50 | 0 | 31 | 4 | 0 |
-| [android.speech.tts](api/android.speech.tts.md) | 0 / 10 / 10 | 26 | 3 | 0 | 75 | 3 | 1 |
-| [android.system](api/android.system.md) | 12 / 2 / 14 | 137 | 3 | 14 | 2 | 558 | 0 |
+| [android.speech](api/android.speech.md) | 15 / 0 / 15 | 97 | 0 | 13 | 0 | 4 | 0 |
+| [android.speech.tts](api/android.speech.tts.md) | 10 / 0 / 10 | 100 | 0 | 4 | 0 | 4 | 0 |
+| [android.system](api/android.system.md) | 14 / 0 / 14 | 143 | 0 | 13 | 0 | 558 | 0 |
 | [android.telecom](api/android.telecom.md) | 1 / 44 / 45 | 562 | 112 | 0 | 18 | 5 | 10 |
-| [android.telephony](api/android.telephony.md) | 19 / 101 / 120 | 719 | 62 | 16 | 142 | 10 | 45 |
-| [android.telephony.cdma](api/android.telephony.cdma.md) | 0 / 1 / 1 | 13 | 0 | 0 | 2 | 0 | 0 |
-| [android.telephony.data](api/android.telephony.data.md) | 0 / 9 / 9 | 37 | 74 | 0 | 1 | 2 | 4 |
-| [android.telephony.emergency](api/android.telephony.emergency.md) | 0 / 1 / 1 | 15 | 0 | 0 | 0 | 0 | 1 |
+| [android.telephony](api/android.telephony.md) | 80 / 40 / 120 | 858 | 42 | 39 | 0 | 55 | 0 |
+| [android.telephony.cdma](api/android.telephony.cdma.md) | 1 / 0 / 1 | 15 | 0 | 0 | 0 | 0 | 0 |
+| [android.telephony.data](api/android.telephony.data.md) | 9 / 0 / 9 | 106 | 0 | 6 | 0 | 6 | 0 |
+| [android.telephony.emergency](api/android.telephony.emergency.md) | 1 / 0 / 1 | 14 | 0 | 1 | 0 | 1 | 0 |
 | [android.telephony.euicc](api/android.telephony.euicc.md) | 1 / 3 / 4 | 13 | 13 | 0 | 0 | 2 | 0 |
-| [android.telephony.gsm](api/android.telephony.gsm.md) | 0 / 5 / 5 | 47 | 0 | 0 | 4 | 7 | 0 |
-| [android.telephony.ims](api/android.telephony.ims.md) | 0 / 14 / 14 | 76 | 7 | 0 | 0 | 1 | 2 |
+| [android.telephony.gsm](api/android.telephony.gsm.md) | 4 / 1 / 5 | 51 | 0 | 0 | 0 | 7 | 0 |
+| [android.telephony.ims](api/android.telephony.ims.md) | 2 / 12 / 14 | 74 | 7 | 2 | 0 | 3 | 0 |
 | [android.telephony.ims.feature](api/android.telephony.ims.feature.md) | 0 / 2 / 2 | 4 | 0 | 0 | 0 | 0 | 0 |
 | [android.telephony.ims.stub](api/android.telephony.ims.stub.md) | 0 / 1 / 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [android.telephony.mbms](api/android.telephony.mbms.md) | 0 / 22 / 22 | 64 | 6 | 0 | 1 | 0 | 4 |
-| [android.test](api/android.test.md) | 0 / 30 / 30 | 12 | 10 | 0 | 184 | 3 | 0 |
-| [android.test.mock](api/android.test.mock.md) | 0 / 10 / 10 | 3 | 0 | 0 | 34 | 0 | 0 |
-| [android.test.suitebuilder](api/android.test.suitebuilder.md) | 0 / 2 / 4 | 0 | 0 | 0 | 22 | 0 | 0 |
-| [android.test.suitebuilder.annotation](api/android.test.suitebuilder.annotation.md) | 0 / 5 / 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [android.text](api/android.text.md) | 61 / 3 / 64 | 491 | 0 | 14 | 11 | 27 | 0 |
-| [android.text.format](api/android.text.format.md) | 4 / 0 / 4 | 61 | 0 | 0 | 1 | 12 | 2 |
-| [android.text.method](api/android.text.method.md) | 19 / 6 / 25 | 86 | 0 | 15 | 112 | 8 | 0 |
-| [android.text.style](api/android.text.style.md) | 58 / 4 / 62 | 301 | 4 | 57 | 41 | 2 | 2 |
+| [android.telephony.mbms](api/android.telephony.mbms.md) | 7 / 15 / 22 | 65 | 0 | 6 | 0 | 4 | 0 |
+| [android.test](api/android.test.md) | 28 / 0 / 28 | 198 | 0 | 2 | 0 | 1 | 0 |
+| [android.test.mock](api/android.test.mock.md) | 8 / 0 / 8 | 12 | 0 | 18 | 2 | 0 | 0 |
+| [android.test.suitebuilder](api/android.test.suitebuilder.md) | 3 / 0 / 3 | 20 | 0 | 0 | 0 | 0 | 0 |
+| [android.test.suitebuilder.annotation](api/android.test.suitebuilder.annotation.md) | 5 / 0 / 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [android.text](api/android.text.md) | 63 / 1 / 64 | 504 | 0 | 12 | 0 | 27 | 0 |
+| [android.text.format](api/android.text.format.md) | 4 / 0 / 4 | 62 | 0 | 0 | 0 | 14 | 0 |
+| [android.text.method](api/android.text.method.md) | 25 / 0 / 25 | 192 | 0 | 21 | 0 | 8 | 0 |
+| [android.text.style](api/android.text.style.md) | 61 / 1 / 62 | 345 | 0 | 56 | 2 | 4 | 0 |
 | [android.text.util](api/android.text.util.md) | 5 / 0 / 5 | 32 | 0 | 0 | 0 | 3 | 0 |
-| [android.transition](api/android.transition.md) | 1 / 25 / 26 | 23 | 14 | 0 | 190 | 1 | 1 |
-| [android.util](api/android.util.md) | 48 / 18 / 66 | 484 | 8 | 9 | 35 | 53 | 3 |
-| [android.util.proto](api/android.util.proto.md) | 0 / 1 / 1 | 0 | 0 | 0 | 25 | 0 | 0 |
-| [android.view](api/android.view.md) | 116 / 72 / 188 | 1874 | 57 | 315 | 360 | 125 | 13 |
-| [android.view.accessibility](api/android.view.accessibility.md) | 9 / 14 / 23 | 66 | 84 | 30 | 256 | 0 | 54 |
-| [android.view.animation](api/android.view.animation.md) | 26 / 0 / 26 | 169 | 0 | 11 | 13 | 14 | 0 |
-| [android.view.autofill](api/android.view.autofill.md) | 4 / 2 / 6 | 24 | 4 | 2 | 31 | 2 | 0 |
-| [android.view.contentcapture](api/android.view.contentcapture.md) | 0 / 11 / 11 | 3 | 14 | 0 | 52 | 1 | 4 |
-| [android.view.displayhash](api/android.view.displayhash.md) | 1 / 3 / 4 | 2 | 8 | 0 | 5 | 1 | 1 |
-| [android.view.inputmethod](api/android.view.inputmethod.md) | 22 / 33 / 55 | 302 | 165 | 89 | 36 | 46 | 9 |
-| [android.view.inspector](api/android.view.inspector.md) | 0 / 10 / 10 | 34 | 0 | 0 | 9 | 0 | 0 |
-| [android.view.textclassifier](api/android.view.textclassifier.md) | 1 / 43 / 44 | 3 | 136 | 0 | 148 | 4 | 21 |
-| [android.view.textservice](api/android.view.textservice.md) | 1 / 9 / 10 | 2 | 10 | 0 | 65 | 0 | 5 |
-| [android.view.translation](api/android.view.translation.md) | 1 / 19 / 20 | 11 | 60 | 0 | 45 | 5 | 4 |
-| [android.webkit](api/android.webkit.md) | 14 / 54 / 68 | 298 | 36 | 47 | 266 | 24 | 3 |
-| [android.widget](api/android.widget.md) | 150 / 35 / 185 | 2336 | 15 | 150 | 544 | 48 | 3 |
-| [android.widget.inline](api/android.widget.inline.md) | 0 / 4 / 4 | 2 | 11 | 0 | 8 | 1 | 0 |
-| [android.widget.photopicker](api/android.widget.photopicker.md) | 0 / 6 / 6 | 13 | 14 | 0 | 1 | 0 | 0 |
-| [android.window](api/android.window.md) | 0 / 10 / 10 | 10 | 6 | 0 | 25 | 0 | 2 |
+| [android.transition](api/android.transition.md) | 26 / 0 / 26 | 225 | 0 | 2 | 0 | 2 | 0 |
+| [android.util](api/android.util.md) | 56 / 10 / 66 | 513 | 8 | 15 | 0 | 56 | 0 |
+| [android.util.proto](api/android.util.proto.md) | 1 / 0 / 1 | 25 | 0 | 0 | 0 | 0 | 0 |
+| [android.view](api/android.view.md) | 175 / 13 / 188 | 2225 | 50 | 330 | 0 | 138 | 0 |
+| [android.view.accessibility](api/android.view.accessibility.md) | 22 / 1 / 23 | 414 | 0 | 22 | 0 | 54 | 0 |
+| [android.view.animation](api/android.view.animation.md) | 26 / 0 / 26 | 182 | 0 | 11 | 0 | 14 | 0 |
+| [android.view.autofill](api/android.view.autofill.md) | 4 / 2 / 6 | 53 | 4 | 4 | 0 | 2 | 0 |
+| [android.view.contentcapture](api/android.view.contentcapture.md) | 11 / 0 / 11 | 61 | 0 | 8 | 0 | 5 | 0 |
+| [android.view.displayhash](api/android.view.displayhash.md) | 2 / 2 / 4 | 6 | 8 | 1 | 0 | 2 | 0 |
+| [android.view.inputmethod](api/android.view.inputmethod.md) | 45 / 10 / 55 | 458 | 69 | 64 | 0 | 55 | 0 |
+| [android.view.inspector](api/android.view.inspector.md) | 10 / 0 / 10 | 43 | 0 | 0 | 0 | 0 | 0 |
+| [android.view.textclassifier](api/android.view.textclassifier.md) | 44 / 0 / 44 | 266 | 0 | 21 | 0 | 25 | 0 |
+| [android.view.textservice](api/android.view.textservice.md) | 10 / 0 / 10 | 72 | 0 | 5 | 0 | 5 | 0 |
+| [android.view.translation](api/android.view.translation.md) | 20 / 0 / 20 | 107 | 0 | 9 | 0 | 9 | 0 |
+| [android.webkit](api/android.webkit.md) | 58 / 10 / 68 | 564 | 4 | 78 | 1 | 26 | 1 |
+| [android.widget](api/android.widget.md) | 185 / 0 / 185 | 2933 | 0 | 112 | 0 | 51 | 0 |
+| [android.widget.inline](api/android.widget.inline.md) | 4 / 0 / 4 | 20 | 0 | 1 | 0 | 1 | 0 |
+| [android.window](api/android.window.md) | 6 / 4 / 10 | 33 | 6 | 2 | 0 | 2 | 0 |
 | [dalvik.annotation](api/dalvik.annotation.md) | 0 / 2 / 2 | 4 | 0 | 0 | 0 | 0 | 0 |
 | [dalvik.annotation.optimization](api/dalvik.annotation.optimization.md) | 0 / 2 / 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [dalvik.bytecode](api/dalvik.bytecode.md) | 0 / 2 / 2 | 0 | 0 | 0 | 0 | 2 | 2 |
-| [dalvik.system](api/dalvik.system.md) | 6 / 13 / 19 | 28 | 0 | 6 | 54 | 0 | 0 |
-| [java.awt.font](api/java.awt.font.md) | 0 / 3 / 3 | 2 | 0 | 0 | 17 | 35 | 59 |
-| [java.beans](api/java.beans.md) | 0 / 5 / 5 | 1 | 0 | 0 | 27 | 0 | 0 |
-| [java.io](api/java.io.md) | 53 / 29 / 82 | 612 | 7 | 1 | 174 | 50 | 3 |
-| [java.lang](api/java.lang.md) | 88 / 21 / 109 | 1151 | 8 | 0 | 193 | 496 | 2 |
-| [java.lang.annotation](api/java.lang.annotation.md) | 7 / 5 / 12 | 14 | 0 | 0 | 6 | 15 | 0 |
-| [java.lang.invoke](api/java.lang.invoke.md) | 7 / 6 / 16 | 29 | 0 | 0 | 183 | 31 | 0 |
-| [java.lang.ref](api/java.lang.ref.md) | 6 / 0 / 7 | 17 | 0 | 0 | 5 | 0 | 0 |
-| [java.lang.reflect](api/java.lang.reflect.md) | 19 / 6 / 25 | 154 | 0 | 11 | 54 | 1 | 0 |
-| [java.lang.runtime](api/java.lang.runtime.md) | 0 / 2 / 2 | 0 | 0 | 0 | 3 | 0 | 0 |
-| [java.math](api/java.math.md) | 4 / 0 / 4 | 142 | 0 | 0 | 4 | 19 | 0 |
-| [java.net](api/java.net.md) | 12 / 52 / 64 | 232 | 95 | 0 | 307 | 29 | 16 |
-| [java.nio](api/java.nio.md) | 13 / 0 / 14 | 329 | 0 | 0 | 32 | 2 | 0 |
-| [java.nio.channels](api/java.nio.channels.md) | 8 / 45 / 56 | 148 | 0 | 0 | 118 | 0 | 3 |
-| [java.nio.channels.spi](api/java.nio.channels.spi.md) | 0 / 6 / 6 | 15 | 0 | 0 | 30 | 0 | 0 |
-| [java.nio.charset](api/java.nio.charset.md) | 12 / 0 / 12 | 83 | 0 | 0 | 8 | 11 | 0 |
+| [dalvik.system](api/dalvik.system.md) | 11 / 8 / 19 | 44 | 0 | 6 | 38 | 0 | 0 |
+| [java.awt.font](api/java.awt.font.md) | 3 / 0 / 3 | 19 | 0 | 0 | 0 | 94 | 0 |
+| [java.beans](api/java.beans.md) | 4 / 1 / 5 | 28 | 0 | 0 | 0 | 0 | 0 |
+| [java.io](api/java.io.md) | 71 / 11 / 82 | 787 | 0 | 6 | 1 | 53 | 0 |
+| [java.lang](api/java.lang.md) | 101 / 7 / 108 | 1285 | 0 | 52 | 0 | 498 | 0 |
+| [java.lang.annotation](api/java.lang.annotation.md) | 9 / 3 / 12 | 20 | 0 | 0 | 0 | 15 | 0 |
+| [java.lang.invoke](api/java.lang.invoke.md) | 12 / 4 / 16 | 204 | 0 | 8 | 0 | 31 | 0 |
+| [java.lang.ref](api/java.lang.ref.md) | 7 / 0 / 7 | 21 | 0 | 1 | 0 | 0 | 0 |
+| [java.lang.reflect](api/java.lang.reflect.md) | 22 / 3 / 25 | 215 | 0 | 4 | 0 | 1 | 0 |
+| [java.lang.runtime](api/java.lang.runtime.md) | 1 / 0 / 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| [java.math](api/java.math.md) | 4 / 0 / 4 | 146 | 0 | 0 | 0 | 19 | 0 |
+| [java.net](api/java.net.md) | 45 / 19 / 64 | 602 | 0 | 31 | 1 | 45 | 0 |
+| [java.nio](api/java.nio.md) | 13 / 0 / 14 | 346 | 0 | 0 | 15 | 2 | 0 |
+| [java.nio.channels](api/java.nio.channels.md) | 25 / 31 / 56 | 260 | 0 | 5 | 1 | 3 | 0 |
+| [java.nio.channels.spi](api/java.nio.channels.spi.md) | 6 / 0 / 6 | 41 | 0 | 4 | 0 | 0 | 0 |
+| [java.nio.charset](api/java.nio.charset.md) | 12 / 0 / 12 | 90 | 0 | 0 | 1 | 11 | 0 |
 | [java.nio.charset.spi](api/java.nio.charset.spi.md) | 0 / 1 / 1 | 3 | 0 | 0 | 0 | 0 | 0 |
-| [java.nio.file](api/java.nio.file.md) | 30 / 17 / 47 | 190 | 0 | 0 | 26 | 22 | 4 |
-| [java.nio.file.attribute](api/java.nio.file.attribute.md) | 3 / 22 / 25 | 66 | 0 | 0 | 20 | 31 | 3 |
-| [java.nio.file.spi](api/java.nio.file.spi.md) | 1 / 1 / 2 | 22 | 0 | 0 | 9 | 0 | 0 |
-| [java.security](api/java.security.md) | 15 / 77 / 92 | 176 | 60 | 0 | 341 | 20 | 1 |
+| [java.nio.file](api/java.nio.file.md) | 33 / 14 / 47 | 215 | 0 | 1 | 0 | 26 | 0 |
+| [java.nio.file.attribute](api/java.nio.file.attribute.md) | 11 / 14 / 25 | 86 | 0 | 0 | 0 | 34 | 0 |
+| [java.nio.file.spi](api/java.nio.file.spi.md) | 1 / 1 / 2 | 31 | 0 | 0 | 0 | 0 | 0 |
+| [java.security](api/java.security.md) | 70 / 22 / 92 | 504 | 20 | 53 | 0 | 21 | 0 |
 | [java.security.acl](api/java.security.acl.md) | 0 / 8 / 8 | 28 | 0 | 0 | 0 | 0 | 0 |
-| [java.security.cert](api/java.security.cert.md) | 0 / 54 / 54 | 125 | 118 | 0 | 147 | 30 | 0 |
-| [java.security.interfaces](api/java.security.interfaces.md) | 0 / 19 / 19 | 33 | 0 | 0 | 1 | 0 | 0 |
-| [java.security.spec](api/java.security.spec.md) | 3 / 32 / 35 | 6 | 82 | 0 | 59 | 0 | 19 |
-| [java.sql](api/java.sql.md) | 0 / 48 / 48 | 827 | 1 | 0 | 142 | 14 | 0 |
-| [java.text](api/java.text.md) | 28 / 2 / 30 | 360 | 0 | 1 | 56 | 39 | 0 |
-| [java.time](api/java.time.md) | 18 / 1 / 19 | 730 | 0 | 0 | 15 | 41 | 0 |
-| [java.time.chrono](api/java.time.chrono.md) | 21 / 0 / 21 | 373 | 0 | 0 | 5 | 17 | 0 |
-| [java.time.format](api/java.time.format.md) | 8 / 0 / 8 | 100 | 0 | 0 | 3 | 34 | 0 |
-| [java.time.temporal](api/java.time.temporal.md) | 16 / 0 / 16 | 114 | 0 | 0 | 1 | 58 | 0 |
+| [java.security.cert](api/java.security.cert.md) | 35 / 19 / 54 | 376 | 6 | 8 | 0 | 30 | 0 |
+| [java.security.interfaces](api/java.security.interfaces.md) | 1 / 18 / 19 | 33 | 0 | 1 | 0 | 0 | 0 |
+| [java.security.spec](api/java.security.spec.md) | 21 / 14 / 35 | 97 | 48 | 2 | 0 | 19 | 0 |
+| [java.sql](api/java.sql.md) | 22 / 26 / 48 | 956 | 1 | 13 | 0 | 14 | 0 |
+| [java.text](api/java.text.md) | 30 / 0 / 30 | 416 | 0 | 1 | 0 | 39 | 0 |
+| [java.time](api/java.time.md) | 19 / 0 / 19 | 745 | 0 | 0 | 0 | 41 | 0 |
+| [java.time.chrono](api/java.time.chrono.md) | 21 / 0 / 21 | 378 | 0 | 0 | 0 | 17 | 0 |
+| [java.time.format](api/java.time.format.md) | 8 / 0 / 8 | 103 | 0 | 0 | 0 | 34 | 0 |
+| [java.time.temporal](api/java.time.temporal.md) | 16 / 0 / 16 | 115 | 0 | 0 | 0 | 58 | 0 |
 | [java.time.zone](api/java.time.zone.md) | 5 / 0 / 5 | 52 | 0 | 0 | 0 | 3 | 0 |
-| [java.util](api/java.util.md) | 115 / 16 / 134 | 1966 | 9 | 1 | 126 | 49 | 3 |
-| [java.util.concurrent](api/java.util.concurrent.md) | 67 / 6 / 73 | 1098 | 3 | 18 | 24 | 8 | 0 |
+| [java.util](api/java.util.md) | 126 / 8 / 134 | 2091 | 0 | 1 | 3 | 52 | 0 |
+| [java.util.concurrent](api/java.util.concurrent.md) | 68 / 4 / 72 | 1111 | 0 | 18 | 0 | 8 | 0 |
 | [java.util.concurrent.atomic](api/java.util.concurrent.atomic.md) | 16 / 0 / 16 | 319 | 0 | 0 | 0 | 0 | 0 |
-| [java.util.concurrent.locks](api/java.util.concurrent.locks.md) | 14 / 0 / 14 | 189 | 0 | 11 | 1 | 0 | 0 |
+| [java.util.concurrent.locks](api/java.util.concurrent.locks.md) | 14 / 0 / 14 | 190 | 0 | 11 | 0 | 0 | 0 |
 | [java.util.function](api/java.util.function.md) | 43 / 0 / 43 | 79 | 0 | 0 | 0 | 0 | 0 |
-| [java.util.jar](api/java.util.jar.md) | 8 / 3 / 11 | 69 | 0 | 0 | 10 | 18 | 0 |
-| [java.util.logging](api/java.util.logging.md) | 5 / 12 / 17 | 73 | 16 | 0 | 86 | 10 | 0 |
-| [java.util.prefs](api/java.util.prefs.md) | 0 / 9 / 9 | 53 | 0 | 0 | 51 | 1 | 1 |
-| [java.util.random](api/java.util.random.md) | 1 / 6 / 7 | 44 | 0 | 0 | 45 | 0 | 0 |
+| [java.util.jar](api/java.util.jar.md) | 11 / 0 / 11 | 75 | 0 | 4 | 0 | 18 | 0 |
+| [java.util.logging](api/java.util.logging.md) | 17 / 0 / 17 | 171 | 0 | 4 | 0 | 10 | 0 |
+| [java.util.prefs](api/java.util.prefs.md) | 4 / 5 / 9 | 104 | 0 | 0 | 0 | 2 | 0 |
+| [java.util.random](api/java.util.random.md) | 7 / 0 / 7 | 87 | 0 | 2 | 0 | 0 | 0 |
 | [java.util.regex](api/java.util.regex.md) | 4 / 0 / 4 | 64 | 0 | 0 | 0 | 0 | 0 |
 | [java.util.stream](api/java.util.stream.md) | 16 / 0 / 16 | 271 | 0 | 0 | 0 | 3 | 0 |
-| [java.util.zip](api/java.util.zip.md) | 17 / 4 / 21 | 148 | 0 | 0 | 55 | 9 | 4 |
+| [java.util.zip](api/java.util.zip.md) | 21 / 0 / 21 | 200 | 0 | 3 | 0 | 13 | 0 |
 | [javax.annotation.processing](api/javax.annotation.processing.md) | 0 / 1 / 1 | 3 | 0 | 0 | 0 | 0 | 0 |
-| [javax.crypto](api/javax.crypto.md) | 6 / 17 / 24 | 67 | 5 | 1 | 131 | 1 | 0 |
+| [javax.crypto](api/javax.crypto.md) | 18 / 6 / 24 | 198 | 0 | 6 | 0 | 1 | 0 |
 | [javax.crypto.interfaces](api/javax.crypto.interfaces.md) | 0 / 4 / 4 | 6 | 0 | 0 | 0 | 0 | 0 |
-| [javax.crypto.spec](api/javax.crypto.spec.md) | 3 / 14 / 17 | 11 | 45 | 1 | 23 | 0 | 2 |
+| [javax.crypto.spec](api/javax.crypto.spec.md) | 13 / 4 / 17 | 63 | 16 | 1 | 0 | 2 | 0 |
 | [javax.microedition.khronos.egl](api/javax.microedition.khronos.egl.md) | 7 / 0 / 7 | 30 | 0 | 0 | 0 | 4 | 0 |
 | [javax.microedition.khronos.opengles](api/javax.microedition.khronos.opengles.md) | 6 / 0 / 6 | 267 | 0 | 0 | 0 | 0 | 0 |
-| [javax.net](api/javax.net.md) | 0 / 2 / 2 | 7 | 0 | 0 | 6 | 0 | 0 |
-| [javax.net.ssl](api/javax.net.ssl.md) | 1 / 42 / 43 | 136 | 44 | 1 | 115 | 9 | 1 |
-| [javax.security.auth](api/javax.security.auth.md) | 0 / 6 / 6 | 2 | 2 | 0 | 28 | 0 | 0 |
-| [javax.security.auth.callback](api/javax.security.auth.callback.md) | 0 / 4 / 4 | 1 | 0 | 0 | 9 | 0 | 0 |
+| [javax.net](api/javax.net.md) | 2 / 0 / 2 | 11 | 0 | 2 | 0 | 0 | 0 |
+| [javax.net.ssl](api/javax.net.ssl.md) | 25 / 18 / 43 | 282 | 0 | 14 | 0 | 10 | 0 |
+| [javax.security.auth](api/javax.security.auth.md) | 5 / 1 / 6 | 25 | 0 | 7 | 0 | 0 | 0 |
+| [javax.security.auth.callback](api/javax.security.auth.callback.md) | 2 / 2 / 4 | 10 | 0 | 0 | 0 | 0 | 0 |
 | [javax.security.auth.login](api/javax.security.auth.login.md) | 0 / 1 / 1 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [javax.security.auth.x500](api/javax.security.auth.x500.md) | 0 / 2 / 2 | 0 | 2 | 0 | 16 | 0 | 0 |
-| [javax.security.cert](api/javax.security.cert.md) | 0 / 7 / 7 | 26 | 0 | 0 | 6 | 0 | 0 |
-| [javax.sql](api/javax.sql.md) | 0 / 15 / 15 | 169 | 0 | 0 | 8 | 0 | 0 |
+| [javax.security.auth.x500](api/javax.security.auth.x500.md) | 2 / 0 / 2 | 18 | 0 | 0 | 0 | 0 | 0 |
+| [javax.security.cert](api/javax.security.cert.md) | 2 / 5 / 7 | 32 | 0 | 0 | 0 | 0 | 0 |
+| [javax.sql](api/javax.sql.md) | 3 / 12 / 15 | 177 | 0 | 0 | 0 | 0 | 0 |
 | [javax.xml](api/javax.xml.md) | 0 / 1 / 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| [javax.xml.datatype](api/javax.xml.datatype.md) | 0 / 6 / 6 | 52 | 6 | 0 | 42 | 0 | 18 |
-| [javax.xml.namespace](api/javax.xml.namespace.md) | 0 / 2 / 2 | 3 | 9 | 0 | 1 | 0 | 0 |
-| [javax.xml.parsers](api/javax.xml.parsers.md) | 6 / 0 / 6 | 69 | 0 | 6 | 6 | 0 | 0 |
-| [javax.xml.transform](api/javax.xml.transform.md) | 12 / 0 / 12 | 67 | 0 | 1 | 2 | 0 | 0 |
+| [javax.xml.datatype](api/javax.xml.datatype.md) | 6 / 0 / 6 | 100 | 0 | 0 | 0 | 18 | 0 |
+| [javax.xml.namespace](api/javax.xml.namespace.md) | 1 / 1 / 2 | 13 | 0 | 0 | 0 | 0 | 0 |
+| [javax.xml.parsers](api/javax.xml.parsers.md) | 6 / 0 / 6 | 75 | 0 | 6 | 0 | 0 | 0 |
+| [javax.xml.transform](api/javax.xml.transform.md) | 12 / 0 / 12 | 69 | 0 | 1 | 0 | 0 | 0 |
 | [javax.xml.transform.dom](api/javax.xml.transform.dom.md) | 2 / 1 / 3 | 19 | 0 | 0 | 0 | 0 | 0 |
-| [javax.xml.transform.sax](api/javax.xml.transform.sax.md) | 0 / 5 / 5 | 14 | 16 | 0 | 2 | 0 | 0 |
+| [javax.xml.transform.sax](api/javax.xml.transform.sax.md) | 1 / 4 / 5 | 24 | 8 | 0 | 0 | 0 | 0 |
 | [javax.xml.transform.stream](api/javax.xml.transform.stream.md) | 2 / 0 / 2 | 28 | 0 | 0 | 0 | 0 | 0 |
-| [javax.xml.validation](api/javax.xml.validation.md) | 1 / 5 / 6 | 28 | 0 | 0 | 23 | 0 | 0 |
-| [javax.xml.xpath](api/javax.xml.xpath.md) | 0 / 11 / 11 | 33 | 0 | 0 | 8 | 0 | 5 |
-| [junit.framework](api/junit.framework.md) | 0 / 10 / 10 | 8 | 8 | 0 | 85 | 6 | 0 |
-| [junit.runner](api/junit.runner.md) | 0 / 3 / 3 | 6 | 0 | 0 | 22 | 0 | 0 |
+| [javax.xml.validation](api/javax.xml.validation.md) | 4 / 2 / 6 | 51 | 0 | 0 | 0 | 0 | 0 |
+| [javax.xml.xpath](api/javax.xml.xpath.md) | 3 / 8 / 11 | 41 | 0 | 0 | 0 | 5 | 0 |
+| [junit.framework](api/junit.framework.md) | 10 / 0 / 10 | 99 | 0 | 2 | 0 | 6 | 0 |
+| [junit.runner](api/junit.runner.md) | 3 / 0 / 3 | 25 | 0 | 3 | 0 | 0 | 0 |
 | [org.apache.commons.logging](api/org.apache.commons.logging.md) | 1 / 0 / 1 | 18 | 0 | 0 | 0 | 0 | 0 |
 | [org.apache.http](api/org.apache.http.md) | 37 / 0 / 37 | 133 | 0 | 0 | 0 | 7 | 0 |
 | [org.apache.http.auth](api/org.apache.http.auth.md) | 14 / 0 / 14 | 55 | 0 | 0 | 0 | 0 | 0 |
@@ -434,15 +425,15 @@ All levels together, removed APIs included:
 | [org.apache.http.params](api/org.apache.http.params.md) | 11 / 0 / 11 | 59 | 0 | 0 | 0 | 1 | 0 |
 | [org.apache.http.protocol](api/org.apache.http.protocol.md) | 28 / 0 / 28 | 75 | 0 | 0 | 0 | 2 | 0 |
 | [org.apache.http.util](api/org.apache.http.util.md) | 7 / 0 / 7 | 62 | 0 | 0 | 0 | 0 | 0 |
-| [org.json](api/org.json.md) | 5 / 0 / 5 | 118 | 0 | 0 | 3 | 1 | 0 |
+| [org.json](api/org.json.md) | 5 / 0 / 5 | 121 | 0 | 0 | 0 | 1 | 0 |
 | [org.w3c.dom](api/org.w3c.dom.md) | 22 / 6 / 28 | 172 | 0 | 0 | 0 | 1 | 0 |
-| [org.w3c.dom.ls](api/org.w3c.dom.ls.md) | 0 / 8 / 8 | 47 | 0 | 0 | 1 | 1 | 0 |
-| [org.xml.sax](api/org.xml.sax.md) | 13 / 4 / 17 | 103 | 0 | 0 | 15 | 0 | 0 |
-| [org.xml.sax.ext](api/org.xml.sax.ext.md) | 3 / 5 / 8 | 23 | 0 | 13 | 19 | 0 | 0 |
-| [org.xml.sax.helpers](api/org.xml.sax.helpers.md) | 5 / 5 / 10 | 50 | 12 | 17 | 81 | 0 | 0 |
+| [org.w3c.dom.ls](api/org.w3c.dom.ls.md) | 1 / 7 / 8 | 48 | 0 | 0 | 0 | 1 | 0 |
+| [org.xml.sax](api/org.xml.sax.md) | 14 / 3 / 17 | 104 | 0 | 14 | 0 | 0 | 0 |
+| [org.xml.sax.ext](api/org.xml.sax.ext.md) | 5 / 3 / 8 | 42 | 0 | 13 | 0 | 0 | 0 |
+| [org.xml.sax.helpers](api/org.xml.sax.helpers.md) | 10 / 0 / 10 | 139 | 0 | 21 | 0 | 0 | 0 |
 | [org.xmlpull.v1](api/org.xmlpull.v1.md) | 4 / 0 / 4 | 79 | 0 | 0 | 0 | 8 | 0 |
-| [org.xmlpull.v1.sax2](api/org.xmlpull.v1.sax2.md) | 0 / 1 / 1 | 0 | 9 | 0 | 25 | 4 | 0 |
-| **all** | 2431 / 4101 / 6547 | 32676 | 6690 | 1599 | 18316 | 4034 | 1890 |
+| [org.xmlpull.v1.sax2](api/org.xmlpull.v1.sax2.md) | 1 / 0 / 1 | 29 | 0 | 5 | 0 | 4 | 0 |
+| **all** | 5400 / 1045 / 6470 | 53804 | 1743 | 2639 | 727 | 5808 | 112 |
 <!-- /summary -->
 
 ## Platform classes outside the public SDK
@@ -450,5 +441,5 @@ All levels together, removed APIs included:
 Hidden and internal classes that apps and SDKs reach by name or reflection, implemented by the framework:
 
 <!-- hidden -->
-`android.app.ActivityThread`, `android.app.AppGlobals`, `android.net.UriCodec`, `android.os.ServiceManager`, `android.os.SystemProperties`, `android.preference.GenericInflater`, `android.text.style.SpellCheckSpan`, `android.util.EmptyArray`, `android.util.LongArray`, `android.util.PathParser`, `android.util.Pools`, `android.util.Slog`, `com.android.internal.R`, `com.android.internal.util.ArrayUtils`, `com.android.internal.util.Preconditions`, `dalvik.system.CloseGuard`
+`android.accessibilityservice.AccessibilityShortcutInfo`, `android.accessibilityservice.util.AccessibilityUtils`, `android.accounts.IAccountAuthenticator`, `android.accounts.IAccountAuthenticatorResponse`, `android.accounts.IAccountManager`, `android.accounts.IAccountManagerResponse`, `android.adservices.adselection.PerBuyerConfiguration`, `android.adservices.adselection.SellerConfiguration`, `android.adservices.ondevicepersonalization.ExecuteInIsolatedServiceRequest`, `android.adservices.ondevicepersonalization.ExecuteInIsolatedServiceResponse`, `android.animation.AnimationHandler`, `android.animation.KeyframeSet`, `android.animation.Keyframes`, `android.animation.PathKeyframes`, `android.app.ActivityThread`, `android.app.AppGlobals`, `android.app.ComponentOptions`, `android.app.Flags`, `android.app.IBackupAgent`, `android.app.INotificationManager`, `android.app.PropertyInvalidatedCache`, `android.app.QueuedWork`, `android.app.admin.DevicePolicyDrawableResource`, `android.app.admin.DevicePolicyStringResource`, `android.app.admin.ParcelableResource`, `android.app.admin.SecurityLogTags`, `android.app.admin.flags.Flags`, `android.app.appfunctions.AppFunctionManager`, `android.app.appfunctions.AppFunctionService`, `android.app.appfunctions.ExecuteAppFunctionRequest`, `android.app.appfunctions.ExecuteAppFunctionResponse`, `android.app.appsearch.AppSearchEnvironment`, `android.app.appsearch.AppSearchEnvironmentFactory`, `android.app.appsearch.AppSearchMigrationHelper`, `android.app.appsearch.AppSearchSchemaCreator`, `android.app.appsearch.EmbeddingVector`, `android.app.appsearch.EmbeddingVectorCreator`, `android.app.appsearch.FeatureConstants`, `android.app.appsearch.FrameworkAppSearchEnvironment`, `android.app.appsearch.GetByDocumentIdRequestCreator`, `android.app.appsearch.GetSchemaResponseCreator`, `android.app.appsearch.InternalSetSchemaResponse`, `android.app.appsearch.InternalSetSchemaResponseCreator`, `android.app.appsearch.InternalVisibilityConfig`, `android.app.appsearch.InternalVisibilityConfigCreator`, `android.app.appsearch.JoinSpecCreator`, `android.app.appsearch.MatchInfoCreator`, `android.app.appsearch.MigrationFailureCreator`, `android.app.appsearch.ParcelableUtil`, `android.app.appsearch.ReadOnlyGlobalSearchSession`, `android.app.appsearch.RemoveByDocumentIdRequestCreator`, `android.app.appsearch.ReportUsageRequestCreator`, `android.app.appsearch.SearchResultCreator`, `android.app.appsearch.SearchResultPage`, `android.app.appsearch.SearchResultPageCreator`, `android.app.appsearch.SearchSessionUtil`, `android.app.appsearch.SearchSpecCreator`, `android.app.appsearch.SearchSuggestionResultCreator`, `android.app.appsearch.SearchSuggestionSpecCreator`, `android.app.appsearch.SetSchemaResponseCreator`, `android.app.appsearch.StorageInfoCreator`, `android.app.appsearch.VisibilityConfigCreator`, `android.app.appsearch.VisibilityPermissionConfig`, `android.app.appsearch.VisibilityPermissionConfigCreator`, `android.app.appsearch.aidl.AppSearchAttributionSource`, `android.app.appsearch.aidl.AppSearchAttributionSourceCreator`, `android.app.appsearch.aidl.AppSearchBatchResultParcel`, `android.app.appsearch.aidl.AppSearchBatchResultParcelCreator`, `android.app.appsearch.aidl.AppSearchResultParcel`, `android.app.appsearch.aidl.AppSearchResultParcelCreator`, `android.app.appsearch.aidl.DocumentsParcel`, `android.app.appsearch.aidl.DocumentsParcelCreator`, `android.app.appsearch.aidl.ExecuteAppFunctionAidlRequest`, `android.app.appsearch.aidl.ExecuteAppFunctionAidlRequestCreator`, `android.app.appsearch.aidl.GetDocumentsAidlRequest`, `android.app.appsearch.aidl.GetDocumentsAidlRequestCreator`, `android.app.appsearch.aidl.GetNamespacesAidlRequest`, `android.app.appsearch.aidl.GetNamespacesAidlRequestCreator`, `android.app.appsearch.aidl.GetNextPageAidlRequest`, `android.app.appsearch.aidl.GetNextPageAidlRequestCreator`, `android.app.appsearch.aidl.GetSchemaAidlRequest`, `android.app.appsearch.aidl.GetSchemaAidlRequestCreator`, `android.app.appsearch.aidl.GetStorageInfoAidlRequest`, `android.app.appsearch.aidl.GetStorageInfoAidlRequestCreator`, `android.app.appsearch.aidl.GlobalSearchAidlRequest`, `android.app.appsearch.aidl.GlobalSearchAidlRequestCreator`, `android.app.appsearch.aidl.IAppFunctionService`, `android.app.appsearch.aidl.IAppSearchBatchResultCallback`, `android.app.appsearch.aidl.IAppSearchManager`, `android.app.appsearch.aidl.IAppSearchObserverProxy`, `android.app.appsearch.aidl.IAppSearchResultCallback`, `android.app.appsearch.aidl.InitializeAidlRequest`, `android.app.appsearch.aidl.InitializeAidlRequestCreator`, `android.app.appsearch.aidl.InvalidateNextPageTokenAidlRequest`, `android.app.appsearch.aidl.InvalidateNextPageTokenAidlRequestCreator`, `android.app.appsearch.aidl.PersistToDiskAidlRequest`, `android.app.appsearch.aidl.PersistToDiskAidlRequestCreator`, `android.app.appsearch.aidl.PutDocumentsAidlRequest`, `android.app.appsearch.aidl.PutDocumentsAidlRequestCreator`, `android.app.appsearch.aidl.PutDocumentsFromFileAidlRequest`, `android.app.appsearch.aidl.PutDocumentsFromFileAidlRequestCreator`, `android.app.appsearch.aidl.RegisterObserverCallbackAidlRequest`, `android.app.appsearch.aidl.RegisterObserverCallbackAidlRequestCreator`, `android.app.appsearch.aidl.RemoveByDocumentIdAidlRequest`, `android.app.appsearch.aidl.RemoveByDocumentIdAidlRequestCreator`, `android.app.appsearch.aidl.RemoveByQueryAidlRequest`, `android.app.appsearch.aidl.RemoveByQueryAidlRequestCreator`, `android.app.appsearch.aidl.ReportUsageAidlRequest`, `android.app.appsearch.aidl.ReportUsageAidlRequestCreator`, `android.app.appsearch.aidl.SearchAidlRequest`, `android.app.appsearch.aidl.SearchAidlRequestCreator`, `android.app.appsearch.aidl.SearchSuggestionAidlRequest`, `android.app.appsearch.aidl.SearchSuggestionAidlRequestCreator`, `android.app.appsearch.aidl.SetSchemaAidlRequest`, `android.app.appsearch.aidl.SetSchemaAidlRequestCreator`, `android.app.appsearch.aidl.UnregisterObserverCallbackAidlRequest`, `android.app.appsearch.aidl.UnregisterObserverCallbackAidlRequestCreator`, `android.app.appsearch.aidl.WriteSearchResultsToFileAidlRequest`, `android.app.appsearch.aidl.WriteSearchResultsToFileAidlRequestCreator`, `android.app.appsearch.exceptions.IllegalSchemaException`, `android.app.appsearch.functions.AppFunctionManager`, `android.app.appsearch.functions.AppFunctionService`, `android.app.appsearch.functions.ExecuteAppFunctionRequest`, `android.app.appsearch.functions.ExecuteAppFunctionRequestCreator`, `android.app.appsearch.functions.ExecuteAppFunctionResponse`, `android.app.appsearch.functions.ExecuteAppFunctionResponseCreator`, `android.app.appsearch.functions.SafeOneTimeAppSearchResultCallback`, `android.app.appsearch.functions.ServiceCallHelper`, `android.app.appsearch.functions.ServiceCallHelperImpl`, `android.app.appsearch.observer.ObserverSpecCreator`, `android.app.appsearch.safeparcel.AbstractSafeParcelable`, `android.app.appsearch.safeparcel.DocumentIndexingConfigParcelCreator`, `android.app.appsearch.safeparcel.EmbeddingIndexingConfigParcelCreator`, `android.app.appsearch.safeparcel.GenericDocumentParcel`, `android.app.appsearch.safeparcel.GenericDocumentParcelCreator`, `android.app.appsearch.safeparcel.IntegerIndexingConfigParcelCreator`, `android.app.appsearch.safeparcel.JoinableConfigParcelCreator`, `android.app.appsearch.safeparcel.PackageIdentifierParcel`, `android.app.appsearch.safeparcel.PackageIdentifierParcelCreator`, `android.app.appsearch.safeparcel.PropertyConfigParcel`, `android.app.appsearch.safeparcel.PropertyConfigParcelCreator`, `android.app.appsearch.safeparcel.PropertyParcel`, `android.app.appsearch.safeparcel.PropertyParcelCreator`, `android.app.appsearch.safeparcel.ReflectedParcelable`, `android.app.appsearch.safeparcel.SafeParcelReader`, `android.app.appsearch.safeparcel.SafeParcelWriter`, `android.app.appsearch.safeparcel.SafeParcelable`, `android.app.appsearch.safeparcel.StringIndexingConfigParcelCreator`, `android.app.appsearch.stats.SchemaMigrationStats`, `android.app.appsearch.stats.SchemaMigrationStatsCreator`, `android.app.appsearch.usagereporting.ActionConstants`, `android.app.appsearch.util.BundleUtil`, `android.app.appsearch.util.ExceptionUtil`, `android.app.appsearch.util.IndentingStringBuilder`, `android.app.appsearch.util.LogUtil`, `android.app.appsearch.util.SchemaMigrationUtil`, `android.app.assist.ActivityId`, `android.app.backup.AbsoluteFileBackupHelper`, `android.app.backup.BackupAnnotations`, `android.app.backup.BackupHelperDispatcher`, `android.app.backup.BackupHelperWithLogger`, `android.app.backup.BackupManagerMonitor`, `android.app.backup.BackupManagerMonitorWrapper`, `android.app.backup.BackupObserver`, `android.app.backup.BackupProgress`, `android.app.backup.BackupRestoreEventLogger`, `android.app.backup.BackupTransport`, `android.app.backup.BackupUtils`, `android.app.backup.BlobBackupHelper`, `android.app.backup.FullBackup`, `android.app.backup.FullBackupAgent`, `android.app.backup.IBackupCallback`, `android.app.backup.IBackupManager`, `android.app.backup.IBackupManagerMonitor`, `android.app.backup.IBackupObserver`, `android.app.backup.IFullBackupRestoreObserver`, `android.app.backup.IRestoreObserver`, `android.app.backup.IRestoreSession`, `android.app.backup.ISelectBackupTransportCallback`, `android.app.backup.RestoreDescription`, `android.app.backup.RestoreSession`, `android.app.backup.RestoreSet`, `android.app.backup.SelectBackupTransportCallback`, `android.app.blob.BlobInfo`, `android.app.blob.IBlobCommitCallback`, `android.app.blob.IBlobStoreManager`, `android.app.blob.IBlobStoreSession`, `android.app.blob.LeaseInfo`, `android.app.blob.XmlTags`, `android.app.compat.CompatChanges`, `android.app.sdksandbox.sdkprovider.SdkSandboxClientImportanceListener`, `android.app.slice.ISliceListener`, `android.app.slice.ISliceManager`, `android.app.slice.SliceQuery`, `android.appwidget.PendingHostUpdate`, `android.appwidget.flags.Flags`, `android.companion.BluetoothDeviceFilterUtils`, `android.companion.DevicePresenceEvent`, `android.companion.ICompanionDeviceService`, `android.companion.ObservingDevicePresenceRequest`, `android.compat.Compatibility`, `android.content.CursorEntityIterator`, `android.content.ISyncAdapter`, `android.content.ISyncAdapterUnsyncableAccountCallback`, `android.content.ISyncContext`, `android.content.MimeTypeFilter`, `android.content.PermissionChecker`, `android.content.pm.IOnChecksumsReadyListener`, `android.content.pm.IPackageInstaller`, `android.content.pm.IPackageInstallerCallback`, `android.content.pm.IPackageInstallerSession`, `android.content.pm.ParceledListSlice`, `android.content.pm.SigningInfoException`, `android.content.pm.UserInfo`, `android.content.pm.UserPackage`, `android.content.pm.verify.domain.DomainVerificationUtils`, `android.content.res.ConstantState`, `android.content.res.FontScaleConverterFactory`, `android.content.res.FontScaleConverterImpl`, `android.content.res.ResourceId`, `android.credentials.IClearCredentialStateCallback`, `android.credentials.ICreateCredentialCallback`, `android.credentials.IGetCredentialCallback`, `android.credentials.IPrepareGetCredentialCallback`, `android.credentials.PrepareGetCredentialResponseInternal`, `android.crypto.hpke.AeadParameterSpec`, `android.crypto.hpke.Hpke`, `android.crypto.hpke.KdfParameterSpec`, `android.crypto.hpke.KemParameterSpec`, `android.crypto.hpke.Message`, `android.crypto.hpke.Recipient`, `android.crypto.hpke.Sender`, `android.database.sqlite.SQLiteTokenizer`, `android.database.sqlite.SqliteWrapper`, `android.graphics.LeakyTypefaceStorage`, `android.graphics.pdf.PdfDocumentProxy`, `android.graphics.pdf.PdfLinearizationTypes`, `android.graphics.pdf.PdfProcessor`, `android.graphics.pdf.PdfStatsLog`, `android.graphics.pdf.logging.PdfEventLogger`, `android.graphics.pdf.models.jni.LinkRects`, `android.graphics.pdf.models.jni.ListOfList`, `android.graphics.pdf.models.jni.LoadPdfResult`, `android.graphics.pdf.models.jni.MatchRects`, `android.graphics.pdf.models.jni.PageSelection`, `android.graphics.pdf.models.jni.PdfStatus`, `android.graphics.pdf.models.jni.SelectionBoundary`, `android.graphics.pdf.utils.Preconditions`, `android.graphics.pdf.utils.StrictModeUtils`, `android.hardware.biometrics.BiometricAuthenticator`, `android.hardware.biometrics.BiometricConstants`, `android.hardware.biometrics.CryptoObject`, `android.hardware.biometrics.IBiometricServiceReceiver`, `android.hardware.biometrics.PromptInfo`, `android.hardware.camera2.impl.A2wCameras`, `android.hardware.camera2.impl.CameraCaptureSessionImpl`, `android.hardware.camera2.impl.CameraDeviceImpl`, `android.hardware.camera2.impl.CameraMetadataNative`, `android.hardware.camera2.impl.CaptureResultExtras`, `android.hardware.camera2.impl.PhysicalCaptureResultInfo`, `android.hardware.camera2.params.HighSpeedVideoConfiguration`, `android.hardware.camera2.params.RecommendedStreamConfiguration`, `android.hardware.camera2.params.ReprocessFormatsMap`, `android.hardware.camera2.params.StreamConfiguration`, `android.hardware.camera2.params.StreamConfigurationDuration`, `android.hardware.camera2.utils.ArrayUtils`, `android.hardware.camera2.utils.HashCodeHelpers`, `android.hardware.camera2.utils.ParamsUtils`, `android.hardware.camera2.utils.SizeAreaComparator`, `android.hardware.camera2.utils.SurfaceUtils`, `android.hardware.camera2.utils.TypeReference`, `android.hardware.radio.AccessNetwork`, `android.hardware.radio.data.ApnTypes`, `android.hardware.radio.network.BarringInfo`, `android.hardware.radio.network.Domain`, `android.hardware.radio.network.EutranBands`, `android.hardware.radio.network.GeranBands`, `android.hardware.radio.network.NgranBands`, `android.hardware.radio.network.UtranBands`, `android.hardware.radio.voice.EmergencyNumber`, `android.hardware.radio.voice.EmergencyServiceCategory`, `android.hardware.security.keymint.Algorithm`, `android.hardware.security.keymint.BlockMode`, `android.hardware.security.keymint.Digest`, `android.hardware.security.keymint.EcCurve`, `android.hardware.security.keymint.ErrorCode`, `android.hardware.security.keymint.HardwareAuthenticatorType`, `android.hardware.security.keymint.KeyFormat`, `android.hardware.security.keymint.KeyOrigin`, `android.hardware.security.keymint.KeyPurpose`, `android.hardware.security.keymint.PaddingMode`, `android.hardware.security.keymint.SecurityLevel`, `android.hardware.security.keymint.Tag`, `android.hardware.security.keymint.TagType`, `android.hardware.usb.IUsbSerialReader`, `android.hardware.wifi.V1_0.Constants`, `android.health.connect.AggregateResult`, `android.health.connect.ApplicationInfoResponse`, `android.health.connect.Constants`, `android.health.connect.CreateMedicalDataSourceRequest`, `android.health.connect.DeleteMedicalResourcesRequest`, `android.health.connect.DeleteUsingFiltersRequest`, `android.health.connect.FetchDataOriginsPriorityOrderResponse`, `android.health.connect.GetMedicalDataSourcesRequest`, `android.health.connect.HealthApiVersion`, `android.health.connect.HealthConnectDataState`, `android.health.connect.HealthDataCategory`, `android.health.connect.HealthPermissionCategory`, `android.health.connect.MedicalIdFilter`, `android.health.connect.MedicalPermissionCategory`, `android.health.connect.MedicalResourceId`, `android.health.connect.PageTokenWrapper`, `android.health.connect.ReadMedicalResourcesInitialRequest`, `android.health.connect.ReadMedicalResourcesPageRequest`, `android.health.connect.ReadMedicalResourcesRequest`, `android.health.connect.ReadMedicalResourcesResponse`, `android.health.connect.RecordTypeInfoResponse`, `android.health.connect.TimeRangeFilterHelper`, `android.health.connect.UpdateDataOriginPriorityOrderRequest`, `android.health.connect.UpsertMedicalResourceRequest`, `android.health.connect.accesslog.AccessLog`, `android.health.connect.accesslog.AccessLogsResponseParcel`, `android.health.connect.aidl.ActivityDatesRequestParcel`, `android.health.connect.aidl.ActivityDatesResponseParcel`, `android.health.connect.aidl.AggregateDataRequestParcel`, `android.health.connect.aidl.AggregateDataResponseParcel`, `android.health.connect.aidl.ApplicationInfoResponseParcel`, `android.health.connect.aidl.DeleteUsingFiltersRequestParcel`, `android.health.connect.aidl.DeletedLogsParcel`, `android.health.connect.aidl.GetPriorityResponseParcel`, `android.health.connect.aidl.HealthConnectExceptionParcel`, `android.health.connect.aidl.IAccessLogsResponseCallback`, `android.health.connect.aidl.IActivityDatesResponseCallback`, `android.health.connect.aidl.IAggregateRecordsResponseCallback`, `android.health.connect.aidl.IApplicationInfoResponseCallback`, `android.health.connect.aidl.IChangeLogsResponseCallback`, `android.health.connect.aidl.IDataStagingFinishedCallback`, `android.health.connect.aidl.IEmptyResponseCallback`, `android.health.connect.aidl.IGetChangeLogTokenCallback`, `android.health.connect.aidl.IGetHealthConnectDataStateCallback`, `android.health.connect.aidl.IGetHealthConnectMigrationUiStateCallback`, `android.health.connect.aidl.IGetPriorityResponseCallback`, `android.health.connect.aidl.IHealthConnectService`, `android.health.connect.aidl.IInsertRecordsResponseCallback`, `android.health.connect.aidl.IMigrationCallback`, `android.health.connect.aidl.IReadMedicalResourcesResponseCallback`, `android.health.connect.aidl.IReadRecordsResponseCallback`, `android.health.connect.aidl.IRecordTypeInfoResponseCallback`, `android.health.connect.aidl.InsertRecordsResponseParcel`, `android.health.connect.aidl.MedicalIdFiltersParcel`, `android.health.connect.aidl.ReadRecordsRequestParcel`, `android.health.connect.aidl.ReadRecordsResponseParcel`, `android.health.connect.aidl.RecordIdFiltersParcel`, `android.health.connect.aidl.RecordTypeInfoResponseParcel`, `android.health.connect.aidl.RecordsParcel`, `android.health.connect.aidl.UpdatePriorityRequestParcel`, `android.health.connect.datatypes.FhirResource`, `android.health.connect.datatypes.FhirVersion`, `android.health.connect.datatypes.Identifier`, `android.health.connect.datatypes.MedicalDataSource`, `android.health.connect.datatypes.MedicalResource`, `android.health.connect.datatypes.MindfulnessSessionRecord`, `android.health.connect.datatypes.RecordTypeIdentifier`, `android.health.connect.datatypes.RecordUtils`, `android.health.connect.datatypes.TimeInterval`, `android.health.connect.datatypes.validation.ExerciseSessionTypesValidation`, `android.health.connect.datatypes.validation.ValidationUtils`, `android.health.connect.exportimport.ExportImportDocumentProvider`, `android.health.connect.exportimport.IImportStatusCallback`, `android.health.connect.exportimport.IQueryDocumentProvidersCallback`, `android.health.connect.exportimport.IScheduledExportStatusCallback`, `android.health.connect.exportimport.ImportStatus`, `android.health.connect.exportimport.ScheduledExportSettings`, `android.health.connect.exportimport.ScheduledExportStatus`, `android.health.connect.internal.ParcelUtils`, `android.health.connect.internal.datatypes.ActiveCaloriesBurnedRecordInternal`, `android.health.connect.internal.datatypes.AppInfoInternal`, `android.health.connect.internal.datatypes.BasalBodyTemperatureRecordInternal`, `android.health.connect.internal.datatypes.BasalMetabolicRateRecordInternal`, `android.health.connect.internal.datatypes.BloodGlucoseRecordInternal`, `android.health.connect.internal.datatypes.BloodPressureRecordInternal`, `android.health.connect.internal.datatypes.BodyFatRecordInternal`, `android.health.connect.internal.datatypes.BodyTemperatureRecordInternal`, `android.health.connect.internal.datatypes.BodyWaterMassRecordInternal`, `android.health.connect.internal.datatypes.BoneMassRecordInternal`, `android.health.connect.internal.datatypes.CervicalMucusRecordInternal`, `android.health.connect.internal.datatypes.CyclingPedalingCadenceRecordInternal`, `android.health.connect.internal.datatypes.DistanceRecordInternal`, `android.health.connect.internal.datatypes.ElevationGainedRecordInternal`, `android.health.connect.internal.datatypes.ExerciseCompletionGoalInternal`, `android.health.connect.internal.datatypes.ExerciseLapInternal`, `android.health.connect.internal.datatypes.ExercisePerformanceGoalInternal`, `android.health.connect.internal.datatypes.ExerciseRouteInternal`, `android.health.connect.internal.datatypes.ExerciseSegmentInternal`, `android.health.connect.internal.datatypes.ExerciseSessionRecordInternal`, `android.health.connect.internal.datatypes.FloorsClimbedRecordInternal`, `android.health.connect.internal.datatypes.HeartRateRecordInternal`, `android.health.connect.internal.datatypes.HeartRateVariabilityRmssdRecordInternal`, `android.health.connect.internal.datatypes.HeightRecordInternal`, `android.health.connect.internal.datatypes.HydrationRecordInternal`, `android.health.connect.internal.datatypes.InstantRecordInternal`, `android.health.connect.internal.datatypes.IntermenstrualBleedingRecordInternal`, `android.health.connect.internal.datatypes.IntervalRecordInternal`, `android.health.connect.internal.datatypes.LeanBodyMassRecordInternal`, `android.health.connect.internal.datatypes.MedicalResourceInternal`, `android.health.connect.internal.datatypes.MenstruationFlowRecordInternal`, `android.health.connect.internal.datatypes.MenstruationPeriodRecordInternal`, `android.health.connect.internal.datatypes.MindfulnessSessionRecordInternal`, `android.health.connect.internal.datatypes.NutritionRecordInternal`, `android.health.connect.internal.datatypes.OvulationTestRecordInternal`, `android.health.connect.internal.datatypes.OxygenSaturationRecordInternal`, `android.health.connect.internal.datatypes.PlannedExerciseBlockInternal`, `android.health.connect.internal.datatypes.PlannedExerciseSessionRecordInternal`, `android.health.connect.internal.datatypes.PlannedExerciseStepInternal`, `android.health.connect.internal.datatypes.PowerRecordInternal`, `android.health.connect.internal.datatypes.RecordInternal`, `android.health.connect.internal.datatypes.RespiratoryRateRecordInternal`, `android.health.connect.internal.datatypes.RestingHeartRateRecordInternal`, `android.health.connect.internal.datatypes.SeriesRecordInternal`, `android.health.connect.internal.datatypes.SexualActivityRecordInternal`, `android.health.connect.internal.datatypes.SkinTemperatureRecordInternal`, `android.health.connect.internal.datatypes.SleepSessionRecordInternal`, `android.health.connect.internal.datatypes.SleepStageInternal`, `android.health.connect.internal.datatypes.SpeedRecordInternal`, `android.health.connect.internal.datatypes.StepsCadenceRecordInternal`, `android.health.connect.internal.datatypes.StepsRecordInternal`, `android.health.connect.internal.datatypes.TotalCaloriesBurnedRecordInternal`, `android.health.connect.internal.datatypes.Vo2MaxRecordInternal`, `android.health.connect.internal.datatypes.WeightRecordInternal`, `android.health.connect.internal.datatypes.WheelchairPushesRecordInternal`, `android.health.connect.internal.datatypes.utils.AggregationTypeIdMapper`, `android.health.connect.internal.datatypes.utils.BundleUtils`, `android.health.connect.internal.datatypes.utils.InternalExternalRecordConverter`, `android.health.connect.internal.datatypes.utils.MedicalResourceTypePermissionCategoryMapper`, `android.health.connect.internal.datatypes.utils.ParcelRecordConverter`, `android.health.connect.internal.datatypes.utils.RecordInternalFactory`, `android.health.connect.internal.datatypes.utils.RecordMapper`, `android.health.connect.internal.datatypes.utils.RecordTypePermissionCategoryMapper`, `android.health.connect.internal.datatypes.utils.RecordTypeRecordCategoryMapper`, `android.health.connect.migration.AppInfoMigrationPayload`, `android.health.connect.migration.HealthConnectMigrationUiState`, `android.health.connect.migration.MetadataMigrationPayload`, `android.health.connect.migration.MigrationEntity`, `android.health.connect.migration.MigrationEntityParcel`, `android.health.connect.migration.MigrationException`, `android.health.connect.migration.MigrationPayload`, `android.health.connect.migration.PermissionMigrationPayload`, `android.health.connect.migration.PriorityMigrationPayload`, `android.health.connect.migration.RecordMigrationPayload`, `android.health.connect.ratelimiter.Quota`, `android.health.connect.ratelimiter.RateLimiter`, `android.health.connect.ratelimiter.RateLimiterException`, `android.health.connect.restore.BackupFileNamesSet`, `android.health.connect.restore.StageRemoteDataException`, `android.health.connect.restore.StageRemoteDataRequest`, `android.icu.impl.BMPSet`, `android.icu.impl.CSCharacterIterator`, `android.icu.impl.CacheBase`, `android.icu.impl.CacheValue`, `android.icu.impl.CalType`, `android.icu.impl.CalendarAstronomer`, `android.icu.impl.CalendarCache`, `android.icu.impl.CalendarUtil`, `android.icu.impl.CaseMapImpl`, `android.icu.impl.CharacterIteratorWrapper`, `android.icu.impl.CharacterPropertiesImpl`, `android.icu.impl.CollectionSet`, `android.icu.impl.CurrencyData`, `android.icu.impl.DateNumberFormat`, `android.icu.impl.DayPeriodRules`, `android.icu.impl.DontCareFieldPosition`, `android.icu.impl.EraRules`, `android.icu.impl.FormattedStringBuilder`, `android.icu.impl.FormattedValueFieldPositionIteratorImpl`, `android.icu.impl.FormattedValueStringBuilderImpl`, `android.icu.impl.Grego`, `android.icu.impl.ICUCache`, `android.icu.impl.ICUCurrencyDisplayInfoProvider`, `android.icu.impl.ICUData`, `android.icu.impl.ICULangDataTables`, `android.icu.impl.ICURegionDataTables`, `android.icu.impl.ICUResourceBundle`, `android.icu.impl.ICUResourceBundleReader`, `android.icu.impl.ICUResourceTableAccess`, `android.icu.impl.IllegalIcuArgumentException`, `android.icu.impl.JavaTimeZone`, `android.icu.impl.LocaleDisplayNamesImpl`, `android.icu.impl.LocaleUtility`, `android.icu.impl.PatternProps`, `android.icu.impl.PatternTokenizer`, `android.icu.impl.PluralRulesLoader`, `android.icu.impl.Punycode`, `android.icu.impl.Relation`, `android.icu.impl.RelativeDateFormat`, `android.icu.impl.ReplaceableUCharacterIterator`, `android.icu.impl.RootCollation`, `android.icu.impl.RuleCharacterIterator`, `android.icu.impl.SimpleCache`, `android.icu.impl.SimpleFormatterImpl`, `android.icu.impl.SoftCache`, `android.icu.impl.SortedSetRelation`, `android.icu.impl.StandardPlural`, `android.icu.impl.StaticUnicodeSets`, `android.icu.impl.StringRange`, `android.icu.impl.StringSegment`, `android.icu.impl.TZDBTimeZoneNames`, `android.icu.impl.TextTrieMap`, `android.icu.impl.TimeZoneAdapter`, `android.icu.impl.TimeZoneGenericNames`, `android.icu.impl.TimeZoneNamesFactoryImpl`, `android.icu.impl.TimeZoneNamesImpl`, `android.icu.impl.UBiDiProps`, `android.icu.impl.UCaseProps`, `android.icu.impl.UCharArrayIterator`, `android.icu.impl.UCharacterIteratorWrapper`, `android.icu.impl.UPropertyAliases`, `android.icu.impl.UResource`, `android.icu.impl.UTS46`, `android.icu.impl.UcdNormalizer2`, `android.icu.impl.UnicodeBreakIterator`, `android.icu.impl.UnicodeSetStringSpan`, `android.icu.impl.Utility`, `android.icu.impl.UtilityExtensions`, `android.icu.impl.ZoneMeta`, `android.icu.impl.locale.AsciiUtil`, `android.icu.impl.number.AdoptingModifierStore`, `android.icu.impl.number.AffixPatternProvider`, `android.icu.impl.number.AffixUtils`, `android.icu.impl.number.CompactData`, `android.icu.impl.number.ConstantAffixModifier`, `android.icu.impl.number.ConstantMultiFieldModifier`, `android.icu.impl.number.CurrencyPluralInfoAffixProvider`, `android.icu.impl.number.CurrencySpacingEnabledModifier`, `android.icu.impl.number.CustomSymbolCurrency`, `android.icu.impl.number.DecimalFormatProperties`, `android.icu.impl.number.DecimalQuantity`, `android.icu.impl.number.DecimalQuantity_AbstractBCD`, `android.icu.impl.number.DecimalQuantity_DualStorageBCD`, `android.icu.impl.number.Grouper`, `android.icu.impl.number.LocalizedNumberFormatterAsFormat`, `android.icu.impl.number.LongNameHandler`, `android.icu.impl.number.LongNameMultiplexer`, `android.icu.impl.number.MacroProps`, `android.icu.impl.number.MicroProps`, `android.icu.impl.number.MicroPropsGenerator`, `android.icu.impl.number.MicroPropsMutator`, `android.icu.impl.number.MixedUnitLongNameHandler`, `android.icu.impl.number.Modifier`, `android.icu.impl.number.ModifierStore`, `android.icu.impl.number.MultiplierFormatHandler`, `android.icu.impl.number.MultiplierProducer`, `android.icu.impl.number.MutablePatternModifier`, `android.icu.impl.number.Padder`, `android.icu.impl.number.PatternStringParser`, `android.icu.impl.number.PatternStringUtils`, `android.icu.impl.number.Properties`, `android.icu.impl.number.PropertiesAffixPatternProvider`, `android.icu.impl.number.RoundingUtils`, `android.icu.impl.number.SimpleModifier`, `android.icu.impl.number.UnitConversionHandler`, `android.icu.impl.number.UsagePrefsHandler`, `android.icu.impl.number.parse.AffixMatcher`, `android.icu.impl.number.parse.AffixPatternMatcher`, `android.icu.impl.number.parse.AffixTokenMatcherFactory`, `android.icu.impl.number.parse.CodePointMatcher`, `android.icu.impl.number.parse.CombinedCurrencyMatcher`, `android.icu.impl.number.parse.DecimalMatcher`, `android.icu.impl.number.parse.IgnorablesMatcher`, `android.icu.impl.number.parse.InfinityMatcher`, `android.icu.impl.number.parse.MinusSignMatcher`, `android.icu.impl.number.parse.MultiplierParseHandler`, `android.icu.impl.number.parse.NanMatcher`, `android.icu.impl.number.parse.NumberParseMatcher`, `android.icu.impl.number.parse.NumberParserImpl`, `android.icu.impl.number.parse.PaddingMatcher`, `android.icu.impl.number.parse.ParsedNumber`, `android.icu.impl.number.parse.ParsingUtils`, `android.icu.impl.number.parse.PercentMatcher`, `android.icu.impl.number.parse.PermilleMatcher`, `android.icu.impl.number.parse.PlusSignMatcher`, `android.icu.impl.number.parse.RequireAffixValidator`, `android.icu.impl.number.parse.RequireCurrencyValidator`, `android.icu.impl.number.parse.RequireDecimalSeparatorValidator`, `android.icu.impl.number.parse.RequireNumberValidator`, `android.icu.impl.number.parse.ScientificMatcher`, `android.icu.impl.number.parse.SeriesMatcher`, `android.icu.impl.number.parse.SymbolMatcher`, `android.icu.impl.number.parse.ValidationMatcher`, `android.icu.impl.number.range.PrefixInfixSuffixLengthHelper`, `android.icu.impl.number.range.RangeMacroProps`, `android.icu.impl.number.range.StandardPluralRanges`, `android.icu.impl.units.ComplexUnitsConverter`, `android.icu.impl.units.ConversionRates`, `android.icu.impl.units.MeasureUnitImpl`, `android.icu.impl.units.SingleUnitImpl`, `android.icu.impl.units.UnitPreferences`, `android.icu.impl.units.UnitsConverter`, `android.icu.impl.units.UnitsData`, `android.icu.impl.units.UnitsRouter`, `android.icu.lang.CharSequences`, `android.icu.lang.CharacterProperties`, `android.icu.number.SkeletonSyntaxException`, `android.icu.text.ArabicShaping`, `android.icu.text.ArabicShapingException`, `android.icu.text.BidiTransform`, `android.icu.text.CurrencyDisplayNames`, `android.icu.text.RbnfLenientScanner`, `android.icu.text.RbnfLenientScannerProvider`, `android.icu.text.ReplaceableString`, `android.icu.text.RuleBasedNumberFormat`, `android.icu.text.RuleBasedTransliterator`, `android.icu.text.SimpleFormatter`, `android.icu.text.StringTransform`, `android.icu.text.TimeUnitFormat`, `android.icu.text.Transform`, `android.icu.text.UFieldPosition`, `android.icu.text.UForwardCharacterIterator`, `android.icu.text.UTF16`, `android.icu.util.AnnualTimeZoneRule`, `android.icu.util.BasicTimeZone`, `android.icu.util.BytesTrie`, `android.icu.util.CaseInsensitiveString`, `android.icu.util.CharsTrie`, `android.icu.util.CharsTrieBuilder`, `android.icu.util.DangiCalendar`, `android.icu.util.DateTimeRule`, `android.icu.util.ICUCloneNotSupportedException`, `android.icu.util.ICUException`, `android.icu.util.ICUInputTooLongException`, `android.icu.util.InitialTimeZoneRule`, `android.icu.util.NoUnit`, `android.icu.util.OutputInt`, `android.icu.util.PersianCalendar`, `android.icu.util.RuleBasedTimeZone`, `android.icu.util.SimpleTimeZone`, `android.icu.util.StringTrieBuilder`, `android.icu.util.TimeArrayTimeZoneRule`, `android.icu.util.TimeUnitAmount`, `android.icu.util.TimeZoneRule`, `android.icu.util.TimeZoneTransition`, `android.icu.util.UResourceBundle`, `android.icu.util.UResourceBundleIterator`, `android.icu.util.UResourceTypeMismatchException`, `android.inputmethodservice.ExtractEditLayout`, `android.location.CorrelationVector`, `android.location.Country`, `android.location.CountryDetector`, `android.location.SatellitePvt`, `android.media.ExternalRingtonesCursorWrapper`, `android.media.IMediaRoute2ProviderService`, `android.media.IMediaRoute2ProviderServiceCallback`, `android.media.IMediaRouter2`, `android.media.IMediaRouterService`, `android.media.IRingtonePlayer`, `android.media.MediaFile`, `android.media.MediaRoute2ProviderInfo`, `android.media.MediaRouter2Utils`, `android.media.PlayerBase`, `android.media.Utils`, `android.media.browse.MediaBrowserUtils`, `android.media.metrics.IMediaMetricsManager`, `android.media.projection.IMediaProjection`, `android.media.projection.IMediaProjectionCallback`, `android.media.session.ISession`, `android.media.session.ISessionCallback`, `android.media.session.ISessionController`, `android.media.session.ISessionControllerCallback`, `android.media.session.MediaSessionLegacyHelper`, `android.media.session.MediaSessionRecord`, `android.net.ConnectivityThread`, `android.net.IVpnManager`, `android.net.MatchAllNetworkSpecifier`, `android.net.TetheringInterface`, `android.net.TetheringManager`, `android.net.UriCodec`, `android.net.WebAddress`, `android.net.connectivity.ConnectivityCompatChanges`, `android.net.ipsec.ike.IkeManager`, `android.net.ipsec.ike.exceptions.AuthenticationFailedException`, `android.net.ipsec.ike.exceptions.ChildSaNotFoundException`, `android.net.ipsec.ike.exceptions.FailedCpRequiredException`, `android.net.ipsec.ike.exceptions.InternalAddressFailureException`, `android.net.ipsec.ike.exceptions.InvalidIkeSpiException`, `android.net.ipsec.ike.exceptions.InvalidMessageIdException`, `android.net.ipsec.ike.exceptions.InvalidSyntaxException`, `android.net.ipsec.ike.exceptions.NoAdditionalSasException`, `android.net.ipsec.ike.exceptions.NoValidProposalChosenException`, `android.net.ipsec.ike.exceptions.SinglePairRequiredException`, `android.net.ipsec.ike.exceptions.TemporaryFailureException`, `android.net.ipsec.ike.exceptions.TsUnacceptableException`, `android.net.ipsec.ike.exceptions.UnrecognizedIkeProtocolException`, `android.net.ipsec.ike.exceptions.UnsupportedCriticalPayloadException`, `android.net.ipsec.ike.ike3gpp.Ike3gppBackoffTimer`, `android.net.ipsec.ike.ike3gpp.Ike3gppData`, `android.net.ipsec.ike.ike3gpp.Ike3gppExtension`, `android.net.ipsec.ike.ike3gpp.Ike3gppN1ModeInformation`, `android.net.ipsec.ike.ike3gpp.Ike3gppParams`, `android.net.nsd.AdvertisingRequest`, `android.net.nsd.INsdManager`, `android.net.nsd.INsdManagerCallback`, `android.net.nsd.INsdServiceConnector`, `android.net.nsd.IOffloadEngine`, `android.net.nsd.OffloadEngine`, `android.net.nsd.OffloadServiceInfo`, `android.net.util.SocketUtils`, `android.net.vcn.IVcnManagementService`, `android.net.vcn.IVcnStatusCallback`, `android.net.vcn.IVcnUnderlyingNetworkPolicyListener`, `android.net.vcn.VcnNetworkPolicyResult`, `android.net.vcn.VcnTransportInfo`, `android.net.vcn.VcnUnderlyingNetworkPolicy`, `android.net.vcn.VcnUnderlyingNetworkSpecifier`, `android.net.vcn.persistablebundleutils.CertUtils`, `android.net.vcn.persistablebundleutils.ChildSaProposalUtils`, `android.net.vcn.persistablebundleutils.EapSessionConfigUtils`, `android.net.vcn.persistablebundleutils.IkeIdentificationUtils`, `android.net.vcn.persistablebundleutils.IkeSaProposalUtils`, `android.net.vcn.persistablebundleutils.IkeSessionParamsUtils`, `android.net.vcn.persistablebundleutils.IkeTrafficSelectorUtils`, `android.net.vcn.persistablebundleutils.TunnelConnectionParamsUtils`, `android.net.vcn.persistablebundleutils.TunnelModeChildSessionParamsUtils`, `android.net.wifi.AnqpInformationElement`, `android.net.wifi.EAPConstants`, `android.net.wifi.IBooleanListener`, `android.net.wifi.IIntegerListener`, `android.net.wifi.IListListener`, `android.net.wifi.IScanDataListener`, `android.net.wifi.IWifiScanner`, `android.net.wifi.IWifiScannerListener`, `android.net.wifi.OuiKeyedData`, `android.net.wifi.ParcelUtil`, `android.net.wifi.SecurityParams`, `android.net.wifi.SoftApInfo`, `android.net.wifi.SynchronousExecutor`, `android.net.wifi.WifiNetworkAgentSpecifier`, `android.net.wifi.WifiScanner`, `android.net.wifi.aware.AwareParams`, `android.net.wifi.aware.ConfigRequest`, `android.net.wifi.aware.IWifiAwareDiscoverySessionCallback`, `android.net.wifi.aware.IWifiAwareEventCallback`, `android.net.wifi.aware.IWifiAwareMacAddressProvider`, `android.net.wifi.aware.IWifiAwareManager`, `android.net.wifi.aware.MacAddrMapping`, `android.net.wifi.aware.TlvBufferUtils`, `android.net.wifi.aware.WifiAwareAgentNetworkSpecifier`, `android.net.wifi.aware.WifiAwareUtils`, `android.net.wifi.hotspot2.omadm.XMLNode`, `android.net.wifi.hotspot2.omadm.XMLParser`, `android.net.wifi.hotspot2.pps.Policy`, `android.net.wifi.hotspot2.pps.UpdateParameter`, `android.net.wifi.p2p.IWifiP2pListener`, `android.net.wifi.p2p.IWifiP2pManager`, `android.net.wifi.p2p.WifiP2pExtListenParams`, `android.net.wifi.p2p.WifiP2pGroupList`, `android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceResponse`, `android.net.wifi.p2p.nsd.WifiP2pServiceResponse`, `android.net.wifi.p2p.nsd.WifiP2pUpnpServiceResponse`, `android.net.wifi.rtt.CivicLocation`, `android.net.wifi.rtt.IRttCallback`, `android.net.wifi.rtt.IWifiRttManager`, `android.net.wifi.util.HexEncoding`, `android.net.wifi.util.PersistableBundleUtils`, `android.net.wifi.util.ScanResultUtil`, `android.os.HandlerExecutor`, `android.os.ICancellationSignal`, `android.os.IRemoteCallback`, `android.os.ParcelableException`, `android.os.PooledStringReader`, `android.os.PooledStringWriter`, `android.os.RemoteCallback`, `android.os.ServiceManager`, `android.os.ServiceSpecificException`, `android.os.SynchronousResultReceiver`, `android.os.SystemProperties`, `android.os.health.HealthKeys`, `android.os.health.HealthStatsParceler`, `android.os.health.HealthStatsWriter`, `android.preference.PreferenceFrameLayout`, `android.preference.PreferenceGroupAdapter`, `android.printservice.IPrintService`, `android.printservice.IPrintServiceClient`, `android.printservice.PrintServiceInfo`, `android.provider.BrowserContract`, `android.provider.ContactsInternal`, `android.provider.DeviceConfig`, `android.provider.Downloads`, `android.provider.IAsyncContentProvider`, `android.provider.ICloudMediaSurfaceController`, `android.provider.ICloudMediaSurfaceStateChangedCallback`, `android.provider.OneTimeUseBuilder`, `android.security.AndroidProtectedConfirmation`, `android.security.Credentials`, `android.security.Flags`, `android.security.FrameworkNetworkSecurityPolicy`, `android.security.GateKeeper`, `android.security.UrisToAliases`, `android.security.apc.IConfirmationCallback`, `android.security.keymaster.KeymasterDefs`, `android.security.keystore.ArrayUtils`, `android.security.keystore.UserAuthArgs`, `android.security.keystore2.AndroidKeyStoreECPrivateKey`, `android.security.keystore2.AndroidKeyStoreECPublicKey`, `android.security.keystore2.AndroidKeyStoreKey`, `android.security.keystore2.AndroidKeyStorePrivateKey`, `android.security.keystore2.AndroidKeyStorePublicKey`, `android.security.keystore2.AndroidKeyStoreRSAPrivateKey`, `android.security.keystore2.AndroidKeyStoreRSAPublicKey`, `android.security.keystore2.AndroidKeyStoreSecretKey`, `android.security.net.config.ApplicationConfig`, `android.security.net.config.CertificateSource`, `android.security.net.config.CertificatesEntryRef`, `android.security.net.config.ConfigNetworkSecurityPolicy`, `android.security.net.config.ConfigSource`, `android.security.net.config.Domain`, `android.security.net.config.ManifestConfigSource`, `android.security.net.config.NetworkSecurityConfig`, `android.security.net.config.NetworkSecurityConfigProvider`, `android.security.net.config.NetworkSecurityTrustManager`, `android.security.net.config.Pin`, `android.security.net.config.PinSet`, `android.security.net.config.ResourceCertificateSource`, `android.security.net.config.RootTrustManager`, `android.security.net.config.RootTrustManagerFactorySpi`, `android.security.net.config.SystemCertificateSource`, `android.security.net.config.TrustAnchor`, `android.security.net.config.TrustedCertificateStoreAdapter`, `android.security.net.config.UserCertificateSource`, `android.security.net.config.WfaCertificateSource`, `android.security.net.config.XmlConfigSource`, `android.service.autofill.CompositeUserData`, `android.service.autofill.FieldClassificationUserData`, `android.service.autofill.InternalOnClickAction`, `android.service.autofill.InternalSanitizer`, `android.service.autofill.InternalTransformation`, `android.service.autofill.InternalValidator`, `android.service.autofill.ValueFinder`, `android.service.chooser.IChooserTargetResult`, `android.service.chooser.IChooserTargetService`, `android.service.controls.IControlsActionCallback`, `android.service.controls.IControlsProvider`, `android.service.controls.IControlsSubscriber`, `android.service.controls.IControlsSubscription`, `android.service.controls.actions.ControlActionWrapper`, `android.service.controls.templates.ControlTemplateWrapper`, `android.service.credentials.CredentialProviderErrors`, `android.service.credentials.IBeginCreateCredentialCallback`, `android.service.credentials.IBeginGetCredentialCallback`, `android.service.credentials.IClearCredentialStateCallback`, `android.service.credentials.ICredentialProviderService`, `android.service.credentials.PermissionUtils`, `android.service.dreams.IDreamService`, `android.service.media.IMediaBrowserService`, `android.service.media.IMediaBrowserServiceCallbacks`, `android.service.notification.ConditionProto`, `android.service.notification.IConditionProvider`, `android.service.notification.INotificationListener`, `android.service.notification.IStatusBarNotificationHolder`, `android.service.notification.NotificationRankingUpdate`, `android.service.notification.NotificationStats`, `android.service.notification.SnoozeCriterion`, `android.service.quickaccesswallet.IQuickAccessWalletService`, `android.service.quickaccesswallet.IQuickAccessWalletServiceCallbacks`, `android.service.quickaccesswallet.WalletServiceEventListenerRequest`, `android.service.quicksettings.IQSService`, `android.service.quicksettings.IQSTileService`, `android.service.translation.ITranslationCallback`, `android.service.voice.IVoiceInteractionService`, `android.service.voice.IVoiceInteractionSession`, `android.service.voice.IVoiceInteractionSessionService`, `android.service.voice.VoiceInteractionServiceInfo`, `android.speech.IModelDownloadListener`, `android.speech.IRecognitionListener`, `android.speech.IRecognitionService`, `android.speech.IRecognitionServiceManager`, `android.speech.IRecognitionServiceManagerCallback`, `android.speech.IRecognitionSupportCallback`, `android.speech.tts.EventLogTags`, `android.speech.tts.ITextToSpeechCallback`, `android.speech.tts.ITextToSpeechService`, `android.speech.tts.TtsEngines`, `android.system.keystore2.ResponseCode`, `android.telecom.CallerInfo`, `android.telecom.Voicemail`, `android.telephony.AccessNetworkUtils`, `android.telephony.CellConfigLte`, `android.telephony.DataSpecificRegistrationInfo`, `android.telephony.LteVopsSupportInfo`, `android.telephony.NrVopsSupportInfo`, `android.telephony.TelephonyProtoEnums`, `android.telephony.UiccAccessRule`, `android.telephony.VoiceSpecificRegistrationInfo`, `android.telephony.VopsSupportInfo`, `android.test.ClassPathPackageInfoSource`, `android.test.LaunchPerformanceBase`, `android.test.RepetitiveTest`, `android.test.TestCaseUtil`, `android.test.mock.MockAccountManager`, `android.test.mock.MockService`, `android.test.suitebuilder.SmokeTestSuiteBuilder`, `android.test.suitebuilder.TestPredicates`, `android.test.suitebuilder.UnitTestSuiteBuilder`, `android.text.Emoji`, `android.text.GraphicsOperations`, `android.text.format.TimeMigrationUtils`, `android.text.method.WordIterator`, `android.text.style.AccessibilityClickableSpan`, `android.text.style.AccessibilityReplacementSpan`, `android.text.style.AccessibilityURLSpan`, `android.text.style.SpellCheckSpan`, `android.transition.ChangeText`, `android.transition.Crossfade`, `android.transition.Recolor`, `android.transition.Rotate`, `android.transition.TransitionUtils`, `android.util.BackupUtils`, `android.util.DataUnit`, `android.util.EmptyArray`, `android.util.ExceptionUtils`, `android.util.IndentingPrintWriter`, `android.util.IntArray`, `android.util.LogWriter`, `android.util.LongArray`, `android.util.MathUtils`, `android.util.PathParser`, `android.util.Pools`, `android.util.RecurrenceRule`, `android.util.Slog`, `android.util.SuperNotCalledException`, `android.util.jar.A2wJarVerifier`, `android.util.jar.StrictJarManifest`, `android.util.proto.EncodedBuffer`, `android.util.proto.ProtoInputStream`, `android.util.proto.ProtoParseException`, `android.util.proto.ProtoStream`, `android.util.proto.WireTypeMismatchException`, `android.view.GhostView`, `android.view.accessibility.AccessibilityInteractionClient`, `android.view.autofill.Helper`, `android.view.contentcapture.ContentCaptureEvent`, `android.view.contentcapture.ContentCaptureHelper`, `android.view.contentcapture.ViewNode`, `android.view.inputmethod.InputMethodSubtypeArray`, `android.view.inputmethod.ParcelableHandwritingGesture`, `android.view.textclassifier.ExtrasUtils`, `android.view.textclassifier.Log`, `android.view.textclassifier.SelectionSessionLogger`, `android.view.textclassifier.SystemTextClassifier`, `android.view.textclassifier.SystemTextClassifierMetadata`, `android.view.textclassifier.TextClassificationConstants`, `android.view.textclassifier.TextLinksParams`, `android.view.translation.Helper`, `android.view.translation.ITranslationDirectManager`, `android.view.translation.ITranslationManager`, `android.view.translation.ITranslationServiceCallback`, `android.view.translation.UiTranslationSpec`, `android.widget.ForwardingListener`, `android.widget.RemoteViewsAdapter`, `android.widget.photopicker.EmbeddedPhotoPickerClient`, `android.widget.photopicker.EmbeddedPhotoPickerFeatureInfo`, `android.widget.photopicker.EmbeddedPhotoPickerProvider`, `android.widget.photopicker.EmbeddedPhotoPickerProviderFactory`, `android.widget.photopicker.EmbeddedPhotoPickerSession`, `com.android.healthfitness.flags.Flags`, `com.android.i18n.phonenumbers.AlternateFormatsCountryCodeSet`, `com.android.i18n.phonenumbers.AsYouTypeFormatter`, `com.android.i18n.phonenumbers.CountryCodeToRegionCodeMap`, `com.android.i18n.phonenumbers.MetadataLoader`, `com.android.i18n.phonenumbers.MissingMetadataException`, `com.android.i18n.phonenumbers.NumberParseException`, `com.android.i18n.phonenumbers.PhoneNumberMatch`, `com.android.i18n.phonenumbers.PhoneNumberUtil`, `com.android.i18n.phonenumbers.Phonemetadata`, `com.android.i18n.phonenumbers.Phonenumber`, `com.android.i18n.phonenumbers.ShortNumberInfo`, `com.android.i18n.phonenumbers.ShortNumbersRegionCodeSet`, `com.android.i18n.phonenumbers.internal.GeoEntityUtility`, `com.android.i18n.phonenumbers.internal.MatcherApi`, `com.android.i18n.phonenumbers.internal.RegexBasedMatcher`, `com.android.i18n.phonenumbers.internal.RegexCache`, `com.android.i18n.phonenumbers.metadata.DefaultMetadataDependenciesProvider`, `com.android.i18n.phonenumbers.metadata.init.ClassPathResourceMetadataLoader`, `com.android.i18n.phonenumbers.metadata.init.MetadataParser`, `com.android.i18n.phonenumbers.metadata.source.FormattingMetadataSource`, `com.android.i18n.phonenumbers.metadata.source.FormattingMetadataSourceImpl`, `com.android.i18n.phonenumbers.metadata.source.MetadataBootstrappingGuard`, `com.android.i18n.phonenumbers.metadata.source.MetadataSource`, `com.android.i18n.phonenumbers.metadata.source.MetadataSourceImpl`, `com.android.i18n.phonenumbers.metadata.source.MultiFileModeFileNameProvider`, `com.android.i18n.phonenumbers.metadata.source.NonGeographicalEntityMetadataSource`, `com.android.i18n.phonenumbers.metadata.source.PhoneMetadataFileNameProvider`, `com.android.i18n.phonenumbers.metadata.source.RegionMetadataSource`, `com.android.i18n.phonenumbers.metadata.source.RegionMetadataSourceImpl`, `com.android.i18n.phonenumbers.metadata.source.SingleFileModeFileNameProvider`, `com.android.internal.R`, `com.android.internal.app.IVoiceActionCheckCallback`, `com.android.internal.app.IVoiceInteractionManagerService`, `com.android.internal.app.IVoiceInteractionSessionShowCallback`, `com.android.internal.app.IVoiceInteractor`, `com.android.internal.app.IVoiceInteractorCallback`, `com.android.internal.app.IVoiceInteractorRequest`, `com.android.internal.app.MediaRouteDialogPresenter`, `com.android.internal.appwidget.IAppWidgetHost`, `com.android.internal.appwidget.IAppWidgetService`, `com.android.internal.backup.IBackupTransport`, `com.android.internal.backup.ITransportStatusCallback`, `com.android.internal.database.SortCursor`, `com.android.internal.graphics.ColorUtils`, `com.android.internal.graphics.cam.Cam`, `com.android.internal.graphics.cam.CamUtils`, `com.android.internal.graphics.cam.Frame`, `com.android.internal.graphics.cam.HctSolver`, `com.android.internal.graphics.palette.CelebiQuantizer`, `com.android.internal.graphics.palette.LABPointProvider`, `com.android.internal.graphics.palette.Palette`, `com.android.internal.graphics.palette.PointProvider`, `com.android.internal.graphics.palette.Quantizer`, `com.android.internal.graphics.palette.QuantizerMap`, `com.android.internal.graphics.palette.VariationalKMeansQuantizer`, `com.android.internal.graphics.palette.WSMeansQuantizer`, `com.android.internal.graphics.palette.WuQuantizer`, `com.android.internal.infra.AndroidFuture`, `com.android.internal.inputmethod.SubtypeLocaleUtils`, `com.android.internal.logging.AndroidHandler`, `com.android.internal.ml.clustering.KMeans`, `com.android.internal.net.VpnConfig`, `com.android.internal.net.VpnProfile`, `com.android.internal.net.annotations.PolicyDirection`, `com.android.internal.net.crypto.KeyGenerationUtils`, `com.android.internal.net.eap.EapAuthenticator`, `com.android.internal.net.eap.EapResult`, `com.android.internal.net.eap.EapSimAkaIdentityTracker`, `com.android.internal.net.eap.IEapCallback`, `com.android.internal.net.eap.crypto.Fips186_2Prf`, `com.android.internal.net.eap.crypto.HmacSha256ByteSigner`, `com.android.internal.net.eap.crypto.ParityBitUtil`, `com.android.internal.net.eap.crypto.TlsSession`, `com.android.internal.net.eap.crypto.TlsSessionFactory`, `com.android.internal.net.eap.exceptions.EapInvalidPacketLengthException`, `com.android.internal.net.eap.exceptions.EapInvalidRequestException`, `com.android.internal.net.eap.exceptions.EapSilentException`, `com.android.internal.net.eap.exceptions.InvalidEapCodeException`, `com.android.internal.net.eap.exceptions.InvalidEapResponseException`, `com.android.internal.net.eap.exceptions.UnsupportedEapTypeException`, `com.android.internal.net.eap.exceptions.mschapv2.EapMsChapV2ParsingException`, `com.android.internal.net.eap.exceptions.simaka.EapAkaInvalidAuthenticationResponse`, `com.android.internal.net.eap.exceptions.simaka.EapSimAkaAuthenticationFailureException`, `com.android.internal.net.eap.exceptions.simaka.EapSimAkaIdentityUnavailableException`, `com.android.internal.net.eap.exceptions.simaka.EapSimAkaInvalidAtPaddingException`, `com.android.internal.net.eap.exceptions.simaka.EapSimAkaInvalidAttributeException`, `com.android.internal.net.eap.exceptions.simaka.EapSimAkaInvalidLengthException`, `com.android.internal.net.eap.exceptions.simaka.EapSimAkaUnsupportedAttributeException`, `com.android.internal.net.eap.exceptions.simaka.EapSimInvalidAtRandException`, `com.android.internal.net.eap.exceptions.simaka.EapSimInvalidTypeDataException`, `com.android.internal.net.eap.exceptions.ttls.EapTtlsHandshakeException`, `com.android.internal.net.eap.exceptions.ttls.EapTtlsParsingException`, `com.android.internal.net.eap.message.EapData`, `com.android.internal.net.eap.message.EapMessage`, `com.android.internal.net.eap.message.mschapv2.EapMsChapV2TypeData`, `com.android.internal.net.eap.message.simaka.EapAkaAttributeFactory`, `com.android.internal.net.eap.message.simaka.EapAkaPrimeAttributeFactory`, `com.android.internal.net.eap.message.simaka.EapAkaPrimeTypeData`, `com.android.internal.net.eap.message.simaka.EapAkaTypeData`, `com.android.internal.net.eap.message.simaka.EapSimAkaAttribute`, `com.android.internal.net.eap.message.simaka.EapSimAkaAttributeFactory`, `com.android.internal.net.eap.message.simaka.EapSimAkaTypeData`, `com.android.internal.net.eap.message.simaka.EapSimAttributeFactory`, `com.android.internal.net.eap.message.simaka.EapSimTypeData`, `com.android.internal.net.eap.message.ttls.EapTtlsAvp`, `com.android.internal.net.eap.message.ttls.EapTtlsInboundFragmentationHelper`, `com.android.internal.net.eap.message.ttls.EapTtlsOutboundFragmentationHelper`, `com.android.internal.net.eap.message.ttls.EapTtlsTypeData`, `com.android.internal.net.eap.statemachine.EapAkaPrimeMethodStateMachine`, `com.android.internal.net.eap.statemachine.EapMethodStateMachine`, `com.android.internal.net.eap.statemachine.EapMsChapV2MethodStateMachine`, `com.android.internal.net.eap.statemachine.EapSimAkaMethodStateMachine`, `com.android.internal.net.eap.statemachine.EapStateMachine`, `com.android.internal.net.eap.statemachine.EapTtlsMethodStateMachine`, `com.android.internal.net.ipsec.ike.ChildSessionStateMachine`, `com.android.internal.net.ipsec.ike.IkeContext`, `com.android.internal.net.ipsec.ike.IkeDhParams`, `com.android.internal.net.ipsec.ike.IkeLocalRequestScheduler`, `com.android.internal.net.ipsec.ike.IkeSessionStateMachine`, `com.android.internal.net.ipsec.ike.IkeSocket`, `com.android.internal.net.ipsec.ike.IkeSocketConfig`, `com.android.internal.net.ipsec.ike.IkeUdp4Socket`, `com.android.internal.net.ipsec.ike.IkeUdp6Socket`, `com.android.internal.net.ipsec.ike.IkeUdp6WithEncapPortSocket`, `com.android.internal.net.ipsec.ike.IkeUdpEncapPortPacketHandler`, `com.android.internal.net.ipsec.ike.IkeUdpEncapSocket`, `com.android.internal.net.ipsec.ike.IkeUdpSocket`, `com.android.internal.net.ipsec.ike.SaRecord`, `com.android.internal.net.ipsec.ike.crypto.AesXCbcImpl`, `com.android.internal.net.ipsec.ike.crypto.IkeCipher`, `com.android.internal.net.ipsec.ike.crypto.IkeCombinedModeCipher`, `com.android.internal.net.ipsec.ike.crypto.IkeMacIntegrity`, `com.android.internal.net.ipsec.ike.crypto.IkeMacPrf`, `com.android.internal.net.ipsec.ike.crypto.IkeNormalModeCipher`, `com.android.internal.net.ipsec.ike.ike3gpp.Ike3gppDeviceIdentityUtils`, `com.android.internal.net.ipsec.ike.ike3gpp.Ike3gppExtensionExchange`, `com.android.internal.net.ipsec.ike.ike3gpp.Ike3gppIkeInfo`, `com.android.internal.net.ipsec.ike.keepalive.HardwareKeepaliveImpl`, `com.android.internal.net.ipsec.ike.keepalive.IkeNattKeepalive`, `com.android.internal.net.ipsec.ike.keepalive.SoftwareKeepaliveImpl`, `com.android.internal.net.ipsec.ike.message.IkeAuthDigitalSignPayload`, `com.android.internal.net.ipsec.ike.message.IkeAuthPayload`, `com.android.internal.net.ipsec.ike.message.IkeAuthPskPayload`, `com.android.internal.net.ipsec.ike.message.IkeCertPayload`, `com.android.internal.net.ipsec.ike.message.IkeCertReqPayload`, `com.android.internal.net.ipsec.ike.message.IkeCertX509CertPayload`, `com.android.internal.net.ipsec.ike.message.IkeConfigPayload`, `com.android.internal.net.ipsec.ike.message.IkeDeletePayload`, `com.android.internal.net.ipsec.ike.message.IkeEapPayload`, `com.android.internal.net.ipsec.ike.message.IkeHeader`, `com.android.internal.net.ipsec.ike.message.IkeIdPayload`, `com.android.internal.net.ipsec.ike.message.IkeInformationalPayload`, `com.android.internal.net.ipsec.ike.message.IkeKePayload`, `com.android.internal.net.ipsec.ike.message.IkeMessage`, `com.android.internal.net.ipsec.ike.message.IkeNoncePayload`, `com.android.internal.net.ipsec.ike.message.IkeNotifyPayload`, `com.android.internal.net.ipsec.ike.message.IkePayload`, `com.android.internal.net.ipsec.ike.message.IkeSaPayload`, `com.android.internal.net.ipsec.ike.message.IkeSkPayload`, `com.android.internal.net.ipsec.ike.message.IkeSkfPayload`, `com.android.internal.net.ipsec.ike.message.IkeTsPayload`, `com.android.internal.net.ipsec.ike.message.IkeVendorPayload`, `com.android.internal.net.ipsec.ike.net.IkeConnectionController`, `com.android.internal.net.ipsec.ike.net.IkeDefaultNetworkCallback`, `com.android.internal.net.ipsec.ike.net.IkeLocalAddressGenerator`, `com.android.internal.net.ipsec.ike.net.IkeNetworkCallbackBase`, `com.android.internal.net.ipsec.ike.net.IkeNetworkUpdater`, `com.android.internal.net.ipsec.ike.net.IkeSpecificNetworkCallback`, `com.android.internal.net.ipsec.ike.shim.IIkeSessionStateMachineShim`, `com.android.internal.net.ipsec.ike.shim.ShimUtils`, `com.android.internal.net.ipsec.ike.shim.ShimUtilsMinV`, `com.android.internal.net.ipsec.ike.shim.ShimUtilsRAndS`, `com.android.internal.net.ipsec.ike.shim.ShimUtilsT`, `com.android.internal.net.ipsec.ike.shim.ShimUtilsU`, `com.android.internal.net.ipsec.ike.testmode.DeterministicSecureRandom`, `com.android.internal.net.ipsec.ike.utils.FdEventsReader`, `com.android.internal.net.ipsec.ike.utils.IkeAlarm`, `com.android.internal.net.ipsec.ike.utils.IkeAlarmReceiver`, `com.android.internal.net.ipsec.ike.utils.IkeCertUtils`, `com.android.internal.net.ipsec.ike.utils.IkeMetrics`, `com.android.internal.net.ipsec.ike.utils.IkeMetricsInterface`, `com.android.internal.net.ipsec.ike.utils.IkeSecurityParameterIndex`, `com.android.internal.net.ipsec.ike.utils.IkeSpiGenerator`, `com.android.internal.net.ipsec.ike.utils.IpSecSpiGenerator`, `com.android.internal.net.ipsec.ike.utils.LivenessAssister`, `com.android.internal.net.ipsec.ike.utils.PacketReader`, `com.android.internal.net.ipsec.ike.utils.RandomnessFactory`, `com.android.internal.net.ipsec.ike.utils.Retransmitter`, `com.android.internal.net.utils.BigIntegerUtils`, `com.android.internal.net.utils.IkeDeviceConfigUtils`, `com.android.internal.net.utils.Log`, `com.android.internal.net.utils.SimpleStateMachine`, `com.android.internal.os.BackgroundThread`, `com.android.internal.os.HandlerCaller`, `com.android.internal.os.IResultReceiver`, `com.android.internal.os.SafeZipPathValidatorCallback`, `com.android.internal.os.SomeArgs`, `com.android.internal.telephony.PhoneConstants`, `com.android.internal.telephony.RILConstants`, `com.android.internal.telephony.util.TelephonyUtils`, `com.android.internal.textservice.ISpellCheckerService`, `com.android.internal.textservice.ISpellCheckerServiceCallback`, `com.android.internal.textservice.ISpellCheckerSession`, `com.android.internal.textservice.ISpellCheckerSessionListener`, `com.android.internal.textservice.ITextServicesManager`, `com.android.internal.textservice.ITextServicesSessionListener`, `com.android.internal.util.ArrayUtils`, `com.android.internal.util.AsyncChannel`, `com.android.internal.util.AsyncService`, `com.android.internal.util.BitUtils`, `com.android.internal.util.CharSequences`, `com.android.internal.util.CollectionUtils`, `com.android.internal.util.FastPrintWriter`, `com.android.internal.util.FunctionalUtils`, `com.android.internal.util.GrowingArrayUtils`, `com.android.internal.util.HexDump`, `com.android.internal.util.IState`, `com.android.internal.util.IndentingPrintWriter`, `com.android.internal.util.ObjectUtils`, `com.android.internal.util.Parcelling`, `com.android.internal.util.Preconditions`, `com.android.internal.util.Predicate`, `com.android.internal.util.Protocol`, `com.android.internal.util.SizedInputStream`, `com.android.internal.util.State`, `com.android.internal.util.StateMachine`, `com.android.internal.util.SyncResultReceiver`, `com.android.internal.util.WakeupMessage`, `com.android.internal.util.XmlUtils`, `com.android.internal.util.function.pooled.PooledLambda`, `com.android.internal.view.OneShotPreDrawListener`, `com.android.internal.view.inline.IInlineContentCallback`, `com.android.internal.view.inline.IInlineContentProvider`, `com.android.internal.view.inline.InlineTooltipUi`, `com.android.internal.view.menu.ShowableListMenu`, `com.android.internal.widget.InlinePresentationStyleUtils`, `com.android.internal.widget.PreferenceImageView`, `com.android.modules.utils.HandlerExecutor`, `com.android.modules.utils.TypedXmlPullParser`, `com.android.modules.utils.TypedXmlSerializer`, `com.android.modules.utils.build.SdkLevel`, `com.android.net.module.util.CollectionUtils`, `com.android.net.module.util.DnsSdTxtRecord`, `com.android.net.module.util.HexDump`, `com.android.net.module.util.Inet4AddressUtils`, `com.android.net.module.util.InetAddressUtils`, `com.android.net.module.util.MacAddressUtils`, `com.android.net.module.util.NetworkStackConstants`, `com.android.net.module.util.ProxyUtils`, `com.android.org.conscrypt.CertPinManager`, `com.android.org.conscrypt.ConscryptCertStore`, `com.android.org.conscrypt.KeyManagerFactoryImpl`, `com.android.org.conscrypt.KeyManagerImpl`, `com.android.org.conscrypt.TrustManagerFactoryImpl`, `com.android.org.conscrypt.TrustManagerImpl`, `com.android.org.conscrypt.TrustedCertificateIndex`, `com.android.org.conscrypt.TrustedCertificateStore`, `com.android.server.backup.Flags`, `com.android.server.telecom.flags.Flags`, `com.android.server.vcn.util.PersistableBundleUtils`, `com.android.telephony.Rlog`, `dalvik.system.CloseGuard`
 <!-- /hidden -->

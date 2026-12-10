@@ -74,5 +74,5 @@ public abstract class Conference extends android.telecom.Conferenceable {
   @a2w.Derived public final void setStatusHints(android.telecom.StatusHints statusHints) { this.a2w$statusHints = statusHints; }
   @a2w.Absent public final void setVideoProvider(android.telecom.Connection c, android.telecom.Connection.VideoProvider videoProvider) {  }
   @a2w.Absent public final void setVideoState(android.telecom.Connection c, int videoState) {  }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
 }

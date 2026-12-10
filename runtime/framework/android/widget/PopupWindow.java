@@ -98,7 +98,9 @@ public class PopupWindow {
   public void setLayoutInsetDecor(boolean enabled) {}
   public void setWindowLayoutType(int type) { mWindowLayoutType = type; }
   public int getWindowLayoutType() { return mWindowLayoutType; }
-  public void setTouchModal(boolean touchModal) {}
+  private boolean mTouchModal = true;
+  public void setTouchModal(boolean touchModal) { mTouchModal = touchModal; }
+  public boolean isTouchModal() { return mTouchModal; }
   public void setWindowLayoutMode(int widthSpec, int heightSpec) { mWidthMode = widthSpec; mHeightMode = heightSpec; }
   public int getHeight() { return mHeight; }
   public void setHeight(int height) { mHeight = height; }

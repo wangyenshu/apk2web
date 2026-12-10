@@ -41,6 +41,7 @@ public class ExpandableListView extends ListView {
 
   public ExpandableListView(Context c) { this(c, null); }
   public ExpandableListView(Context c, AttributeSet a) { this(c, a, 0); }
+  public ExpandableListView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public ExpandableListView(Context c, AttributeSet a, int d) {
     super(c, a, d);
     String ns = "http://schemas.android.com/apk/res/android";
@@ -166,7 +167,10 @@ public class ExpandableListView extends ListView {
   public void setChildDivider(Drawable d) {}
   public void setIndicatorBounds(int left, int right) { mIndicatorLeft = left; }
   public void setIndicatorBoundsRelative(int start, int end) { mIndicatorLeft = start; }
-  public void setChildIndicatorBounds(int left, int right) {}
+  public void setChildIndicatorBounds(int left, int right) { mChildIndicatorLeft = left; mChildIndicatorRight = right; }
+  int mChildIndicatorLeft = -1, mChildIndicatorRight = -1;
+  /** (start and end are left and right: the indicators are not mirrored) */
+  public void setChildIndicatorBoundsRelative(int start, int end) { setChildIndicatorBounds(start, end); }
 
   @Override protected void dispatchDraw(Canvas canvas) {
     super.dispatchDraw(canvas);

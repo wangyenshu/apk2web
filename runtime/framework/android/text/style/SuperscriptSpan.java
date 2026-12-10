@@ -10,4 +10,5 @@ public class SuperscriptSpan extends MetricAffectingSpan implements android.text
   @Override public int getSpanTypeId() { return 14; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) {}
+  @Override public String toString() { return "SuperscriptSpan{}"; }
 }

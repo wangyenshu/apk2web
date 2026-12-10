@@ -3,7 +3,7 @@ package android.database;
 import java.util.ArrayList;
 
 /** Rows of values (here a plain Java table). */
-public class CursorWindow implements java.io.Closeable {
+public class CursorWindow extends android.database.sqlite.SQLiteClosable implements android.os.Parcelable {
   private final String mName;
   private int mStartPos, mNumColumns;
   private final ArrayList<Object[]> mRows = new ArrayList<>();
@@ -58,5 +58,33 @@ public class CursorWindow implements java.io.Closeable {
     }
     c.moveToPosition(old);
   }
-  public void close() {}
+  @Deprecated public boolean isNull(int r, int c) { return getType(r, c) == Cursor.FIELD_TYPE_NULL; }
+  @Deprecated public boolean isBlob(int r, int c) { int t = getType(r, c); return t == Cursor.FIELD_TYPE_BLOB || t == Cursor.FIELD_TYPE_NULL; }
+  @Deprecated public boolean isLong(int r, int c) { return getType(r, c) == Cursor.FIELD_TYPE_INTEGER; }
+  @Deprecated public boolean isFloat(int r, int c) { return getType(r, c) == Cursor.FIELD_TYPE_FLOAT; }
+  @Deprecated public boolean isString(int r, int c) { int t = getType(r, c); return t == Cursor.FIELD_TYPE_STRING || t == Cursor.FIELD_TYPE_NULL; }
+  /** the rows go when the last reference is released */
+  @Override protected void onAllReferencesReleased() { mRows.clear(); }
+  @Override public int describeContents() { return 0; }
+  /** (one process: the window itself travels in the parcel) */
+  @Override public void writeToParcel(android.os.Parcel dest, int flags) {
+    dest.writeStrongBinder(new Holder(this));
+    if ((flags & android.os.Parcelable.PARCELABLE_WRITE_RETURN_VALUE) != 0) releaseReference();
+  }
+  public static CursorWindow newFromParcel(android.os.Parcel p) { return CREATOR.createFromParcel(p); }
+  public static final android.os.Parcelable.Creator<CursorWindow> CREATOR = new android.os.Parcelable.Creator<CursorWindow>() {
+    public CursorWindow createFromParcel(android.os.Parcel source) {
+      android.os.IBinder b = source.readStrongBinder();
+      if (!(b instanceof Holder)) return new CursorWindow((String) null);
+      CursorWindow w = ((Holder) b).window;
+      w.acquireReference();
+      return w;
+    }
+    public CursorWindow[] newArray(int size) { return new CursorWindow[size]; }
+  };
+  private static final class Holder extends android.os.Binder {
+    final CursorWindow window;
+    Holder(CursorWindow w) { window = w; }
+  }
+  @Override public String toString() { return getName() + " {" + Integer.toHexString(System.identityHashCode(this)) + "}"; }
 }

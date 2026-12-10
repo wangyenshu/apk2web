@@ -64,5 +64,5 @@ public final class ScanRecord {
   @a2w.Absent public java.util.List<android.os.ParcelUuid> getServiceSolicitationUuids() { return java.util.Collections.emptyList(); }
   @a2w.Absent public java.util.List<android.os.ParcelUuid> getServiceUuids() { return java.util.Collections.emptyList(); }
   @a2w.Absent public int getTxPowerLevel() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
 }

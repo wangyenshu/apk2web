@@ -1,0 +1,687 @@
+// Ported from AOSP platform/packages/modules/AppSearch@5776d8d321cc framework/java/external/android/app/appsearch/safeparcel/PropertyConfigParcel.java (Apache License 2.0); annotations removed.
+/*
+ * Copyright 2023 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package android.app.appsearch.safeparcel;
+
+import android.app.appsearch.safeparcel.SafeParcelable;
+import android.app.appsearch.AppSearchSchema;
+import android.app.appsearch.AppSearchSchema.StringPropertyConfig.JoinableValueType;
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Class to hold property configuration for one property defined in {@link AppSearchSchema}.
+ *
+ * <p>It is defined as same as PropertyConfigProto for the native code to handle different property
+ * types in one class.
+ *
+ * <p>Currently it can handle String, long, double, boolean, bytes and document type.
+ *
+ * @hide
+ */
+@SafeParcelable.Class(creator = "PropertyConfigParcelCreator")
+public final class PropertyConfigParcel extends AbstractSafeParcelable {
+
+    public static final Parcelable.Creator<PropertyConfigParcel> CREATOR =
+            new PropertyConfigParcelCreator();
+
+    @Field(id = 1, getter = "getName")
+    private final String mName;
+
+
+    @Field(id = 2, getter = "getDataType")
+    private final int mDataType;
+
+
+    @Field(id = 3, getter = "getCardinality")
+    private final int mCardinality;
+
+    @Field(id = 4, getter = "getSchemaType")
+
+    private final String mSchemaType;
+
+    @Field(id = 5, getter = "getStringIndexingConfigParcel")
+
+    private final StringIndexingConfigParcel mStringIndexingConfigParcel;
+
+    @Field(id = 6, getter = "getDocumentIndexingConfigParcel")
+
+    private final DocumentIndexingConfigParcel mDocumentIndexingConfigParcel;
+
+    @Field(id = 7, getter = "getIntegerIndexingConfigParcel")
+
+    private final IntegerIndexingConfigParcel mIntegerIndexingConfigParcel;
+
+    @Field(id = 8, getter = "getJoinableConfigParcel")
+
+    private final JoinableConfigParcel mJoinableConfigParcel;
+
+    @Field(id = 9, getter = "getDescription")
+    private final String mDescription;
+
+    @Field(id = 10, getter = "getEmbeddingIndexingConfigParcel")
+    private final EmbeddingIndexingConfigParcel mEmbeddingIndexingConfigParcel;
+
+    private Integer mHashCode;
+
+    /** Constructor for {@link PropertyConfigParcel}. */
+    @Constructor
+    PropertyConfigParcel(
+            @Param(id = 1) String name,
+            @Param(id = 2) int dataType,
+            @Param(id = 3) int cardinality,
+            @Param(id = 4) String schemaType,
+            @Param(id = 5) StringIndexingConfigParcel stringIndexingConfigParcel,
+            @Param(id = 6) DocumentIndexingConfigParcel documentIndexingConfigParcel,
+            @Param(id = 7) IntegerIndexingConfigParcel integerIndexingConfigParcel,
+            @Param(id = 8) JoinableConfigParcel joinableConfigParcel,
+            @Param(id = 9) String description,
+            @Param(id = 10) EmbeddingIndexingConfigParcel embeddingIndexingConfigParcel) {
+        mName = Objects.requireNonNull(name);
+        mDataType = dataType;
+        mCardinality = cardinality;
+        mSchemaType = schemaType;
+        mStringIndexingConfigParcel = stringIndexingConfigParcel;
+        mDocumentIndexingConfigParcel = documentIndexingConfigParcel;
+        mIntegerIndexingConfigParcel = integerIndexingConfigParcel;
+        mJoinableConfigParcel = joinableConfigParcel;
+        mDescription = Objects.requireNonNull(description);
+        mEmbeddingIndexingConfigParcel = embeddingIndexingConfigParcel;
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for String. */
+
+    public static PropertyConfigParcel createForString(
+            String propertyName,
+            String description,
+            int cardinality,
+            StringIndexingConfigParcel stringIndexingConfigParcel,
+            JoinableConfigParcel joinableConfigParcel) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_STRING,
+                cardinality,
+                /* schemaType= */ null,
+                Objects.requireNonNull(stringIndexingConfigParcel),
+                /* documentIndexingConfigParcel= */ null,
+                /* integerIndexingConfigParcel= */ null,
+                Objects.requireNonNull(joinableConfigParcel),
+                Objects.requireNonNull(description),
+                /* embeddingIndexingConfigParcel= */ null);
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for Long. */
+
+    public static PropertyConfigParcel createForLong(
+            String propertyName,
+            String description,
+            int cardinality,
+            int indexingType) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_LONG,
+                cardinality,
+                /* schemaType= */ null,
+                /* stringIndexingConfigParcel= */ null,
+                /* documentIndexingConfigParcel= */ null,
+                new IntegerIndexingConfigParcel(indexingType),
+                /* joinableConfigParcel= */ null,
+                Objects.requireNonNull(description),
+                /* embeddingIndexingConfigParcel= */ null);
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for Double. */
+
+    public static PropertyConfigParcel createForDouble(
+            String propertyName,
+            String description,
+            int cardinality) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_DOUBLE,
+                cardinality,
+                /* schemaType= */ null,
+                /* stringIndexingConfigParcel= */ null,
+                /* documentIndexingConfigParcel= */ null,
+                /* integerIndexingConfigParcel= */ null,
+                /* joinableConfigParcel= */ null,
+                Objects.requireNonNull(description),
+                /* embeddingIndexingConfigParcel= */ null);
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for Boolean. */
+
+    public static PropertyConfigParcel createForBoolean(
+            String propertyName,
+            String description,
+            int cardinality) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_BOOLEAN,
+                cardinality,
+                /* schemaType= */ null,
+                /* stringIndexingConfigParcel= */ null,
+                /* documentIndexingConfigParcel= */ null,
+                /* integerIndexingConfigParcel= */ null,
+                /* joinableConfigParcel= */ null,
+                Objects.requireNonNull(description),
+                /* embeddingIndexingConfigParcel= */ null);
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for Bytes. */
+
+    public static PropertyConfigParcel createForBytes(
+            String propertyName,
+            String description,
+            int cardinality) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_BYTES,
+                cardinality,
+                /* schemaType= */ null,
+                /* stringIndexingConfigParcel= */ null,
+                /* documentIndexingConfigParcel= */ null,
+                /* integerIndexingConfigParcel= */ null,
+                /* joinableConfigParcel= */ null,
+                Objects.requireNonNull(description),
+                /* embeddingIndexingConfigParcel= */ null);
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for Document. */
+
+    public static PropertyConfigParcel createForDocument(
+            String propertyName,
+            String description,
+            int cardinality,
+            String schemaType,
+            DocumentIndexingConfigParcel documentIndexingConfigParcel) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_DOCUMENT,
+                cardinality,
+                Objects.requireNonNull(schemaType),
+                /* stringIndexingConfigParcel= */ null,
+                Objects.requireNonNull(documentIndexingConfigParcel),
+                /* integerIndexingConfigParcel= */ null,
+                /* joinableConfigParcel= */ null,
+                Objects.requireNonNull(description),
+                /* embeddingIndexingConfigParcel= */ null);
+    }
+
+    /** Creates a {@link PropertyConfigParcel} for Embedding. */
+
+    public static PropertyConfigParcel createForEmbedding(
+            String propertyName,
+            String description,
+            int cardinality,
+            int indexingType) {
+        return new PropertyConfigParcel(
+                Objects.requireNonNull(propertyName),
+                AppSearchSchema.PropertyConfig.DATA_TYPE_EMBEDDING,
+                cardinality,
+                /* schemaType= */ null,
+                /* stringIndexingConfigParcel= */ null,
+                /* documentIndexingConfigParcel= */ null,
+                /* integerIndexingConfigParcel= */ null,
+                /* joinableConfigParcel= */ null,
+                Objects.requireNonNull(description),
+                new EmbeddingIndexingConfigParcel(indexingType));
+    }
+
+    /** Gets name for the property. */
+
+    public String getName() {
+        return mName;
+    }
+
+    /** Gets description for the property. */
+
+    public String getDescription() {
+        return mDescription;
+    }
+
+    /** Gets data type for the property. */
+
+    public int getDataType() {
+        return mDataType;
+    }
+
+    /** Gets cardinality for the property. */
+
+    public int getCardinality() {
+        return mCardinality;
+    }
+
+    /** Gets schema type. */
+
+    public String getSchemaType() {
+        return mSchemaType;
+    }
+
+    /** Gets the {@link StringIndexingConfigParcel}. */
+
+    public StringIndexingConfigParcel getStringIndexingConfigParcel() {
+        return mStringIndexingConfigParcel;
+    }
+
+    /** Gets the {@link DocumentIndexingConfigParcel}. */
+
+    public DocumentIndexingConfigParcel getDocumentIndexingConfigParcel() {
+        return mDocumentIndexingConfigParcel;
+    }
+
+    /** Gets the {@link IntegerIndexingConfigParcel}. */
+
+    public IntegerIndexingConfigParcel getIntegerIndexingConfigParcel() {
+        return mIntegerIndexingConfigParcel;
+    }
+
+    /** Gets the {@link JoinableConfigParcel}. */
+
+    public JoinableConfigParcel getJoinableConfigParcel() {
+        return mJoinableConfigParcel;
+    }
+
+    /** Gets the {@link EmbeddingIndexingConfigParcel}. */
+
+    public EmbeddingIndexingConfigParcel getEmbeddingIndexingConfigParcel() {
+        return mEmbeddingIndexingConfigParcel;
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        PropertyConfigParcelCreator.writeToParcel(this, dest, flags);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof PropertyConfigParcel)) {
+            return false;
+        }
+        PropertyConfigParcel otherProperty = (PropertyConfigParcel) other;
+        return Objects.equals(mName, otherProperty.mName)
+                && Objects.equals(mDescription, otherProperty.mDescription)
+                && Objects.equals(mDataType, otherProperty.mDataType)
+                && Objects.equals(mCardinality, otherProperty.mCardinality)
+                && Objects.equals(mSchemaType, otherProperty.mSchemaType)
+                && Objects.equals(
+                        mStringIndexingConfigParcel, otherProperty.mStringIndexingConfigParcel)
+                && Objects.equals(
+                        mDocumentIndexingConfigParcel, otherProperty.mDocumentIndexingConfigParcel)
+                && Objects.equals(
+                        mIntegerIndexingConfigParcel, otherProperty.mIntegerIndexingConfigParcel)
+                && Objects.equals(mJoinableConfigParcel, otherProperty.mJoinableConfigParcel)
+                && Objects.equals(
+                        mEmbeddingIndexingConfigParcel,
+                        otherProperty.mEmbeddingIndexingConfigParcel);
+    }
+
+    @Override
+    public int hashCode() {
+        if (mHashCode == null) {
+            mHashCode =
+                    Objects.hash(
+                            mName,
+                            mDescription,
+                            mDataType,
+                            mCardinality,
+                            mSchemaType,
+                            mStringIndexingConfigParcel,
+                            mDocumentIndexingConfigParcel,
+                            mIntegerIndexingConfigParcel,
+                            mJoinableConfigParcel,
+                            mEmbeddingIndexingConfigParcel);
+        }
+        return mHashCode;
+    }
+
+    @Override
+
+    public String toString() {
+        return "{name: "
+                + mName
+                + ", description: "
+                + mDescription
+                + ", dataType: "
+                + mDataType
+                + ", cardinality: "
+                + mCardinality
+                + ", schemaType: "
+                + mSchemaType
+                + ", stringIndexingConfigParcel: "
+                + mStringIndexingConfigParcel
+                + ", documentIndexingConfigParcel: "
+                + mDocumentIndexingConfigParcel
+                + ", integerIndexingConfigParcel: "
+                + mIntegerIndexingConfigParcel
+                + ", joinableConfigParcel: "
+                + mJoinableConfigParcel
+                + ", embeddingIndexingConfigParcel: "
+                + mEmbeddingIndexingConfigParcel
+                + "}";
+    }
+
+    /** Class to hold join configuration for a String type. */
+    @SafeParcelable.Class(creator = "JoinableConfigParcelCreator")
+    public static class JoinableConfigParcel extends AbstractSafeParcelable {
+
+        public static final Parcelable.Creator<JoinableConfigParcel> CREATOR =
+                new JoinableConfigParcelCreator();
+
+        @JoinableValueType
+        @Field(id = 1, getter = "getJoinableValueType")
+        private final int mJoinableValueType;
+
+        @Field(id = 2, getter = "getDeletionPropagation")
+        private final boolean mDeletionPropagation;
+
+        /** Constructor for {@link JoinableConfigParcel}. */
+        @Constructor
+        public JoinableConfigParcel(
+                @Param(id = 1) @JoinableValueType int joinableValueType,
+                @Param(id = 2) boolean deletionPropagation) {
+            mJoinableValueType = joinableValueType;
+            mDeletionPropagation = deletionPropagation;
+        }
+
+        /** Gets {@link JoinableValueType} of the join. */
+        @JoinableValueType
+        public int getJoinableValueType() {
+            return mJoinableValueType;
+        }
+
+        /** Gets whether delete will be propagated. */
+        public boolean getDeletionPropagation() {
+            return mDeletionPropagation;
+        }
+
+        @Override
+        public void writeToParcel(Parcel dest, int flags) {
+            JoinableConfigParcelCreator.writeToParcel(this, dest, flags);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(mJoinableValueType, mDeletionPropagation);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof JoinableConfigParcel)) {
+                return false;
+            }
+            JoinableConfigParcel otherObject = (JoinableConfigParcel) other;
+            return Objects.equals(mJoinableValueType, otherObject.mJoinableValueType)
+                    && Objects.equals(mDeletionPropagation, otherObject.mDeletionPropagation);
+        }
+
+        @Override
+
+        public String toString() {
+            return "{joinableValueType: "
+                    + mJoinableValueType
+                    + ", deletePropagation "
+                    + mDeletionPropagation
+                    + "}";
+        }
+    }
+
+    /** Class to hold configuration a string type. */
+    @SafeParcelable.Class(creator = "StringIndexingConfigParcelCreator")
+    public static class StringIndexingConfigParcel extends AbstractSafeParcelable {
+
+        public static final Parcelable.Creator<StringIndexingConfigParcel> CREATOR =
+                new StringIndexingConfigParcelCreator();
+
+        @Field(id = 1, getter = "getIndexingType")
+        private final int mIndexingType;
+
+
+        @Field(id = 2, getter = "getTokenizerType")
+        private final int mTokenizerType;
+
+        /** Constructor for {@link StringIndexingConfigParcel}. */
+        @Constructor
+        public StringIndexingConfigParcel(
+                @Param(id = 1) int indexingType,
+                @Param(id = 2) int tokenizerType) {
+            mIndexingType = indexingType;
+            mTokenizerType = tokenizerType;
+        }
+
+        /** Gets the indexing type for this property. */
+        public int getIndexingType() {
+            return mIndexingType;
+        }
+
+        /** Gets the tokenization type for this property. */
+
+        public int getTokenizerType() {
+            return mTokenizerType;
+        }
+
+        @Override
+        public void writeToParcel(Parcel dest, int flags) {
+            StringIndexingConfigParcelCreator.writeToParcel(this, dest, flags);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(mIndexingType, mTokenizerType);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof StringIndexingConfigParcel)) {
+                return false;
+            }
+            StringIndexingConfigParcel otherObject = (StringIndexingConfigParcel) other;
+            return Objects.equals(mIndexingType, otherObject.mIndexingType)
+                    && Objects.equals(mTokenizerType, otherObject.mTokenizerType);
+        }
+
+        @Override
+
+        public String toString() {
+            return "{indexingType: " + mIndexingType + ", tokenizerType " + mTokenizerType + "}";
+        }
+    }
+
+    /** Class to hold configuration for integer property type. */
+    @SafeParcelable.Class(creator = "IntegerIndexingConfigParcelCreator")
+    public static class IntegerIndexingConfigParcel extends AbstractSafeParcelable {
+
+        public static final Parcelable.Creator<IntegerIndexingConfigParcel> CREATOR =
+                new IntegerIndexingConfigParcelCreator();
+
+        @Field(id = 1, getter = "getIndexingType")
+        private final int mIndexingType;
+
+        /** Constructor for {@link IntegerIndexingConfigParcel}. */
+        @Constructor
+        public IntegerIndexingConfigParcel(
+                @Param(id = 1) int indexingType) {
+            mIndexingType = indexingType;
+        }
+
+        /** Gets the indexing type for this integer property. */
+        public int getIndexingType() {
+            return mIndexingType;
+        }
+
+        @Override
+        public void writeToParcel(Parcel dest, int flags) {
+            IntegerIndexingConfigParcelCreator.writeToParcel(this, dest, flags);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hashCode(mIndexingType);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof IntegerIndexingConfigParcel)) {
+                return false;
+            }
+            IntegerIndexingConfigParcel otherObject = (IntegerIndexingConfigParcel) other;
+            return Objects.equals(mIndexingType, otherObject.mIndexingType);
+        }
+
+        @Override
+
+        public String toString() {
+            return "{indexingType: " + mIndexingType + "}";
+        }
+    }
+
+    /** Class to hold configuration for document property type. */
+    @SafeParcelable.Class(creator = "DocumentIndexingConfigParcelCreator")
+    public static class DocumentIndexingConfigParcel extends AbstractSafeParcelable {
+
+        public static final Parcelable.Creator<DocumentIndexingConfigParcel> CREATOR =
+                new DocumentIndexingConfigParcelCreator();
+
+        @Field(id = 1, getter = "shouldIndexNestedProperties")
+        private final boolean mIndexNestedProperties;
+
+
+        @Field(id = 2, getter = "getIndexableNestedPropertiesList")
+        private final List<String> mIndexableNestedPropertiesList;
+
+        /** Constructor for {@link DocumentIndexingConfigParcel}. */
+        @Constructor
+        public DocumentIndexingConfigParcel(
+                @Param(id = 1) boolean indexNestedProperties,
+                @Param(id = 2) List<String> indexableNestedPropertiesList) {
+            mIndexNestedProperties = indexNestedProperties;
+            mIndexableNestedPropertiesList = Objects.requireNonNull(indexableNestedPropertiesList);
+        }
+
+        /** Nested properties should be indexed. */
+        public boolean shouldIndexNestedProperties() {
+            return mIndexNestedProperties;
+        }
+
+        /** Gets the list for nested property list. */
+
+        public List<String> getIndexableNestedPropertiesList() {
+            return mIndexableNestedPropertiesList;
+        }
+
+        @Override
+        public void writeToParcel(Parcel dest, int flags) {
+            DocumentIndexingConfigParcelCreator.writeToParcel(this, dest, flags);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(mIndexNestedProperties, mIndexableNestedPropertiesList);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof DocumentIndexingConfigParcel)) {
+                return false;
+            }
+            DocumentIndexingConfigParcel otherObject = (DocumentIndexingConfigParcel) other;
+            return Objects.equals(mIndexNestedProperties, otherObject.mIndexNestedProperties)
+                    && Objects.equals(
+                            mIndexableNestedPropertiesList,
+                            otherObject.mIndexableNestedPropertiesList);
+        }
+
+        @Override
+
+        public String toString() {
+            return "{indexNestedProperties: "
+                    + mIndexNestedProperties
+                    + ", indexableNestedPropertiesList: "
+                    + mIndexableNestedPropertiesList
+                    + "}";
+        }
+    }
+
+    /** Class to hold configuration for embedding property. */
+    @SafeParcelable.Class(creator = "EmbeddingIndexingConfigParcelCreator")
+    public static class EmbeddingIndexingConfigParcel extends AbstractSafeParcelable {
+
+        public static final Parcelable.Creator<EmbeddingIndexingConfigParcel> CREATOR =
+                new EmbeddingIndexingConfigParcelCreator();
+
+        @Field(id = 1, getter = "getIndexingType")
+        private final int mIndexingType;
+
+        /** Constructor for {@link EmbeddingIndexingConfigParcel}. */
+        @Constructor
+        public EmbeddingIndexingConfigParcel(
+                @Param(id = 1) int indexingType) {
+            mIndexingType = indexingType;
+        }
+
+        /** Gets the indexing type for this embedding property. */
+        public int getIndexingType() {
+            return mIndexingType;
+        }
+
+        @Override
+        public void writeToParcel(Parcel dest, int flags) {
+            EmbeddingIndexingConfigParcelCreator.writeToParcel(this, dest, flags);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hashCode(mIndexingType);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof EmbeddingIndexingConfigParcel)) {
+                return false;
+            }
+            EmbeddingIndexingConfigParcel otherObject = (EmbeddingIndexingConfigParcel) other;
+            return Objects.equals(mIndexingType, otherObject.mIndexingType);
+        }
+
+        @Override
+
+        public String toString() {
+            return "{indexingType: " + mIndexingType + "}";
+        }
+    }
+}

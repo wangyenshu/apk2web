@@ -84,11 +84,13 @@ public class AnimationUtils {
       default: throw new RuntimeException("Unknown layout animation name: " + n.tag);
     }
   }
-  public static Interpolator loadInterpolator(Context c, int id) {
+  public static Interpolator loadInterpolator(Context c, int id) { return loadInterpolator(c.getResources(), c.getTheme(), id); }
+  /** (hidden) an interpolator resource, for a theme */
+  public static Interpolator loadInterpolator(android.content.res.Resources res, android.content.res.Resources.Theme theme, int id) {
     // the app's interpolator XML (<pathInterpolator controlX1=...>, <overshootInterpolator tension=...>)
     a2w.XmlNode x = id == 0 || Values.isFramework(id) && a2w.Res.anim(id) == null ? null : a2w.XmlNode.of(a2w.Res.anim(id));
     if (x != null) {
-      Interpolator ip = fromXml(c, x);
+      Interpolator ip = fromXml(res, theme, x);
       if (ip != null) return ip;
     }
     String n = Values.isFramework(id) ? Values.frameworkName(id) : a2w.Res.name(id);
@@ -108,7 +110,8 @@ public class AnimationUtils {
     if (n.endsWith("cycle_interpolator")) return new CycleInterpolator(1);
     return new AccelerateDecelerateInterpolator();
   }
-  static Interpolator fromXml(Context c, a2w.XmlNode x) {
+  static Interpolator fromXml(Context c, a2w.XmlNode x) { return fromXml(c.getResources(), c.getTheme(), x); }
+  static Interpolator fromXml(android.content.res.Resources res, android.content.res.Resources.Theme theme, a2w.XmlNode x) {
     float f;
     switch (x.tag) {
       case "linearInterpolator": return new LinearInterpolator();
@@ -120,7 +123,7 @@ public class AnimationUtils {
       case "anticipateOvershootInterpolator": return new AnticipateOvershootInterpolator(Values.parseFloat(x.a("tension"), 2), Values.parseFloat(x.a("extraTension"), 1.5f));
       case "bounceInterpolator": return new BounceInterpolator();
       case "cycleInterpolator": return new CycleInterpolator(Values.parseFloat(x.a("cycles"), 1));
-      case "pathInterpolator": return new PathInterpolator(c, new a2w.Attrs(x));
+      case "pathInterpolator": return new PathInterpolator(res, theme, new a2w.Attrs(x));
       default: return null;
     }
   }

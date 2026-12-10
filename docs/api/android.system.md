@@ -21,7 +21,7 @@
 + value [field]  [API 28+]
 ```
 
-## Os — framework; API 21+ (92 +, 0 *, 14 ~, 1 -)
+## Os — framework; API 21+ (94 +, 0 *, 13 ~, 0 -)
 
 ```
 + accept(FileDescriptor, InetSocketAddress): FileDescriptor [static]  [API 21+]
@@ -61,7 +61,7 @@
 + getxattr(String, String): byte[] [static]  [API 26+]
 + if_indextoname(int): String [static]  [API 21+]
 + if_nametoindex(String): int [static]  [API 26+]
-- inet_pton(int, String): InetAddress [static]  [API 21+]
++ inet_pton(int, String): InetAddress [static]  [API 21+]
 ~ isatty(FileDescriptor): boolean [static]  [API 21+]
 + kill(int, int): void [static]  [API 21+]
 + lchown(String, int, int): void [static]  [API 21+]
@@ -115,7 +115,7 @@
 + setxattr(String, String, byte[], int): void [static]  [API 26+]
 + shutdown(FileDescriptor, int): void [static]  [API 21+]
 ~ socket(int, int, int): FileDescriptor [static]  [API 21+]
-~ socketpair(int, int, int, FileDescriptor, FileDescriptor): void [static]  [API 21+]
++ socketpair(int, int, int, FileDescriptor, FileDescriptor): void [static]  [API 21+]
 + stat(String): StructStat [static]  [API 21+]
 + statvfs(String): StructStatVfs [static]  [API 21+]
 + strerror(int): String [static]  [API 21+]
@@ -772,17 +772,17 @@
 + version [field]  [API 21+]
 ```
 
-## SystemCleaner — declaration; API 33+ (0 +, 0 *, 0 ~, 1 -)
+## SystemCleaner — framework; API 33+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- cleaner(): Cleaner [static]  [API 33+]
++ cleaner(): Cleaner [static]  [API 33+]
 ```
 
-## VmSocketAddress — declaration; API 33+ (0 +, 3 *, 0 ~, 0 -)
+## VmSocketAddress — framework; API 33+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-* VmSocketAddress(int, int)  [API 33+]
-* getSvmCid(): int  [API 33+]
-* getSvmPort(): int  [API 33+]
++ VmSocketAddress(int, int)  [API 33+]
++ getSvmCid(): int  [API 33+]
++ getSvmPort(): int  [API 33+]
 ```
 

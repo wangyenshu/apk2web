@@ -9,33 +9,33 @@
 + onProgressUpdated(DownloadRequest, FileInfo, int, int, int, int): void  [API 28+]
 ```
 
-## DownloadRequest — declaration; API 28+ (8 +, 3 *, 0 ~, 0 -)
+## DownloadRequest — framework; API 28+ (8 +, 0 *, 3 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
-* getDestinationUri(): Uri  [API 28+]
++ getDestinationUri(): Uri  [API 28+]
 + getFileServiceId(): String  [API 28+]
-+ getMaxAppIntentSize(): int [static]  [API 28+]
-+ getMaxDestinationUriSize(): int [static]  [API 28+]
-* getSourceUri(): Uri  [API 28+]
-* getSubscriptionId(): int  [API 28+]
+~ getMaxAppIntentSize(): int [static]  [API 28+]
+~ getMaxDestinationUriSize(): int [static]  [API 28+]
++ getSourceUri(): Uri  [API 28+]
++ getSubscriptionId(): int  [API 28+]
 + hashCode(): int  [API 28+]
 + toByteArray(): byte[]  [API 28+]
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## DownloadRequest.Builder — declaration; API 28+ (4 +, 3 *, 0 ~, 0 -)
+## DownloadRequest.Builder — framework; API 28+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder(Uri, Uri)  [API 28+]
-* build(): DownloadRequest  [API 28+]
++ Builder(Uri, Uri)  [API 28+]
++ build(): DownloadRequest  [API 28+]
 + fromDownloadRequest(DownloadRequest): DownloadRequest.Builder [static]  [API 28+]
 + fromSerializedRequest(byte[]): DownloadRequest.Builder [static]  [API 28+]
 + setAppIntent(Intent): DownloadRequest.Builder  [API 28+]
 + setServiceInfo(FileServiceInfo): DownloadRequest.Builder  [API 28+]
-* setSubscriptionId(int): DownloadRequest.Builder  [API 28+]
++ setSubscriptionId(int): DownloadRequest.Builder  [API 28+]
 ```
 
 ## DownloadStatusListener — declaration; API 28+ (2 +, 0 *, 0 ~, 0 -)
@@ -45,11 +45,11 @@
 + onStatusUpdated(DownloadRequest, FileInfo, int): void  [API 28+]
 ```
 
-## FileInfo — declaration; API 28+ (6 +, 0 *, 0 ~, 0 -)
+## FileInfo — framework; API 28+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getMimeType(): String  [API 28+]
 + getUri(): Uri  [API 28+]
@@ -57,11 +57,11 @@
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## FileServiceInfo — declaration; API 28+ (3 +, 0 *, 0 ~, 0 -)
+## FileServiceInfo — framework; API 28+ (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
+~ describeContents(): int  [API 28+]
 + getFiles(): List  [API 28+]
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
@@ -82,10 +82,10 @@
 + onGroupCallStateChanged(int, int): void  [API 29+]
 ```
 
-## MbmsDownloadReceiver — declaration; API 28+ (1 +, 0 *, 0 ~, 1 -)
+## MbmsDownloadReceiver — framework; API 28+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- MbmsDownloadReceiver()  [API 28+]
++ MbmsDownloadReceiver()  [API 28+]
 + onReceive(Context, Intent): void  [API 28+]
 ```
 
@@ -128,7 +128,7 @@
 + onStreamingServicesUpdated(List): void  [API 28+]
 ```
 
-## ServiceInfo — declaration; API 28+ (9 +, 0 *, 0 ~, 0 -)
+## ServiceInfo — framework; API 28+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 28+]
@@ -161,11 +161,11 @@
 + onStreamStateUpdated(int, int): void  [API 28+]
 ```
 
-## StreamingServiceInfo — declaration; API 28+ (2 +, 0 *, 0 ~, 0 -)
+## StreamingServiceInfo — framework; API 28+ (1 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
+~ describeContents(): int  [API 28+]
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 

@@ -9,12 +9,12 @@ public final class TvContentRating {
   public TvContentRating(a2w.Hidden hidden) { }
   @a2w.Absent public boolean contains(android.media.tv.TvContentRating rating) { return false; }
   @a2w.Absent public static android.media.tv.TvContentRating createRating(java.lang.String domain, java.lang.String ratingSystem, java.lang.String rating, java.lang.String... subRatings) { return null; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Absent public java.lang.String flattenToString() { return null; }
   @a2w.Absent public java.lang.String getDomain() { return null; }
   @a2w.Absent public java.lang.String getMainRating() { return null; }
   @a2w.Absent public java.lang.String getRatingSystem() { return null; }
   @a2w.Absent public java.util.List<java.lang.String> getSubRatings() { return java.util.Collections.emptyList(); }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public static android.media.tv.TvContentRating unflattenFromString(java.lang.String ratingString) { return null; }
 }

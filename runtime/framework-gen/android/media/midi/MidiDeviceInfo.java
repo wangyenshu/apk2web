@@ -26,7 +26,7 @@ public final class MidiDeviceInfo implements android.os.Parcelable {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public MidiDeviceInfo(a2w.Hidden hidden) { }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Absent public int getDefaultProtocol() { return 0; }
   @a2w.Absent public int getId() { return 0; }
   @a2w.Absent public int getInputPortCount() { return 0; }
@@ -34,9 +34,9 @@ public final class MidiDeviceInfo implements android.os.Parcelable {
   @a2w.Absent public android.media.midi.MidiDeviceInfo.PortInfo[] getPorts() { return new android.media.midi.MidiDeviceInfo.PortInfo[0]; }
   @a2w.Absent public android.os.Bundle getProperties() { return null; }
   @a2w.Absent public int getType() { return 0; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean isPrivate() { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel parcel, int flags) {  }
 
   @a2w.Generated

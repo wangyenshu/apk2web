@@ -19,6 +19,11 @@ public class BitmapFactory {
     public byte[] inTempStorage;
     public int outWidth, outHeight;
     public String outMimeType;
+    /** the config and color space the decoded bitmap has (or would have) */
+    public Bitmap.Config outConfig;
+    public ColorSpace outColorSpace;
+    /** an RGB color space with parametric transfer functions to decode into (the page decodes to sRGB) */
+    public ColorSpace inPreferredColorSpace;
     public boolean mCancel;
     public void requestCancelDecode() { mCancel = true; }
   }
@@ -63,7 +68,15 @@ public class BitmapFactory {
         scale = o.inTargetDensity / (float) density;
     }
     int sw = scale == 1 ? w : (int) (w * scale + 0.5f), sh = scale == 1 ? h : (int) (h * scale + 0.5f);
-    if (o != null) { o.outWidth = sw; o.outHeight = sh; o.outMimeType = (String) p[2]; }
+    if (o != null) {
+      o.outWidth = sw; o.outHeight = sh; o.outMimeType = (String) p[2];
+      if (o.inPreferredColorSpace != null) {
+        if (!(o.inPreferredColorSpace instanceof ColorSpace.Rgb)) throw new IllegalArgumentException("The destination color space must use the RGB color model");
+        if (((ColorSpace.Rgb) o.inPreferredColorSpace).getTransferParameters() == null) throw new IllegalArgumentException("The destination color space must use an ICC parametric transfer function");
+      }
+      o.outConfig = o.inPreferredConfig == null ? Bitmap.Config.ARGB_8888 : o.inPreferredConfig;
+      o.outColorSpace = ColorSpace.get(o.outConfig == Bitmap.Config.RGBA_F16 ? ColorSpace.Named.LINEAR_EXTENDED_SRGB : ColorSpace.Named.SRGB);
+    }
     if (o != null && o.inJustDecodeBounds) return null;
     JSObject img = Host.decodeImage(data, sample);
     if (img == null) return null;
@@ -114,9 +127,9 @@ public class BitmapFactory {
   }
 
   static byte[] readAll(InputStream is) {
-    if (is instanceof a2w.jdk.FileInputStream) {
+    if (is != null && is.getClass() == a2w.jdk.FileInputStream.class) {   // (not a subclass reading a descriptor itself)
       a2w.jdk.FileInputStream f = (a2w.jdk.FileInputStream) is;
-      if (f.available() == f.buffer().length) return f.buffer();
+      try { if (f.available() == f.buffer().length) return f.buffer(); } catch (java.io.IOException e) { /* read it below */ }
     }
     try {
       ByteArrayOutputStream bo = new ByteArrayOutputStream();

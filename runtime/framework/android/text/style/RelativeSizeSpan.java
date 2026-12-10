@@ -12,4 +12,5 @@ public class RelativeSizeSpan extends MetricAffectingSpan implements android.tex
   @Override public int getSpanTypeId() { return 3; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeFloat(proportion); }
+  @Override public String toString() { return "RelativeSizeSpan{proportion=" + getSizeChange() + '}'; }
 }

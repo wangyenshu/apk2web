@@ -138,7 +138,7 @@
 + withZoneSameLocal(ZoneId): ChronoZonedDateTime  [API 26+]
 ```
 
-## Chronology — TeaVM class library; API 26+ (30 +, 0 *, 0 ~, 2 -)
+## Chronology — TeaVM class library; API 26+ (32 +, 0 *, 0 ~, 0 -)
 
 ```
 + compareTo(Chronology): int  [API 26+]
@@ -151,8 +151,8 @@
 + dateNow(ZoneId): ChronoLocalDate  [API 26+]
 + dateYearDay(Era, int, int): ChronoLocalDate  [API 26+]
 + dateYearDay(int, int): ChronoLocalDate  [API 26+]
-- epochSecond(Era, int, int, int, int, int, int, ZoneOffset): long  [API 34+]
-- epochSecond(int, int, int, int, int, int, ZoneOffset): long  [API 34+]
++ epochSecond(Era, int, int, int, int, int, int, ZoneOffset): long  [API 34+]
++ epochSecond(int, int, int, int, int, int, ZoneOffset): long  [API 34+]
 + equals(Object): boolean  [API 26+]
 + eraOf(int): Era  [API 26+]
 + eras(): List  [API 26+]
@@ -214,7 +214,7 @@
 + zonedDateTime(TemporalAccessor): ChronoZonedDateTime  [API 26+]
 ```
 
-## HijrahDate — TeaVM class library; API 26+ (25 +, 0 *, 0 ~, 1 -)
+## HijrahDate — TeaVM class library; API 26+ (26 +, 0 *, 0 ~, 0 -)
 
 ```
 + atTime(LocalTime): ChronoLocalDateTime  [API 26+]
@@ -242,7 +242,7 @@
 + until(Temporal, TemporalUnit): long  [API 26+]
 + with(TemporalAdjuster): HijrahDate  [API 26+]
 + with(TemporalField, long): HijrahDate  [API 26+]
-- withVariant(HijrahChronology): HijrahDate  [API 26+]
++ withVariant(HijrahChronology): HijrahDate  [API 26+]
 ```
 
 ## HijrahEra — TeaVM class library; API 26+ (6 +, 0 *, 0 ~, 0 -)
@@ -257,7 +257,7 @@
 + values(): HijrahEra[] [static]  [API 26+]
 ```
 
-## IsoChronology — TeaVM class library; API 26+ (20 +, 0 *, 0 ~, 2 -)
+## IsoChronology — TeaVM class library; API 26+ (22 +, 0 *, 0 ~, 0 -)
 
 ```
 + INSTANCE [field]  [API 26+]
@@ -270,14 +270,14 @@
 + dateNow(ZoneId): LocalDate  [API 26+]
 + dateYearDay(Era, int, int): LocalDate  [API 26+]
 + dateYearDay(int, int): LocalDate  [API 26+]
-- epochSecond(int, int, int, int, int, int, ZoneOffset): long  [API 26+]
++ epochSecond(int, int, int, int, int, int, ZoneOffset): long  [API 26+]
 + eraOf(int): IsoEra  [API 26+]
 + eras(): List  [API 26+]
 + getCalendarType(): String  [API 26+]
 + getId(): String  [API 26+]
 + isLeapYear(long): boolean  [API 26+]
 + localDateTime(TemporalAccessor): LocalDateTime  [API 26+]
-- period(int, int, int): Period  [API 26+]
++ period(int, int, int): Period  [API 26+]
 + prolepticYear(Era, int): int  [API 26+]
 + range(ChronoField): ValueRange  [API 26+]
 + resolveDate(Map, ResolverStyle): LocalDate  [API 26+]

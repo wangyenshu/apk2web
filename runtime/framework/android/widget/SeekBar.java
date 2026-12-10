@@ -14,6 +14,7 @@ public class SeekBar extends AbsSeekBar {
   public SeekBar(Context c) { this(c, null); }
   public SeekBar(Context c, AttributeSet a) { this(c, a, 0); }
   public SeekBar(Context c, AttributeSet a, int d) { super(c, a, d); }
+  public SeekBar(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   @Override synchronized void setProgress(int progress, boolean fromUser) { mFromUser = fromUser; super.setProgress(progress, fromUser); mFromUser = false; }
   @Override void onProgressRefresh(float scale, boolean fromUser) {
     super.onProgressRefresh(scale, fromUser);

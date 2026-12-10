@@ -82,4 +82,21 @@ public class DatePicker extends FrameLayout {
   public void setSpinnersShown(boolean shown) {}
   public CalendarView getCalendarView() { return mCalendar; }
   @Override public void setEnabled(boolean e) { super.setEnabled(e); mDay.setEnabled(e); mMonth.setEnabled(e); mYear.setEnabled(e); }
+
+  // ---- autofill, as AOSP's: the date as a date value (millis at the start of its day)
+  @Override public int getAutofillType() { return isEnabled() ? AUTOFILL_TYPE_DATE : AUTOFILL_TYPE_NONE; }
+  @Override public android.view.autofill.AutofillValue getAutofillValue() {
+    if (!isEnabled()) return null;
+    java.util.Calendar c = java.util.Calendar.getInstance();
+    c.clear();
+    c.set(getYear(), getMonth(), getDayOfMonth());
+    return android.view.autofill.AutofillValue.forDate(c.getTimeInMillis());
+  }
+  @Override public void autofill(android.view.autofill.AutofillValue value) {
+    if (value == null || !isEnabled()) return;
+    if (!value.isDate()) { android.util.Log.w("DatePicker", value + " could not be autofilled into " + this); return; }
+    java.util.Calendar c = java.util.Calendar.getInstance();
+    c.setTimeInMillis(value.getDateValue());
+    updateDate(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH));
+  }
 }

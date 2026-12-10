@@ -77,25 +77,25 @@
 + wrap(CharacterStyle): CharacterStyle [static]  [API 1+]
 ```
 
-## ClickableSpan — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
+## ClickableSpan — framework; API 1+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
 + ClickableSpan()  [API 1+]
 + onClick(View): void  [API 1+]
-+ toString(): String  [API 1+]
+~ toString(): String  [API 1+]
 + updateDrawState(TextPaint): void  [API 1+]
 ```
 
-## DrawableMarginSpan — framework; API 1+ (6 +, 0 *, 0 ~, 2 -)
+## DrawableMarginSpan — framework; API 1+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + DrawableMarginSpan(Drawable)  [API 1+]
 + DrawableMarginSpan(Drawable, int)  [API 1+]
 + chooseHeight(CharSequence, int, int, int, int, Paint.FontMetricsInt): void  [API 1+]
 + drawLeadingMargin(Canvas, Paint, int, int, int, int, int, CharSequence, int, int, boolean, Layout): void  [API 1+]
-- getDrawable(): Drawable  [API 34+]
++ getDrawable(): Drawable  [API 34+]
 + getLeadingMargin(boolean): int  [API 1+]
-- getPadding(): int  [API 34+]
++ getPadding(): int  [API 34+]
 + toString(): String  [API 1+]
 ```
 
@@ -112,15 +112,15 @@
 + toString(): String  [API 1+]
 ```
 
-## EasyEditSpan — framework; API 14+ (2 +, 0 *, 3 ~, 1 -)
+## EasyEditSpan — framework; API 14+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + EasyEditSpan()  [API 14+]
-- EasyEditSpan(Parcel)  [API 18+]
++ EasyEditSpan(Parcel)  [API 18+]
 + EasyEditSpan(PendingIntent)  [API 18+]
 ~ describeContents(): int  [API 14+]
-~ getSpanTypeId(): int  [API 14+]
-~ writeToParcel(Parcel, int): void  [API 14+]
++ getSpanTypeId(): int  [API 14+]
++ writeToParcel(Parcel, int): void  [API 14+]
 ```
 
 ## ForegroundColorSpan — framework; API 1+ (6 +, 0 *, 2 ~, 0 -)
@@ -136,16 +136,16 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## IconMarginSpan — framework; API 1+ (6 +, 0 *, 0 ~, 2 -)
+## IconMarginSpan — framework; API 1+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + IconMarginSpan(Bitmap)  [API 1+]
 + IconMarginSpan(Bitmap, int)  [API 1+]
 + chooseHeight(CharSequence, int, int, int, int, Paint.FontMetricsInt): void  [API 1+]
 + drawLeadingMargin(Canvas, Paint, int, int, int, int, int, CharSequence, int, int, boolean, Layout): void  [API 1+]
-- getBitmap(): Bitmap  [API 34+]
++ getBitmap(): Bitmap  [API 34+]
 + getLeadingMargin(boolean): int  [API 1+]
-- getPadding(): int  [API 34+]
++ getPadding(): int  [API 34+]
 + toString(): String  [API 1+]
 ```
 
@@ -195,38 +195,38 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## LineBackgroundSpan — declaration; API 1+ (1 +, 0 *, 0 ~, 0 -)
+## LineBackgroundSpan — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + drawBackground(Canvas, Paint, int, int, int, int, int, CharSequence, int, int, int): void  [API 1+]
 ```
 
-## LineBackgroundSpan.Standard — declaration; API 29+ (0 +, 2 *, 0 ~, 5 -)
+## LineBackgroundSpan.Standard — framework; API 29+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- Standard(Parcel)  [API 29+]
-* Standard(int)  [API 29+]
-- describeContents(): int  [API 29+]
-- drawBackground(Canvas, Paint, int, int, int, int, int, CharSequence, int, int, int): void  [API 29+]
-* getColor(): int  [API 29+]
-- getSpanTypeId(): int  [API 29+]
-- writeToParcel(Parcel, int): void  [API 29+]
++ Standard(Parcel)  [API 29+]
++ Standard(int)  [API 29+]
+~ describeContents(): int  [API 29+]
++ drawBackground(Canvas, Paint, int, int, int, int, int, CharSequence, int, int, int): void  [API 29+]
++ getColor(): int  [API 29+]
++ getSpanTypeId(): int  [API 29+]
++ writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## LineBreakConfigSpan — declaration; API 35+ (0 +, 2 *, 0 ~, 8 -)
+## LineBreakConfigSpan — framework; API 35+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-* LineBreakConfigSpan(LineBreakConfig)  [API 35+]
-- createNoBreakSpan(): LineBreakConfigSpan [static]  [API 35+]
-- createNoHyphenationSpan(): LineBreakConfigSpan [static]  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-* getLineBreakConfig(): LineBreakConfig  [API 35+]
-- getSpanTypeId(): int  [API 35+]
-- hashCode(): int  [API 35+]
-- toString(): String  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
++ LineBreakConfigSpan(LineBreakConfig)  [API 35+]
++ createNoBreakSpan(): LineBreakConfigSpan [static]  [API 35+]
++ createNoHyphenationSpan(): LineBreakConfigSpan [static]  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getLineBreakConfig(): LineBreakConfig  [API 35+]
++ getSpanTypeId(): int  [API 35+]
++ hashCode(): int  [API 35+]
++ toString(): String  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
 ## LineHeightSpan — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -235,16 +235,16 @@
 + chooseHeight(CharSequence, int, int, int, int, Paint.FontMetricsInt): void  [API 1+]
 ```
 
-## LineHeightSpan.Standard — framework; API 29+ (3 +, 0 *, 0 ~, 4 -)
+## LineHeightSpan.Standard — framework; API 29+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- Standard(Parcel)  [API 29+]
++ Standard(Parcel)  [API 29+]
 + Standard(int)  [API 29+]
 + chooseHeight(CharSequence, int, int, int, int, Paint.FontMetricsInt): void  [API 29+]
-- describeContents(): int  [API 29+]
+~ describeContents(): int  [API 29+]
 + getHeight(): int  [API 29+]
-- getSpanTypeId(): int  [API 29+]
-- writeToParcel(Parcel, int): void  [API 29+]
++ getSpanTypeId(): int  [API 29+]
++ writeToParcel(Parcel, int): void  [API 29+]
 ```
 
 ## LineHeightSpan.WithDensity — framework; API 5+ (1 +, 0 *, 0 ~, 0 -)
@@ -253,19 +253,19 @@
 + chooseHeight(CharSequence, int, int, int, int, Paint.FontMetricsInt, TextPaint): void  [API 5+]
 ```
 
-## LocaleSpan — framework; API 17+ (5 +, 0 *, 4 ~, 2 -)
+## LocaleSpan — framework; API 17+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
 + LocaleSpan(Locale)  [API 17+]
-- LocaleSpan(LocaleList)  [API 24+]
++ LocaleSpan(LocaleList)  [API 24+]
 + LocaleSpan(Parcel)  [API 17+]
 ~ describeContents(): int  [API 17+]
 + getLocale(): Locale  [API 17+]
-- getLocales(): LocaleList  [API 24+]
-~ getSpanTypeId(): int  [API 17+]
++ getLocales(): LocaleList  [API 24+]
++ getSpanTypeId(): int  [API 17+]
 + toString(): String  [API 17+]
-~ updateDrawState(TextPaint): void  [API 17+]
-~ updateMeasureState(TextPaint): void  [API 17+]
++ updateDrawState(TextPaint): void  [API 17+]
++ updateMeasureState(TextPaint): void  [API 17+]
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
@@ -353,14 +353,14 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## StrikethroughSpan — framework; API 1+ (4 +, 0 *, 3 ~, 0 -)
+## StrikethroughSpan — framework; API 1+ (3 +, 0 *, 4 ~, 0 -)
 
 ```
 + StrikethroughSpan()  [API 1+]
 + StrikethroughSpan(Parcel)  [API 3+]
 ~ describeContents(): int  [API 1+]
 ~ getSpanTypeId(): int  [API 1+]
-+ toString(): String  [API 1+]
+~ toString(): String  [API 1+]
 + updateDrawState(TextPaint): void  [API 1+]
 ~ writeToParcel(Parcel, int): void  [API 1+]
 ```
@@ -381,14 +381,14 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## SubscriptSpan — framework; API 1+ (5 +, 0 *, 3 ~, 0 -)
+## SubscriptSpan — framework; API 1+ (4 +, 0 *, 4 ~, 0 -)
 
 ```
 + SubscriptSpan()  [API 1+]
 + SubscriptSpan(Parcel)  [API 3+]
 ~ describeContents(): int  [API 1+]
 ~ getSpanTypeId(): int  [API 1+]
-+ toString(): String  [API 1+]
+~ toString(): String  [API 1+]
 + updateDrawState(TextPaint): void  [API 1+]
 + updateMeasureState(TextPaint): void  [API 1+]
 ~ writeToParcel(Parcel, int): void  [API 1+]
@@ -407,36 +407,36 @@
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## SuggestionSpan — framework; API 14+ (8 +, 0 *, 4 ~, 4 -)
+## SuggestionSpan — framework; API 14+ (15 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 14+]
-- SuggestionSpan(Context, Locale, String[], int, Class)  [API 14+]
++ CREATOR [field]  [API 14+]
++ SuggestionSpan(Context, Locale, String[], int, Class)  [API 14+]
 + SuggestionSpan(Context, String[], int)  [API 14+]
 + SuggestionSpan(Locale, String[], int)  [API 14+]
-- SuggestionSpan(Parcel)  [API 14+]
++ SuggestionSpan(Parcel)  [API 14+]
 ~ describeContents(): int  [API 14+]
 + equals(Object): boolean  [API 14+]
 + getFlags(): int  [API 14+]
-- getLocale(): String  [API 14+, deprecated in 24]
-~ getLocaleObject(): Locale  [API 24+]
-~ getSpanTypeId(): int  [API 14+]
++ getLocale(): String  [API 14+, deprecated in 24]
++ getLocaleObject(): Locale  [API 24+]
++ getSpanTypeId(): int  [API 14+]
 + getSuggestions(): String[]  [API 14+]
-- getUnderlineColor(): int  [API 29+]
++ getUnderlineColor(): int  [API 29+]
 + hashCode(): int  [API 14+]
 + setFlags(int): void  [API 14+]
-~ updateDrawState(TextPaint): void  [API 14+]
++ updateDrawState(TextPaint): void  [API 14+]
 + writeToParcel(Parcel, int): void  [API 14+]
 ```
 
-## SuperscriptSpan — framework; API 1+ (5 +, 0 *, 3 ~, 0 -)
+## SuperscriptSpan — framework; API 1+ (4 +, 0 *, 4 ~, 0 -)
 
 ```
 + SuperscriptSpan()  [API 1+]
 + SuperscriptSpan(Parcel)  [API 3+]
 ~ describeContents(): int  [API 1+]
 ~ getSpanTypeId(): int  [API 1+]
-+ toString(): String  [API 1+]
+~ toString(): String  [API 1+]
 + updateDrawState(TextPaint): void  [API 1+]
 + updateMeasureState(TextPaint): void  [API 1+]
 ~ writeToParcel(Parcel, int): void  [API 1+]
@@ -456,7 +456,7 @@
 + toString(): String  [API 1+]
 ```
 
-## TextAppearanceSpan — framework; API 1+ (13 +, 0 *, 2 ~, 11 -)
+## TextAppearanceSpan — framework; API 1+ (25 +, 0 *, 1 ~, 0 -)
 
 ```
 + TextAppearanceSpan(Context, int)  [API 1+]
@@ -465,22 +465,22 @@
 + TextAppearanceSpan(String, int, int, ColorStateList, ColorStateList)  [API 1+]
 ~ describeContents(): int  [API 1+]
 + getFamily(): String  [API 1+]
-- getFontFeatureSettings(): String  [API 29+]
-- getFontVariationSettings(): String  [API 29+]
-- getLetterSpacing(): float  [API 34+]
++ getFontFeatureSettings(): String  [API 29+]
++ getFontVariationSettings(): String  [API 29+]
++ getLetterSpacing(): float  [API 34+]
 + getLinkTextColor(): ColorStateList  [API 1+]
-- getShadowColor(): int  [API 29+]
-- getShadowDx(): float  [API 29+]
-- getShadowDy(): float  [API 29+]
-- getShadowRadius(): float  [API 29+]
-~ getSpanTypeId(): int  [API 1+]
++ getShadowColor(): int  [API 29+]
++ getShadowDx(): float  [API 29+]
++ getShadowDy(): float  [API 29+]
++ getShadowRadius(): float  [API 29+]
++ getSpanTypeId(): int  [API 1+]
 + getTextColor(): ColorStateList  [API 1+]
-- getTextFontWeight(): int  [API 29+]
-- getTextLocales(): LocaleList  [API 29+]
++ getTextFontWeight(): int  [API 29+]
++ getTextLocales(): LocaleList  [API 29+]
 + getTextSize(): int  [API 1+]
 + getTextStyle(): int  [API 1+]
-- getTypeface(): Typeface  [API 29+]
-- isElegantTextHeight(): boolean  [API 29+]
++ getTypeface(): Typeface  [API 29+]
++ isElegantTextHeight(): boolean  [API 29+]
 + toString(): String  [API 1+]
 + updateDrawState(TextPaint): void  [API 1+]
 + updateMeasureState(TextPaint): void  [API 1+]
@@ -689,14 +689,14 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## UnderlineSpan — framework; API 1+ (4 +, 0 *, 3 ~, 0 -)
+## UnderlineSpan — framework; API 1+ (3 +, 0 *, 4 ~, 0 -)
 
 ```
 + UnderlineSpan()  [API 1+]
 + UnderlineSpan(Parcel)  [API 3+]
 ~ describeContents(): int  [API 1+]
 ~ getSpanTypeId(): int  [API 1+]
-+ toString(): String  [API 1+]
+~ toString(): String  [API 1+]
 + updateDrawState(TextPaint): void  [API 1+]
 ~ writeToParcel(Parcel, int): void  [API 1+]
 ```

@@ -6,6 +6,15 @@ import android.content.res.TypedArray;
 import android.os.Bundle;
 
 public abstract class Window {
+  public static final int DECOR_CAPTION_SHADE_AUTO = 0;
+  public static final int DECOR_CAPTION_SHADE_DARK = 2;
+  public static final int DECOR_CAPTION_SHADE_LIGHT = 1;
+  public static final String NAVIGATION_BAR_BACKGROUND_TRANSITION_NAME = "android:navigation:background";
+  public static final int PROGRESS_INDETERMINATE_OFF = -4;
+  public static final int PROGRESS_INDETERMINATE_ON = -3;
+  public static final int PROGRESS_SECONDARY_END = 30000;
+  public static final int PROGRESS_SECONDARY_START = 20000;
+  public static final String STATUS_BAR_BACKGROUND_TRANSITION_NAME = "android:status:background";
   public static final int FEATURE_OPTIONS_PANEL = 0, FEATURE_NO_TITLE = 1, FEATURE_PROGRESS = 2, FEATURE_LEFT_ICON = 3, FEATURE_RIGHT_ICON = 4,
       FEATURE_INDETERMINATE_PROGRESS = 5, FEATURE_CONTEXT_MENU = 6, FEATURE_CUSTOM_TITLE = 7, FEATURE_ACTION_BAR = 8, ID_ANDROID_CONTENT = 0x01020002,
       FEATURE_ACTION_BAR_OVERLAY = 9, FEATURE_ACTION_MODE_OVERLAY = 10, FEATURE_SWIPE_TO_DISMISS = 11, FEATURE_CONTENT_TRANSITIONS = 12,
@@ -58,7 +67,7 @@ public abstract class Window {
   public void setType(int t) { mAttrs.type = t; }
   public void setFormat(int f) { mAttrs.format = f; }
   public void setWindowAnimations(int a) { mAttrs.windowAnimations = a; }
-  public void setSoftInputMode(int m) { mAttrs.softInputMode = m; }
+  public void setSoftInputMode(int m) { mAttrs.softInputMode = m; dispatchAttributesChanged(); }
   public void setDimAmount(float a) { mAttrs.dimAmount = a; dispatchAttributesChanged(); }
   public void setTitle(CharSequence t) { mAttrs.setTitle(t); }
   int mTitleColor;
@@ -172,7 +181,7 @@ public abstract class Window {
     if (mCallback instanceof android.app.Activity) { Menu m = ((android.app.Activity) mCallback).webOptionsMenu(); return m != null && m.isShortcutKey(keyCode, event); }
     return false;
   }
-  public void takeSurface(SurfaceHolder$Callback2 callback) {}
+  public void takeSurface(SurfaceHolder.Callback2 callback) {}
   public void takeInputQueue(InputQueue.Callback callback) {}
   // ---- feature drawables (the left and right icons of the title)
   final android.util.SparseArray<Drawable> mFeatureDrawables = new android.util.SparseArray<>();
@@ -201,6 +210,8 @@ public abstract class Window {
   public void setNavigationBarContrastEnforced(boolean enforceContrast) { mNavigationBarContrastEnforced = enforceContrast; }
   public boolean isNavigationBarContrastEnforced() { return mNavigationBarContrastEnforced; }
   public void setDecorFitsSystemWindows(boolean decorFitsSystemWindows) { mDecorFitsSystemWindows = decorFitsSystemWindows; }
+  /** (hidden) whether the decor fits the system windows (and so resizes for the input method with adjustResize) */
+  public boolean a2w$decorFitsSystemWindows() { return mDecorFitsSystemWindows; }
   public WindowInsetsController getInsetsController() { return null; }
   public void setSystemGestureExclusionRects(java.util.List<android.graphics.Rect> rects) { mExclusionRects = new java.util.ArrayList<>(rects); }
   public java.util.List<android.graphics.Rect> getSystemGestureExclusionRects() { return mExclusionRects; }
@@ -231,12 +242,34 @@ public abstract class Window {
   public boolean getFrameRateBoostOnTouchEnabled() { return mFrameRateBoost; }
   public void setFrameRatePowerSavingsBalanced(boolean enabled) { mFrameRatePowerSavings = enabled; }
   public boolean isFrameRatePowerSavingsBalanced() { return mFrameRatePowerSavings; }
-  public AttachedSurfaceControl getRootSurfaceControl() { return null; }
+  /** the decor's window root SurfaceControl, once the window is shown */
+  public AttachedSurfaceControl getRootSurfaceControl() { View d = peekDecorView(); return d == null ? null : d.getRootSurfaceControl(); }
   public void registerScrollCaptureCallback(ScrollCaptureCallback callback) {}
   public void unregisterScrollCaptureCallback(ScrollCaptureCallback callback) {}
   public interface OnFrameMetricsAvailableListener { void onFrameMetricsAvailable(Window window, FrameMetrics frameMetrics, int dropCountSinceLastInvocation); }
-  public final void addOnFrameMetricsAvailableListener(OnFrameMetricsAvailableListener listener, android.os.Handler handler) { if (listener == null) throw new NullPointerException("listener cannot be null"); }
-  public final void removeOnFrameMetricsAvailableListener(OnFrameMetricsAvailableListener listener) {}
+  // frame metrics: the page's frame loop times each frame's stages for the window (a2w.Windows)
+  private final java.util.LinkedHashMap<OnFrameMetricsAvailableListener, android.os.Handler> mFrameMetricsListeners = new java.util.LinkedHashMap<>();
+  public final void addOnFrameMetricsAvailableListener(OnFrameMetricsAvailableListener listener, android.os.Handler handler) {
+    if (listener == null) throw new NullPointerException("listener cannot be null");
+    synchronized (mFrameMetricsListeners) { mFrameMetricsListeners.put(listener, handler != null ? handler : new android.os.Handler(android.os.Looper.getMainLooper())); }
+  }
+  public final void removeOnFrameMetricsAvailableListener(OnFrameMetricsAvailableListener listener) {
+    synchronized (mFrameMetricsListeners) {
+      if (mFrameMetricsListeners.remove(listener) == null) throw new IllegalArgumentException("attempt to remove OnFrameMetricsAvailableListener that was never added");
+    }
+  }
+  /** (runtime) whether anyone listens for the window's frame metrics */
+  public final boolean a2w$wantsFrameMetrics() { synchronized (mFrameMetricsListeners) { return !mFrameMetricsListeners.isEmpty(); } }
+  /** (runtime) a frame's timing: each listener hears a copy on its handler */
+  public final void a2w$frameMetrics(long[] timing) {
+    java.util.ArrayList<java.util.Map.Entry<OnFrameMetricsAvailableListener, android.os.Handler>> all;
+    synchronized (mFrameMetricsListeners) { all = new java.util.ArrayList<>(mFrameMetricsListeners.entrySet()); }
+    for (java.util.Map.Entry<OnFrameMetricsAvailableListener, android.os.Handler> e : all) {
+      FrameMetrics m = new FrameMetrics();
+      System.arraycopy(timing, 0, m.mTimingData, 0, Math.min(timing.length, m.mTimingData.length));
+      e.getValue().post(() -> e.getKey().onFrameMetricsAvailable(this, m, 0));
+    }
+  }
   public android.window.OnBackInvokedDispatcher getOnBackInvokedDispatcher() {
     if (mCallback instanceof android.app.Activity) return ((android.app.Activity) mCallback).getOnBackInvokedDispatcher();
     if (mBackDispatcher == null) mBackDispatcher = new a2w.BackDispatcher();

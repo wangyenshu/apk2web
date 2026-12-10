@@ -8,13 +8,7 @@
 + onActivityCreated(Activity): void  [API 34+]
 ```
 
-## SdkSandboxClientImportanceListener — declaration; API 36+ (1 +, 0 *, 0 ~, 0 -)
-
-```
-+ onForegroundImportanceChanged(boolean): void  [API 36+]
-```
-
-## SdkSandboxController — declaration; API 34+ (0 +, 0 *, 0 ~, 9 -)
+## SdkSandboxController — declaration; API 34+ (0 +, 0 *, 0 ~, 7 -)
 
 ```
 - getAppOwnedSdkSandboxInterfaces(): List  [API 35+]
@@ -23,8 +17,6 @@
 - getSandboxedSdks(): List  [API 34+]
 - loadSdk(String, Bundle, Executor, OutcomeReceiver): void  [API 35+]
 - registerSdkSandboxActivityHandler(SdkSandboxActivityHandler): IBinder  [API 34+]
-- registerSdkSandboxClientImportanceListener(Executor, SdkSandboxClientImportanceListener): void  [API 36+]
 - unregisterSdkSandboxActivityHandler(SdkSandboxActivityHandler): void  [API 34+]
-- unregisterSdkSandboxClientImportanceListener(SdkSandboxClientImportanceListener): void  [API 36+]
 ```
 

@@ -19,12 +19,12 @@
 + AnnotationFormatError(Throwable)  [API 1+]
 ```
 
-## AnnotationTypeMismatchException — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## AnnotationTypeMismatchException — framework (a2w.jdk.lang.annotation.AnnotationTypeMismatchException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- AnnotationTypeMismatchException(Method, String)  [API 1+]
-- element(): Method  [API 1+]
-- foundType(): String  [API 1+]
++ AnnotationTypeMismatchException(Method, String)  [API 1+]
++ element(): Method  [API 1+]
++ foundType(): String  [API 1+]
 ```
 
 ## Documented — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)
@@ -48,12 +48,12 @@
 + values(): ElementType[] [static]  [API 1+]
 ```
 
-## IncompleteAnnotationException — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## IncompleteAnnotationException — framework (a2w.jdk.lang.annotation.IncompleteAnnotationException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- IncompleteAnnotationException(Class, String)  [API 1+]
-- annotationType(): Class  [API 1+]
-- elementName(): String  [API 1+]
++ IncompleteAnnotationException(Class, String)  [API 1+]
++ annotationType(): Class  [API 1+]
++ elementName(): String  [API 1+]
 ```
 
 ## Inherited — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)

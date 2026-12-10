@@ -12,10 +12,37 @@ public class Binder implements IBinder {
   public Binder() {}
   public Binder(String descriptor) { mDescriptor = descriptor; }
 
-  public static final int getCallingPid() { return Process.myPid(); }
-  public static final int getCallingUid() { return Process.myUid(); }
-  public static final int getCallingUidOrThrow() { return Process.myUid(); }
+  public static final int getCallingPid() { Integer u = sSystemCaller.get(); return u != null ? 0 : Process.myPid(); }
+  public static final int getCallingUid() { Integer u = sSystemCaller.get(); return u != null ? u : Process.myUid(); }
+  public static final int getCallingUidOrThrow() { return getCallingUid(); }
+  /** the runtime's system services calling the app's components as the system (SYSTEM_UID), on this thread */
+  private static final ThreadLocal<Integer> sSystemCaller = new ThreadLocal<>();
+  /** (runtime) runs the action as a call from the system (Binder.getCallingUid is SYSTEM_UID meanwhile) */
+  public static <T> T a2w$asSystem(java.util.function.Supplier<T> action) {
+    Integer old = sSystemCaller.get();
+    sSystemCaller.set(Process.SYSTEM_UID);
+    try {
+      return action.get();
+    } finally {
+      if (old == null) sSystemCaller.remove(); else sSystemCaller.set(old);
+    }
+  }
   public static final UserHandle getCallingUserHandle() { return UserHandle.getUserHandleForUid(getCallingUid()); }
+  /** (hidden) runs the action with the calling identity cleared (here: in process, the same identity) */
+  public static final void withCleanCallingIdentity(com.android.internal.util.FunctionalUtils.ThrowingRunnable action) {
+    long id = clearCallingIdentity();
+    try { action.runOrThrow(); } catch (Exception e) { throw android.util.ExceptionUtils.propagate(e); }
+    finally { restoreCallingIdentity(id); }
+  }
+  public static final <T> T withCleanCallingIdentity(com.android.internal.util.FunctionalUtils.ThrowingSupplier<T> action) {
+    long id = clearCallingIdentity();
+    try { return action.getOrThrow(); } catch (Exception e) { throw android.util.ExceptionUtils.propagate(e); }
+    finally { restoreCallingIdentity(id); }
+  }
+  /** @hide (blocking calls are allowed in process) */
+  public static IBinder allowBlocking(IBinder binder) { return binder; }
+  /** @hide */
+  public static IBinder defaultBlocking(IBinder binder) { return binder; }
   public static final long clearCallingIdentity() { return ((long) Process.myPid() << 32) | (Process.myUid() & 0xffffffffL); }
   public static final void restoreCallingIdentity(long token) { sCallingIdentity = token; }
   public static final int getCallingWorkSourceUid() { return sWorkSourceUid; }
@@ -24,6 +51,8 @@ public class Binder implements IBinder {
   public static final void restoreCallingWorkSource(long token) { sWorkSourceUid = (int) token; }
   /** commands go straight to the local object: nothing is pending */
   public static final void flushPendingCommands() {}
+  /** the app's binder calls run on the threads that make them: a thread joining the pool has nothing to wait for */
+  public static final void joinThreadPool() {}
 
   public void attachInterface(IInterface owner, String descriptor) { mOwner = owner; mDescriptor = descriptor; }
   public String getInterfaceDescriptor() { return mDescriptor; }

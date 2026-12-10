@@ -11,6 +11,6 @@ public final class AppLinkInfo implements android.os.Parcelable {
   @a2w.Absent public int describeContents() { return 0; }
   @a2w.Absent public android.content.ComponentName getComponentName() { return null; }
   @a2w.Absent public android.net.Uri getUri() { return null; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

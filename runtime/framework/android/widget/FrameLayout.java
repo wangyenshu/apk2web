@@ -159,4 +159,5 @@ public class FrameLayout extends ViewGroup {
     public LayoutParams(MarginLayoutParams s) { super(s); }
     public LayoutParams(LayoutParams s) { super((MarginLayoutParams) s); gravity = s.gravity; }
   }
+  public boolean getMeasureAllChildren() { return mMeasureAllChildren; }
 }

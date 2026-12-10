@@ -12,10 +12,28 @@ import java.util.ArrayList;
 public final class Choreographer {
   public interface FrameCallback { void doFrame(long frameTimeNanos); }
   public interface VsyncCallback { void onVsync(FrameData data); }
+  /** a frame's time and the frames it may be presented at: the next three display frames, the first preferred */
   public static final class FrameData {
     final long t;
-    FrameData(long t) { this.t = t; }
+    private final FrameTimeline[] timelines;
+    FrameData(long t) {
+      this.t = t;
+      long vsync = t / FRAME_NANOS;
+      timelines = new FrameTimeline[3];
+      for (int i = 0; i < 3; i++) timelines[i] = new FrameTimeline(vsync + i, t + (i + 2) * FRAME_NANOS, t + (i + 1) * FRAME_NANOS);
+    }
     public long getFrameTimeNanos() { return t; }
+    public FrameTimeline[] getFrameTimelines() { return timelines.clone(); }
+    public FrameTimeline getPreferredFrameTimeline() { return timelines[0]; }
+  }
+  public static class FrameTimeline {
+    private final long vsyncId, present, deadline;
+    FrameTimeline(long vsyncId, long present, long deadline) { this.vsyncId = vsyncId; this.present = present; this.deadline = deadline; }
+    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+    public FrameTimeline(a2w.Hidden hidden) { this(0, 0, 0); }
+    public long getVsyncId() { return vsyncId; }
+    public long getExpectedPresentationTimeNanos() { return present; }
+    public long getDeadlineNanos() { return deadline; }
   }
   public static final int CALLBACK_INPUT = 0, CALLBACK_ANIMATION = 1, CALLBACK_INSETS_ANIMATION = 2, CALLBACK_TRAVERSAL = 3, CALLBACK_COMMIT = 4;
   private static final int TYPES = 5;

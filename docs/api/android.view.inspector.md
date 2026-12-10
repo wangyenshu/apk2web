@@ -2,34 +2,34 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## InspectionCompanion — declaration; API 29+ (2 +, 0 *, 0 ~, 0 -)
+## InspectionCompanion — framework; API 29+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + mapProperties(PropertyMapper): void  [API 29+]
 + readProperties(Object, PropertyReader): void  [API 29+]
 ```
 
-## InspectionCompanion.UninitializedPropertyMapException — declaration; API 29+ (1 +, 0 *, 0 ~, 0 -)
+## InspectionCompanion.UninitializedPropertyMapException — framework; API 29+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + UninitializedPropertyMapException()  [API 29+]
 ```
 
-## InspectionCompanionProvider — declaration; API 29+ (1 +, 0 *, 0 ~, 0 -)
+## InspectionCompanionProvider — framework; API 29+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + provide(Class): InspectionCompanion  [API 29+]
 ```
 
-## IntFlagMapping — declaration; API 29+ (0 +, 0 *, 0 ~, 3 -)
+## IntFlagMapping — framework; API 29+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- IntFlagMapping()  [API 29+]
-- add(int, int, String): void  [API 29+]
-- get(int): Set  [API 29+]
++ IntFlagMapping()  [API 29+]
++ add(int, int, String): void  [API 29+]
++ get(int): Set  [API 29+]
 ```
 
-## PropertyMapper — declaration; API 29+ (14 +, 0 *, 0 ~, 0 -)
+## PropertyMapper — framework; API 29+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
 + mapBoolean(String, int): int  [API 29+]
@@ -48,13 +48,13 @@
 + mapShort(String, int): int  [API 29+]
 ```
 
-## PropertyMapper.PropertyConflictException — declaration; API 29+ (0 +, 0 *, 0 ~, 1 -)
+## PropertyMapper.PropertyConflictException — framework; API 29+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- PropertyConflictException(String, String, String)  [API 29+]
++ PropertyConflictException(String, String, String)  [API 29+]
 ```
 
-## PropertyReader — declaration; API 29+ (16 +, 0 *, 0 ~, 0 -)
+## PropertyReader — framework; API 29+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
 + readBoolean(int, boolean): void  [API 29+]
@@ -75,23 +75,23 @@
 + readShort(int, short): void  [API 29+]
 ```
 
-## PropertyReader.PropertyTypeMismatchException — declaration; API 29+ (0 +, 0 *, 0 ~, 2 -)
+## PropertyReader.PropertyTypeMismatchException — framework; API 29+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- PropertyTypeMismatchException(int, String, String)  [API 29+]
-- PropertyTypeMismatchException(int, String, String, String)  [API 29+]
++ PropertyTypeMismatchException(int, String, String)  [API 29+]
++ PropertyTypeMismatchException(int, String, String, String)  [API 29+]
 ```
 
-## StaticInspectionCompanionProvider — declaration; API 29+ (0 +, 0 *, 0 ~, 2 -)
+## StaticInspectionCompanionProvider — framework; API 29+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- StaticInspectionCompanionProvider()  [API 29+]
-- provide(Class): InspectionCompanion  [API 29+]
++ StaticInspectionCompanionProvider()  [API 29+]
++ provide(Class): InspectionCompanion  [API 29+]
 ```
 
-## WindowInspector — declaration; API 29+ (0 +, 0 *, 0 ~, 1 -)
+## WindowInspector — framework; API 29+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- getGlobalWindowViews(): List [static]  [API 29+]
++ getGlobalWindowViews(): List [static]  [API 29+]
 ```
 

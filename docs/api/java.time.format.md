@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## DateTimeFormatter — TeaVM class library; API 26+ (31 +, 0 *, 0 ~, 1 -)
+## DateTimeFormatter — TeaVM class library; API 26+ (32 +, 0 *, 0 ~, 0 -)
 
 ```
 + BASIC_ISO_DATE [field]  [API 26+]
@@ -28,7 +28,7 @@
 + getResolverFields(): Set  [API 26+]
 + getResolverStyle(): ResolverStyle  [API 26+]
 + getZone(): ZoneId  [API 26+]
-- localizedBy(Locale): DateTimeFormatter  [API 34+]
++ localizedBy(Locale): DateTimeFormatter  [API 34+]
 + ofLocalizedDate(FormatStyle): DateTimeFormatter [static]  [API 26+]
 + ofLocalizedDateTime(FormatStyle): DateTimeFormatter [static]  [API 26+]
 + ofLocalizedDateTime(FormatStyle, FormatStyle): DateTimeFormatter [static]  [API 26+]
@@ -54,7 +54,7 @@
 + withZone(ZoneId): DateTimeFormatter  [API 26+]
 ```
 
-## DateTimeFormatterBuilder — TeaVM class library; API 26+ (40 +, 0 *, 0 ~, 2 -)
+## DateTimeFormatterBuilder — TeaVM class library; API 26+ (42 +, 0 *, 0 ~, 0 -)
 
 ```
 + DateTimeFormatterBuilder()  [API 26+]
@@ -62,8 +62,8 @@
 + appendChronologyId(): DateTimeFormatterBuilder  [API 26+]
 + appendChronologyText(TextStyle): DateTimeFormatterBuilder  [API 26+]
 + appendFraction(TemporalField, int, int, boolean): DateTimeFormatterBuilder  [API 26+]
-- appendGenericZoneText(TextStyle): DateTimeFormatterBuilder  [API 34+]
-- appendGenericZoneText(TextStyle, Set): DateTimeFormatterBuilder  [API 34+]
++ appendGenericZoneText(TextStyle): DateTimeFormatterBuilder  [API 34+]
++ appendGenericZoneText(TextStyle, Set): DateTimeFormatterBuilder  [API 34+]
 + appendInstant(): DateTimeFormatterBuilder  [API 26+]
 + appendInstant(int): DateTimeFormatterBuilder  [API 26+]
 + appendLiteral(String): DateTimeFormatterBuilder  [API 26+]

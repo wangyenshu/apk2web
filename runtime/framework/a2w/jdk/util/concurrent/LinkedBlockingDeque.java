@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 
 /** java.util.concurrent.LinkedBlockingDeque (replaces TeaVM's, which lacks the blocking methods): an optionally bounded
  *  deque; the take methods wait for an element, the put methods for room. Iterators work on a snapshot. */
-public class LinkedBlockingDeque<E> extends java.util.AbstractQueue<E> implements java.util.concurrent.BlockingDeque<E>, java.io.Serializable {
+public class LinkedBlockingDeque<E> extends java.util.AbstractQueue<E> implements a2w.jdk.util.concurrent.BlockingDeque<E>, java.io.Serializable {
   private final ArrayDeque<E> q = new ArrayDeque<>();
   private final int capacity;
   public LinkedBlockingDeque() { this(Integer.MAX_VALUE); }

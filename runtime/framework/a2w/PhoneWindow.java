@@ -76,6 +76,13 @@ public class PhoneWindow extends Window {
   }
   // (an embedded activity's getActionBar is its parent's, as on a device)
   public ActionBarImpl peekActionBar() { return mActionBar; }
+  private final InsetsController mInsetsController = new InsetsController();
+  /** the window's insets controller (the decor view's, once there is one) */
+  public InsetsController insetsController() {
+    if (mDecor != null) mInsetsController.setHost(mDecor);
+    return mInsetsController;
+  }
+  @Override public android.view.WindowInsetsController getInsetsController() { installDecor(); return insetsController(); }
   LayoutInflater mLayoutInflater;
   boolean mIsFloating, mIsTranslucent;
   Drawable mBackground;
@@ -184,7 +191,7 @@ public class PhoneWindow extends Window {
   /** adds the decor to the window manager (activities: on first resume; dialogs: on show) */
   public void show(ViewRoot group) {
     installDecor();
-    if (mRoot == null) mRoot = Windows.add(mDecor, getAttributes(), group);
+    if (mRoot == null) { mRoot = Windows.add(mDecor, getAttributes(), group, Windows.displayOf(getContext())); mRoot.window = this; }
     setVisible(true);
   }
   public void hide() { setVisible(false); }

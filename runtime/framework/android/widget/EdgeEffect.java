@@ -46,4 +46,8 @@ public class EdgeEffect {
     canvas.drawOval(new android.graphics.RectF(-mWidth * 0.25f, -h, mWidth * 1.25f, h), mPaint);
     return mReleasing || mPull > 0;
   }
+  public static final android.graphics.BlendMode DEFAULT_BLEND_MODE = android.graphics.BlendMode.SRC_ATOP;
+  private android.graphics.BlendMode mBlendMode = DEFAULT_BLEND_MODE;
+  public void setBlendMode(android.graphics.BlendMode blendmode) { mBlendMode = blendmode; }
+  public android.graphics.BlendMode getBlendMode() { return mBlendMode; }
 }

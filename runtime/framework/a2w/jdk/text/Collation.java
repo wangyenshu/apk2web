@@ -6,11 +6,11 @@ package a2w.jdk.text;
  * lowercase form, Katakana as Hiragana), a secondary weight (accents) and a tertiary one (case, compatibility forms).
  * Control and format characters are ignorable.
  */
-final class Collation {
+public final class Collation {
   private Collation() {}
-  static final int COMMON = 5;
+  public static final int COMMON = 5;
   /** elements of s: primaries[i] (0 for a mark), secondaries[i], tertiaries[i] */
-  static int[][] elements(String s) {
+  public static int[][] elements(String s) {
     String d = Normalizer.normalize(s, Normalizer.Form.NFKD);
     String canonical = Normalizer.normalize(s, Normalizer.Form.NFD);
     boolean compat = !d.equals(canonical);

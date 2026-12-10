@@ -10,6 +10,6 @@ public final class Tag implements android.os.Parcelable {
   @a2w.Absent public int describeContents() { return 0; }
   @a2w.Absent public byte[] getId() { return new byte[0]; }
   @a2w.Absent public java.lang.String[] getTechList() { return new java.lang.String[0]; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

@@ -14,10 +14,10 @@ public final class PhoneAccountSuggestion implements android.os.Parcelable {
   public PhoneAccountSuggestion(a2w.Hidden hidden) { }
   @a2w.NotImplemented public PhoneAccountSuggestion(android.telecom.PhoneAccountHandle handle, int reason, boolean shouldAutoSelect) { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.PhoneAccountSuggestion.<init>"); }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Absent public android.telecom.PhoneAccountHandle getPhoneAccountHandle() { return null; }
   @a2w.Absent public int getReason() { return 0; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean shouldAutoSelect() { return false; }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

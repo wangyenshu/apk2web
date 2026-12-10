@@ -19,5 +19,5 @@ public final class BluetoothSocket implements java.io.Closeable {
   @a2w.Absent public java.io.OutputStream getOutputStream() throws java.io.IOException { return null; }
   @a2w.Absent public android.bluetooth.BluetoothDevice getRemoteDevice() { return null; }
   @a2w.Absent public boolean isConnected() { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
 }

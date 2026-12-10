@@ -75,4 +75,30 @@ public class Gravity {
     }
     return r;
   }
+  /** moves (or clips, with DISPLAY_CLIP_*) the object's rectangle onto the display */
+  public static void applyDisplay(int gravity, android.graphics.Rect display, android.graphics.Rect inoutObj) {
+    if ((gravity & DISPLAY_CLIP_VERTICAL) != 0) {
+      if (inoutObj.top < display.top) inoutObj.top = display.top;
+      if (inoutObj.bottom > display.bottom) inoutObj.bottom = display.bottom;
+    } else {
+      int off = inoutObj.top < display.top ? display.top - inoutObj.top : inoutObj.bottom > display.bottom ? display.bottom - inoutObj.bottom : 0;
+      if (off != 0) {
+        if (inoutObj.height() > display.bottom - display.top) { inoutObj.top = display.top; inoutObj.bottom = display.bottom; }
+        else { inoutObj.top += off; inoutObj.bottom += off; }
+      }
+    }
+    if ((gravity & DISPLAY_CLIP_HORIZONTAL) != 0) {
+      if (inoutObj.left < display.left) inoutObj.left = display.left;
+      if (inoutObj.right > display.right) inoutObj.right = display.right;
+    } else {
+      int off = inoutObj.left < display.left ? display.left - inoutObj.left : inoutObj.right > display.right ? display.right - inoutObj.right : 0;
+      if (off != 0) {
+        if (inoutObj.width() > display.right - display.left) { inoutObj.left = display.left; inoutObj.right = display.right; }
+        else { inoutObj.left += off; inoutObj.right += off; }
+      }
+    }
+  }
+  public static void applyDisplay(int gravity, android.graphics.Rect display, android.graphics.Rect inoutObj, int layoutDirection) {
+    applyDisplay(getAbsoluteGravity(gravity, layoutDirection), display, inoutObj);
+  }
 }

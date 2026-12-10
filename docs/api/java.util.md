@@ -438,19 +438,19 @@
 + toString(short[]): String [static]  [API 1+]
 ```
 
-## Base64 — TeaVM class library; API 26+ (4 +, 0 *, 0 ~, 3 -)
+## Base64 — framework (a2w.jdk.util.Base64); API 26+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + getDecoder(): Base64.Decoder [static]  [API 26+]
 + getEncoder(): Base64.Encoder [static]  [API 26+]
-- getMimeDecoder(): Base64.Decoder [static]  [API 26+]
-- getMimeEncoder(): Base64.Encoder [static]  [API 26+]
-- getMimeEncoder(int, byte[]): Base64.Encoder [static]  [API 26+]
++ getMimeDecoder(): Base64.Decoder [static]  [API 26+]
++ getMimeEncoder(): Base64.Encoder [static]  [API 26+]
++ getMimeEncoder(int, byte[]): Base64.Encoder [static]  [API 26+]
 + getUrlDecoder(): Base64.Decoder [static]  [API 26+]
 + getUrlEncoder(): Base64.Encoder [static]  [API 26+]
 ```
 
-## Base64.Decoder — TeaVM class library; API 26+ (5 +, 0 *, 0 ~, 0 -)
+## Base64.Decoder — framework (a2w.jdk.util.Base64$Decoder); API 26+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + decode(ByteBuffer): ByteBuffer  [API 26+]
@@ -460,7 +460,7 @@
 + wrap(InputStream): InputStream  [API 26+]
 ```
 
-## Base64.Encoder — TeaVM class library; API 26+ (6 +, 0 *, 0 ~, 0 -)
+## Base64.Encoder — framework (a2w.jdk.util.Base64$Encoder); API 26+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + encode(ByteBuffer): ByteBuffer  [API 26+]
@@ -579,27 +579,27 @@
 + toString(): String  [API 1+]
 ```
 
-## Calendar.Builder — declaration; API 26+ (0 +, 0 *, 0 ~, 15 -)
+## Calendar.Builder — framework (a2w.jdk.util.Calendar$Builder); API 26+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 26+]
-- build(): Calendar  [API 26+]
-- set(int, int): Calendar.Builder  [API 26+]
-- setCalendarType(String): Calendar.Builder  [API 26+]
-- setDate(int, int, int): Calendar.Builder  [API 26+]
-- setFields(int[]): Calendar.Builder  [API 26+]
-- setInstant(Date): Calendar.Builder  [API 26+]
-- setInstant(long): Calendar.Builder  [API 26+]
-- setLenient(boolean): Calendar.Builder  [API 26+]
-- setLocale(Locale): Calendar.Builder  [API 26+]
-- setTimeOfDay(int, int, int): Calendar.Builder  [API 26+]
-- setTimeOfDay(int, int, int, int): Calendar.Builder  [API 26+]
-- setTimeZone(TimeZone): Calendar.Builder  [API 26+]
-- setWeekDate(int, int, int): Calendar.Builder  [API 26+]
-- setWeekDefinition(int, int): Calendar.Builder  [API 26+]
++ Builder()  [API 26+]
++ build(): Calendar  [API 26+]
++ set(int, int): Calendar.Builder  [API 26+]
++ setCalendarType(String): Calendar.Builder  [API 26+]
++ setDate(int, int, int): Calendar.Builder  [API 26+]
++ setFields(int[]): Calendar.Builder  [API 26+]
++ setInstant(Date): Calendar.Builder  [API 26+]
++ setInstant(long): Calendar.Builder  [API 26+]
++ setLenient(boolean): Calendar.Builder  [API 26+]
++ setLocale(Locale): Calendar.Builder  [API 26+]
++ setTimeOfDay(int, int, int): Calendar.Builder  [API 26+]
++ setTimeOfDay(int, int, int, int): Calendar.Builder  [API 26+]
++ setTimeZone(TimeZone): Calendar.Builder  [API 26+]
++ setWeekDate(int, int, int): Calendar.Builder  [API 26+]
++ setWeekDefinition(int, int): Calendar.Builder  [API 26+]
 ```
 
-## Collection — TeaVM class library; API 1+ (19 +, 0 *, 0 ~, 1 -)
+## Collection — TeaVM class library; API 1+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + add(Object): boolean  [API 1+]
@@ -611,7 +611,7 @@
 + hashCode(): int  [API 1+]
 + isEmpty(): boolean  [API 1+]
 + iterator(): Iterator  [API 1+]
-- parallelStream(): Stream  [API 24+]
++ parallelStream(): Stream  [API 24+]
 + remove(Object): boolean  [API 1+]
 + removeAll(Collection): boolean  [API 1+]
 + removeIf(Predicate): boolean  [API 24+]
@@ -735,7 +735,7 @@
 + ConcurrentModificationException(Throwable)  [API 19+]
 ```
 
-## Currency — TeaVM class library; API 1+ (11 +, 0 *, 0 ~, 1 -)
+## Currency — TeaVM class library; API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + getAvailableCurrencies(): Set [static]  [API 19+]
@@ -746,7 +746,7 @@
 + getInstance(Locale): Currency [static]  [API 1+]
 + getInstance(String): Currency [static]  [API 1+]
 + getNumericCode(): int  [API 24+]
-- getNumericCodeAsString(): String  [API 34+]
++ getNumericCodeAsString(): String  [API 34+]
 + getSymbol(): String  [API 1+]
 + getSymbol(Locale): String  [API 1+]
 + toString(): String  [API 1+]
@@ -908,21 +908,21 @@
 + range(Enum, Enum): EnumSet [static]  [API 1+]
 ```
 
-## Enumeration — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 1 -)
+## Enumeration — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- asIterator(): Iterator  [API 33+]
++ asIterator(): Iterator  [API 33+]
 + hasMoreElements(): boolean  [API 1+]
 + nextElement(): Object  [API 1+]
 ```
 
 ## EventListener — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## EventListenerProxy — declaration; API 1+ (0 +, 2 *, 0 ~, 0 -)
+## EventListenerProxy — framework (a2w.jdk.util.EventListenerProxy); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-* EventListenerProxy(EventListener)  [API 1+]
-* getListener(): EventListener  [API 1+]
++ EventListenerProxy(EventListener)  [API 1+]
++ getListener(): EventListener  [API 1+]
 ```
 
 ## EventObject — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 0 -)
@@ -951,26 +951,26 @@
 
 ## FormattableFlags — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## Formatter — TeaVM class library; API 1+ (16 +, 0 *, 0 ~, 9 -)
+## Formatter — TeaVM class library; API 1+ (25 +, 0 *, 0 ~, 0 -)
 
 ```
 + Formatter()  [API 1+]
 + Formatter(Appendable)  [API 1+]
 + Formatter(Appendable, Locale)  [API 1+]
-- Formatter(File)  [API 1+]
-- Formatter(File, Charset, Locale)  [API 34+]
-- Formatter(File, String)  [API 1+]
-- Formatter(File, String, Locale)  [API 1+]
++ Formatter(File)  [API 1+]
++ Formatter(File, Charset, Locale)  [API 34+]
++ Formatter(File, String)  [API 1+]
++ Formatter(File, String, Locale)  [API 1+]
 + Formatter(Locale)  [API 1+]
 + Formatter(OutputStream)  [API 1+]
-- Formatter(OutputStream, Charset, Locale)  [API 34+]
++ Formatter(OutputStream, Charset, Locale)  [API 34+]
 + Formatter(OutputStream, String)  [API 1+]
 + Formatter(OutputStream, String, Locale)  [API 1+]
 + Formatter(PrintStream)  [API 1+]
-- Formatter(String)  [API 1+]
-- Formatter(String, Charset, Locale)  [API 34+]
-- Formatter(String, String)  [API 1+]
-- Formatter(String, String, Locale)  [API 1+]
++ Formatter(String)  [API 1+]
++ Formatter(String, Charset, Locale)  [API 34+]
++ Formatter(String, String)  [API 1+]
++ Formatter(String, String, Locale)  [API 1+]
 + close(): void  [API 1+]
 + flush(): void  [API 1+]
 + format(Locale, String, Object[]): Formatter  [API 1+]
@@ -1230,21 +1230,21 @@
 + getPrecision(): int  [API 1+]
 ```
 
-## IllegalFormatWidthException — missing; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## IllegalFormatWidthException — framework (a2w.jdk.util.IllegalFormatWidthException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- IllegalFormatWidthException(int)  [API 1+]
-- getMessage(): String  [API 1+]
-- getWidth(): int  [API 1+]
++ IllegalFormatWidthException(int)  [API 1+]
++ getMessage(): String  [API 1+]
++ getWidth(): int  [API 1+]
 ```
 
-## IllformedLocaleException — declaration; API 21+ (2 +, 0 *, 0 ~, 2 -)
+## IllformedLocaleException — framework (a2w.jdk.util.IllformedLocaleException); API 21+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + IllformedLocaleException()  [API 21+]
 + IllformedLocaleException(String)  [API 21+]
-- IllformedLocaleException(String, int)  [API 21+]
-- getErrorIndex(): int  [API 21+]
++ IllformedLocaleException(String, int)  [API 21+]
++ getErrorIndex(): int  [API 21+]
 ```
 
 ## InputMismatchException — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -1445,17 +1445,17 @@
 + set(Object): void  [API 1+]
 ```
 
-## ListResourceBundle — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 1 -)
+## ListResourceBundle — framework (a2w.jdk.util.ListResourceBundle); API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + ListResourceBundle()  [API 1+]
 + getContents(): Object[][]  [API 1+]
 + getKeys(): Enumeration  [API 1+]
 + handleGetObject(String): Object  [API 1+]
-- handleKeySet(): Set  [API 1+]
++ handleKeySet(): Set  [API 1+]
 ```
 
-## Locale — TeaVM class library; API 1+ (44 +, 0 *, 0 ~, 6 -)
+## Locale — TeaVM class library; API 1+ (46 +, 0 *, 0 ~, 0 -)
 
 ```
 + CANADA [field]  [API 1+]
@@ -1473,9 +1473,9 @@
 + JAPANESE [field]  [API 1+]
 + KOREA [field]  [API 1+]
 + KOREAN [field]  [API 1+]
-+ Locale(String)  [API 1+, deprecated in 36]
-+ Locale(String, String)  [API 1+, deprecated in 36]
-+ Locale(String, String, String)  [API 1+, deprecated in 36]
++ Locale(String)  [API 1+]
++ Locale(String, String)  [API 1+]
++ Locale(String, String, String)  [API 1+]
 + PRC [field]  [API 1+]
 + ROOT [field]  [API 9+]
 + SIMPLIFIED_CHINESE [field]  [API 1+]
@@ -1483,13 +1483,12 @@
 + TRADITIONAL_CHINESE [field]  [API 1+]
 + UK [field]  [API 1+]
 + US [field]  [API 1+]
-+ availableLocales(): Stream  [API 36+]
 + clone(): Object  [API 1+]
 + equals(Object): boolean  [API 1+]
-- filter(List, Collection): List [static]  [API 26+]
-- filter(List, Collection, Locale.FilteringMode): List [static]  [API 26+]
-- filterTags(List, Collection): List [static]  [API 26+]
-- filterTags(List, Collection, Locale.FilteringMode): List [static]  [API 26+]
++ filter(List, Collection): List [static]  [API 26+]
++ filter(List, Collection, Locale.FilteringMode): List [static]  [API 26+]
++ filterTags(List, Collection): List [static]  [API 26+]
++ filterTags(List, Collection, Locale.FilteringMode): List [static]  [API 26+]
 + forLanguageTag(String): Locale [static]  [API 21+]
 + getAvailableLocales(): Locale[] [static]  [API 1+]
 + getCountry(): String  [API 1+]
@@ -1520,11 +1519,8 @@
 + getVariant(): String  [API 1+]
 + hasExtensions(): boolean  [API 26+]
 + hashCode(): int  [API 1+]
-- lookup(List, Collection): Locale [static]  [API 26+]
-- lookupTag(List, Collection): String [static]  [API 26+]
-+ of(String): Locale  [API 36+]
-+ of(String, String): Locale  [API 36+]
-+ of(String, String, String): Locale  [API 36+]
++ lookup(List, Collection): Locale [static]  [API 26+]
++ lookupTag(List, Collection): String [static]  [API 26+]
 + setDefault(Locale): void [static]  [API 1+]
 + setDefault(Locale.Category, Locale): void [static]  [API 24+]
 + stripExtensions(): Locale  [API 26+]
@@ -1532,23 +1528,23 @@
 + toString(): String  [API 1+]
 ```
 
-## Locale.Builder — declaration; API 21+ (0 +, 0 *, 0 ~, 14 -)
+## Locale.Builder — framework (a2w.jdk.util.Locale$Builder); API 21+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 21+]
-- addUnicodeLocaleAttribute(String): Locale.Builder  [API 21+]
-- build(): Locale  [API 21+]
-- clear(): Locale.Builder  [API 21+]
-- clearExtensions(): Locale.Builder  [API 21+]
-- removeUnicodeLocaleAttribute(String): Locale.Builder  [API 21+]
-- setExtension(char, String): Locale.Builder  [API 21+]
-- setLanguage(String): Locale.Builder  [API 21+]
-- setLanguageTag(String): Locale.Builder  [API 21+]
-- setLocale(Locale): Locale.Builder  [API 21+]
-- setRegion(String): Locale.Builder  [API 21+]
-- setScript(String): Locale.Builder  [API 21+]
-- setUnicodeLocaleKeyword(String, String): Locale.Builder  [API 21+]
-- setVariant(String): Locale.Builder  [API 21+]
++ Builder()  [API 21+]
++ addUnicodeLocaleAttribute(String): Locale.Builder  [API 21+]
++ build(): Locale  [API 21+]
++ clear(): Locale.Builder  [API 21+]
++ clearExtensions(): Locale.Builder  [API 21+]
++ removeUnicodeLocaleAttribute(String): Locale.Builder  [API 21+]
++ setExtension(char, String): Locale.Builder  [API 21+]
++ setLanguage(String): Locale.Builder  [API 21+]
++ setLanguageTag(String): Locale.Builder  [API 21+]
++ setLocale(Locale): Locale.Builder  [API 21+]
++ setRegion(String): Locale.Builder  [API 21+]
++ setScript(String): Locale.Builder  [API 21+]
++ setUnicodeLocaleKeyword(String, String): Locale.Builder  [API 21+]
++ setVariant(String): Locale.Builder  [API 21+]
 ```
 
 ## Locale.Category — declaration; API 24+ (2 +, 0 *, 0 ~, 0 -)
@@ -1582,19 +1578,19 @@
 + values(): Locale.IsoCountryCode[] [static]  [API 34+]
 ```
 
-## Locale.LanguageRange — declaration; API 26+ (0 +, 7 *, 0 ~, 3 -)
+## Locale.LanguageRange — framework (a2w.jdk.util.Locale$LanguageRange); API 26+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-* LanguageRange(String)  [API 26+]
-* LanguageRange(String, double)  [API 26+]
-* equals(Object): boolean  [API 26+]
-* getRange(): String  [API 26+]
-* getWeight(): double  [API 26+]
-* hashCode(): int  [API 26+]
-- mapEquivalents(List, Map): List [static]  [API 26+]
-- parse(String): List [static]  [API 26+]
-- parse(String, Map): List [static]  [API 26+]
-* toString(): String  [API 26+]
++ LanguageRange(String)  [API 26+]
++ LanguageRange(String, double)  [API 26+]
++ equals(Object): boolean  [API 26+]
++ getRange(): String  [API 26+]
++ getWeight(): double  [API 26+]
++ hashCode(): int  [API 26+]
++ mapEquivalents(List, Map): List [static]  [API 26+]
++ parse(String): List [static]  [API 26+]
++ parse(String, Map): List [static]  [API 26+]
++ toString(): String  [API 26+]
 ```
 
 ## LongSummaryStatistics — TeaVM class library; API 24+ (11 +, 0 *, 0 ~, 0 -)
@@ -1672,12 +1668,12 @@
 + setValue(Object): Object  [API 1+]
 ```
 
-## MissingFormatArgumentException — missing; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## MissingFormatArgumentException — framework (a2w.jdk.util.MissingFormatArgumentException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- MissingFormatArgumentException(String)  [API 1+]
-- getFormatSpecifier(): String  [API 1+]
-- getMessage(): String  [API 1+]
++ MissingFormatArgumentException(String)  [API 1+]
++ getFormatSpecifier(): String  [API 1+]
++ getMessage(): String  [API 1+]
 ```
 
 ## MissingFormatWidthException — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 0 -)
@@ -1755,7 +1751,7 @@
 + NoSuchElementException(Throwable)  [API 34+]
 ```
 
-## Objects — TeaVM class library; API 19+ (21 +, 0 *, 0 ~, 0 -)
+## Objects — TeaVM class library; API 19+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + checkFromIndexSize(int, int, int): int [static]  [API 30+]
@@ -1776,7 +1772,6 @@
 + requireNonNull(Object, Supplier): Object [static]  [API 24+]
 + requireNonNullElse(Object, Object): Object [static]  [API 30+]
 + requireNonNullElseGet(Object, Supplier): Object [static]  [API 30+]
-+ toIdentityString(Object): String  [API 36+]
 + toString(Object): String [static]  [API 19+]
 + toString(Object, String): String [static]  [API 19+]
 ```
@@ -1784,22 +1779,22 @@
 ## Observable — TeaVM class library; API 1+, deprecated in 33 (10 +, 0 *, 0 ~, 0 -)
 
 ```
-+ Observable()  [API 1+]
-+ addObserver(Observer): void  [API 1+]
-+ clearChanged(): void  [API 1+]
-+ countObservers(): int  [API 1+]
-+ deleteObserver(Observer): void  [API 1+]
-+ deleteObservers(): void  [API 1+]
-+ hasChanged(): boolean  [API 1+]
-+ notifyObservers(): void  [API 1+]
-+ notifyObservers(Object): void  [API 1+]
-+ setChanged(): void  [API 1+]
++ Observable()  [API 1+, deprecated in 33]
++ addObserver(Observer): void  [API 1+, deprecated in 33]
++ clearChanged(): void  [API 1+, deprecated in 33]
++ countObservers(): int  [API 1+, deprecated in 33]
++ deleteObserver(Observer): void  [API 1+, deprecated in 33]
++ deleteObservers(): void  [API 1+, deprecated in 33]
++ hasChanged(): boolean  [API 1+, deprecated in 33]
++ notifyObservers(): void  [API 1+, deprecated in 33]
++ notifyObservers(Object): void  [API 1+, deprecated in 33]
++ setChanged(): void  [API 1+, deprecated in 33]
 ```
 
 ## Observer — TeaVM class library; API 1+, deprecated in 33 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ update(Observable, Object): void  [API 1+]
++ update(Observable, Object): void  [API 1+, deprecated in 33]
 ```
 
 ## Optional — TeaVM class library; API 24+ (20 +, 0 *, 0 ~, 0 -)
@@ -1949,12 +1944,12 @@
 + toArray(Object[]): Object[]  [API 1+]
 ```
 
-## Properties — TeaVM class library; API 1+ (49 +, 0 *, 0 ~, 1 -)
+## Properties — TeaVM class library; API 1+ (50 +, 0 *, 0 ~, 0 -)
 
 ```
 + Properties()  [API 1+]
 + Properties(Properties)  [API 1+]
-- Properties(int)  [API 35+]
++ Properties(int)  [API 35+]
 + clear(): void  [API 1+]
 + clone(): Object  [API 1+]
 + compute(Object, BiFunction): Object  [API 1+]
@@ -2005,20 +2000,20 @@
 + values(): Collection  [API 1+]
 ```
 
-## PropertyPermission — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## PropertyPermission — framework (a2w.jdk.util.PropertyPermission); API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- PropertyPermission(String, String)  [API 1+]
++ PropertyPermission(String, String)  [API 1+]
 ```
 
-## PropertyResourceBundle — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 1 -)
+## PropertyResourceBundle — framework (a2w.jdk.util.PropertyResourceBundle); API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + PropertyResourceBundle(InputStream)  [API 1+]
 + PropertyResourceBundle(Reader)  [API 9+]
 + getKeys(): Enumeration  [API 1+]
 + handleGetObject(String): Object  [API 1+]
-- handleKeySet(): Set  [API 1+]
++ handleKeySet(): Set  [API 1+]
 ```
 
 ## Queue — TeaVM class library; API 1+ (6 +, 0 *, 0 ~, 0 -)
@@ -2032,7 +2027,7 @@
 + remove(): Object  [API 1+]
 ```
 
-## Random — TeaVM class library; API 1+ (24 +, 0 *, 0 ~, 1 -)
+## Random — TeaVM class library; API 1+ (24 +, 0 *, 0 ~, 0 -)
 
 ```
 + Random()  [API 1+]
@@ -2041,7 +2036,6 @@
 + doubles(double, double): DoubleStream  [API 24+]
 + doubles(long): DoubleStream  [API 24+]
 + doubles(long, double, double): DoubleStream  [API 24+]
-- from(RandomGenerator): Random  [API 36+]
 + ints(): IntStream  [API 24+]
 + ints(int, int): IntStream  [API 24+]
 + ints(long): IntStream  [API 24+]
@@ -2064,49 +2058,49 @@
 
 ## RandomAccess — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## ResourceBundle — TeaVM class library; API 1+ (13 +, 0 *, 0 ~, 7 -)
+## ResourceBundle — framework (a2w.jdk.util.ResourceBundle); API 1+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + ResourceBundle()  [API 1+]
-- clearCache(): void [static]  [API 9+]
-- clearCache(ClassLoader): void [static]  [API 9+]
++ clearCache(): void [static]  [API 9+]
++ clearCache(ClassLoader): void [static]  [API 9+]
 + containsKey(String): boolean  [API 9+]
 + getBaseBundleName(): String  [API 26+]
 + getBundle(String): ResourceBundle [static]  [API 1+]
 + getBundle(String, Locale): ResourceBundle [static]  [API 1+]
 + getBundle(String, Locale, ClassLoader): ResourceBundle [static]  [API 1+]
-- getBundle(String, Locale, ClassLoader, ResourceBundle.Control): ResourceBundle [static]  [API 9+]
-- getBundle(String, Locale, ResourceBundle.Control): ResourceBundle [static]  [API 9+]
-- getBundle(String, ResourceBundle.Control): ResourceBundle [static]  [API 9+]
++ getBundle(String, Locale, ClassLoader, ResourceBundle.Control): ResourceBundle [static]  [API 9+]
++ getBundle(String, Locale, ResourceBundle.Control): ResourceBundle [static]  [API 9+]
++ getBundle(String, ResourceBundle.Control): ResourceBundle [static]  [API 9+]
 + getKeys(): Enumeration  [API 1+]
 + getLocale(): Locale  [API 1+]
 + getObject(String): Object  [API 1+]
 + getString(String): String  [API 1+]
 + getStringArray(String): String[]  [API 1+]
 + handleGetObject(String): Object  [API 1+]
-- handleKeySet(): Set  [API 9+]
-- keySet(): Set  [API 9+]
++ handleKeySet(): Set  [API 9+]
++ keySet(): Set  [API 9+]
 + parent [field]  [API 1+]
 + setParent(ResourceBundle): void  [API 1+]
 ```
 
-## ResourceBundle.Control — declaration; API 9+ (0 +, 0 *, 0 ~, 11 -)
+## ResourceBundle.Control — framework (a2w.jdk.util.ResourceBundle$Control); API 9+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
-- Control()  [API 9+]
-- FORMAT_CLASS [field]  [API 9+]
-- FORMAT_DEFAULT [field]  [API 9+]
-- FORMAT_PROPERTIES [field]  [API 9+]
-- getCandidateLocales(String, Locale): List  [API 9+]
-- getControl(List): ResourceBundle.Control [static]  [API 9+]
-- getFallbackLocale(String, Locale): Locale  [API 9+]
-- getFormats(String): List  [API 9+]
-- getNoFallbackControl(List): ResourceBundle.Control [static]  [API 9+]
-- getTimeToLive(String, Locale): long  [API 9+]
-- needsReload(String, Locale, String, ClassLoader, ResourceBundle, long): boolean  [API 9+]
-- newBundle(String, Locale, String, ClassLoader, boolean): ResourceBundle  [API 9+]
-- toBundleName(String, Locale): String  [API 9+]
-- toResourceName(String, String): String  [API 9+]
++ Control()  [API 9+]
++ FORMAT_CLASS [field]  [API 9+]
++ FORMAT_DEFAULT [field]  [API 9+]
++ FORMAT_PROPERTIES [field]  [API 9+]
++ getCandidateLocales(String, Locale): List  [API 9+]
++ getControl(List): ResourceBundle.Control [static]  [API 9+]
++ getFallbackLocale(String, Locale): Locale  [API 9+]
++ getFormats(String): List  [API 9+]
++ getNoFallbackControl(List): ResourceBundle.Control [static]  [API 9+]
++ getTimeToLive(String, Locale): long  [API 9+]
++ needsReload(String, Locale, String, ClassLoader, ResourceBundle, long): boolean  [API 9+]
++ newBundle(String, Locale, String, ClassLoader, boolean): ResourceBundle  [API 9+]
++ toBundleName(String, Locale): String  [API 9+]
++ toResourceName(String, String): String  [API 9+]
 ```
 
 ## Scanner — framework (a2w.jdk.util.Scanner); API 1+ (71 +, 0 *, 1 ~, 0 -)
@@ -2226,16 +2220,16 @@
 + ServiceConfigurationError(String, Throwable)  [API 9+]
 ```
 
-## ServiceLoader — TeaVM class library; API 9+ (6 +, 0 *, 0 ~, 2 -)
+## ServiceLoader — TeaVM class library; API 9+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- findFirst(): Optional  [API 34+]
++ findFirst(): Optional  [API 34+]
 + iterator(): Iterator  [API 9+]
 + load(Class): ServiceLoader [static]  [API 9+]
 + load(Class, ClassLoader): ServiceLoader [static]  [API 9+]
 + loadInstalled(Class): ServiceLoader [static]  [API 9+]
 + reload(): void  [API 9+]
-- stream(): Stream  [API 35+]
++ stream(): Stream  [API 35+]
 + toString(): String  [API 9+]
 ```
 
@@ -2280,37 +2274,37 @@
 + toArray(Object[]): Object[]  [API 1+]
 ```
 
-## SimpleTimeZone — declaration; API 1+ (0 +, 0 *, 0 ~, 25 -)
+## SimpleTimeZone — framework (a2w.jdk.util.SimpleTimeZone); API 1+ (25 +, 0 *, 0 ~, 0 -)
 
 ```
-- SimpleTimeZone(int, String)  [API 1+]
-- SimpleTimeZone(int, String, int, int, int, int, int, int, int, int)  [API 1+]
-- SimpleTimeZone(int, String, int, int, int, int, int, int, int, int, int)  [API 1+]
-- SimpleTimeZone(int, String, int, int, int, int, int, int, int, int, int, int, int)  [API 1+]
-- clone(): Object  [API 1+]
-- equals(Object): boolean  [API 1+]
-- getDSTSavings(): int  [API 1+]
-- getOffset(int, int, int, int, int, int): int  [API 1+]
-- getOffset(long): int  [API 1+]
-- getRawOffset(): int  [API 1+]
-- hasSameRules(TimeZone): boolean  [API 1+]
-- hashCode(): int  [API 1+]
-- inDaylightTime(Date): boolean  [API 1+]
-- observesDaylightTime(): boolean  [API 1+]
-- setDSTSavings(int): void  [API 1+]
-- setEndRule(int, int, int): void  [API 1+]
-- setEndRule(int, int, int, int): void  [API 1+]
-- setEndRule(int, int, int, int, boolean): void  [API 1+]
-- setRawOffset(int): void  [API 1+]
-- setStartRule(int, int, int): void  [API 1+]
-- setStartRule(int, int, int, int): void  [API 1+]
-- setStartRule(int, int, int, int, boolean): void  [API 1+]
-- setStartYear(int): void  [API 1+]
-- toString(): String  [API 1+]
-- useDaylightTime(): boolean  [API 1+]
++ SimpleTimeZone(int, String)  [API 1+]
++ SimpleTimeZone(int, String, int, int, int, int, int, int, int, int)  [API 1+]
++ SimpleTimeZone(int, String, int, int, int, int, int, int, int, int, int)  [API 1+]
++ SimpleTimeZone(int, String, int, int, int, int, int, int, int, int, int, int, int)  [API 1+]
++ clone(): Object  [API 1+]
++ equals(Object): boolean  [API 1+]
++ getDSTSavings(): int  [API 1+]
++ getOffset(int, int, int, int, int, int): int  [API 1+]
++ getOffset(long): int  [API 1+]
++ getRawOffset(): int  [API 1+]
++ hasSameRules(TimeZone): boolean  [API 1+]
++ hashCode(): int  [API 1+]
++ inDaylightTime(Date): boolean  [API 1+]
++ observesDaylightTime(): boolean  [API 1+]
++ setDSTSavings(int): void  [API 1+]
++ setEndRule(int, int, int): void  [API 1+]
++ setEndRule(int, int, int, int): void  [API 1+]
++ setEndRule(int, int, int, int, boolean): void  [API 1+]
++ setRawOffset(int): void  [API 1+]
++ setStartRule(int, int, int): void  [API 1+]
++ setStartRule(int, int, int, int): void  [API 1+]
++ setStartRule(int, int, int, int, boolean): void  [API 1+]
++ setStartYear(int): void  [API 1+]
++ toString(): String  [API 1+]
++ useDaylightTime(): boolean  [API 1+]
 ```
 
-## SortedMap — TeaVM class library; API 1+ (11 +, 0 *, 0 ~, 1 -)
+## SortedMap — TeaVM class library; API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + comparator(): Comparator  [API 1+]
@@ -2321,7 +2315,7 @@
 + lastKey(): Object  [API 1+]
 + putFirst(Object, Object): Object  [API 1+]
 + putLast(Object, Object): Object  [API 1+]
-- reversed(): SortedMap  [API 35+]
++ reversed(): SortedMap  [API 35+]
 + subMap(Object, Object): SortedMap  [API 1+]
 + tailMap(Object): SortedMap  [API 1+]
 + values(): Collection  [API 1+]
@@ -2359,34 +2353,34 @@
 + trySplit(): Spliterator  [API 24+]
 ```
 
-## Spliterator.OfDouble — TeaVM class library; API 24+ (4 +, 0 *, 0 ~, 1 -)
+## Spliterator.OfDouble — TeaVM class library; API 24+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + forEachRemaining(Consumer): void  [API 24+]
 + forEachRemaining(DoubleConsumer): void  [API 24+]
 + tryAdvance(Consumer): boolean  [API 24+]
 + tryAdvance(DoubleConsumer): boolean  [API 24+]
-- trySplit(): Spliterator.OfDouble  [API 24+]
++ trySplit(): Spliterator.OfDouble  [API 24+]
 ```
 
-## Spliterator.OfInt — TeaVM class library; API 24+ (4 +, 0 *, 0 ~, 1 -)
+## Spliterator.OfInt — TeaVM class library; API 24+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + forEachRemaining(Consumer): void  [API 24+]
 + forEachRemaining(IntConsumer): void  [API 24+]
 + tryAdvance(Consumer): boolean  [API 24+]
 + tryAdvance(IntConsumer): boolean  [API 24+]
-- trySplit(): Spliterator.OfInt  [API 24+]
++ trySplit(): Spliterator.OfInt  [API 24+]
 ```
 
-## Spliterator.OfLong — TeaVM class library; API 24+ (4 +, 0 *, 0 ~, 1 -)
+## Spliterator.OfLong — TeaVM class library; API 24+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + forEachRemaining(Consumer): void  [API 24+]
 + forEachRemaining(LongConsumer): void  [API 24+]
 + tryAdvance(Consumer): boolean  [API 24+]
 + tryAdvance(LongConsumer): boolean  [API 24+]
-- trySplit(): Spliterator.OfLong  [API 24+]
++ trySplit(): Spliterator.OfLong  [API 24+]
 ```
 
 ## Spliterator.OfPrimitive — TeaVM class library; API 24+ (3 +, 0 *, 0 ~, 0 -)
@@ -2565,7 +2559,7 @@
 + useDaylightTime(): boolean  [API 1+]
 ```
 
-## Timer — TeaVM class library; API 1+ (12 +, 0 *, 0 ~, 0 -)
+## Timer — framework (a2w.jdk.util.Timer); API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + Timer()  [API 1+]
@@ -2582,13 +2576,13 @@
 + scheduleAtFixedRate(TimerTask, long, long): void  [API 1+]
 ```
 
-## TimerTask — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 1 -)
+## TimerTask — framework (a2w.jdk.util.TimerTask); API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + TimerTask()  [API 1+]
 + cancel(): boolean  [API 1+]
 + run(): void  [API 1+]
-- scheduledExecutionTime(): long  [API 1+]
++ scheduledExecutionTime(): long  [API 1+]
 ```
 
 ## TooManyListenersException — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -2692,11 +2686,11 @@
 + tailSet(Object, boolean): NavigableSet  [API 1+]
 ```
 
-## UUID — framework (a2w.jdk.util.UUID); API 1+ (12 +, 0 *, 0 ~, 3 -)
+## UUID — framework (a2w.jdk.util.UUID); API 1+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
 + UUID(long, long)  [API 1+]
-- clockSequence(): int  [API 1+]
++ clockSequence(): int  [API 1+]
 + compareTo(UUID): int  [API 1+]
 + equals(Object): boolean  [API 1+]
 + fromString(String): UUID [static]  [API 1+]
@@ -2704,9 +2698,9 @@
 + getMostSignificantBits(): long  [API 1+]
 + hashCode(): int  [API 1+]
 + nameUUIDFromBytes(byte[]): UUID [static]  [API 1+]
-- node(): long  [API 1+]
++ node(): long  [API 1+]
 + randomUUID(): UUID [static]  [API 1+]
-- timestamp(): long  [API 1+]
++ timestamp(): long  [API 1+]
 + toString(): String  [API 1+]
 + variant(): int  [API 1+]
 + version(): int  [API 1+]
@@ -2720,12 +2714,12 @@
 + getMessage(): String  [API 1+]
 ```
 
-## UnknownFormatFlagsException — missing; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## UnknownFormatFlagsException — framework (a2w.jdk.util.UnknownFormatFlagsException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- UnknownFormatFlagsException(String)  [API 1+]
-- getFlags(): String  [API 1+]
-- getMessage(): String  [API 1+]
++ UnknownFormatFlagsException(String)  [API 1+]
++ getFlags(): String  [API 1+]
++ getMessage(): String  [API 1+]
 ```
 
 ## Vector — TeaVM class library; API 1+ (54 +, 0 *, 0 ~, 0 -)
@@ -2790,7 +2784,7 @@
 + trimToSize(): void  [API 1+]
 ```
 
-## WeakHashMap — TeaVM class library; API 1+ (18 +, 0 *, 0 ~, 1 -)
+## WeakHashMap — TeaVM class library; API 1+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
 + WeakHashMap()  [API 1+]
@@ -2805,7 +2799,6 @@
 + get(Object): Object  [API 1+]
 + isEmpty(): boolean  [API 1+]
 + keySet(): Set  [API 1+]
-- newWeakHashMap(int): WeakHashMap  [API 36+]
 + put(Object, Object): Object  [API 1+]
 + putAll(Map): void  [API 1+]
 + remove(Object): Object  [API 1+]

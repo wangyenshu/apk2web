@@ -57,7 +57,24 @@ public final class InputDevice implements Parcelable {
     return r;
   }
   public boolean hasMicrophone() { return false; }
-  public android.os.Vibrator getVibrator() { return null; }
+  /** how views should behave with the device's input: the page's wheels and pads scroll in steps the browser smooths itself */
+  public static final class ViewBehavior {
+    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+    public ViewBehavior(a2w.Hidden hidden) { }
+    public boolean shouldSmoothScroll(int axis, int source) { return false; }
+  }
+  /** (runtime) */
+  public ViewBehavior a2w$viewBehavior() { return new ViewBehavior((a2w.Hidden) null); }
+  /** the page reaches no device's vibrator, battery, lights or sensors: each is the service of a device that has none */
+  public android.os.Vibrator getVibrator() { return a2w.NoDeviceServices.VIBRATOR; }
+  public android.os.VibratorManager getVibratorManager() { return a2w.NoDeviceServices.VIBRATORS; }
+  public android.hardware.BatteryState getBatteryState() { return a2w.NoDeviceServices.BATTERY; }
+  public android.hardware.lights.LightsManager getLightsManager() { return a2w.NoDeviceServices.LIGHTS; }
+  public android.hardware.SensorManager getSensorManager() { return a2w.NoDeviceServices.SENSORS; }
+  /** the page's key codes are already the US layout's: a location's key code is the code itself */
+  public int getKeyCodeForKeyLocation(int locationKeyCode) {
+    return locationKeyCode > KeyEvent.KEYCODE_UNKNOWN && locationKeyCode <= KeyEvent.getMaxKeyCode() && mKeyboardType != KEYBOARD_TYPE_NONE ? locationKeyCode : KeyEvent.KEYCODE_UNKNOWN;
+  }
 
   private static int screen(boolean x) {
     android.util.DisplayMetrics m = android.content.res.Resources.getSystem().getDisplayMetrics();

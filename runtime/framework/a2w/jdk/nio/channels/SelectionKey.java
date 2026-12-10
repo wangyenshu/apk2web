@@ -1,0 +1,50 @@
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in.
+package a2w.jdk.nio.channels;
+
+/** A token representing the registration of a SelectableChannel with a Selector. */
+public abstract class SelectionKey {
+  public static final int OP_READ = 1;
+  public static final int OP_WRITE = 4;
+  public static final int OP_CONNECT = 8;
+  public static final int OP_ACCEPT = 16;
+  private volatile Object attachment;
+
+  /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+  public SelectionKey(a2w.Hidden hidden) { }
+  protected SelectionKey() { }
+
+  public abstract SelectableChannel channel();
+  public abstract Selector selector();
+  public abstract boolean isValid();
+  public abstract void cancel();
+  public abstract int interestOps();
+  public abstract SelectionKey interestOps(int ops);
+  /** adds ops to the interest set; the old set */
+  public int interestOpsOr(int ops) {
+    synchronized (this) {
+      int old = interestOps();
+      interestOps(old | ops);
+      return old;
+    }
+  }
+  /** keeps only ops of the interest set; the old set */
+  public int interestOpsAnd(int ops) {
+    synchronized (this) {
+      int old = interestOps();
+      interestOps(old & ops);
+      return old;
+    }
+  }
+  public abstract int readyOps();
+  public final boolean isReadable() { return (readyOps() & OP_READ) != 0; }
+  public final boolean isWritable() { return (readyOps() & OP_WRITE) != 0; }
+  public final boolean isConnectable() { return (readyOps() & OP_CONNECT) != 0; }
+  public final boolean isAcceptable() { return (readyOps() & OP_ACCEPT) != 0; }
+  /** attaches the object (null to detach); the previous attachment */
+  public final Object attach(Object ob) {
+    Object old = attachment;
+    attachment = ob;
+    return old;
+  }
+  public final Object attachment() { return attachment; }
+}

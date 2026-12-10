@@ -8,11 +8,23 @@ import java.util.regex.Pattern;
 
 /** android.text.TextUtils */
 public class TextUtils {
+  /** (hidden) the text cut to what a parcel takes (100,000 chars), not splitting a surrogate pair */
+  @SuppressWarnings("unchecked") public static <T extends CharSequence> T trimToParcelableSize(T text) { return (T) trimToSize(text, 100000); }
+
   private TextUtils() {}
   public enum TruncateAt { START, MIDDLE, END, MARQUEE, END_SMALL }
   public interface EllipsizeCallback { void ellipsized(int start, int end); }
   public interface StringSplitter extends Iterable<String> { void setString(String string); }
   public static final int CAP_MODE_CHARACTERS = 0x1000, CAP_MODE_WORDS = 0x2000, CAP_MODE_SENTENCES = 0x4000;
+  /** span type ids of the accessibility spans (hidden in AOSP) */
+  public static final int ACCESSIBILITY_CLICKABLE_SPAN = 25, ACCESSIBILITY_URL_SPAN = 26, ACCESSIBILITY_REPLACEMENT_SPAN = 29;
+  /** @hide the span type ids of ParcelableSpans */
+  public static final int ALIGNMENT_SPAN = 1, FIRST_SPAN = ALIGNMENT_SPAN, FOREGROUND_COLOR_SPAN = 2, RELATIVE_SIZE_SPAN = 3, SCALE_X_SPAN = 4,
+      STRIKETHROUGH_SPAN = 5, UNDERLINE_SPAN = 6, STYLE_SPAN = 7, BULLET_SPAN = 8, QUOTE_SPAN = 9, LEADING_MARGIN_SPAN = 10, URL_SPAN = 11,
+      BACKGROUND_COLOR_SPAN = 12, TYPEFACE_SPAN = 13, SUPERSCRIPT_SPAN = 14, SUBSCRIPT_SPAN = 15, ABSOLUTE_SIZE_SPAN = 16,
+      TEXT_APPEARANCE_SPAN = 17, ANNOTATION = 18, SUGGESTION_SPAN = 19, SPELL_CHECK_SPAN = 20, SUGGESTION_RANGE_SPAN = 21,
+      EASY_EDIT_SPAN = 22, LOCALE_SPAN = 23, TTS_SPAN = 24, LINE_BACKGROUND_SPAN = 27, LINE_HEIGHT_SPAN = 28,
+      LINE_BREAK_CONFIG_SPAN = 30, LAST_SPAN = LINE_BREAK_CONFIG_SPAN;
   public static final int SAFE_STRING_FLAG_TRIM = 1, SAFE_STRING_FLAG_SINGLE_LINE = 2, SAFE_STRING_FLAG_FIRST_LINE = 4;
   public static final Parcelable.Creator<CharSequence> CHAR_SEQUENCE_CREATOR = new Parcelable.Creator<CharSequence>() {
     public CharSequence createFromParcel(Parcel p) { return p.readString(); }
@@ -37,7 +49,18 @@ public class TextUtils {
     @Override public void remove() { throw new UnsupportedOperationException(); }
   }
 
+  /** (hidden in AOSP) surrounds the builder's text with start and end when it is not empty; whether it did */
+  public static boolean wrap(StringBuilder builder, String start, String end) {
+    if (builder.length() > 0) {
+      builder.insert(0, start);
+      builder.append(end);
+      return true;
+    }
+    return false;
+  }
   public static boolean isEmpty(CharSequence s) { return s == null || s.length() == 0; }
+  /** (hidden) a if it isn't empty, else b, which must not be */
+  public static String firstNotEmpty(String a, String b) { return !isEmpty(a) ? a : com.android.internal.util.Preconditions.checkStringNotEmpty(b); }
   public static boolean equals(CharSequence a, CharSequence b) {
     if (a == b) return true;
     if (a == null || b == null) return false;
@@ -47,6 +70,8 @@ public class TextUtils {
     for (int i = 0; i < n; i++) if (a.charAt(i) != b.charAt(i)) return false;
     return true;
   }
+  /** @hide AOSP's quick formatting of %s, %d, %b, %c, %x and %f (the platform's format here, with the root locale) */
+  public static String formatSimple(String format, Object... args) { return String.format(java.util.Locale.ROOT, format, args); }
   public static String join(CharSequence d, Object[] t) { StringBuilder sb = new StringBuilder(); for (int i = 0; i < t.length; i++) { if (i > 0) sb.append(d); sb.append(t[i]); } return sb.toString(); }
   public static String join(CharSequence d, Iterable t) { StringBuilder sb = new StringBuilder(); boolean f = true; for (Object o : t) { if (!f) sb.append(d); f = false; sb.append(o); } return sb.toString(); }
   public static String[] split(String text, String expr) { return text.length() == 0 ? new String[0] : text.split(expr, -1); }
@@ -115,6 +140,26 @@ public class TextUtils {
   public static int indexOf(CharSequence s, CharSequence n, int start) { return s.toString().indexOf(n.toString(), start); }
   public static int lastIndexOf(CharSequence s, char c) { return s.toString().lastIndexOf(c); }
   public static int lastIndexOf(CharSequence s, char c, int last) { return s.toString().lastIndexOf(c, last); }
+  /** the last c at or after start and at or before last */
+  public static int lastIndexOf(CharSequence s, char c, int start, int last) {
+    if (last < 0) return -1;
+    if (last >= s.length()) last = s.length() - 1;
+    for (int i = last; i >= start; i--) if (s.charAt(i) == c) return i;
+    return -1;
+  }
+  /** the first needle starting at or after start that ends by end */
+  public static int indexOf(CharSequence s, CharSequence needle, int start, int end) {
+    int nlen = needle.length();
+    if (nlen == 0) return start;
+    char c = needle.charAt(0);
+    for (;;) {
+      start = indexOf(s, c, start);
+      if (start > end - nlen || start < 0) break;
+      if (regionMatches(s, start, needle, 0, nlen)) return start;
+      start++;
+    }
+    return -1;
+  }
   public static String substring(CharSequence s, int a, int b) { return s.toString().substring(a, b); }
   public static void getChars(CharSequence s, int a, int b, char[] d, int o) { if (s instanceof GetChars) ((GetChars) s).getChars(a, b, d, o); else for (int i = a; i < b; i++) d[o++] = s.charAt(i); }
   public static boolean regionMatches(CharSequence one, int toffset, CharSequence two, int ooffset, int len) { return one.toString().regionMatches(toffset, two.toString(), ooffset, len); }

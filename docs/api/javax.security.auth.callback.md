@@ -10,22 +10,22 @@
 + handle(Callback[]): void  [API 1+]
 ```
 
-## PasswordCallback — declaration; API 1+ (0 +, 0 *, 0 ~, 6 -)
+## PasswordCallback — framework (a2w.jdk.javax.security.auth.callback.PasswordCallback); API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- PasswordCallback(String, boolean)  [API 1+]
-- clearPassword(): void  [API 1+]
-- getPassword(): char[]  [API 1+]
-- getPrompt(): String  [API 1+]
-- isEchoOn(): boolean  [API 1+]
-- setPassword(char[]): void  [API 1+]
++ PasswordCallback(String, boolean)  [API 1+]
++ clearPassword(): void  [API 1+]
++ getPassword(): char[]  [API 1+]
++ getPrompt(): String  [API 1+]
++ isEchoOn(): boolean  [API 1+]
++ setPassword(char[]): void  [API 1+]
 ```
 
-## UnsupportedCallbackException — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## UnsupportedCallbackException — framework (a2w.jdk.javax.security.auth.callback.UnsupportedCallbackException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- UnsupportedCallbackException(Callback)  [API 1+]
-- UnsupportedCallbackException(Callback, String)  [API 1+]
-- getCallback(): Callback  [API 1+]
++ UnsupportedCallbackException(Callback)  [API 1+]
++ UnsupportedCallbackException(Callback, String)  [API 1+]
++ getCallback(): Callback  [API 1+]
 ```
 

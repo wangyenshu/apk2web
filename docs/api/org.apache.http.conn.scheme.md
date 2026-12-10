@@ -5,13 +5,13 @@
 ## HostNameResolver — bundled library; API 1+, deprecated in 22 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ resolve(String): InetAddress  [API 1+]
++ resolve(String): InetAddress  [API 1+, deprecated in 29]
 ```
 
 ## LayeredSocketFactory — bundled library; API 1+, deprecated in 22 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ createSocket(Socket, String, int, boolean): Socket  [API 1+]
++ createSocket(Socket, String, int, boolean): Socket  [API 1+, deprecated in 29]
 ```
 
 ## PlainSocketFactory — bundled library; API 1-22, removed in 23, deprecated in 22 (3 +, 0 *, 0 ~, 0 -)
@@ -49,8 +49,8 @@
 ## SocketFactory — bundled library; API 1+, deprecated in 22 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ connectSocket(Socket, String, int, InetAddress, int, HttpParams): Socket  [API 1+]
-+ createSocket(): Socket  [API 1+]
-+ isSecure(Socket): boolean  [API 1+]
++ connectSocket(Socket, String, int, InetAddress, int, HttpParams): Socket  [API 1+, deprecated in 29]
++ createSocket(): Socket  [API 1+, deprecated in 29]
++ isSecure(Socket): boolean  [API 1+, deprecated in 29]
 ```
 

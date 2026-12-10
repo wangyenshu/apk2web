@@ -5,14 +5,14 @@
 ## TestTarget — declaration; API 1+, deprecated in 14 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ conceptName(): String  [API 3+]
-+ methodArgs(): Class[]  [API 1+]
-+ methodName(): String  [API 1+]
++ conceptName(): String  [API 3+, deprecated in 29]
++ methodArgs(): Class[]  [API 1+, deprecated in 29]
++ methodName(): String  [API 1+, deprecated in 29]
 ```
 
 ## TestTargetClass — declaration; API 1+, deprecated in 14 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ value(): Class  [API 1+]
++ value(): Class  [API 1+, deprecated in 29]
 ```
 

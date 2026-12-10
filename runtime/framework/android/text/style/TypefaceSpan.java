@@ -22,4 +22,5 @@ public class TypefaceSpan extends MetricAffectingSpan implements android.text.Pa
   @Override public int getSpanTypeId() { return 13; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeString(family); }
+  @Override public String toString() { return "TypefaceSpan{" + "family='" + getFamily() + '\'' + ", typeface=" + getTypeface() + '}'; }
 }

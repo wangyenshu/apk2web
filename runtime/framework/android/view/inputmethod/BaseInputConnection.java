@@ -32,6 +32,8 @@ public class BaseInputConnection implements InputConnection {
   public static void setComposingSpans(Spannable text, int start, int end) {
     text.setSpan(COMPOSING, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE | Spanned.SPAN_COMPOSING);
   }
+  /** (hidden in AOSP: isComposingSpan) the span that marks the composing text */
+  public static boolean a2w$isComposingSpan(Object span) { return span == COMPOSING; }
   public static int getComposingSpanStart(Spannable text) { return text.getSpanStart(COMPOSING); }
   public static int getComposingSpanEnd(Spannable text) { return text.getSpanEnd(COMPOSING); }
 

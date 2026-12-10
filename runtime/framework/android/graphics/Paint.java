@@ -6,6 +6,19 @@ import org.teavm.jso.typedarrays.Float32Array;
 import org.teavm.jso.typedarrays.Int32Array;
 
 public class Paint {
+  public static final int EMBEDDED_BITMAP_TEXT_FLAG = 1024;
+  public static final int END_HYPHEN_EDIT_INSERT_ARMENIAN_HYPHEN = 3;
+  public static final int END_HYPHEN_EDIT_INSERT_HYPHEN = 2;
+  public static final int END_HYPHEN_EDIT_INSERT_MAQAF = 4;
+  public static final int END_HYPHEN_EDIT_INSERT_UCAS_HYPHEN = 5;
+  public static final int END_HYPHEN_EDIT_INSERT_ZWJ_AND_HYPHEN = 6;
+  public static final int END_HYPHEN_EDIT_NO_EDIT = 0;
+  public static final int END_HYPHEN_EDIT_REPLACE_WITH_HYPHEN = 1;
+  public static final int START_HYPHEN_EDIT_INSERT_HYPHEN = 1;
+  public static final int START_HYPHEN_EDIT_INSERT_ZWJ = 2;
+  public static final int START_HYPHEN_EDIT_NO_EDIT = 0;
+  public static final int TEXT_RUN_FLAG_LEFT_EDGE = 8192;
+  public static final int TEXT_RUN_FLAG_RIGHT_EDGE = 16384;
   public static final int ANTI_ALIAS_FLAG = 1, FILTER_BITMAP_FLAG = 2, DITHER_FLAG = 4, UNDERLINE_TEXT_FLAG = 8,
       STRIKE_THRU_TEXT_FLAG = 16, FAKE_BOLD_TEXT_FLAG = 32, LINEAR_TEXT_FLAG = 64, SUBPIXEL_TEXT_FLAG = 128, DEV_KERN_TEXT_FLAG = 256;
   public enum Style { FILL, STROKE, FILL_AND_STROKE }
@@ -13,10 +26,44 @@ public class Paint {
   public enum Join { MITER, ROUND, BEVEL }
   public enum Align { LEFT, CENTER, RIGHT }
 
-  public static class FontMetrics { public float top, ascent, descent, bottom, leading; }
+  public static class FontMetrics {
+    public float top, ascent, descent, bottom, leading;
+    @Override public boolean equals(Object o) {
+      if (this == o) return true;
+      if (!(o instanceof FontMetrics)) return false;
+      FontMetrics that = (FontMetrics) o;
+      return that.top == top && that.ascent == ascent && that.descent == descent && that.bottom == bottom && that.leading == leading;
+    }
+    @Override public int hashCode() { return java.util.Objects.hash(top, ascent, descent, bottom, leading); }
+    @Override public String toString() {
+      return "FontMetrics{" + "top=" + top + ", ascent=" + ascent + ", descent=" + descent + ", bottom=" + bottom + ", leading=" + leading + '}';
+    }
+  }
   public static class FontMetricsInt {
     public int top, ascent, descent, bottom, leading;
     public String toString() { return "FontMetricsInt: top=" + top + " ascent=" + ascent + " descent=" + descent + " bottom=" + bottom + " leading=" + leading; }
+    @Override public boolean equals(Object o) {
+      if (this == o) return true;
+      if (!(o instanceof FontMetricsInt)) return false;
+      FontMetricsInt that = (FontMetricsInt) o;
+      return that.top == top && that.ascent == ascent && that.descent == descent && that.bottom == bottom && that.leading == leading;
+    }
+    @Override public int hashCode() { return java.util.Objects.hash(top, ascent, descent, bottom, leading); }
+    /** the metrics rounded outward (top and bottom) and to the nearest (the rest) */
+    public void set(FontMetrics fontMetrics) {
+      top = (int) Math.floor(fontMetrics.top);
+      ascent = Math.round(fontMetrics.ascent);
+      descent = Math.round(fontMetrics.descent);
+      bottom = (int) Math.ceil(fontMetrics.bottom);
+      leading = Math.round(fontMetrics.leading);
+    }
+    public void set(FontMetricsInt fontMetricsInt) {
+      top = fontMetricsInt.top;
+      ascent = fontMetricsInt.ascent;
+      descent = fontMetricsInt.descent;
+      bottom = fontMetricsInt.bottom;
+      leading = fontMetricsInt.leading;
+    }
   }
 
   int flags, color = 0xff000000;
@@ -101,6 +148,10 @@ public class Paint {
   public MaskFilter getMaskFilter() { return maskFilter; }
   public MaskFilter setMaskFilter(MaskFilter m) { maskFilter = m; return m; }
   public PathEffect getPathEffect() { return pathEffect; }
+  // (removed in API 26; drawing ignores rasterizers, as Android did from API 21)
+  private Rasterizer rasterizer;
+  @Deprecated public Rasterizer getRasterizer() { return rasterizer; }
+  @Deprecated public Rasterizer setRasterizer(Rasterizer r) { rasterizer = r; return r; }
   public PathEffect setPathEffect(PathEffect p) { pathEffect = p; d(); return p; }
   public static final int HINTING_OFF = 0, HINTING_ON = 1;
   int hinting = HINTING_ON;
@@ -220,7 +271,7 @@ public class Paint {
       shaderVersion = shader == null ? 0 : shader.version();
       String xf = xfermode instanceof PorterDuffXfermode ? ((PorterDuffXfermode) xfermode).mode.name() : null;
       if (colorFilter != null && colorFilter.matrix != null) pushFilter(js, Float32Array.copyFromJavaArray(colorFilter.matrix), 0, null, xf);
-      else if (colorFilter != null && colorFilter.pdMode != null) pushFilter(js, null, colorFilter.pdColor, colorFilter.pdMode.name(), xf);
+      else if (colorFilter != null && colorFilter.pdModeName() != null) pushFilter(js, null, colorFilter.pdColor, colorFilter.pdModeName(), xf);
       else pushFilter(js, null, 0, null, xf);
     }
     return js;
@@ -388,6 +439,14 @@ public class Paint {
   }
   /** the outline a stroke covers, as filled shapes (segments, joins and caps; miter joins are drawn as bevels) */
   public boolean getFillPath(Path src, Path dst) {
+    if (pathEffect != null) {
+      boolean[] fill = {false};
+      Path r = pathEffect.apply(src, fill);
+      if (r != null) {
+        if (fill[0]) { dst.set(r); return true; }
+        src = r;
+      }
+    }
     if (style == Style.FILL) { dst.set(src); return true; }
     float w = strokeWidth;
     if (w <= 0) { dst.set(src); return false; }

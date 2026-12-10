@@ -20,6 +20,7 @@ public class ScrollView extends FrameLayout {
 
   public ScrollView(Context c) { this(c, null); }
   public ScrollView(Context c, AttributeSet a) { this(c, a, 0); }
+  public ScrollView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public ScrollView(Context c, AttributeSet a, int d) {
     super(c, a, d);
     mScroller = new Scroller(c);
@@ -403,4 +404,46 @@ public class ScrollView extends FrameLayout {
     return n;
   }
   @Override public boolean canScrollVertically(int d) { int off = computeVerticalScrollOffset(); int range = getScrollRange(); return d < 0 ? off > 0 : off < range; }
+  @Override public void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfoInternal(info);
+    if (isEnabled()) {
+      int scrollRange = getScrollRange();
+      if (scrollRange > 0) {
+        info.setScrollable(true);
+        if (mScrollY > 0) {
+          info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
+          info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP);
+        }
+        if (mScrollY < scrollRange) {
+          info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
+          info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN);
+        }
+      }
+    }
+  }
+  /** scroll forward and backward by a page less the padding, as on a device */
+  @Override public boolean performAccessibilityActionInternal(int action, android.os.Bundle arguments) {
+    if (super.performAccessibilityActionInternal(action, arguments)) return true;
+    if (!isEnabled()) return false;
+    int viewportHeight = getHeight() - getPaddingBottom() - getPaddingTop();
+    if (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || action == android.R.id.accessibilityActionScrollDown) {
+      int targetScrollY = Math.min(mScrollY + viewportHeight, getScrollRange());
+      if (targetScrollY != mScrollY) { smoothScrollTo(0, targetScrollY); return true; }
+      return false;
+    }
+    if (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD || action == android.R.id.accessibilityActionScrollUp) {
+      int targetScrollY = Math.max(mScrollY - viewportHeight, 0);
+      if (targetScrollY != mScrollY) { smoothScrollTo(0, targetScrollY); return true; }
+      return false;
+    }
+    return false;
+  }
+  private int mEdgeColorTop = new EdgeEffect(getContext()).getColor(), mEdgeColorBottom = mEdgeColorTop;
+  public void setEdgeEffectColor(int color) { mEdgeColorTop = mEdgeColorBottom = color; }
+  public void setTopEdgeEffectColor(int color) { mEdgeColorTop = color; }
+  public void setBottomEdgeEffectColor(int color) { mEdgeColorBottom = color; }
+  public int getTopEdgeEffectColor() { return mEdgeColorTop; }
+  public int getBottomEdgeEffectColor() { return mEdgeColorBottom; }
+  /** scrolls so the descendant is shown (after the next layout if one is pending) */
+  public void scrollToDescendant(View child) { if (!mIsLayoutDirty) scrollToChild(child); else mChildToScrollTo = child; }
 }

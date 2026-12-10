@@ -15,16 +15,43 @@ public abstract class SQLiteOpenHelper implements AutoCloseable {
   private boolean mIsInitializing;
   public SQLiteOpenHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version) { this(context, name, factory, version, null); }
   public SQLiteOpenHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version, DatabaseErrorHandler errorHandler) { this(context, name, factory, version, 0, errorHandler); }
-  public SQLiteOpenHelper(Context context, String name, int version, SQLiteDatabase.OpenParams openParams) { this(context, name, openParams.getCursorFactory(), version, 0, openParams.getErrorHandler()); }
+  public SQLiteOpenHelper(Context context, String name, int version, SQLiteDatabase.OpenParams openParams) {
+    this(context, name, openParams.getCursorFactory(), version, 0, openParams.getErrorHandler());
+    mOpenParamsBuilder = openParams.toBuilder();
+  }
+  /** the parameters the next open uses (as AOSP's helper keeps them) */
+  private SQLiteDatabase.OpenParams.Builder mOpenParamsBuilder = new SQLiteDatabase.OpenParams.Builder();
   public SQLiteOpenHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version, int minimumSupportedVersion, DatabaseErrorHandler errorHandler) {
     if (version < 1) throw new IllegalArgumentException("Version must be >= 1, was " + version);
     mContext = context; mName = name; mFactory = factory; mNewVersion = version; mMinimumSupportedVersion = Math.max(0, minimumSupportedVersion); mErrorHandler = errorHandler;
   }
   public String getDatabaseName() { return mName; }
-  public void setWriteAheadLoggingEnabled(boolean enabled) {}
-  public void setLookasideConfig(int slotSize, int slotCount) {}
-  public void setOpenParams(SQLiteDatabase.OpenParams openParams) {}
-  public void setIdleConnectionTimeout(long idleConnectionTimeoutMs) {}
+  /** write-ahead logging: the page's databases keep their journal in memory, so the flag is kept for the open only */
+  public void setWriteAheadLoggingEnabled(boolean enabled) {
+    synchronized (this) {
+      if (enabled) mOpenParamsBuilder.addOpenFlags(SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING);
+      else mOpenParamsBuilder.removeOpenFlags(SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING);
+    }
+  }
+  public void setLookasideConfig(int slotSize, int slotCount) {
+    synchronized (this) {
+      if (mDatabase != null && mDatabase.isOpen()) throw new IllegalStateException("Lookaside memory config cannot be changed after opening the database");
+      mOpenParamsBuilder.setLookasideConfig(slotSize, slotCount);
+    }
+  }
+  public void setOpenParams(SQLiteDatabase.OpenParams openParams) {
+    java.util.Objects.requireNonNull(openParams);
+    synchronized (this) {
+      if (mDatabase != null && mDatabase.isOpen()) throw new IllegalStateException("OpenParams cannot be set after opening the database");
+      mOpenParamsBuilder = new SQLiteDatabase.OpenParams.Builder(openParams);
+    }
+  }
+  public void setIdleConnectionTimeout(long idleConnectionTimeoutMs) {
+    synchronized (this) {
+      if (mDatabase != null && mDatabase.isOpen()) throw new IllegalStateException("Connection timeout setting cannot be changed after opening the database");
+      mOpenParamsBuilder.setIdleConnectionTimeout(idleConnectionTimeoutMs);
+    }
+  }
   public SQLiteDatabase getWritableDatabase() { synchronized (this) { return getDatabaseLocked(true); } }
   public SQLiteDatabase getReadableDatabase() { synchronized (this) { return getDatabaseLocked(false); } }
   private SQLiteDatabase getDatabaseLocked(boolean writable) {
@@ -39,7 +66,13 @@ public abstract class SQLiteOpenHelper implements AutoCloseable {
       if (mName == null) db = SQLiteDatabase.create(mFactory);
       else {
         File path = mContext.getDatabasePath(mName);
-        db = SQLiteDatabase.openDatabase(path.getPath(), mFactory, SQLiteDatabase.CREATE_IF_NECESSARY, mErrorHandler);
+        SQLiteDatabase.OpenParams params = mOpenParamsBuilder.build();
+        if (params.getJournalMode() != null || params.getSynchronousMode() != null) {
+          db = SQLiteDatabase.openDatabase(path, new SQLiteDatabase.OpenParams.Builder(params).setCursorFactory(mFactory)
+              .setErrorHandler(mErrorHandler).addOpenFlags(SQLiteDatabase.CREATE_IF_NECESSARY).build());
+        } else {
+          db = SQLiteDatabase.openDatabase(path.getPath(), mFactory, SQLiteDatabase.CREATE_IF_NECESSARY, mErrorHandler);
+        }
       }
       onConfigure(db);
       final int version = db.getVersion();

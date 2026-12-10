@@ -14,6 +14,6 @@ public final class VirtualDevice implements android.os.Parcelable {
   @a2w.Absent public java.lang.String getName() { return null; }
   @a2w.Absent public java.lang.String getPersistentDeviceId() { return null; }
   @a2w.Absent public boolean hasCustomSensorSupport() { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

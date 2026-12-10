@@ -19,7 +19,7 @@ public class LockSupport {
           if (end != Long.MAX_VALUE && left <= 0) return;
           try { M.wait(left); } catch (InterruptedException e) { t.interrupt(); return; }
         }
-      } finally { BLOCKERS.remove(t); }
+      } finally { if (blocker != null) BLOCKERS.remove(t); }   // (a blocker set by setCurrentBlocker stays)
     }
   }
   public static void park() { parkMillis(null, -1); }
@@ -30,4 +30,8 @@ public class LockSupport {
   public static void parkUntil(Object blocker, long deadline) { parkMillis(blocker, Math.max(0, deadline - System.currentTimeMillis())); }
   public static void unpark(Thread t) { if (t == null) return; synchronized (M) { PERMITS.put(t, Boolean.TRUE); M.notifyAll(); } }
   public static Object getBlocker(Thread t) { synchronized (M) { return BLOCKERS.get(t); } }
+  /** the current thread's blocker until it parks or sets another (null clears it) */
+  public static void setCurrentBlocker(Object blocker) {
+    synchronized (M) { if (blocker == null) BLOCKERS.remove(Thread.currentThread()); else BLOCKERS.put(Thread.currentThread(), blocker); }
+  }
 }

@@ -1,6 +1,7 @@
 package android.os;
 
 public class Build {
+  public static final String UNKNOWN = "unknown";
   public static final String MODEL = "Web Browser";
   public static final String MANUFACTURER = "apk2web";
   public static final String BRAND = "web";
@@ -14,6 +15,8 @@ public class Build {
   public static final String SERIAL = "unknown";
   public static final String TAGS = "release-keys";
   public static final String TYPE = "user";
+  /** (hidden) a user build: not debuggable */
+  public static final boolean IS_DEBUGGABLE = false, IS_ENG = false, IS_USERDEBUG = false, IS_USER = true;
   public static final String USER = "web";
   public static final String HOST = "web";
   // the emulator runs ARMv7-A (VFPv4, NEON) and ARMv5TE code
@@ -24,6 +27,36 @@ public class Build {
   public static final String BOOTLOADER = "unknown";
   public static final String RADIO = "unknown";
   public static final long TIME = 0;
+  public static final String SKU = UNKNOWN, ODM_SKU = UNKNOWN, SOC_MANUFACTURER = UNKNOWN, SOC_MODEL = UNKNOWN;
+  /** the serial number: apps targeting API 29 or later may not read it; older ones get "unknown" */
+  public static String getSerial() {
+    android.app.Application app = android.app.ActivityThread.currentApplication();
+    if (app != null && app.getApplicationInfo().targetSdkVersion >= 29) {
+      throw new SecurityException("getSerial: The uid " + Process.myUid() + " does not meet the requirements to access device identifiers.");
+    }
+    return UNKNOWN;
+  }
+  /** the system partition: the build's fingerprint and time */
+  public static java.util.List<Partition> getFingerprintedPartitions() {
+    return java.util.Collections.singletonList(new Partition(Partition.PARTITION_NAME_SYSTEM, FINGERPRINT, TIME));
+  }
+  public static class Partition {
+    public static final String PARTITION_NAME_SYSTEM = "system";
+    private final String mName, mFingerprint;
+    private final long mTimeMs;
+    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+    public Partition(a2w.Hidden hidden) { this(PARTITION_NAME_SYSTEM, FINGERPRINT, TIME); }
+    Partition(String name, String fingerprint, long timeMs) { mName = name; mFingerprint = fingerprint; mTimeMs = timeMs; }
+    public String getName() { return mName; }
+    public String getFingerprint() { return mFingerprint; }
+    public long getBuildTimeMillis() { return mTimeMs; }
+    @Override public boolean equals(Object o) {
+      if (!(o instanceof Partition)) return false;
+      Partition op = (Partition) o;
+      return mName.equals(op.mName) && mFingerprint.equals(op.mFingerprint) && mTimeMs == op.mTimeMs;
+    }
+    @Override public int hashCode() { return java.util.Objects.hash(mName, mFingerprint, mTimeMs); }
+  }
   public static class VERSION {
     /** the level res.json was resolved for (build_res.py: the app's minimum, at least 19); not a constant */
     public static final int SDK_INT = a2w.Res.deviceSdk();
@@ -40,6 +73,9 @@ public class Build {
     }
     public static final String INCREMENTAL = "1";
     public static final String CODENAME = "REL";
+    public static final String RELEASE_OR_CODENAME = RELEASE, RELEASE_OR_PREVIEW_DISPLAY = RELEASE;
+    /** the page declares no media performance class */
+    public static final int MEDIA_PERFORMANCE_CLASS = 0;
   }
   public static class VERSION_CODES {
     public static final int BASE = 1, CUPCAKE = 3, DONUT = 4, ECLAIR = 5, FROYO = 8, GINGERBREAD = 9, HONEYCOMB = 11,

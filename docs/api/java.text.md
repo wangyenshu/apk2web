@@ -24,7 +24,7 @@
 + getRunStart(Set): int  [API 1+]
 ```
 
-## AttributedCharacterIterator.Attribute — TeaVM class library; API 1+ (5 +, 0 *, 0 ~, 1 -)
+## AttributedCharacterIterator.Attribute — TeaVM class library; API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + Attribute(String)  [API 1+]
@@ -34,7 +34,7 @@
 + equals(Object): boolean  [API 1+]
 + getName(): String  [API 1+]
 + hashCode(): int  [API 1+]
-- readResolve(): Object  [API 1+]
++ readResolve(): Object  [API 1+]
 + toString(): String  [API 1+]
 ```
 
@@ -54,58 +54,58 @@
 + getIterator(AttributedCharacterIterator.Attribute[], int, int): AttributedCharacterIterator  [API 1+]
 ```
 
-## Bidi — declaration; API 1+ (0 +, 0 *, 0 ~, 18 -)
+## Bidi — framework (a2w.jdk.text.Bidi); API 1+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
-- Bidi(AttributedCharacterIterator)  [API 1+]
-- Bidi(String, int)  [API 1+]
-- Bidi(char[], int, byte[], int, int, int)  [API 1+]
-- baseIsLeftToRight(): boolean  [API 1+]
-- createLineBidi(int, int): Bidi  [API 1+]
-- getBaseLevel(): int  [API 1+]
-- getLength(): int  [API 1+]
-- getLevelAt(int): int  [API 1+]
-- getRunCount(): int  [API 1+]
-- getRunLevel(int): int  [API 1+]
-- getRunLimit(int): int  [API 1+]
-- getRunStart(int): int  [API 1+]
-- isLeftToRight(): boolean  [API 1+]
-- isMixed(): boolean  [API 1+]
-- isRightToLeft(): boolean  [API 1+]
-- reorderVisually(byte[], int, Object[], int, int): void [static]  [API 1+]
-- requiresBidi(char[], int, int): boolean [static]  [API 1+]
-- toString(): String  [API 1+]
++ Bidi(AttributedCharacterIterator)  [API 1+]
++ Bidi(String, int)  [API 1+]
++ Bidi(char[], int, byte[], int, int, int)  [API 1+]
++ baseIsLeftToRight(): boolean  [API 1+]
++ createLineBidi(int, int): Bidi  [API 1+]
++ getBaseLevel(): int  [API 1+]
++ getLength(): int  [API 1+]
++ getLevelAt(int): int  [API 1+]
++ getRunCount(): int  [API 1+]
++ getRunLevel(int): int  [API 1+]
++ getRunLimit(int): int  [API 1+]
++ getRunStart(int): int  [API 1+]
++ isLeftToRight(): boolean  [API 1+]
++ isMixed(): boolean  [API 1+]
++ isRightToLeft(): boolean  [API 1+]
++ reorderVisually(byte[], int, Object[], int, int): void [static]  [API 1+]
++ requiresBidi(char[], int, int): boolean [static]  [API 1+]
++ toString(): String  [API 1+]
 ```
 
-## BreakIterator — declaration; API 1+ (9 +, 0 *, 0 ~, 17 -)
+## BreakIterator — framework (a2w.jdk.text.BreakIterator); API 1+ (26 +, 0 *, 0 ~, 0 -)
 
 ```
-- BreakIterator()  [API 1+]
-- clone(): Object  [API 1+]
++ BreakIterator()  [API 1+]
++ clone(): Object  [API 1+]
 + current(): int  [API 1+]
 + first(): int  [API 1+]
 + following(int): int  [API 1+]
-- getAvailableLocales(): Locale[] [static]  [API 1+]
-- getCharacterInstance(): BreakIterator [static]  [API 1+]
-- getCharacterInstance(Locale): BreakIterator [static]  [API 1+]
-- getInt(byte[], int): int  [API 1-8, removed in 9]
-- getLineInstance(): BreakIterator [static]  [API 1+]
-- getLineInstance(Locale): BreakIterator [static]  [API 1+]
-- getLong(byte[], int): long  [API 1-8, removed in 9]
-- getSentenceInstance(): BreakIterator [static]  [API 1+]
-- getSentenceInstance(Locale): BreakIterator [static]  [API 1+]
-- getShort(byte[], int): short  [API 1-8, removed in 9]
++ getAvailableLocales(): Locale[] [static]  [API 1+]
++ getCharacterInstance(): BreakIterator [static]  [API 1+]
++ getCharacterInstance(Locale): BreakIterator [static]  [API 1+]
++ getInt(byte[], int): int  [API 1-8, removed in 9]
++ getLineInstance(): BreakIterator [static]  [API 1+]
++ getLineInstance(Locale): BreakIterator [static]  [API 1+]
++ getLong(byte[], int): long  [API 1-8, removed in 9]
++ getSentenceInstance(): BreakIterator [static]  [API 1+]
++ getSentenceInstance(Locale): BreakIterator [static]  [API 1+]
++ getShort(byte[], int): short  [API 1-8, removed in 9]
 + getText(): CharacterIterator  [API 1+]
-- getWordInstance(): BreakIterator [static]  [API 1+]
-- getWordInstance(Locale): BreakIterator [static]  [API 1+]
-- isBoundary(int): boolean  [API 1+]
++ getWordInstance(): BreakIterator [static]  [API 1+]
++ getWordInstance(Locale): BreakIterator [static]  [API 1+]
++ isBoundary(int): boolean  [API 1+]
 + last(): int  [API 1+]
 + next(): int  [API 1+]
 + next(int): int  [API 1+]
-- preceding(int): int  [API 1+]
++ preceding(int): int  [API 1+]
 + previous(): int  [API 1+]
 + setText(CharacterIterator): void  [API 1+]
-- setText(String): void  [API 1+]
++ setText(String): void  [API 1+]
 ```
 
 ## CharacterIterator — TeaVM class library; API 1+ (10 +, 0 *, 0 ~, 0 -)
@@ -189,7 +189,7 @@
 + setStrength(int): void  [API 1+]
 ```
 
-## DateFormat — TeaVM class library; API 1+ (27 +, 0 *, 0 ~, 2 -)
+## DateFormat — TeaVM class library; API 1+ (29 +, 0 *, 0 ~, 0 -)
 
 ```
 + DateFormat()  [API 1+]
@@ -208,7 +208,7 @@
 + getDateTimeInstance(int, int): DateFormat [static]  [API 1+]
 + getDateTimeInstance(int, int, Locale): DateFormat [static]  [API 1+]
 + getInstance(): DateFormat [static]  [API 1+]
-- getNumberFormat(): NumberFormat  [API 1+]
++ getNumberFormat(): NumberFormat  [API 1+]
 + getTimeInstance(): DateFormat [static]  [API 1+]
 + getTimeInstance(int): DateFormat [static]  [API 1+]
 + getTimeInstance(int, Locale): DateFormat [static]  [API 1+]
@@ -221,11 +221,11 @@
 + parseObject(String, ParsePosition): Object  [API 1+]
 + setCalendar(Calendar): void  [API 1+]
 + setLenient(boolean): void  [API 1+]
-- setNumberFormat(NumberFormat): void  [API 1+]
++ setNumberFormat(NumberFormat): void  [API 1+]
 + setTimeZone(TimeZone): void  [API 1+]
 ```
 
-## DateFormat.Field — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 1 -)
+## DateFormat.Field — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + AM_PM [field]  [API 1+]
@@ -249,10 +249,10 @@
 + YEAR [field]  [API 1+]
 + getCalendarField(): int  [API 1+]
 + ofCalendarField(int): DateFormat.Field [static]  [API 1+]
-- readResolve(): Object  [API 1+]
++ readResolve(): Object  [API 1+]
 ```
 
-## DateFormatSymbols — TeaVM class library; API 1+ (22 +, 0 *, 0 ~, 2 -)
+## DateFormatSymbols — TeaVM class library; API 1+ (24 +, 0 *, 0 ~, 0 -)
 
 ```
 + DateFormatSymbols()  [API 1+]
@@ -260,9 +260,9 @@
 + clone(): Object  [API 1+]
 + equals(Object): boolean  [API 1+]
 + getAmPmStrings(): String[]  [API 1+]
-- getAvailableLocales(): Locale[] [static]  [API 9+]
++ getAvailableLocales(): Locale[] [static]  [API 9+]
 + getEras(): String[]  [API 1+]
-- getInstance(): DateFormatSymbols [static]  [API 9+]
++ getInstance(): DateFormatSymbols [static]  [API 9+]
 + getInstance(Locale): DateFormatSymbols [static]  [API 9+]
 + getLocalPatternChars(): String  [API 1+]
 + getMonths(): String[]  [API 1+]
@@ -281,13 +281,13 @@
 + setZoneStrings(String[][]): void  [API 1+]
 ```
 
-## DecimalFormat — TeaVM class library; API 1+ (46 +, 0 *, 0 ~, 3 -)
+## DecimalFormat — TeaVM class library; API 1+ (49 +, 0 *, 0 ~, 0 -)
 
 ```
 + DecimalFormat()  [API 1+]
 + DecimalFormat(String)  [API 1+]
 + DecimalFormat(String, DecimalFormatSymbols)  [API 1+]
-- applyLocalizedPattern(String): void  [API 1+]
++ applyLocalizedPattern(String): void  [API 1+]
 + applyPattern(String): void  [API 1+]
 + clone(): Object  [API 1+]
 + equals(Object): boolean  [API 1+]
@@ -331,11 +331,11 @@
 + setPositivePrefix(String): void  [API 1+]
 + setPositiveSuffix(String): void  [API 1+]
 + setRoundingMode(RoundingMode): void  [API 1+]
-- toLocalizedPattern(): String  [API 1+]
-- toPattern(): String  [API 1+]
++ toLocalizedPattern(): String  [API 1+]
++ toPattern(): String  [API 1+]
 ```
 
-## DecimalFormatSymbols — TeaVM class library; API 1+ (32 +, 0 *, 0 ~, 8 -)
+## DecimalFormatSymbols — TeaVM class library; API 1+ (40 +, 0 *, 0 ~, 0 -)
 
 ```
 + DecimalFormatSymbols()  [API 1+]
@@ -343,8 +343,8 @@
 + clone(): Object  [API 1+]
 + equals(Object): boolean  [API 1+]
 + getAvailableLocales(): Locale[] [static]  [API 9+]
-- getCurrency(): Currency  [API 1+]
-- getCurrencySymbol(): String  [API 1+]
++ getCurrency(): Currency  [API 1+]
++ getCurrencySymbol(): String  [API 1+]
 + getDecimalSeparator(): char  [API 1+]
 + getDigit(): char  [API 1+]
 + getExponentSeparator(): String  [API 9+]
@@ -352,27 +352,27 @@
 + getInfinity(): String  [API 1+]
 + getInstance(): DecimalFormatSymbols [static]  [API 9+]
 + getInstance(Locale): DecimalFormatSymbols [static]  [API 9+]
-- getInternationalCurrencySymbol(): String  [API 1+]
++ getInternationalCurrencySymbol(): String  [API 1+]
 + getMinusSign(): char  [API 1+]
 + getMonetaryDecimalSeparator(): char  [API 1+]
-- getMonetaryGroupingSeparator(): char  [API 34+]
++ getMonetaryGroupingSeparator(): char  [API 34+]
 + getNaN(): String  [API 1+]
 + getPatternSeparator(): char  [API 1+]
 + getPerMill(): char  [API 1+]
 + getPercent(): char  [API 1+]
 + getZeroDigit(): char  [API 1+]
 + hashCode(): int  [API 1+]
-- setCurrency(Currency): void  [API 1+]
-- setCurrencySymbol(String): void  [API 1+]
++ setCurrency(Currency): void  [API 1+]
++ setCurrencySymbol(String): void  [API 1+]
 + setDecimalSeparator(char): void  [API 1+]
 + setDigit(char): void  [API 1+]
 + setExponentSeparator(String): void  [API 9+]
 + setGroupingSeparator(char): void  [API 1+]
 + setInfinity(String): void  [API 1+]
-- setInternationalCurrencySymbol(String): void  [API 1+]
++ setInternationalCurrencySymbol(String): void  [API 1+]
 + setMinusSign(char): void  [API 1+]
 + setMonetaryDecimalSeparator(char): void  [API 1+]
-- setMonetaryGroupingSeparator(char): void  [API 34+]
++ setMonetaryGroupingSeparator(char): void  [API 34+]
 + setNaN(String): void  [API 1+]
 + setPatternSeparator(char): void  [API 1+]
 + setPerMill(char): void  [API 1+]
@@ -442,12 +442,12 @@
 + toPattern(): String  [API 1+]
 ```
 
-## MessageFormat.Field — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## MessageFormat.Field — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + ARGUMENT [field]  [API 1+]
 + Field(String)  [API 1+]
-- readResolve(): Object  [API 1+]
++ readResolve(): Object  [API 1+]
 ```
 
 ## Normalizer — framework (a2w.jdk.text.Normalizer); API 9+ (2 +, 0 *, 0 ~, 0 -)
@@ -512,7 +512,7 @@
 + setRoundingMode(RoundingMode): void  [API 9+]
 ```
 
-## NumberFormat.Field — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## NumberFormat.Field — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + CURRENCY [field]  [API 1+]
@@ -527,7 +527,7 @@
 + PERCENT [field]  [API 1+]
 + PERMILLE [field]  [API 1+]
 + SIGN [field]  [API 1+]
-- readResolve(): Object  [API 1+]
++ readResolve(): Object  [API 1+]
 ```
 
 ## ParseException — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -564,7 +564,7 @@
 + hashCode(): int  [API 1+]
 ```
 
-## SimpleDateFormat — TeaVM class library; API 1+ (16 +, 0 *, 0 ~, 2 -)
+## SimpleDateFormat — TeaVM class library; API 1+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
 + SimpleDateFormat()  [API 1+]
@@ -577,11 +577,11 @@
 + equals(Object): boolean  [API 1+]
 + format(Date, StringBuffer, FieldPosition): StringBuffer  [API 1+]
 + formatToCharacterIterator(Object): AttributedCharacterIterator  [API 1+]
-- get2DigitYearStart(): Date  [API 1+]
++ get2DigitYearStart(): Date  [API 1+]
 + getDateFormatSymbols(): DateFormatSymbols  [API 1+]
 + hashCode(): int  [API 1+]
 + parse(String, ParsePosition): Date  [API 1+]
-- set2DigitYearStart(Date): void  [API 1+]
++ set2DigitYearStart(Date): void  [API 1+]
 + setDateFormatSymbols(DateFormatSymbols): void  [API 1+]
 + toLocalizedPattern(): String  [API 1+]
 + toPattern(): String  [API 1+]

@@ -17,8 +17,8 @@
 
 package android.sax;
 
-import org.xml.sax.Locator;
-import org.xml.sax.SAXParseException;
+import a2w.xml.sax.Locator;
+import a2w.xml.sax.SAXParseException;
 
 import java.util.ArrayList;
 
@@ -77,7 +77,7 @@ public class Element {
 
     /**
      * Gets the child element with the given name. Uses an empty string as the
-     * namespace. We will throw a {@link org.xml.sax.SAXException} at parsing
+     * namespace. We will throw a {@link a2w.xml.sax.SAXException} at parsing
      * time if the specified child is missing. This helps you ensure that your
      * listeners are called.
      */
@@ -87,7 +87,7 @@ public class Element {
 
     /**
      * Gets the child element with the given name. We will throw a
-     * {@link org.xml.sax.SAXException} at parsing time if the specified child
+     * {@link a2w.xml.sax.SAXException} at parsing time if the specified child
      * is missing. This helps you ensure that your listeners are called.
      */
     public Element requireChild(String uri, String localName) {

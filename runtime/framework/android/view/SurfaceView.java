@@ -7,8 +7,15 @@ import android.graphics.Rect;
 import android.util.AttributeSet;
 import java.util.ArrayList;
 
-/** A transparent hole in the 2D layer; what is behind it (the WebGL canvas) shows through. */
+/**
+ * A transparent hole in the 2D layer; what is behind it (the WebGL canvas) shows through. Its SurfaceControl's
+ * children (layers parented to it, an embedded SurfaceControlViewHost's package) are drawn over it, and a child
+ * package's window gets the touches on the view (and its keys while the view has focus).
+ */
 public class SurfaceView extends View {
+  public static final int SURFACE_LIFECYCLE_DEFAULT = 0;
+  public static final int SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT = 2;
+  public static final int SURFACE_LIFECYCLE_FOLLOWS_VISIBILITY = 1;
   final ArrayList<SurfaceHolder.Callback> mCallbacks = new ArrayList<>();
   final Surface mSurface = new Surface();
   final SurfaceHolder mHolder = new SurfaceHolder() {
@@ -29,21 +36,145 @@ public class SurfaceView extends View {
   public SurfaceView(Context c) { super(c); setWillNotDraw(false); mSurface.owner = this; }
   public SurfaceView(Context c, AttributeSet a) { super(c, a); setWillNotDraw(false); mSurface.owner = this; }
   public SurfaceView(Context c, AttributeSet a, int d) { super(c, a, d); setWillNotDraw(false); mSurface.owner = this; }
+  public SurfaceView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public SurfaceHolder getHolder() { return mHolder; }
   /** the view an EGL window (a SurfaceHolder, Surface or SurfaceView) draws into, or null */
   public static View viewOf(Object window) {
     if (window instanceof SurfaceView) return (View) window;
     if (window instanceof SurfaceHolder) { Surface s = ((SurfaceHolder) window).getSurface(); return s == null ? null : s.owner; }
+    // a SurfaceTexture's GL producer draws where its TextureView is, which then shows the GL canvas
+    android.graphics.SurfaceTexture st = window instanceof android.graphics.SurfaceTexture ? (android.graphics.SurfaceTexture) window
+        : window instanceof Surface ? ((Surface) window).texture : null;
+    if (st != null) {
+      st.a2w$glProducer = true;
+      if (st.a2w$owner instanceof View) ((View) st.a2w$owner).postInvalidate();
+      return st.a2w$owner instanceof View ? (View) st.a2w$owner : null;
+    }
     if (window instanceof Surface) return ((Surface) window).owner;
     if (window instanceof View) return (View) window;
     return null;
   }
   public void setZOrderOnTop(boolean t) {}
   public void setZOrderMediaOverlay(boolean t) {}
+  // the page has no compositor surfaces: the surface is the view's own, which always follows the view's attachment
+  private boolean mSecure;
+  private int mSurfaceLifecycle = SURFACE_LIFECYCLE_DEFAULT;
+  private float mHdrHeadroom;
+  /** kept: the page can't keep its pixels out of screenshots */
+  public void setSecure(boolean isSecure) { mSecure = isSecure; }
+  public void setSurfaceLifecycle(int lifecycleStrategy) {
+    if (lifecycleStrategy < SURFACE_LIFECYCLE_DEFAULT || lifecycleStrategy > SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT) throw new IllegalArgumentException("Invalid lifecycle strategy " + lifecycleStrategy);
+    mSurfaceLifecycle = lifecycleStrategy;
+  }
+  public void setDesiredHdrHeadroom(float desiredHeadroom) {
+    if (!Float.isFinite(desiredHeadroom)) throw new IllegalArgumentException("desiredHeadroom must be finite: " + desiredHeadroom);
+    if (desiredHeadroom != 0 && (desiredHeadroom < 1.0f || desiredHeadroom > 10000.0f)) {
+      throw new IllegalArgumentException("desiredHeadroom must be 0.0 or in the range [1.0, 10000.0], received: " + desiredHeadroom);
+    }
+    mHdrHeadroom = desiredHeadroom;
+  }
+  /** the host window's token */
+  public android.os.IBinder getHostToken() { return getWindowToken(); }
+  /** the surface's layer, while the surface exists: children parented to it are drawn over the view */
+  public SurfaceControl getSurfaceControl() { return mSurfaceExists ? layerControl() : null; }
+  private SurfaceControl mSurfaceControl;
+  private SurfaceControlViewHost.SurfacePackage mSurfacePackage;
+  /** the view's layer (kept while the view lives, so its children stay) */
+  SurfaceControl layerControl() {
+    if (mSurfaceControl == null) mSurfaceControl = SurfaceControl.forView(this, null, "SurfaceView[" + getClass().getSimpleName() + "]");
+    return mSurfaceControl;
+  }
+  /** the topmost child layer showing an embedded window, if any */
+  private SurfaceControl.Layer embeddedLayer() {
+    if (mSurfaceControl == null) return null;
+    SurfaceControl.Layer best = null;
+    for (SurfaceControl.Layer l : mSurfaceControl.mLayer.children) {
+      if (l.embedded != null && l.visible && (best == null || l.z >= best.z)) best = l;
+    }
+    return best;
+  }
+  /** the transaction applies with the view's next frame */
+  public void applyTransactionToFrame(SurfaceControl.Transaction transaction) {
+    if (transaction == null) throw new NullPointerException("transaction must not be null");
+    post(transaction::apply);
+    invalidate();
+  }
+  /** the package's layer becomes the surface's child (in place of the last package's, which is released) */
+  public void setChildSurfacePackage(SurfaceControlViewHost.SurfacePackage p) {
+    if (p == null) throw new NullPointerException("p must not be null");
+    SurfaceControl sc = p.getSurfaceControl();
+    if (mSurfacePackage != null && mSurfacePackage != p) {
+      SurfaceControl last = mSurfacePackage.getSurfaceControl();
+      if (last != null && last.isValid() && (sc == null || last.mLayer != sc.mLayer)) last.mLayer.reparent(null);
+      mSurfacePackage.release();
+    }
+    if (sc != null && sc.isValid()) {
+      sc.mLayer.reparent(layerControl().mLayer);
+      if (sc.mLayer.embedded != null) sc.mLayer.embedded.setEmbeddedWindowFocus(isFocused() && hasWindowFocus());
+    }
+    mSurfacePackage = p;
+    SurfaceControl.changed();
+    invalidate();
+  }
+
+  // ---- input for the embedded window
+  private boolean mEmbeddedGesture, mGestureTransferred;
+  @Override public boolean dispatchTouchEvent(MotionEvent e) {
+    int a = e.getActionMasked();
+    if (a == MotionEvent.ACTION_DOWN) { mEmbeddedGesture = false; mGestureTransferred = false; }
+    SurfaceControl.Layer l = embeddedLayer();
+    if (l != null && !mGestureTransferred && (a == MotionEvent.ACTION_DOWN || mEmbeddedGesture)) {
+      mEmbeddedGesture = a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_CANCEL;
+      l.touchHost = mEmbeddedGesture ? this : null;
+      if (a == MotionEvent.ACTION_DOWN && isFocusable() && isFocusableInTouchMode()) requestFocus();
+      MotionEvent m = MotionEvent.obtain(e);
+      m.offsetLocation(-l.x, -l.y);
+      try { l.embedded.view.dispatchTouchEvent(m); } finally { m.recycle(); }
+      return true;
+    }
+    return super.dispatchTouchEvent(e);
+  }
+  /** (SurfaceControlViewHost.transferTouchGestureToHost) the embedded window's gesture is cancelled; the rest is the host's */
+  boolean transferGesture() {
+    SurfaceControl.Layer l = embeddedLayer();
+    if (!mEmbeddedGesture || l == null) return false;
+    long t = android.os.SystemClock.uptimeMillis();
+    MotionEvent cancel = MotionEvent.obtain(t, t, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+    try { l.embedded.view.dispatchTouchEvent(cancel); } finally { cancel.recycle(); }
+    l.touchHost = null;
+    mEmbeddedGesture = false;
+    mGestureTransferred = true;
+    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+    return true;
+  }
+  /** the embedded window has window focus while the view is focused */
+  @Override protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previouslyFocusedRect) {
+    super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+    SurfaceControl.Layer l = embeddedLayer();
+    if (l != null) l.embedded.setEmbeddedWindowFocus(gainFocus && hasWindowFocus());
+  }
+  @Override public void onWindowFocusChanged(boolean hasWindowFocus) {
+    super.onWindowFocusChanged(hasWindowFocus);
+    SurfaceControl.Layer l = embeddedLayer();
+    if (l != null) l.embedded.setEmbeddedWindowFocus(hasWindowFocus && isFocused());
+  }
+  @Override public boolean dispatchKeyEvent(KeyEvent e) {
+    SurfaceControl.Layer l = isFocused() ? embeddedLayer() : null;
+    if (l != null && l.embedded.processKey(e, false)) return true;
+    return super.dispatchKeyEvent(e);
+  }
   @Override public void draw(Canvas c) {
     if (mBuffer != null && mPosted) c.drawBitmap(mBuffer, 0, 0, null);   // software rendering (lockCanvas)
     else c.drawColor(0, PorterDuff.Mode.CLEAR);   // the hole the GL canvas shows through
     super.draw(c);
+    if (mSurfaceControl != null && mSurfaceExists) {
+      // the surface's child layers (an embedded window among them), clipped to the view
+      int save = c.save();
+      c.clipRect(0, 0, getWidth(), getHeight());
+      SurfaceControl.drawChildren(c, mSurfaceControl.mLayer, true);
+      SurfaceControl.drawChildren(c, mSurfaceControl.mLayer, false);
+      c.restoreToCount(save);
+    }
   }
 
   // software rendering: lockCanvas draws into a bitmap the size of the view, which unlockCanvasAndPost shows. A

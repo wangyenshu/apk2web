@@ -1,8 +1,35 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
 package android.app;
 
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.ParcelFileDescriptor;
+import android.util.Log;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+
+/**
+ * The device's static wallpapers as WallpaperManagerService keeps them for the one user: the system and lock wallpapers
+ * an app sets (bitmaps, resources, streams, with their crop), kept as PNG files beside the app's data, their ids, colors
+ * (AOSP's WallpaperColors) and change listeners, and the built-in default (a plain dark image the size of the screen).
+ * There is no live wallpaper and nothing draws behind windows, so offsets and commands go nowhere.
+ */
 public class WallpaperManager {
+  private static final String TAG = "WallpaperManager";
   public static final java.lang.String ACTION_CHANGE_LIVE_WALLPAPER = "android.service.wallpaper.CHANGE_LIVE_WALLPAPER";
   public static final java.lang.String ACTION_CROP_AND_SET_WALLPAPER = "android.service.wallpaper.CROP_AND_SET_WALLPAPER";
   public static final java.lang.String ACTION_LIVE_WALLPAPER_CHOOSER = "android.service.wallpaper.LIVE_WALLPAPER_CHOOSER";
@@ -13,54 +40,359 @@ public class WallpaperManager {
   public static final int FLAG_LOCK = 2;
   public static final int FLAG_SYSTEM = 1;
   public static final java.lang.String WALLPAPER_PREVIEW_META_DATA = "android.wallpaper.preview";
-  /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
-  public WallpaperManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void addOnColorsChangedListener(android.app.WallpaperManager.OnColorsChangedListener listener, android.os.Handler handler) { a2w.Stubs.hit("android.app.WallpaperManager.addOnColorsChangedListener"); }
-  @a2w.NotImplemented public void clear() throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.clear"); }
-  @a2w.NotImplemented public void clear(int which) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.clear"); }
-  @a2w.NotImplemented public void clearWallpaper() { a2w.Stubs.hit("android.app.WallpaperManager.clearWallpaper"); }
-  @a2w.NotImplemented public void clearWallpaperOffsets(android.os.IBinder windowToken) { a2w.Stubs.hit("android.app.WallpaperManager.clearWallpaperOffsets"); }
-  @a2w.NotImplemented public void forgetLoadedWallpaper() { a2w.Stubs.hit("android.app.WallpaperManager.forgetLoadedWallpaper"); }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getBuiltInDrawable() { a2w.Stubs.hit("android.app.WallpaperManager.getBuiltInDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getBuiltInDrawable(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getBuiltInDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getBuiltInDrawable(int outWidth, int outHeight, boolean scaleToFit, float horizontalAlignment, float verticalAlignment) { a2w.Stubs.hit("android.app.WallpaperManager.getBuiltInDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getBuiltInDrawable(int outWidth, int outHeight, boolean scaleToFit, float horizontalAlignment, float verticalAlignment, int which) { a2w.Stubs.hit("android.app.WallpaperManager.getBuiltInDrawable"); return null; }
-  @a2w.NotImplemented public android.content.Intent getCropAndSetWallpaperIntent(android.net.Uri imageUri) { a2w.Stubs.hit("android.app.WallpaperManager.getCropAndSetWallpaperIntent"); return null; }
-  @a2w.NotImplemented public int getDesiredMinimumHeight() { a2w.Stubs.hit("android.app.WallpaperManager.getDesiredMinimumHeight"); return 0; }
-  @a2w.NotImplemented public int getDesiredMinimumWidth() { a2w.Stubs.hit("android.app.WallpaperManager.getDesiredMinimumWidth"); return 0; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getDrawable() { a2w.Stubs.hit("android.app.WallpaperManager.getDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getDrawable(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getFastDrawable() { a2w.Stubs.hit("android.app.WallpaperManager.getFastDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable getFastDrawable(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getFastDrawable"); return null; }
-  @a2w.NotImplemented public static android.app.WallpaperManager getInstance(android.content.Context context) { a2w.Stubs.hit("android.app.WallpaperManager.getInstance"); return null; }
-  @a2w.NotImplemented public android.app.WallpaperColors getWallpaperColors(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getWallpaperColors"); return null; }
-  @a2w.NotImplemented public android.os.ParcelFileDescriptor getWallpaperFile(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getWallpaperFile"); return null; }
-  @a2w.NotImplemented public int getWallpaperId(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getWallpaperId"); return 0; }
-  @a2w.NotImplemented public android.app.WallpaperInfo getWallpaperInfo() { a2w.Stubs.hit("android.app.WallpaperManager.getWallpaperInfo"); return null; }
-  @a2w.NotImplemented public android.app.WallpaperInfo getWallpaperInfo(int which) { a2w.Stubs.hit("android.app.WallpaperManager.getWallpaperInfo"); return null; }
-  @a2w.NotImplemented public boolean hasResourceWallpaper(int resid) { a2w.Stubs.hit("android.app.WallpaperManager.hasResourceWallpaper"); return false; }
-  @a2w.NotImplemented public boolean isSetWallpaperAllowed() { a2w.Stubs.hit("android.app.WallpaperManager.isSetWallpaperAllowed"); return false; }
-  @a2w.NotImplemented public boolean isWallpaperSupported() { a2w.Stubs.hit("android.app.WallpaperManager.isWallpaperSupported"); return false; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable peekDrawable() { a2w.Stubs.hit("android.app.WallpaperManager.peekDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable peekDrawable(int which) { a2w.Stubs.hit("android.app.WallpaperManager.peekDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable peekFastDrawable() { a2w.Stubs.hit("android.app.WallpaperManager.peekFastDrawable"); return null; }
-  @a2w.NotImplemented public android.graphics.drawable.Drawable peekFastDrawable(int which) { a2w.Stubs.hit("android.app.WallpaperManager.peekFastDrawable"); return null; }
-  @a2w.NotImplemented public void removeOnColorsChangedListener(android.app.WallpaperManager.OnColorsChangedListener callback) { a2w.Stubs.hit("android.app.WallpaperManager.removeOnColorsChangedListener"); }
-  @a2w.NotImplemented public void sendWallpaperCommand(android.os.IBinder windowToken, java.lang.String action, int x, int y, int z, android.os.Bundle extras) { a2w.Stubs.hit("android.app.WallpaperManager.sendWallpaperCommand"); }
-  @a2w.NotImplemented public void setBitmap(android.graphics.Bitmap bitmap) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setBitmap"); }
-  @a2w.NotImplemented public int setBitmap(android.graphics.Bitmap fullImage, android.graphics.Rect visibleCropHint, boolean allowBackup) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setBitmap"); return 0; }
-  @a2w.NotImplemented public int setBitmap(android.graphics.Bitmap fullImage, android.graphics.Rect visibleCropHint, boolean allowBackup, int which) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setBitmap"); return 0; }
-  @a2w.NotImplemented public void setDisplayPadding(android.graphics.Rect padding) { a2w.Stubs.hit("android.app.WallpaperManager.setDisplayPadding"); }
-  @a2w.NotImplemented public void setResource(int resid) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setResource"); }
-  @a2w.NotImplemented public int setResource(int resid, int which) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setResource"); return 0; }
-  @a2w.NotImplemented public void setStream(java.io.InputStream bitmapData) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setStream"); }
-  @a2w.NotImplemented public int setStream(java.io.InputStream bitmapData, android.graphics.Rect visibleCropHint, boolean allowBackup) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setStream"); return 0; }
-  @a2w.NotImplemented public int setStream(java.io.InputStream bitmapData, android.graphics.Rect visibleCropHint, boolean allowBackup, int which) throws java.io.IOException { a2w.Stubs.hit("android.app.WallpaperManager.setStream"); return 0; }
-  @a2w.NotImplemented public void setWallpaperOffsetSteps(float xStep, float yStep) { a2w.Stubs.hit("android.app.WallpaperManager.setWallpaperOffsetSteps"); }
-  @a2w.NotImplemented public void setWallpaperOffsets(android.os.IBinder windowToken, float xOffset, float yOffset) { a2w.Stubs.hit("android.app.WallpaperManager.setWallpaperOffsets"); }
-  @a2w.NotImplemented public void suggestDesiredDimensions(int minimumWidth, int minimumHeight) { a2w.Stubs.hit("android.app.WallpaperManager.suggestDesiredDimensions"); }
 
-    public interface OnColorsChangedListener {
-    void onColorsChanged(android.app.WallpaperColors p0, int p1);
+  private static final int DEFAULT_COLOR = 0xFF263238;
+  private static final Object sLock = new Object();
+  /** [FLAG_SYSTEM], [FLAG_LOCK]: the set bitmaps (null: none set; the lock screen then shows the system wallpaper) */
+  private static final Bitmap[] sWallpapers = new Bitmap[3];
+  private static final int[] sIds = new int[3];
+  private static final int[] sResources = new int[3];
+  private static boolean sLoaded;
+  private static int sDesiredWidth, sDesiredHeight;
+  private static final Rect sPadding = new Rect();
+  private static final ArrayList<Object[]> sColorListeners = new ArrayList<>();
+  private static Bitmap sBuiltIn;
+
+  private final Context mContext;
+
+  /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+  public WallpaperManager(a2w.Hidden hidden) { mContext = null; }
+
+  /** @hide the service object for a context */
+  public WallpaperManager(Context context) { mContext = context; }
+
+  public static WallpaperManager getInstance(Context context) {
+    return (WallpaperManager) context.getSystemService(Context.WALLPAPER_SERVICE);
+  }
+
+  private Context context() {
+    if (mContext != null) return mContext;
+    Context c = a2w.ActivityThread.application();
+    if (c == null) throw new IllegalStateException("no application");
+    return c;
+  }
+
+  // ---------------------------------------------------------------- the store
+
+  private File file(int which) {
+    File dir = new File(context().getApplicationInfo().dataDir, ".a2w");
+    return new File(dir, which == FLAG_LOCK ? "wallpaper_lock.png" : "wallpaper.png");
+  }
+
+  private void load() {
+    synchronized (sLock) {
+      if (sLoaded) return;
+      sLoaded = true;
+      for (int which : new int[] {FLAG_SYSTEM, FLAG_LOCK}) {
+        File f = file(which);
+        if (f.exists()) {
+          sWallpapers[which] = BitmapFactory.decodeFile(f.getPath());
+          if (sWallpapers[which] != null) sIds[which] = (int) (f.lastModified() & 0x3fffffff) | 1;
+        }
+      }
+      String res = a2w.Host.prefsLoad("a2w.wallpaper");
+      if (res != null && !res.isEmpty()) {
+        try {
+          org.json.JSONObject o = new org.json.JSONObject(res);
+          sResources[FLAG_SYSTEM] = o.optInt("systemResource", 0);
+          sResources[FLAG_LOCK] = o.optInt("lockResource", 0);
+          sDesiredWidth = o.optInt("desiredWidth", 0);
+          sDesiredHeight = o.optInt("desiredHeight", 0);
+        } catch (Exception e) { /* defaults */ }
+      }
+    }
+  }
+
+  private void saveState() {
+    try {
+      a2w.Host.prefsSave("a2w.wallpaper", new org.json.JSONObject().put("systemResource", sResources[FLAG_SYSTEM])
+          .put("lockResource", sResources[FLAG_LOCK]).put("desiredWidth", sDesiredWidth).put("desiredHeight", sDesiredHeight).toString());
+    } catch (Exception e) { /* not kept */ }
+  }
+
+  private static int nextId(int old) { return (old + 1) & 0x3fffffff; }
+
+  private Bitmap builtIn() {
+    synchronized (sLock) {
+      if (sBuiltIn == null) {
+        android.util.DisplayMetrics dm = context().getResources().getDisplayMetrics();
+        sBuiltIn = Bitmap.createBitmap(Math.max(1, dm.widthPixels), Math.max(1, dm.heightPixels), Bitmap.Config.ARGB_8888);
+        sBuiltIn.eraseColor(DEFAULT_COLOR);
+      }
+      return sBuiltIn;
+    }
+  }
+
+  /** the bitmap shown for a kind: the lock screen shows the system wallpaper unless it has its own */
+  private Bitmap current(int which) {
+    load();
+    synchronized (sLock) {
+      if (which == FLAG_LOCK && sWallpapers[FLAG_LOCK] != null) return sWallpapers[FLAG_LOCK];
+      return sWallpapers[FLAG_SYSTEM];
+    }
+  }
+
+  private static void checkWhich(int which) {
+    if (which != FLAG_SYSTEM && which != FLAG_LOCK) throw new IllegalArgumentException("Must request exactly one kind of wallpaper");
+  }
+
+  private int store(Bitmap bitmap, Rect crop, int which, int resource) throws IOException {
+    if (which == 0) which = FLAG_SYSTEM | FLAG_LOCK;
+    if ((which & ~(FLAG_SYSTEM | FLAG_LOCK)) != 0) throw new IllegalArgumentException("Invalid wallpaper type: " + which);
+    if (crop != null && !crop.isEmpty()) {
+      if (crop.left < 0 || crop.top < 0 || crop.right > bitmap.getWidth() || crop.bottom > bitmap.getHeight()) {
+        throw new IllegalArgumentException("visibleCropHint must be within the bitmap");
+      }
+      bitmap = Bitmap.createBitmap(bitmap, crop.left, crop.top, crop.width(), crop.height());
+    } else if (crop != null) {
+      throw new IllegalArgumentException("visibleCropHint must be non-empty");
+    }
+    Bitmap copy = bitmap.copy(Bitmap.Config.ARGB_8888, false);
+    load();
+    int id = 0;
+    synchronized (sLock) {
+      for (int w : new int[] {FLAG_SYSTEM, FLAG_LOCK}) {
+        if ((which & w) == 0) continue;
+        sWallpapers[w] = copy;
+        sResources[w] = resource;
+        sIds[w] = id = nextId(Math.max(sIds[FLAG_SYSTEM], sIds[FLAG_LOCK]));
+        File f = file(w);
+        f.getParentFile().mkdirs();
+        try (FileOutputStream out = new FileOutputStream(f)) {
+          copy.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+      }
+      saveState();
+    }
+    changed(which);
+    return id;
+  }
+
+  private void changed(int which) {
+    // the platform's broadcast, and the colors' listeners
+    try { context().sendBroadcast(new Intent(Intent.ACTION_WALLPAPER_CHANGED)); } catch (RuntimeException e) { /* no receivers */ }
+    ArrayList<Object[]> l;
+    synchronized (sColorListeners) { l = new ArrayList<>(sColorListeners); }
+    if (l.isEmpty()) return;
+    for (int w : new int[] {FLAG_SYSTEM, FLAG_LOCK}) {
+      if ((which & w) == 0) continue;
+      final WallpaperColors colors = getWallpaperColors(w);
+      final int kind = w;
+      for (Object[] o : l) {
+        OnColorsChangedListener listener = (OnColorsChangedListener) o[0];
+        Handler h = (Handler) o[1];
+        h.post(() -> listener.onColorsChanged(colors, kind));
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- reading
+
+  public boolean isWallpaperSupported() { return true; }
+
+  public boolean isSetWallpaperAllowed() { return true; }
+
+  public Drawable getDrawable() { return getDrawable(FLAG_SYSTEM); }
+
+  public Drawable getDrawable(int which) {
+    checkWhich(which);
+    Bitmap b = current(which);
+    return new BitmapDrawable(context().getResources(), b != null ? b : builtIn());
+  }
+
+  public Drawable peekDrawable() { return peekDrawable(FLAG_SYSTEM); }
+
+  public Drawable peekDrawable(int which) {
+    checkWhich(which);
+    Bitmap b = current(which);
+    return b == null ? null : new BitmapDrawable(context().getResources(), b);
+  }
+
+  public Drawable getFastDrawable() { return getDrawable(); }
+  public Drawable getFastDrawable(int which) { return getDrawable(which); }
+  public Drawable peekFastDrawable() { return peekDrawable(); }
+  public Drawable peekFastDrawable(int which) { return peekDrawable(which); }
+
+  public Drawable getBuiltInDrawable() { return getBuiltInDrawable(FLAG_SYSTEM); }
+
+  public Drawable getBuiltInDrawable(int which) {
+    checkWhich(which);
+    return new BitmapDrawable(context().getResources(), builtIn());
+  }
+
+  public Drawable getBuiltInDrawable(int outWidth, int outHeight, boolean scaleToFit, float horizontalAlignment, float verticalAlignment) {
+    return getBuiltInDrawable(outWidth, outHeight, scaleToFit, horizontalAlignment, verticalAlignment, FLAG_SYSTEM);
+  }
+
+  public Drawable getBuiltInDrawable(int outWidth, int outHeight, boolean scaleToFit, float horizontalAlignment, float verticalAlignment,
+      int which) {
+    checkWhich(which);
+    if (outWidth <= 0 || outHeight <= 0) return getBuiltInDrawable(which);
+    Bitmap src = builtIn();
+    Bitmap out = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(out);
+    float scale = scaleToFit ? Math.max(outWidth / (float) src.getWidth(), outHeight / (float) src.getHeight()) : 1f;
+    float w = src.getWidth() * scale, h = src.getHeight() * scale;
+    float left = (outWidth - w) * Math.max(0f, Math.min(1f, horizontalAlignment));
+    float top = (outHeight - h) * Math.max(0f, Math.min(1f, verticalAlignment));
+    c.drawBitmap(src, null, new android.graphics.RectF(left, top, left + w, top + h), new Paint(Paint.FILTER_BITMAP_FLAG));
+    return new BitmapDrawable(context().getResources(), out);
+  }
+
+  public int getWallpaperId(int which) {
+    checkWhich(which);
+    load();
+    synchronized (sLock) {
+      if (which == FLAG_LOCK && sWallpapers[FLAG_LOCK] == null) return -1;   // the lock screen shows the system wallpaper
+      return sWallpapers[which] == null ? 0 : sIds[which];
+    }
+  }
+
+  /** a static image: no live wallpaper component */
+  public WallpaperInfo getWallpaperInfo() { return null; }
+  public WallpaperInfo getWallpaperInfo(int which) {
+    checkWhich(which);
+    return null;
+  }
+
+  public ParcelFileDescriptor getWallpaperFile(int which) {
+    checkWhich(which);
+    load();
+    File f = file(which);
+    synchronized (sLock) {
+      if (sWallpapers[which] == null || !f.exists()) return null;
+    }
+    try {
+      return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+    } catch (IOException e) {
+      return null;
+    }
+  }
+
+  public boolean hasResourceWallpaper(int resid) {
+    load();
+    synchronized (sLock) { return sWallpapers[FLAG_SYSTEM] != null && sResources[FLAG_SYSTEM] == resid; }
+  }
+
+  public WallpaperColors getWallpaperColors(int which) {
+    checkWhich(which);
+    Bitmap b = current(which);
+    return WallpaperColors.fromBitmap(b != null ? b : builtIn());
+  }
+
+  public void addOnColorsChangedListener(OnColorsChangedListener listener, Handler handler) {
+    synchronized (sColorListeners) {
+      sColorListeners.add(new Object[] {listener, handler != null ? handler : new Handler(context().getMainLooper())});
+    }
+  }
+
+  public void removeOnColorsChangedListener(OnColorsChangedListener callback) {
+    synchronized (sColorListeners) { sColorListeners.removeIf(o -> o[0] == callback); }
+  }
+
+  public void forgetLoadedWallpaper() { }
+
+  // ---------------------------------------------------------------- setting
+
+  public void setBitmap(Bitmap bitmap) throws IOException { setBitmap(bitmap, null, true); }
+
+  public int setBitmap(Bitmap fullImage, Rect visibleCropHint, boolean allowBackup) throws IOException {
+    return setBitmap(fullImage, visibleCropHint, allowBackup, FLAG_SYSTEM | FLAG_LOCK);
+  }
+
+  public int setBitmap(Bitmap fullImage, Rect visibleCropHint, boolean allowBackup, int which) throws IOException {
+    if (fullImage == null) {
+      clear(which);
+      return 0;
+    }
+    return store(fullImage, visibleCropHint, which, 0);
+  }
+
+  public void setResource(int resid) throws IOException { setResource(resid, FLAG_SYSTEM | FLAG_LOCK); }
+
+  public int setResource(int resid, int which) throws IOException {
+    Bitmap b = BitmapFactory.decodeResource(context().getResources(), resid);
+    if (b == null) throw new IOException("Unable to decode the resource " + resid);
+    return store(b, null, which, resid);
+  }
+
+  public void setStream(InputStream bitmapData) throws IOException { setStream(bitmapData, null, true); }
+
+  public int setStream(InputStream bitmapData, Rect visibleCropHint, boolean allowBackup) throws IOException {
+    return setStream(bitmapData, visibleCropHint, allowBackup, FLAG_SYSTEM | FLAG_LOCK);
+  }
+
+  public int setStream(InputStream bitmapData, Rect visibleCropHint, boolean allowBackup, int which) throws IOException {
+    Bitmap b = BitmapFactory.decodeStream(bitmapData);
+    if (b == null) throw new IOException("Unable to decode the stream");
+    return store(b, visibleCropHint, which, 0);
+  }
+
+  public void clear() throws IOException { clear(FLAG_SYSTEM | FLAG_LOCK); }
+
+  public void clear(int which) throws IOException {
+    load();
+    synchronized (sLock) {
+      for (int w : new int[] {FLAG_SYSTEM, FLAG_LOCK}) {
+        if ((which & w) == 0) continue;
+        sWallpapers[w] = null;
+        sResources[w] = 0;
+        sIds[w] = nextId(Math.max(sIds[FLAG_SYSTEM], sIds[FLAG_LOCK]));
+        file(w).delete();
+      }
+      saveState();
+    }
+    changed(which);
+  }
+
+  @Deprecated
+  public void clearWallpaper() {
+    try { clear(FLAG_SYSTEM | FLAG_LOCK); } catch (IOException e) { Log.w(TAG, "clear", e); }
+  }
+
+  // ---------------------------------------------------------------- hints and the live wallpaper's calls
+
+  /** the size the wallpaper should have (0: none suggested, the display's then) */
+  public int getDesiredMinimumWidth() { load(); return sDesiredWidth; }
+
+  public int getDesiredMinimumHeight() { load(); return sDesiredHeight; }
+
+  public void suggestDesiredDimensions(int minimumWidth, int minimumHeight) {
+    load();
+    synchronized (sLock) {
+      sDesiredWidth = minimumWidth;
+      sDesiredHeight = minimumHeight;
+      saveState();
+    }
+  }
+
+  public void setDisplayPadding(Rect padding) {
+    if (padding.left < 0 || padding.top < 0 || padding.right < 0 || padding.bottom < 0) {
+      throw new IllegalArgumentException("padding must be positive: " + padding);
+    }
+    synchronized (sLock) { sPadding.set(padding); }
+  }
+
+  public void setWallpaperOffsets(IBinder windowToken, float xOffset, float yOffset) { }
+
+  public void setWallpaperOffsetSteps(float xStep, float yStep) { }
+
+  public void clearWallpaperOffsets(IBinder windowToken) { }
+
+  public void sendWallpaperCommand(IBinder windowToken, String action, int x, int y, int z, Bundle extras) { }
+
+  public Intent getCropAndSetWallpaperIntent(Uri imageUri) {
+    if (imageUri == null) throw new IllegalArgumentException("Image URI must not be null");
+    if (!android.content.ContentResolver.SCHEME_CONTENT.equals(imageUri.getScheme())) {
+      throw new IllegalArgumentException("Image URI must be of the " + android.content.ContentResolver.SCHEME_CONTENT + " scheme type");
+    }
+    Intent cropAndSet = new Intent(ACTION_CROP_AND_SET_WALLPAPER, imageUri);
+    cropAndSet.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    cropAndSet.setComponent(new ComponentName("com.android.wallpapercropper", "com.android.wallpapercropper.WallpaperCropActivity"));
+    return cropAndSet;
+  }
+
+  public interface OnColorsChangedListener {
+    void onColorsChanged(android.app.WallpaperColors colors, int which);
   }
 }

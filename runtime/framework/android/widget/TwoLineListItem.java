@@ -8,6 +8,7 @@ public class TwoLineListItem extends RelativeLayout {
   public TwoLineListItem(Context c) { this(c, null); }
   public TwoLineListItem(Context c, AttributeSet a) { this(c, a, 0); }
   public TwoLineListItem(Context c, AttributeSet a, int d) { super(c, a, d); }
+  public TwoLineListItem(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   @Override protected void onFinishInflate() {
     super.onFinishInflate();
     mText1 = (TextView) findViewById(android.R.id.text1);

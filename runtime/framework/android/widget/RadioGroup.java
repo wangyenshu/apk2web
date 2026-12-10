@@ -50,6 +50,31 @@ public class RadioGroup extends LinearLayout {
     public LayoutParams(int w, int h) { super(w, h); }
     public LayoutParams(int w, int h, float weight) { super(w, h, weight); }
     public LayoutParams(Context c, AttributeSet a) { super(c, a); }
+    public LayoutParams(android.view.ViewGroup.MarginLayoutParams source) { super(source); }
     public LayoutParams(android.view.ViewGroup.LayoutParams p) { super(p); }
+  }
+
+  // ---- autofill, as AOSP's: the checked button's index among the group's radio buttons
+  @Override public int getAutofillType() { return isEnabled() ? AUTOFILL_TYPE_LIST : AUTOFILL_TYPE_NONE; }
+  @Override public android.view.autofill.AutofillValue getAutofillValue() {
+    if (!isEnabled()) return null;
+    int index = 0;
+    for (int i = 0; i < getChildCount(); i++) {
+      android.view.View c = getChildAt(i);
+      if (!(c instanceof RadioButton)) continue;
+      if (c.getId() == getCheckedRadioButtonId()) return android.view.autofill.AutofillValue.forList(index);
+      index++;
+    }
+    return null;
+  }
+  @Override public void autofill(android.view.autofill.AutofillValue value) {
+    if (value == null || !isEnabled()) return;
+    if (!value.isList()) { android.util.Log.w("RadioGroup", value + " could not be autofilled into " + this); return; }
+    int want = value.getListValue(), index = 0;
+    for (int i = 0; i < getChildCount(); i++) {
+      android.view.View c = getChildAt(i);
+      if (!(c instanceof RadioButton)) continue;
+      if (index++ == want) { check(c.getId()); return; }
+    }
   }
 }

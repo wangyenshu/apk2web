@@ -11,4 +11,5 @@ public class BackgroundColorSpan extends CharacterStyle implements UpdateAppeara
   @Override public int getSpanTypeId() { return 12; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeInt(color); }
+  @Override public String toString() { return "BackgroundColorSpan{color=#" + String.format("%08X", getBackgroundColor()) + '}'; }
 }

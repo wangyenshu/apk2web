@@ -35,4 +35,6 @@ public class ContextThemeWrapper extends ContextWrapper {
     }
     return getBaseContext().getSystemService(name);
   }
+  /** this theme, as it is (its resource id is not known) */
+  public void setTheme(Resources.Theme theme) { mTheme = theme; }
 }

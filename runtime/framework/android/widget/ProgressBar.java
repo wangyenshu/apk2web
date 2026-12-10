@@ -340,4 +340,18 @@ public class ProgressBar extends View {
     }
     return d;
   }
+  @Override public void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfoInternal(info);
+    if (!isIndeterminate()) {
+      info.setRangeInfo(android.view.accessibility.AccessibilityNodeInfo.RangeInfo.obtain(android.view.accessibility.AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, getMin(), getMax(), getProgress()));
+    }
+    if (getStateDescription() == null) {
+      if (isIndeterminate()) info.setStateDescription("In progress");
+      else {
+        int range = getMax() - getMin();
+        float scale = range > 0 ? (getProgress() - getMin()) / (float) range : 0;
+        info.setStateDescription(java.text.NumberFormat.getPercentInstance().format(scale));
+      }
+    }
+  }
 }

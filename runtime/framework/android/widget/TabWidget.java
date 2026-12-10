@@ -14,6 +14,7 @@ public class TabWidget extends LinearLayout implements View.OnFocusChangeListene
   private Drawable mDivider;
   public TabWidget(Context c) { this(c, null); }
   public TabWidget(Context c, AttributeSet a) { this(c, a, 0); }
+  public TabWidget(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public TabWidget(Context c, AttributeSet a, int d) {
     super(c, a);
     setOrientation(HORIZONTAL);
@@ -37,10 +38,13 @@ public class TabWidget extends LinearLayout implements View.OnFocusChangeListene
   public int getTabCount() { return getChildCount(); }
   public void setDividerDrawable(Drawable d) { mDivider = d; }
   public void setDividerDrawable(int id) { mDivider = id == 0 ? null : getResources().getDrawable(id); }
-  public void setLeftStripDrawable(Drawable d) {}
-  public void setLeftStripDrawable(int id) {}
-  public void setRightStripDrawable(Drawable d) {}
-  public void setRightStripDrawable(int id) {}
+  private Drawable mLeftStrip, mRightStrip;
+  public void setLeftStripDrawable(Drawable d) { mLeftStrip = d; requestLayout(); invalidate(); }
+  public void setLeftStripDrawable(int id) { setLeftStripDrawable(id == 0 ? null : getContext().getDrawable(id)); }
+  public void setRightStripDrawable(Drawable d) { mRightStrip = d; requestLayout(); invalidate(); }
+  public void setRightStripDrawable(int id) { setRightStripDrawable(id == 0 ? null : getContext().getDrawable(id)); }
+  public Drawable getLeftStripDrawable() { return mLeftStrip; }
+  public Drawable getRightStripDrawable() { return mRightStrip; }
   public void setStripEnabled(boolean e) { mStripEnabled = e; invalidate(); }
   public boolean isStripEnabled() { return mStripEnabled; }
   public void setCurrentTab(int index) {

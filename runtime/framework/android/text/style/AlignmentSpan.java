@@ -12,5 +12,6 @@ public interface AlignmentSpan extends ParagraphStyle {
     @Override public int getSpanTypeId() { return 1; }
     @Override public int describeContents() { return 0; }
     @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeString(alignment.name()); }
+    @Override public String toString() { return "AlignmentSpan.Standard{alignment=" + getAlignment() + '}'; }
   }
 }

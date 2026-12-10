@@ -2,5 +2,17 @@
 <resources>
   <string name="app_name">apk2web JNI test</string>
   <string name="run">Run again</string>
+  <string name="a11y_label">jnitest accessibility</string>
+  <string name="ime_label">jnitest keyboard</string>
+  <string name="autofill_label">jnitest autofill</string>
+  <string name="voice_label">jnitest voice</string>
+  <string name="ime_subtype_en">Test English</string>
+  <string name="ime_subtype_fr">Test French</string>
+  <string name="a11y_description">Watches the test app for the accessibility checks</string>
+  <string name="account_label">jnitest accounts</string>
+  <string name="shortcut_short">Manifest one</string>
+  <string name="shortcut_long">The manifest shortcut</string>
   <plurals name="passed"><item quantity="one">%d check passed</item><item quantity="other">%d checks passed</item></plurals>
+  <string name="wallpaper_author">a2w tests</string>
+  <string name="wallpaper_description">A wallpaper that only describes itself</string>
 </resources>

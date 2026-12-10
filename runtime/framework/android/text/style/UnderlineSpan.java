@@ -9,4 +9,5 @@ public class UnderlineSpan extends CharacterStyle implements UpdateAppearance, a
   @Override public int getSpanTypeId() { return 6; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) {}
+  @Override public String toString() { return "UnderlineSpan{}"; }
 }

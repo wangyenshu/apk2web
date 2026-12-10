@@ -36,6 +36,7 @@ public final class Broadcasts {
 
   // ---- registration
   public static Intent register(Context ctx, BroadcastReceiver r, IntentFilter f, Handler h) {
+    if (f != null && f.hasAction(Intent.ACTION_BATTERY_CHANGED)) Battery.ensure();   // the battery's sticky broadcast
     ArrayList<Intent> stickies = new ArrayList<>();
     synchronized (sticky) { for (Intent i : sticky) if (matches(ctx, f, i)) stickies.add(i); }
     if (r != null) {
@@ -66,17 +67,14 @@ public final class Broadcasts {
     out.sort((a, b) -> Integer.compare(b.priority, a.priority));   // stable: registered first at equal priority
     return out;
   }
-  private static BroadcastReceiver instantiate(String cls) {
-    Object o = Reflection.newInstance(cls, new Class<?>[0]);
-    if (o instanceof BroadcastReceiver) return (BroadcastReceiver) o;
-    Log.w(TAG, "Unable to instantiate receiver " + cls);
-    return null;
+  private static BroadcastReceiver instantiate(String cls, Intent intent) {
+    return Components.receiver(cls, intent);   // through the app's AppComponentFactory
   }
 
   public static void send(Context c, Intent intent) {
     for (Target t : targets(c, intent)) {
       if (t.reg != null) deliverOne(t.reg.handler, t.reg.ctx, t.reg.receiver, new Intent(intent), false, false, null);
-      else { String cls = t.cls; main().post(() -> { BroadcastReceiver r = instantiate(cls); if (r != null) runReceiver(app(), r, new Intent(intent), false, false, null, 0, null, null); }); }
+      else { String cls = t.cls; main().post(() -> { BroadcastReceiver r = instantiate(cls, intent); if (r != null) runReceiver(app(), r, new Intent(intent), false, false, null, 0, null, null); }); }
     }
   }
   public static void sendSticky(Context c, Intent intent) {
@@ -103,7 +101,7 @@ public final class Broadcasts {
       Target t = list.get(index++);
       Handler h = t.reg != null ? t.reg.handler : main();
       h.post(() -> {
-        BroadcastReceiver r = t.reg != null ? t.reg.receiver : instantiate(t.cls);
+        BroadcastReceiver r = t.reg != null ? t.reg.receiver : instantiate(t.cls, intent);
         if (r == null) { main().post(this::next); return; }
         runReceiver(t.reg != null ? t.reg.ctx : app(), r, new Intent(intent), true, false, this, code, data, extras);
       });

@@ -15,19 +15,19 @@
 * setSystemId(String): void  [API 8+]
 ```
 
-## SAXSource — declaration; API 8+ (0 +, 8 *, 0 ~, 2 -)
+## SAXSource — framework (a2w.xml.transform.sax.SAXSource); API 8+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-* SAXSource()  [API 8+]
-* SAXSource(InputSource)  [API 8+]
-- SAXSource(XMLReader, InputSource)  [API 8+]
-* getInputSource(): InputSource  [API 8+]
-* getSystemId(): String  [API 8+]
-* getXMLReader(): XMLReader  [API 8+]
-* setInputSource(InputSource): void  [API 8+]
-* setSystemId(String): void  [API 8+]
-* setXMLReader(XMLReader): void  [API 8+]
-- sourceToInputSource(Source): InputSource [static]  [API 8+]
++ SAXSource()  [API 8+]
++ SAXSource(InputSource)  [API 8+]
++ SAXSource(XMLReader, InputSource)  [API 8+]
++ getInputSource(): InputSource  [API 8+]
++ getSystemId(): String  [API 8+]
++ getXMLReader(): XMLReader  [API 8+]
++ setInputSource(InputSource): void  [API 8+]
++ setSystemId(String): void  [API 8+]
++ setXMLReader(XMLReader): void  [API 8+]
++ sourceToInputSource(Source): InputSource [static]  [API 8+]
 ```
 
 ## SAXTransformerFactory — declaration; API 8+ (7 +, 0 *, 0 ~, 0 -)

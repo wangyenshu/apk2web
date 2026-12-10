@@ -24,7 +24,7 @@ public final class AdvertiseSettings implements android.os.Parcelable {
   @a2w.Derived public int getTxPowerLevel() { return this.a2w$txPowerLevel; }
   @a2w.Derived public boolean isConnectable() { return this.a2w$connectable; }
   @a2w.Derived public boolean isDiscoverable() { return this.a2w$discoverable; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 
   @a2w.Generated

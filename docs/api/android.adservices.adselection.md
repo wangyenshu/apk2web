@@ -146,41 +146,23 @@
 ```
 - getAdSelectionData(): byte[]  [API 35+]
 - getAdSelectionDataId(): long  [API 35+]
-- getAdSelectionId(): long  [API 35+, deprecated in 36]
+- getAdSelectionId(): long  [API 35+, deprecated in 35]
 ```
 
-## GetAdSelectionDataRequest — declaration; API 35+ (0 +, 3 *, 0 ~, 0 -)
+## GetAdSelectionDataRequest — declaration; API 35+ (0 +, 2 *, 0 ~, 0 -)
 
 ```
 * getCoordinatorOriginUri(): Uri  [API 35+]
 * getSeller(): AdTechIdentifier  [API 35+]
-* getSellerConfiguration(): SellerConfiguration  [API 36+]
 ```
 
-## GetAdSelectionDataRequest.Builder — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
+## GetAdSelectionDataRequest.Builder — declaration; API 35+ (0 +, 4 *, 0 ~, 0 -)
 
 ```
 * Builder()  [API 35+]
 * build(): GetAdSelectionDataRequest  [API 35+]
 * setCoordinatorOriginUri(Uri): GetAdSelectionDataRequest.Builder  [API 35+]
 * setSeller(AdTechIdentifier): GetAdSelectionDataRequest.Builder  [API 35+]
-* setSellerConfiguration(SellerConfiguration): GetAdSelectionDataRequest.Builder  [API 36+]
-```
-
-## PerBuyerConfiguration — declaration; API 36+ (0 +, 2 *, 0 ~, 0 -)
-
-```
-* getBuyer(): AdTechIdentifier  [API 36+]
-* getTargetInputSizeBytes(): int  [API 36+]
-```
-
-## PerBuyerConfiguration.Builder — declaration; API 36+ (0 +, 4 *, 0 ~, 0 -)
-
-```
-* Builder()  [API 36+]
-* build(): PerBuyerConfiguration  [API 36+]
-* setBuyer(AdTechIdentifier): PerBuyerConfiguration.Builder  [API 36+]
-* setTargetInputSizeBytes(int): PerBuyerConfiguration.Builder  [API 36+]
 ```
 
 ## PerBuyerDecisionLogic — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
@@ -200,7 +182,7 @@
 
 ```
 * getAdSelectionDataId(): long  [API 35+]
-* getAdSelectionId(): long  [API 35+, deprecated in 36]
+* getAdSelectionId(): long  [API 35+, deprecated in 35]
 * getAdSelectionResult(): byte[]  [API 35+]
 * getSeller(): AdTechIdentifier  [API 35+]
 ```
@@ -211,7 +193,7 @@
 * Builder()  [API 35+]
 * build(): PersistAdSelectionResultRequest  [API 35+]
 * setAdSelectionDataId(long): PersistAdSelectionResultRequest.Builder  [API 35+]
-* setAdSelectionId(long): PersistAdSelectionResultRequest.Builder  [API 35+, deprecated in 36]
+* setAdSelectionId(long): PersistAdSelectionResultRequest.Builder  [API 35+, deprecated in 35]
 * setAdSelectionResult(byte[]): PersistAdSelectionResultRequest.Builder  [API 35+]
 * setSeller(AdTechIdentifier): PersistAdSelectionResultRequest.Builder  [API 35+]
 ```
@@ -259,22 +241,6 @@
 * ReportImpressionRequest(long, AdSelectionConfig)  [API 34+]
 * getAdSelectionConfig(): AdSelectionConfig  [API 34+]
 * getAdSelectionId(): long  [API 34+]
-```
-
-## SellerConfiguration — declaration; API 36+ (0 +, 2 *, 0 ~, 0 -)
-
-```
-* getMaximumPayloadSizeBytes(): int  [API 36+]
-* getPerBuyerConfigurations(): Set  [API 36+]
-```
-
-## SellerConfiguration.Builder — declaration; API 36+ (0 +, 4 *, 0 ~, 0 -)
-
-```
-* Builder()  [API 36+]
-* build(): SellerConfiguration  [API 36+]
-* setMaximumPayloadSizeBytes(int): SellerConfiguration.Builder  [API 36+]
-* setPerBuyerConfigurations(Set): SellerConfiguration.Builder  [API 36+]
 ```
 
 ## SetAppInstallAdvertisersRequest — declaration; API 35+ (0 +, 1 *, 0 ~, 0 -)

@@ -19,12 +19,12 @@ public final class CallAudioState implements android.os.Parcelable {
   @a2w.Derived public CallAudioState(boolean muted, int route, int supportedRouteMask) { this((a2w.Hidden) null); this.a2w$muted = muted; this.a2w$route = route; this.a2w$supportedRouteMask = supportedRouteMask; }
   @a2w.Absent public static java.lang.String audioRouteToString(int route) { return null; }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Absent public android.bluetooth.BluetoothDevice getActiveBluetoothDevice() { return null; }
   @a2w.Derived public int getRoute() { return this.a2w$route; }
   @a2w.Absent public java.util.Collection<android.bluetooth.BluetoothDevice> getSupportedBluetoothDevices() { return java.util.Collections.emptyList(); }
   @a2w.Derived public int getSupportedRouteMask() { return this.a2w$supportedRouteMask; }
   @a2w.Derived public boolean isMuted() { return this.a2w$muted; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel destination, int flags) {  }
 }

@@ -16,5 +16,8 @@ public class URLSpan extends ClickableSpan implements android.text.ParcelableSpa
   }
   @Override public int getSpanTypeId() { return 11; }
   @Override public int describeContents() { return 0; }
-  @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeString(url); }
+  @Override public void writeToParcel(android.os.Parcel dest, int flags) { writeToParcelInternal(dest, flags); }
+  /** (hidden in AOSP) */
+  public void writeToParcelInternal(android.os.Parcel dest, int flags) { dest.writeString(url); }
+  @Override public String toString() { return "URLSpan{" + "URL='" + getURL() + '\'' + '}'; }
 }

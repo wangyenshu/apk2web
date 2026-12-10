@@ -23,14 +23,16 @@ public class Dialog implements DialogInterface, Window.Callback, KeyEvent.Callba
   final Handler mHandler = new Handler();
 
   public Dialog(Context context) { this(context, 0); }
-  public Dialog(Context context, int theme) {
-    if (theme == 0 && context != null && context.getTheme() != null) {
+  public Dialog(Context context, int theme) { this(context, theme, true); }
+  /** (hidden in AOSP) createContextThemeWrapper false: the context as it is, with its own theme (a presentation's) */
+  public Dialog(Context context, int theme, boolean createContextThemeWrapper) {
+    if (createContextThemeWrapper && theme == 0 && context != null && context.getTheme() != null) {
       // the context theme's dialog theme (?android:attr/dialogTheme), as Dialog does
       String dt = context.getTheme().get("a", "dialogTheme");
       if (dt != null && Values.isRef(dt)) theme = Values.refId(dt);
     }
-    if (theme == 0) theme = Values.frameworkId("style/Theme.Dialog");
-    mContext = new ContextThemeWrapper(context, theme);
+    if (theme == 0 && createContextThemeWrapper) theme = Values.frameworkId("style/Theme.Dialog");
+    mContext = createContextThemeWrapper ? new ContextThemeWrapper(context, theme) : context;
     Context c = context;
     while (c instanceof android.content.ContextWrapper && !(c instanceof Activity)) c = ((android.content.ContextWrapper) c).getBaseContext();
     if (c instanceof Activity) mOwnerActivity = (Activity) c;
@@ -109,7 +111,8 @@ public class Dialog implements DialogInterface, Window.Callback, KeyEvent.Callba
   public void onRestoreInstanceState(Bundle b) {}
 
   public void show() {
-    if (mShowing) { mWindow.setVisible(true); return; }
+    // as AOSP's: a showing dialog's decor becomes visible again (hide() made it gone)
+    if (mShowing) { View d = mWindow.peekDecorView(); if (d != null && d.getVisibility() != View.VISIBLE) d.setVisibility(View.VISIBLE); mWindow.setVisible(true); return; }
     if (!mCreated) dispatchOnCreate(null);
     onStart();
     a2w.ViewRoot group = null;
@@ -122,7 +125,7 @@ public class Dialog implements DialogInterface, Window.Callback, KeyEvent.Callba
     if (mOwnerActivity != null) byActivity.computeIfAbsent(mOwnerActivity, k -> new ArrayList<>()).add(this);
     if (mShowListener != null) { final OnShowListener l = mShowListener; mHandler.post(() -> l.onShow(this)); }
   }
-  public void hide() { mWindow.setVisible(false); }
+  public void hide() { View d = mWindow.peekDecorView(); if (d != null) d.setVisibility(View.GONE); mWindow.setVisible(false); }
   public void dismiss() {
     if (!mShowing) return;
     mWindow.remove();
@@ -141,8 +144,23 @@ public class Dialog implements DialogInterface, Window.Callback, KeyEvent.Callba
   }
   public void setCancelable(boolean c) { mCancelable = c; }
   public void setCanceledOnTouchOutside(boolean c) { if (c && !mCancelable) mCancelable = true; mCanceledOnTouchOutside = c; }
-  public void setOnCancelListener(OnCancelListener l) { mCancelListener = l; }
-  public void setOnDismissListener(OnDismissListener l) { mDismissListener = l; }
+  private String mCancelAndDismissTaken;
+  public void setOnCancelListener(OnCancelListener l) {
+    if (mCancelAndDismissTaken != null) throw new IllegalStateException("OnCancelListener is already taken by " + mCancelAndDismissTaken + " and can not be replaced.");
+    mCancelListener = l;
+  }
+  public void setOnDismissListener(OnDismissListener l) {
+    if (mCancelAndDismissTaken != null) throw new IllegalStateException("OnDismissListener is already taken by " + mCancelAndDismissTaken + " and can not be replaced.");
+    mDismissListener = l;
+  }
+  /** @hide DialogFragment's: it hears the dialog's cancel and dismiss, which then cannot be replaced */
+  public boolean takeCancelAndDismissListeners(String msg, OnCancelListener cancel, OnDismissListener dismiss) {
+    if (mCancelAndDismissTaken != null) mCancelAndDismissTaken = null;
+    setOnCancelListener(cancel);
+    setOnDismissListener(dismiss);
+    mCancelAndDismissTaken = msg;
+    return true;
+  }
   public void setOnShowListener(OnShowListener l) { mShowListener = l; }
   public void setOnKeyListener(OnKeyListener l) { mOnKeyListener = l; }
   public void setCancelMessage(android.os.Message m) {}

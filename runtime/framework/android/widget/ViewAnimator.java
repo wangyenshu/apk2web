@@ -31,5 +31,7 @@ public class ViewAnimator extends FrameLayout {
   public void setOutAnimation(Context c, int id) { out = android.view.animation.AnimationUtils.loadAnimation(c, id); }
   public android.view.animation.Animation getInAnimation() { return in; }
   public android.view.animation.Animation getOutAnimation() { return out; }
-  public void setAnimateFirstView(boolean b) {}
+  boolean mAnimateFirstView = true;
+  public void setAnimateFirstView(boolean b) { mAnimateFirstView = b; }
+  public boolean getAnimateFirstView() { return mAnimateFirstView; }
 }

@@ -10,5 +10,5 @@ public final class BluetoothServerSocket implements java.io.Closeable {
   @a2w.Absent public android.bluetooth.BluetoothSocket accept(int timeout) throws java.io.IOException { return null; }
   @a2w.Absent public void close() throws java.io.IOException {  }
   @a2w.Absent public int getPsm() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
 }

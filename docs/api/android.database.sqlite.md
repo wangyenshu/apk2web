@@ -85,7 +85,7 @@
 + setBindArguments(String[]): void  [API 1+]
 ```
 
-## SQLiteDatabase — framework; API 1+ (60 +, 0 *, 14 ~, 6 -)
+## SQLiteDatabase — framework; API 1+ (67 +, 0 *, 13 ~, 0 -)
 
 ```
 + beginTransaction(): void  [API 1+]
@@ -98,7 +98,7 @@
 + compileStatement(String): SQLiteStatement  [API 1+]
 + create(SQLiteDatabase.CursorFactory): SQLiteDatabase [static]  [API 1+]
 + createInMemory(SQLiteDatabase.OpenParams): SQLiteDatabase [static]  [API 27+]
-- createRawStatement(String): SQLiteRawStatement  [API 35+]
++ createRawStatement(String): SQLiteRawStatement  [API 35+]
 + delete(String, String, String[]): int  [API 1+]
 + deleteDatabase(File): boolean [static]  [API 16+]
 ~ disableWriteAheadLogging(): void  [API 16+]
@@ -110,13 +110,13 @@
 + finalize(): void  [API 1+]
 + findEditTable(String): String [static]  [API 1+]
 + getAttachedDbs(): List  [API 11+]
-- getLastChangedRowCount(): long  [API 35+]
-- getLastInsertRowId(): long  [API 35+]
++ getLastChangedRowCount(): long  [API 35+]
++ getLastInsertRowId(): long  [API 35+]
 + getMaximumSize(): long  [API 1+]
 + getPageSize(): long  [API 1+]
 + getPath(): String  [API 1+]
 + getSyncedTables(): Map  [API 1+, deprecated in 15]
-- getTotalChangedRowCount(): long  [API 35+]
++ getTotalChangedRowCount(): long  [API 35+]
 + getVersion(): int  [API 1+]
 + inTransaction(): boolean  [API 1+]
 + insert(String, String, ContentValues): long  [API 1+]
@@ -151,8 +151,8 @@
 ~ releaseMemory(): int [static]  [API 1+]
 + replace(String, String, ContentValues): long  [API 1+]
 + replaceOrThrow(String, String, ContentValues): long  [API 1+]
-- setCustomAggregateFunction(String, BinaryOperator): void  [API 30+]
-- setCustomScalarFunction(String, UnaryOperator): void  [API 30+]
++ setCustomAggregateFunction(String, BinaryOperator): void  [API 30+]
++ setCustomScalarFunction(String, UnaryOperator): void  [API 30+]
 + setForeignKeyConstraintsEnabled(boolean): void  [API 16+]
 ~ setLocale(Locale): void  [API 1+]
 ~ setLockingEnabled(boolean): void  [API 1+, deprecated in 16]
@@ -164,7 +164,7 @@
 + toString(): String  [API 1+]
 + update(String, ContentValues, String, String[]): int  [API 1+]
 + updateWithOnConflict(String, ContentValues, String, String[], int): int  [API 8+]
-~ validateSql(String, CancellationSignal): void  [API 24+]
++ validateSql(String, CancellationSignal): void  [API 24+]
 ~ yieldIfContended(): boolean  [API 1+, deprecated in 15]
 ~ yieldIfContendedSafely(): boolean  [API 3+]
 ~ yieldIfContendedSafely(long): boolean  [API 5+]
@@ -176,20 +176,20 @@
 + newCursor(SQLiteDatabase, SQLiteCursorDriver, String, SQLiteQuery): Cursor  [API 1+]
 ```
 
-## SQLiteDatabase.OpenParams — framework; API 27+ (3 +, 0 *, 0 ~, 5 -)
+## SQLiteDatabase.OpenParams — framework; API 27+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + getCursorFactory(): SQLiteDatabase.CursorFactory  [API 27+]
 + getErrorHandler(): DatabaseErrorHandler  [API 27+]
-- getIdleConnectionTimeout(): long  [API 27+]
-- getJournalMode(): String  [API 28+]
-- getLookasideSlotCount(): int  [API 27+]
-- getLookasideSlotSize(): int  [API 27+]
++ getIdleConnectionTimeout(): long  [API 27+]
++ getJournalMode(): String  [API 28+]
++ getLookasideSlotCount(): int  [API 27+]
++ getLookasideSlotSize(): int  [API 27+]
 + getOpenFlags(): int  [API 27+]
-- getSynchronousMode(): String  [API 28+]
++ getSynchronousMode(): String  [API 28+]
 ```
 
-## SQLiteDatabase.OpenParams.Builder — framework; API 27+ (8 +, 0 *, 4 ~, 0 -)
+## SQLiteDatabase.OpenParams.Builder — framework; API 27+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + Builder()  [API 27+]
@@ -199,11 +199,11 @@
 + removeOpenFlags(int): SQLiteDatabase.OpenParams.Builder  [API 27+]
 + setCursorFactory(SQLiteDatabase.CursorFactory): SQLiteDatabase.OpenParams.Builder  [API 27+]
 + setErrorHandler(DatabaseErrorHandler): SQLiteDatabase.OpenParams.Builder  [API 27+]
-~ setIdleConnectionTimeout(long): SQLiteDatabase.OpenParams.Builder  [API 27+, deprecated in 29]
-~ setJournalMode(String): SQLiteDatabase.OpenParams.Builder  [API 28+]
-~ setLookasideConfig(int, int): SQLiteDatabase.OpenParams.Builder  [API 27+]
++ setIdleConnectionTimeout(long): SQLiteDatabase.OpenParams.Builder  [API 27+, deprecated in 29]
++ setJournalMode(String): SQLiteDatabase.OpenParams.Builder  [API 28+]
++ setLookasideConfig(int, int): SQLiteDatabase.OpenParams.Builder  [API 27+]
 + setOpenFlags(int): SQLiteDatabase.OpenParams.Builder  [API 27+]
-~ setSynchronousMode(String): SQLiteDatabase.OpenParams.Builder  [API 28+]
++ setSynchronousMode(String): SQLiteDatabase.OpenParams.Builder  [API 28+]
 ```
 
 ## SQLiteDatabaseCorruptException — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -263,7 +263,7 @@
 + SQLiteMisuseException(String)  [API 1+]
 ```
 
-## SQLiteOpenHelper — framework; API 1+ (12 +, 0 *, 4 ~, 0 -)
+## SQLiteOpenHelper — framework; API 1+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLiteOpenHelper(Context, String, SQLiteDatabase.CursorFactory, int)  [API 1+]
@@ -278,10 +278,10 @@
 + onDowngrade(SQLiteDatabase, int, int): void  [API 11+]
 + onOpen(SQLiteDatabase): void  [API 1+]
 + onUpgrade(SQLiteDatabase, int, int): void  [API 1+]
-~ setIdleConnectionTimeout(long): void  [API 27+, deprecated in 29]
-~ setLookasideConfig(int, int): void  [API 27+]
-~ setOpenParams(SQLiteDatabase.OpenParams): void  [API 28+]
-~ setWriteAheadLoggingEnabled(boolean): void  [API 16+]
++ setIdleConnectionTimeout(long): void  [API 27+, deprecated in 29]
++ setLookasideConfig(int, int): void  [API 27+]
++ setOpenParams(SQLiteDatabase.OpenParams): void  [API 28+]
++ setWriteAheadLoggingEnabled(boolean): void  [API 16+]
 ```
 
 ## SQLiteOutOfMemoryException — framework; API 11+ (2 +, 0 *, 0 ~, 0 -)
@@ -323,7 +323,7 @@
 + toString(): String  [API 1+]
 ```
 
-## SQLiteQueryBuilder — framework; API 1+ (27 +, 0 *, 2 ~, 4 -)
+## SQLiteQueryBuilder — framework; API 1+ (33 +, 0 *, 0 ~, 0 -)
 
 ```
 + SQLiteQueryBuilder()  [API 1+]
@@ -339,57 +339,57 @@
 + buildUnionSubQuery(String, String[], Set, int, String, String, String[], String, String): String  [API 1+, deprecated in 15]
 + delete(SQLiteDatabase, String, String[]): int  [API 29+]
 + getCursorFactory(): SQLiteDatabase.CursorFactory  [API 29+]
-- getProjectionGreylist(): Collection  [API 30+]
++ getProjectionGreylist(): Collection  [API 30+]
 + getProjectionMap(): Map  [API 29+]
 + getTables(): String  [API 1+]
 + insert(SQLiteDatabase, ContentValues): long  [API 30+]
 + isDistinct(): boolean  [API 29+]
 + isStrict(): boolean  [API 29+]
-- isStrictColumns(): boolean  [API 30+]
-- isStrictGrammar(): boolean  [API 30+]
++ isStrictColumns(): boolean  [API 30+]
++ isStrictGrammar(): boolean  [API 30+]
 + query(SQLiteDatabase, String[], String, String[], String, String, String): Cursor  [API 1+]
 + query(SQLiteDatabase, String[], String, String[], String, String, String, String): Cursor  [API 1+]
 + query(SQLiteDatabase, String[], String, String[], String, String, String, String, CancellationSignal): Cursor  [API 16+]
 + setCursorFactory(SQLiteDatabase.CursorFactory): void  [API 1+]
 + setDistinct(boolean): void  [API 1+]
-- setProjectionGreylist(Collection): void  [API 30+]
++ setProjectionGreylist(Collection): void  [API 30+]
 + setProjectionMap(Map): void  [API 1+]
 + setStrict(boolean): void  [API 14+]
-~ setStrictColumns(boolean): void  [API 30+]
-~ setStrictGrammar(boolean): void  [API 30+]
++ setStrictColumns(boolean): void  [API 30+]
++ setStrictGrammar(boolean): void  [API 30+]
 + setTables(String): void  [API 1+]
 + update(SQLiteDatabase, ContentValues, String, String[]): int  [API 29+]
 ```
 
-## SQLiteRawStatement — declaration; API 35+ (0 +, 0 *, 0 ~, 26 -)
+## SQLiteRawStatement — framework; API 35+ (26 +, 0 *, 0 ~, 0 -)
 
 ```
-- bindBlob(int, byte[]): void  [API 35+]
-- bindBlob(int, byte[], int, int): void  [API 35+]
-- bindDouble(int, double): void  [API 35+]
-- bindInt(int, int): void  [API 35+]
-- bindLong(int, long): void  [API 35+]
-- bindNull(int): void  [API 35+]
-- bindText(int, String): void  [API 35+]
-- clearBindings(): void  [API 35+]
-- close(): void  [API 35+]
-- getColumnBlob(int): byte[]  [API 35+]
-- getColumnDouble(int): double  [API 35+]
-- getColumnInt(int): int  [API 35+]
-- getColumnLength(int): int  [API 35+]
-- getColumnLong(int): long  [API 35+]
-- getColumnName(int): String  [API 35+]
-- getColumnText(int): String  [API 35+]
-- getColumnType(int): int  [API 35+]
-- getParameterCount(): int  [API 35+]
-- getParameterIndex(String): int  [API 35+]
-- getParameterName(int): String  [API 35+]
-- getResultColumnCount(): int  [API 35+]
-- isOpen(): boolean  [API 35+]
-- readColumnBlob(int, byte[], int, int, int): int  [API 35+]
-- reset(): void  [API 35+]
-- step(): boolean  [API 35+]
-- toString(): String  [API 35+]
++ bindBlob(int, byte[]): void  [API 35+]
++ bindBlob(int, byte[], int, int): void  [API 35+]
++ bindDouble(int, double): void  [API 35+]
++ bindInt(int, int): void  [API 35+]
++ bindLong(int, long): void  [API 35+]
++ bindNull(int): void  [API 35+]
++ bindText(int, String): void  [API 35+]
++ clearBindings(): void  [API 35+]
++ close(): void  [API 35+]
++ getColumnBlob(int): byte[]  [API 35+]
++ getColumnDouble(int): double  [API 35+]
++ getColumnInt(int): int  [API 35+]
++ getColumnLength(int): int  [API 35+]
++ getColumnLong(int): long  [API 35+]
++ getColumnName(int): String  [API 35+]
++ getColumnText(int): String  [API 35+]
++ getColumnType(int): int  [API 35+]
++ getParameterCount(): int  [API 35+]
++ getParameterIndex(String): int  [API 35+]
++ getParameterName(int): String  [API 35+]
++ getResultColumnCount(): int  [API 35+]
++ isOpen(): boolean  [API 35+]
++ readColumnBlob(int, byte[], int, int, int): int  [API 35+]
++ reset(): void  [API 35+]
++ step(): boolean  [API 35+]
++ toString(): String  [API 35+]
 ```
 
 ## SQLiteReadOnlyDatabaseException — framework; API 11+ (2 +, 0 *, 0 ~, 0 -)

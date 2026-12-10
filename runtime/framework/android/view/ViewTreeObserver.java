@@ -11,6 +11,7 @@ public final class ViewTreeObserver {
   public interface OnScrollChangedListener { void onScrollChanged(); }
   public interface OnWindowFocusChangeListener { void onWindowFocusChanged(boolean hasFocus); }
   public interface OnWindowAttachListener { void onWindowAttached(); void onWindowDetached(); }
+  public interface OnWindowVisibilityChangeListener { void onWindowVisibilityChanged(int visibility); }
 
   CopyOnWriteArrayList<OnGlobalFocusChangeListener> focus;
   CopyOnWriteArrayList<OnGlobalLayoutListener> layout;
@@ -19,6 +20,10 @@ public final class ViewTreeObserver {
   CopyOnWriteArrayList<OnTouchModeChangeListener> touch;
   CopyOnWriteArrayList<OnScrollChangedListener> scroll;
   CopyOnWriteArrayList<OnWindowFocusChangeListener> wfocus;
+  CopyOnWriteArrayList<OnWindowAttachListener> wattach;
+  CopyOnWriteArrayList<OnWindowVisibilityChangeListener> wvisibility;
+  CopyOnWriteArrayList<java.util.function.Consumer<java.util.List<android.graphics.Rect>>> gestureRects;
+  java.util.ArrayList<Runnable> frameCommit;
   private boolean alive = true;
 
   public ViewTreeObserver() {}
@@ -30,6 +35,10 @@ public final class ViewTreeObserver {
     if (o.touch != null) { if (touch == null) touch = new CopyOnWriteArrayList<>(); touch.addAll(o.touch); }
     if (o.scroll != null) { if (scroll == null) scroll = new CopyOnWriteArrayList<>(); scroll.addAll(o.scroll); }
     if (o.wfocus != null) { if (wfocus == null) wfocus = new CopyOnWriteArrayList<>(); wfocus.addAll(o.wfocus); }
+    if (o.wattach != null) { if (wattach == null) wattach = new CopyOnWriteArrayList<>(); wattach.addAll(o.wattach); }
+    if (o.wvisibility != null) { if (wvisibility == null) wvisibility = new CopyOnWriteArrayList<>(); wvisibility.addAll(o.wvisibility); }
+    if (o.gestureRects != null) { if (gestureRects == null) gestureRects = new CopyOnWriteArrayList<>(); gestureRects.addAll(o.gestureRects); }
+    if (o.frameCommit != null) { if (frameCommit == null) frameCommit = new java.util.ArrayList<>(); frameCommit.addAll(o.frameCommit); }
     o.alive = false;
   }
   public boolean isAlive() { return alive; }
@@ -55,5 +64,78 @@ public final class ViewTreeObserver {
   public final void dispatchOnDraw() { if (draw != null) for (OnDrawListener l : draw) l.onDraw(); }
   final void dispatchOnTouchModeChanged(boolean t) { if (touch != null) for (OnTouchModeChangeListener l : touch) l.onTouchModeChanged(t); }
   final void dispatchOnScrollChanged() { if (scroll != null) for (OnScrollChangedListener l : scroll) l.onScrollChanged(); }
+  public void addOnWindowAttachListener(OnWindowAttachListener l) { checkIsAlive(); if (wattach == null) wattach = new CopyOnWriteArrayList<>(); wattach.add(l); }
+  public void removeOnWindowAttachListener(OnWindowAttachListener l) { checkIsAlive(); if (wattach != null) wattach.remove(l); }
+  public void addOnWindowVisibilityChangeListener(OnWindowVisibilityChangeListener l) { checkIsAlive(); if (wvisibility == null) wvisibility = new CopyOnWriteArrayList<>(); wvisibility.add(l); }
+  public void removeOnWindowVisibilityChangeListener(OnWindowVisibilityChangeListener l) { checkIsAlive(); if (wvisibility != null) wvisibility.remove(l); }
+  /** listeners hear the window's exclusion rectangles (in window coordinates) when they change */
+  public void addOnSystemGestureExclusionRectsChangedListener(java.util.function.Consumer<java.util.List<android.graphics.Rect>> l) {
+    checkIsAlive();
+    if (gestureRects == null) gestureRects = new CopyOnWriteArrayList<>();
+    gestureRects.add(l);
+  }
+  public void removeOnSystemGestureExclusionRectsChangedListener(java.util.function.Consumer<java.util.List<android.graphics.Rect>> l) {
+    checkIsAlive();
+    if (gestureRects != null) gestureRects.remove(l);
+  }
+  /** runs once, after the next frame is drawn */
+  public void registerFrameCommitCallback(Runnable callback) {
+    checkIsAlive();
+    java.util.Objects.requireNonNull(callback);
+    if (frameCommit == null) frameCommit = new java.util.ArrayList<>();
+    frameCommit.add(callback);
+  }
+  public boolean unregisterFrameCommitCallback(Runnable callback) {
+    checkIsAlive();
+    java.util.Objects.requireNonNull(callback);
+    return frameCommit != null && frameCommit.remove(callback);
+  }
+  private void checkIsAlive() {
+    if (!alive) throw new IllegalStateException("This ViewTreeObserver is not alive, call getViewTreeObserver() again");
+  }
+  /** (runtime) the window was attached or detached */
+  public final void dispatchOnWindowAttachedChange(boolean attached) {
+    if (wattach != null) for (OnWindowAttachListener l : wattach) { if (attached) l.onWindowAttached(); else l.onWindowDetached(); }
+  }
+  /** (runtime) the window was shown or hidden */
+  public final void dispatchOnWindowVisibilityChange(int visibility) {
+    if (wvisibility != null) for (OnWindowVisibilityChangeListener l : wvisibility) l.onWindowVisibilityChanged(visibility);
+  }
+  /** (runtime) a frame was drawn */
+  public final void dispatchFrameCommit() {
+    if (frameCommit == null || frameCommit.isEmpty()) return;
+    java.util.ArrayList<Runnable> run = frameCommit;
+    frameCommit = null;
+    for (Runnable r : run) r.run();
+  }
+  private java.util.List<android.graphics.Rect> mLastGestureRects = java.util.Collections.emptyList();
+  /** (runtime) the window's exclusion rectangles, told to the listeners when they changed */
+  public final void dispatchSystemGestureExclusionRects(java.util.List<android.graphics.Rect> rects) {
+    if (rects.equals(mLastGestureRects)) return;
+    mLastGestureRects = rects;
+    if (gestureRects != null) for (java.util.function.Consumer<java.util.List<android.graphics.Rect>> l : gestureRects) l.accept(new java.util.ArrayList<>(rects));
+  }
+  /** (runtime) the exclusion rectangles of a window's views, collected when someone listens */
+  public final void a2w$updateGestureRects(View root) {
+    if (gestureRects == null || gestureRects.isEmpty() || root == null) return;
+    java.util.ArrayList<android.graphics.Rect> out = new java.util.ArrayList<>();
+    collectGestureRects(root, out);
+    dispatchSystemGestureExclusionRects(out);
+  }
+  private static void collectGestureRects(View v, java.util.List<android.graphics.Rect> out) {
+    if (v.getVisibility() != View.VISIBLE) return;
+    java.util.List<android.graphics.Rect> rects = v.getSystemGestureExclusionRects();
+    if (!rects.isEmpty()) {
+      int[] at = new int[2];
+      v.getLocationInWindow(at);
+      for (android.graphics.Rect r : rects) {
+        android.graphics.Rect w = new android.graphics.Rect(r);
+        if (!w.intersect(0, 0, v.getWidth(), v.getHeight())) continue;
+        w.offset(at[0], at[1]);
+        out.add(w);
+      }
+    }
+    if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) collectGestureRects(((ViewGroup) v).getChildAt(i), out);
+  }
   public final void dispatchOnWindowFocusChange(boolean f) { if (wfocus != null) for (OnWindowFocusChangeListener l : wfocus) l.onWindowFocusChanged(f); }
 }

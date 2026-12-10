@@ -1,6 +1,7 @@
 package a2w;
 
 import org.teavm.jso.JSBody;
+import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
 import org.teavm.jso.typedarrays.Int8Array;
 
@@ -53,6 +54,67 @@ public final class Sql {
   static native void pushText(JSObject a, String v);
   @JSBody(params = {"a", "b"}, script = "a.push(new Uint8Array(b.buffer, b.byteOffset, b.byteLength).slice());")
   static native void pushBlob(JSObject a, Int8Array b);
+
+  // ---------------------------------------------------------------- statements the app steps (SQLiteRawStatement)
+  @JSBody(params = {"h", "s"}, script = "return HW.sql.prepare(h, s);")
+  static native JSObject prepareJS(int h, String sql);
+  @JSBody(params = {"r"}, script = "return r.id | 0;")
+  static native int id(JSObject r);
+  @JSBody(params = {"i", "a"}, script = "return HW.sql.stmtStep(i, a);")
+  static native JSObject stepJS(int id, JSObject args);
+  @JSBody(params = {"i"}, script = "HW.sql.stmtReset(i);")
+  public static native void stmtReset(int id);
+  @JSBody(params = {"i"}, script = "HW.sql.stmtFree(i);")
+  public static native void stmtFree(int id);
+  @JSBody(params = {"i"}, script = "return HW.sql.stmtCols(i).length;")
+  public static native int stmtColumnCount(int id);
+  @JSBody(params = {"i", "j"}, script = "return HW.sql.stmtCols(i)[j];")
+  public static native String stmtColumnName(int id, int j);
+  @JSBody(params = {"i"}, script = "return HW.sql.stmtRow(i);")
+  static native JSObject stmtRow(int id);
+  @JSBody(params = {"h", "w"}, script = "return HW.sql.counter(h, w);")
+  static native String counter(int h, int what);
+  /** a function SQL calls: (argument or accumulated value, next value) -> result */
+  @JSFunctor public interface Fn extends JSObject { String call(String a, String b); }
+  @JSBody(params = {"h", "n", "agg", "cb"}, script = "HW.sql.func(h, n, agg, cb);")
+  public static native void function(int h, String name, boolean aggregate, Fn cb);
+
+  /** a prepared statement's id; throws the SQLiteException for its error */
+  public static int prepare(int h, String sql) {
+    JSObject r = prepareJS(h, sql);
+    String err = error(r);
+    if (err != null) throw exception(code(r), err, sql);
+    return id(r);
+  }
+  /** sqlite3_step's result (100: a row, 101: done); with throwOnError, its error as the SQLiteException */
+  public static int step(int id, Object[] bind, boolean throwOnError) {
+    JSObject r = stepJS(id, args(bind));
+    String err = error(r);
+    if (err != null) {
+      if (throwOnError) throw exception(code(r), err, null);
+      return code(r);
+    }
+    return code(r);
+  }
+  /** the current row's values (Long, Double, String, byte[] or null), or null without one */
+  public static Object[] row(int id) {
+    JSObject r = stmtRow(id);
+    if (r == null) return null;
+    int nc = stmtColumnCount(id);
+    Object[] row = new Object[nc];
+    for (int j = 0; j < nc; j++) {
+      switch (type(r, 0, j)) {
+        case 1: row[j] = Long.parseLong(longText(r, 0, j)); break;
+        case 2: row[j] = num(r, 0, j); break;
+        case 3: row[j] = text(r, 0, j); break;
+        case 4: row[j] = Host.bytes(blob(r, 0, j)); break;
+        default: row[j] = null;
+      }
+    }
+    return row;
+  }
+  /** sqlite3_changes (0), sqlite3_last_insert_rowid (1), sqlite3_total_changes (2) */
+  public static long counter(int h, int what, boolean unused) { return Long.parseLong(counter(h, what)); }
 
   /** one statement's outcome: columns and rows (Long, Double, String, byte[] or null), changes, last rowid */
   public static final class Result {

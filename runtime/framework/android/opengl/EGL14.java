@@ -132,14 +132,14 @@ public class EGL14 {
     if (h == null) { h = nextHandle++; handles.put(o, h); objects.put(h, o); }
     return h;
   }
-  private static EGLDisplay wrap(javax.microedition.khronos.egl.EGLDisplay d) { return d == null || d == EGL10.EGL_NO_DISPLAY ? EGL_NO_DISPLAY : new EGLDisplay(handle(d)); }
-  private static EGLConfig wrap(javax.microedition.khronos.egl.EGLConfig c) { return c == null ? null : new EGLConfig(handle(c)); }
-  private static EGLContext wrap(javax.microedition.khronos.egl.EGLContext c) { return c == null || c == EGL10.EGL_NO_CONTEXT ? EGL_NO_CONTEXT : new EGLContext(handle(c)); }
-  private static EGLSurface wrap(javax.microedition.khronos.egl.EGLSurface s) { return s == null || s == EGL10.EGL_NO_SURFACE ? EGL_NO_SURFACE : new EGLSurface(handle(s)); }
-  private static javax.microedition.khronos.egl.EGLDisplay d(EGLDisplay d) { Object o = d == null ? null : objects.get(d.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLDisplay ? (javax.microedition.khronos.egl.EGLDisplay) o : EGL10.EGL_NO_DISPLAY; }
-  private static javax.microedition.khronos.egl.EGLConfig c(EGLConfig c) { Object o = c == null ? null : objects.get(c.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLConfig ? (javax.microedition.khronos.egl.EGLConfig) o : null; }
-  private static javax.microedition.khronos.egl.EGLContext x(EGLContext c) { Object o = c == null ? null : objects.get(c.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLContext ? (javax.microedition.khronos.egl.EGLContext) o : EGL10.EGL_NO_CONTEXT; }
-  private static javax.microedition.khronos.egl.EGLSurface s(EGLSurface s) { Object o = s == null ? null : objects.get(s.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLSurface ? (javax.microedition.khronos.egl.EGLSurface) o : EGL10.EGL_NO_SURFACE; }
+  static EGLDisplay wrap(javax.microedition.khronos.egl.EGLDisplay d) { return d == null || d == EGL10.EGL_NO_DISPLAY ? EGL_NO_DISPLAY : new EGLDisplay(handle(d)); }
+  static EGLConfig wrap(javax.microedition.khronos.egl.EGLConfig c) { return c == null ? null : new EGLConfig(handle(c)); }
+  static EGLContext wrap(javax.microedition.khronos.egl.EGLContext c) { return c == null || c == EGL10.EGL_NO_CONTEXT ? EGL_NO_CONTEXT : new EGLContext(handle(c)); }
+  static EGLSurface wrap(javax.microedition.khronos.egl.EGLSurface s) { return s == null || s == EGL10.EGL_NO_SURFACE ? EGL_NO_SURFACE : new EGLSurface(handle(s)); }
+  static javax.microedition.khronos.egl.EGLDisplay d(EGLDisplay d) { Object o = d == null ? null : objects.get(d.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLDisplay ? (javax.microedition.khronos.egl.EGLDisplay) o : EGL10.EGL_NO_DISPLAY; }
+  static javax.microedition.khronos.egl.EGLConfig c(EGLConfig c) { Object o = c == null ? null : objects.get(c.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLConfig ? (javax.microedition.khronos.egl.EGLConfig) o : null; }
+  static javax.microedition.khronos.egl.EGLContext x(EGLContext c) { Object o = c == null ? null : objects.get(c.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLContext ? (javax.microedition.khronos.egl.EGLContext) o : EGL10.EGL_NO_CONTEXT; }
+  static javax.microedition.khronos.egl.EGLSurface s(EGLSurface s) { Object o = s == null ? null : objects.get(s.getNativeHandle()); return o instanceof javax.microedition.khronos.egl.EGLSurface ? (javax.microedition.khronos.egl.EGLSurface) o : EGL10.EGL_NO_SURFACE; }
   private static int[] attribs(int[] list, int offset) {
     if (list == null) return null;
     if (offset < 0 || offset > list.length) throw new IllegalArgumentException("offset < 0 || offset > attrib_list.length");
@@ -240,4 +240,33 @@ public class EGL14 {
   public static boolean eglWaitGL() { return egl().eglWaitGL(); }
   public static boolean eglWaitNative(int engine) { return egl().eglWaitNative(engine, null); }
   public static boolean eglSwapBuffers(EGLDisplay dpy, EGLSurface surface) { return egl().eglSwapBuffers(d(dpy), s(surface)); }
+  /** as on 64-bit devices: an int can't hold a client buffer's pointer */
+  public static EGLSurface eglCreatePbufferFromClientBuffer(EGLDisplay dpy, int buftype, int buffer, EGLConfig config, int[] attrib_list, int offset) {
+    throw new UnsupportedOperationException("eglCreatePbufferFromClientBuffer");
+  }
+  /** a pbuffer bound as a texture: the configurations don't bind to textures (their surfaces' EGL_TEXTURE_FORMAT is EGL_NO_TEXTURE) */
+  public static boolean eglBindTexImage(EGLDisplay dpy, EGLSurface surface, int buffer) { return texImage(dpy, surface, buffer); }
+  public static boolean eglReleaseTexImage(EGLDisplay dpy, EGLSurface surface, int buffer) { return texImage(dpy, surface, buffer); }
+  private static boolean texImage(EGLDisplay dpy, EGLSurface surface, int buffer) {
+    handleOf(dpy);
+    handleOf(surface);
+    if (d(dpy) == EGL10.EGL_NO_DISPLAY) return error(EGL_BAD_DISPLAY);
+    if (s(surface) == EGL10.EGL_NO_SURFACE) return error(EGL_BAD_SURFACE);
+    if (buffer != EGL_BACK_BUFFER) return error(EGL_BAD_PARAMETER);
+    return error(EGL_BAD_MATCH);
+  }
+  /** as on Android: pixmaps are not supported */
+  public static boolean eglCopyBuffers(EGLDisplay dpy, EGLSurface surface, int target) {
+    throw new UnsupportedOperationException("eglCopyBuffers");
+  }
+  /** the JNI's handle of an EGL object argument: null is an IllegalArgumentException */
+  static long handleOf(EGLObjectHandle o) {
+    if (o == null) throw new IllegalArgumentException("Object is set to null.");
+    return o.getNativeHandle();
+  }
+  /** reports an error for eglGetError; false */
+  static boolean error(int error) {
+    javax.microedition.khronos.egl.EGLContext.a2w$setError(error);
+    return false;
+  }
 }

@@ -1,10 +1,17 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service.
 package android.view.displayhash;
 
+/** Display hashes: the runtime's algorithms, and verification of the hashes it signed (a2w.DisplayHashes). */
 public final class DisplayHashManager {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public DisplayHashManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public java.util.Set<java.lang.String> getSupportedHashAlgorithms() { a2w.Stubs.hit("android.view.displayhash.DisplayHashManager.getSupportedHashAlgorithms"); return null; }
-  @a2w.NotImplemented public android.view.displayhash.VerifiedDisplayHash verifyDisplayHash(android.view.displayhash.DisplayHash displayHash) { a2w.Stubs.hit("android.view.displayhash.DisplayHashManager.verifyDisplayHash"); return null; }
+
+  public java.util.Set<String> getSupportedHashAlgorithms() {
+    return a2w.DisplayHashes.algorithms();
+  }
+
+  /** the hash's content, if the runtime signed it (its HMAC checks out); else null */
+  public VerifiedDisplayHash verifyDisplayHash(DisplayHash displayHash) {
+    return a2w.DisplayHashes.verify(displayHash);
+  }
 }

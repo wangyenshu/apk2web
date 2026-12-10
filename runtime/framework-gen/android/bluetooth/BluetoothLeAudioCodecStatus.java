@@ -10,16 +10,16 @@ public final class BluetoothLeAudioCodecStatus implements android.os.Parcelable 
   public BluetoothLeAudioCodecStatus(a2w.Hidden hidden) { }
   @a2w.NotImplemented public BluetoothLeAudioCodecStatus(android.bluetooth.BluetoothLeAudioCodecConfig inputCodecConfig, android.bluetooth.BluetoothLeAudioCodecConfig outputCodecConfig, java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> inputCodecsLocalCapabilities, java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> outputCodecsLocalCapabilities, java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> inputCodecsSelectableCapabilities, java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> outputCodecsSelectableCapabilities) { this((a2w.Hidden) null); a2w.Stubs.hit("android.bluetooth.BluetoothLeAudioCodecStatus.<init>"); }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Absent public android.bluetooth.BluetoothLeAudioCodecConfig getInputCodecConfig() { return null; }
   @a2w.Absent public java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> getInputCodecLocalCapabilities() { return java.util.Collections.emptyList(); }
   @a2w.Absent public java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> getInputCodecSelectableCapabilities() { return java.util.Collections.emptyList(); }
   @a2w.Absent public android.bluetooth.BluetoothLeAudioCodecConfig getOutputCodecConfig() { return null; }
   @a2w.Absent public java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> getOutputCodecLocalCapabilities() { return java.util.Collections.emptyList(); }
   @a2w.Absent public java.util.List<android.bluetooth.BluetoothLeAudioCodecConfig> getOutputCodecSelectableCapabilities() { return java.util.Collections.emptyList(); }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean isInputCodecConfigSelectable(android.bluetooth.BluetoothLeAudioCodecConfig codecConfig) { return false; }
   @a2w.Absent public boolean isOutputCodecConfigSelectable(android.bluetooth.BluetoothLeAudioCodecConfig codecConfig) { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel out, int flags) {  }
 }

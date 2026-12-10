@@ -61,13 +61,13 @@
 + transform(Source, Result): void  [API 8+]
 ```
 
-## TransformerConfigurationException — framework (a2w.xml.transform.TransformerConfigurationException); API 8+ (4 +, 0 *, 0 ~, 2 -)
+## TransformerConfigurationException — framework (a2w.xml.transform.TransformerConfigurationException); API 8+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + TransformerConfigurationException()  [API 8+]
 + TransformerConfigurationException(String)  [API 8+]
-- TransformerConfigurationException(String, SourceLocator)  [API 8+]
-- TransformerConfigurationException(String, SourceLocator, Throwable)  [API 8+]
++ TransformerConfigurationException(String, SourceLocator)  [API 8+]
++ TransformerConfigurationException(String, SourceLocator, Throwable)  [API 8+]
 + TransformerConfigurationException(String, Throwable)  [API 8+]
 + TransformerConfigurationException(Throwable)  [API 8+]
 ```

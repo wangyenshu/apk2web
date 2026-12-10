@@ -68,7 +68,7 @@ public final class Call {
   @a2w.Absent public void stopDtmfTone() {  }
   @a2w.Absent public void stopRtt() {  }
   @a2w.Absent public void swapConference() {  }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void unhold() {  }
   @a2w.Absent public void unregisterCallback(android.telecom.Call.Callback callback) {  }
 
@@ -147,7 +147,7 @@ public final class Call {
     @a2w.Absent public boolean can(int capability) { return false; }
     @a2w.Absent public static boolean can(int capabilities, int capability) { return false; }
     @a2w.Absent public static java.lang.String capabilitiesToString(int capabilities) { return null; }
-    @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+    public boolean equals(java.lang.Object o) { return this == o; }
     @a2w.Absent public android.telecom.PhoneAccountHandle getAccountHandle() { return null; }
     @a2w.Absent public int getCallCapabilities() { return 0; }
     @a2w.Absent public int getCallDirection() { return 0; }
@@ -171,9 +171,9 @@ public final class Call {
     @a2w.Absent public int getVideoState() { return 0; }
     @a2w.Absent public boolean hasProperty(int property) { return false; }
     @a2w.Absent public static boolean hasProperty(int properties, int property) { return false; }
-    @a2w.Absent public int hashCode() { return 0; }
+    public int hashCode() { return System.identityHashCode(this); }
     @a2w.Absent public static java.lang.String propertiesToString(int properties) { return null; }
-    @a2w.Absent public java.lang.String toString() { return null; }
+    public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   }
 
   @a2w.Generated

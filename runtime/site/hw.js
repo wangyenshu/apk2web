@@ -63,6 +63,29 @@ HW.deviceId = () => {
   return id;
 };
 
+/** per-app settings the platform keeps for an app (its locales, its night mode): in localStorage, read before the app starts */
+HW.appSetting = (k) => { try { return localStorage.getItem('apk2web.' + k + '.' + PKG) || ''; } catch { return ''; } };
+HW.setAppSetting = (k, v) => {
+  try { if (v) localStorage.setItem('apk2web.' + k + '.' + PKG, v); else localStorage.removeItem('apk2web.' + k + '.' + PKG); } catch {}
+};
+/** the browser's languages (LocaleManager.getSystemLocales) */
+HW.systemLocales = () => (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en-US']).join(',');
+/** LocaleManager.setApplicationLocales: the app's resource locale and Java locale for its locales (empty: the browser's) */
+HW.setAppLocales = (tags) => {
+  HW.setAppSetting('appLocales', tags);
+  const loc = pickLocale(CONFIG.locales || [], tags);
+  HW.locale = loc.res;
+  HW.config.locale = loc.java;
+  return loc.java;
+};
+/** the browser's contrast preference as UiModeManager's contrast: -1 (less) to 1 (more), 0 standard */
+HW.contrast = () => {
+  try { return matchMedia('(prefers-contrast: more)').matches ? 1 : matchMedia('(prefers-contrast: less)').matches ? -1 : 0; } catch { return 0; }
+};
+HW.onContrast = (cb) => {
+  try { for (const q of ['(prefers-contrast: more)', '(prefers-contrast: less)']) matchMedia(q).addEventListener('change', () => cb(HW.contrast())); } catch {}
+};
+
 let overlay;
 function showMessage(text, onClick) {
   if (!overlay) {
@@ -242,15 +265,134 @@ HW.resolveIntent = (kind, action, cats, scheme, host, type) => {
   return componentsOf(kind).filter((c) => c.enabled !== false && (c.filters || []).some((f) => filterMatches(f, action, cs, scheme, host, type)))
     .map((c) => c.name).join('\u0001');
 };
+// the web hosts of the activities' link filters (VIEW, BROWSABLE, http or https): "host\u0002verify" joined by \u0001
+HW.webHosts = () => {
+  const out = new Map();
+  for (const c of componentsOf('activities')) for (const f of (c.filters || [])) {
+    if (!f.a.includes('android.intent.action.VIEW') || !f.c.includes('android.intent.category.BROWSABLE')) continue;
+    if (!f.s.some((s) => s === 'http' || s === 'https')) continue;
+    for (const h of f.h) out.set(h, (out.get(h) || false) || !!f.v);
+  }
+  return [...out].map(([h, v]) => h + '\u0002' + (v ? '1' : '0')).join('\u0001');
+};
 // a component's class by its manifest name (activity-alias names map to their target)
 HW.componentClass = (kind, name) => {
   for (const c of componentsOf(kind)) if (c.name === name || (c.aliases && c.aliases.includes(name))) return c.name;
   return null;
 };
 
+// ------------------------------------------------------------------ user verification (a2w.AuthService)
+// The browser's user-verifying platform authenticator (Touch ID, Windows Hello, a phone's screen lock) through WebAuthn:
+// BiometricPrompt's sensor and the device's screen lock. The first verification makes a credential of the page's own
+// (its ID kept in localStorage); later ones assert it. Either way the user must be verified (the UV flag).
+HW.uvpa = false;
+async function uvProbe() {
+  try {
+    const host = location.hostname;
+    if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials) return;
+    if (/^[0-9.]+$/.test(host) || host.includes(':') || host.startsWith('[')) return;   // an address can't be a relying party
+    const t = new Promise((res) => setTimeout(() => res(false), 3000));
+    HW.uvpa = !!(await Promise.race([PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(), t]));
+  } catch { HW.uvpa = false; }
+}
+const uvRuns = new Map();
+const b64url = (b) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+// verifies the user: cb(0) verified, cb(1) not allowed (cancelled, timed out, not verified), cb(2) aborted, cb(3) failed
+HW.uvVerify = (id, rpName, cb) => {
+  const key = 'apk2web.uvCredential.' + PKG;
+  const ac = new AbortController();
+  uvRuns.set(id, ac);
+  let stored = null;
+  try { stored = localStorage.getItem(key); } catch {}
+  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  const publicKey = stored
+    ? { challenge, allowCredentials: [{ type: 'public-key', id: unb64url(stored), transports: ['internal'] }], userVerification: 'required', timeout: 120000 }
+    : { challenge, rp: { name: rpName || PKG }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: rpName || PKG, displayName: rpName || PKG },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+        attestation: 'none', timeout: 120000 };
+  const done = (code) => { if (uvRuns.get(id) !== ac) return; uvRuns.delete(id); cb(code); };
+  (stored ? navigator.credentials.get({ publicKey, signal: ac.signal }) : navigator.credentials.create({ publicKey, signal: ac.signal })).then((cred) => {
+    if (!cred) return done(1);
+    const r = cred.response;
+    const ad = new Uint8Array(stored ? r.authenticatorData : r.getAuthenticatorData());
+    const cd = JSON.parse(new TextDecoder().decode(r.clientDataJSON));
+    const ok = ad.length > 32 && (ad[32] & 5) === 5 && cd.challenge === b64url(challenge) && cd.type === (stored ? 'webauthn.get' : 'webauthn.create');
+    if (ok && !stored) { try { localStorage.setItem(key, b64url(new Uint8Array(cred.rawId))); } catch {} }
+    done(ok ? 0 : 1);
+  }, (e) => {
+    const n = e && e.name;
+    if (n !== 'AbortError' && n !== 'NotAllowedError') HW.log(5, 'W/AuthService: verification: ' + e);
+    done(n === 'AbortError' ? 2 : n === 'NotAllowedError' ? 1 : 3);
+  });
+};
+HW.uvAbort = (id) => { const ac = uvRuns.get(id); if (ac) ac.abort(); };
+
+// ------------------------------------------------------------------ credentials (a2w.CredentialService)
+// The browser as Credential Manager's system provider: passkeys (WebAuthn, with androidx.credentials' JSON both ways) and
+// its password manager where it has one (PasswordCredential).
+HW.credPasskeys = () => !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials);
+HW.credPasswords = () => typeof PasswordCredential !== 'undefined' && !!navigator.credentials;
+HW.credPreventSilent = () => { try { navigator.credentials.preventSilentAccess().catch(() => {}); } catch {} };
+const credRuns = new Map();
+const pkCreation = (j) => {
+  if (PublicKeyCredential.parseCreationOptionsFromJSON) return PublicKeyCredential.parseCreationOptionsFromJSON(j);
+  const o = { ...j, challenge: unb64url(j.challenge), user: { ...j.user, id: unb64url(j.user.id) } };
+  if (j.excludeCredentials) o.excludeCredentials = j.excludeCredentials.map((c) => ({ ...c, id: unb64url(c.id) }));
+  return o;
+};
+const pkRequest = (j) => {
+  if (PublicKeyCredential.parseRequestOptionsFromJSON) return PublicKeyCredential.parseRequestOptionsFromJSON(j);
+  const o = { ...j, challenge: unb64url(j.challenge) };
+  if (j.allowCredentials) o.allowCredentials = j.allowCredentials.map((c) => ({ ...c, id: unb64url(c.id) }));
+  return o;
+};
+const pkJSON = (c) => {
+  if (c.toJSON) return c.toJSON();
+  const r = c.response, e = (b) => b64url(new Uint8Array(b));
+  const resp = { clientDataJSON: e(r.clientDataJSON) };
+  if (r.attestationObject) {
+    resp.attestationObject = e(r.attestationObject);
+    resp.transports = r.getTransports ? r.getTransports() : [];
+    if (r.getAuthenticatorData) resp.authenticatorData = e(r.getAuthenticatorData());
+    if (r.getPublicKey && r.getPublicKey()) resp.publicKey = e(r.getPublicKey());
+    if (r.getPublicKeyAlgorithm) resp.publicKeyAlgorithm = r.getPublicKeyAlgorithm();
+  } else {
+    resp.authenticatorData = e(r.authenticatorData);
+    resp.signature = e(r.signature);
+    if (r.userHandle) resp.userHandle = e(r.userHandle);
+  }
+  const out = { id: c.id, rawId: e(c.rawId), type: c.type, response: resp, clientExtensionResults: c.getClientExtensionResults ? c.getClientExtensionResults() : {} };
+  if (c.authenticatorAttachment) out.authenticatorAttachment = c.authenticatorAttachment;
+  return out;
+};
+// cb(code, result): 0 done (the response's JSON, or "id\npassword"), 1 not allowed, 2 aborted, 3 invalid state,
+// 4 security, 5 failed (result: the message), 6 none
+const credRun = (id, start, cb) => {
+  const ac = new AbortController();
+  credRuns.set(id, ac);
+  const done = (code, r) => { if (credRuns.get(id) !== ac) return; credRuns.delete(id); cb(code, r == null ? '' : String(r)); };
+  let p;
+  try { p = start(ac.signal); } catch (e) { p = Promise.reject(e); }
+  p.then((r) => (r == null ? done(6, '') : done(0, r)), (e) => {
+    const n = e && e.name;
+    done(n === 'NotAllowedError' ? 1 : n === 'AbortError' ? 2 : n === 'InvalidStateError' ? 3 : n === 'SecurityError' ? 4 : 5, (e && e.message) || String(e));
+  });
+};
+HW.credGet = (id, kind, json, cb) => credRun(id, (signal) => (kind === 'publicKey'
+  ? navigator.credentials.get({ publicKey: pkRequest(JSON.parse(json)), signal }).then((c) => (c ? JSON.stringify(pkJSON(c)) : null))
+  : navigator.credentials.get({ password: true, mediation: 'optional', signal }).then((c) => (c && c.type === 'password' ? c.id + '\n' + c.password : null))), cb);
+HW.credCreate = (id, kind, arg, cb) => credRun(id, (signal) => {
+  if (kind === 'publicKey') return navigator.credentials.create({ publicKey: pkCreation(JSON.parse(arg)), signal }).then((c) => (c ? JSON.stringify(pkJSON(c)) : null));
+  const nl = arg.indexOf('\n');
+  return navigator.credentials.store(new PasswordCredential({ id: arg.slice(0, nl), password: arg.slice(nl + 1) })).then(() => 'stored');
+}, cb);
+HW.credAbort = (id) => { const ac = credRuns.get(id); if (ac) ac.abort(); };
+
 // ------------------------------------------------------------------ files: the emulator's MEMFS, persisted in IndexedDB
 let FS;   // Emscripten FS of the emulator; Java (a2w.Vfs) and the native libraries share it
-const PERSIST = ['/data/data/', '/sdcard/'];
+const PERSIST = ['/data/data/', '/sdcard/', '/data/system_ce/'];   // the app's files, storage, and the system's data of the user (AppSearch)
 const persisted = (p) => PERSIST.some((r) => p.startsWith(r)) && !p.startsWith('/sdcard/Android/obb/');   // (expansion files come with the page)
 let db;
 function idb(mode) { return db.transaction('files', mode).objectStore('files'); }
@@ -326,6 +468,7 @@ HW.fs = {
   isDir: (p) => { const s = stat(p); return !!s && FS.isDir(s.mode); },
   size: (p) => { const s = stat(p); return s && FS.isFile(s.mode) ? s.size : 0; },
   mtime: (p) => { const s = stat(p); return s ? s.mtime.getTime() : 0; },
+  utime: (p, ms) => { try { FS.utime(norm(p), ms, ms); if (persisted(p)) scheduleFlush(); return true; } catch { return false; } },
   rm: (p) => { try { FS.unlink(norm(p)); if (persisted(p)) scheduleFlush(); } catch {} },
   rmdir: (p) => { try { FS.rmdir(norm(p)); if (persisted(p)) scheduleFlush(); } catch {} },
   mkdir: (p) => { try { FS.mkdir(norm(p)); if (persisted(p)) scheduleFlush(); } catch {} },
@@ -357,6 +500,7 @@ HW.fs = {
 // changes, once no transaction is open, so it persists with the app's other files.
 let SQL = null;
 const sqlDbs = new Map();   // handle -> { db, path, dirty, tx }
+const sqlStmts = new Map();   // statement id -> { d, st, sql, started, row, cols }
 let sqlNext = 1, sqlTimer = 0;
 function sqlFlush() {
   sqlTimer = 0;
@@ -422,6 +566,69 @@ HW.sql = {
       return { error: msg, code: sqlCode(msg) };
     }
   },
+  // a prepared statement stepped by the app (SQLiteRawStatement): { id } or { error, code }
+  prepare(h, sql) {
+    const d = sqlDbs.get(h);
+    if (!d) return { error: 'database not open', code: 21 };
+    try {
+      const st = d.db.prepare(sql);
+      const id = sqlNext++;
+      sqlStmts.set(id, { d, st, sql, started: false, row: null, cols: st.getColumnNames() });
+      return { id };
+    } catch (e) {
+      const msg = String(e && e.message || e);
+      return { error: msg, code: sqlCode(msg) };
+    }
+  },
+  // the next row: { code: 100 } with a row, { code: 101 } when done, or { error, code }; args bind on the first step
+  stmtStep(id, args) {
+    const s = sqlStmts.get(id);
+    if (!s) return { error: 'statement finalized', code: 21 };
+    try {
+      if (!s.started) { s.st.bind(args || []); s.started = true; }
+      if (s.st.step()) { s.row = s.st.get(null, { useBigInt: true }); return { code: 100 }; }
+      s.row = null;
+      if (!/^\s*(select|explain)/i.test(s.sql)) sqlChanged(s.d);
+      return { code: 101 };
+    } catch (e) {
+      s.row = null;
+      const msg = String(e && e.message || e);
+      return { error: msg, code: sqlCode(msg) };
+    }
+  },
+  stmtReset(id) { const s = sqlStmts.get(id); if (s) { try { s.st.reset(); } catch {} s.started = false; s.row = null; } },
+  stmtFree(id) { const s = sqlStmts.get(id); if (s) { try { s.st.free(); } catch {} sqlStmts.delete(id); } },
+  stmtCols(id) { const s = sqlStmts.get(id); return s ? s.cols : []; },
+  // the current row as a one-row result for the cell accessors below (null without a row)
+  stmtRow(id) { const s = sqlStmts.get(id); return s && s.row ? { rows: [s.row] } : null; },
+  // sqlite3_changes, sqlite3_last_insert_rowid and sqlite3_total_changes (as decimal strings)
+  counter(h, what) {
+    const d = sqlDbs.get(h);
+    if (!d) return '0';
+    if (what === 0) return String(d.db.getRowsModified());
+    const r = d.db.exec(what === 1 ? 'SELECT last_insert_rowid()' : 'SELECT total_changes()');
+    return r.length ? String(r[0].values[0][0]) : '0';
+  },
+  // a function SQL can call: a scalar one gets its first argument as text; an aggregate reduces its values
+  func(h, name, aggregate, cb) {
+    const d = sqlDbs.get(h);
+    if (!d) return;
+    // (sql.js gives integers and floats alike as numbers: an integral one reads as an integer, as SQLite's text of it)
+    const text = (v) => v == null ? null : v instanceof Uint8Array ? new TextDecoder().decode(v) : String(v);
+    if (!aggregate) {
+      d.db.create_function(name, function (a) { return cb(text(a), null); });   // one argument, as AOSP registers it
+    } else {
+      d.db.create_aggregate(name, {
+        init: () => ({ first: true, acc: null }),
+        step: (state, v) => {
+          const t = text(v);
+          if (state.first) { state.first = false; state.acc = t; } else state.acc = cb(state.acc, t);
+          return state;
+        },
+        finalize: (state) => state.acc,
+      });
+    }
+  },
   // cell access for Java: type 0 null, 1 integer, 2 float, 3 text, 4 blob
   type(r, i, j) { const v = r.rows[i][j]; return v == null ? 0 : typeof v === 'bigint' ? 1 : typeof v === 'number' ? 2 : typeof v === 'string' ? 3 : 4; },
   long(r, i, j) { const v = r.rows[i][j]; return v == null ? '0' : typeof v === 'bigint' ? v.toString() : typeof v === 'number' ? String(Math.trunc(v)) : typeof v === 'string' ? v : '0'; },
@@ -482,6 +689,373 @@ function ctxOf(c) {
   if (!c.__ctx) { c.__ctx = c.getContext('2d', { willReadFrequently: false }); c.__ctx.__base = null; }
   return c.__ctx;
 }
+// MediaMetadataRetriever's frames: a video element per retriever, seeked and drawn into a canvas
+HW.media = {
+  views: new Map(), next: 1,
+  async open(d, mime) {
+    const v = document.createElement('video');
+    v.muted = true; v.preload = 'auto'; v.playsInline = true;
+    const url = URL.createObjectURL(new Blob([d], { type: mime || '' }));
+    v.src = url;
+    const ok = await new Promise((res) => {
+      const t = setTimeout(() => res(false), 15000);
+      v.addEventListener('loadeddata', () => { clearTimeout(t); res(true); }, { once: true });
+      v.addEventListener('error', () => { clearTimeout(t); res(false); }, { once: true });
+    });
+    if (!ok || !v.videoWidth) { URL.revokeObjectURL(url); v.removeAttribute('src'); return 0; }
+    const id = HW.media.next++;
+    HW.media.views.set(id, { v, url });
+    return id;
+  },
+  async frame(id, sec, w, h) {
+    const e = HW.media.views.get(id); if (!e) return null;
+    const v = e.v;
+    const target = Math.max(0, Math.min(sec, isFinite(v.duration) ? v.duration : sec));
+    if (Math.abs(v.currentTime - target) > 1e-6 || v.readyState < 2) {
+      await new Promise((res) => {
+        const t = setTimeout(res, 5000);
+        v.addEventListener('seeked', () => { clearTimeout(t); res(); }, { once: true });
+        v.currentTime = target;
+      });
+    }
+    const c = newCanvas(w > 0 ? w : v.videoWidth, h > 0 ? h : v.videoHeight);
+    try { ctxOf(c).drawImage(v, 0, 0, c.width, c.height); } catch { return null; }
+    return c;
+  },
+  size(id) { const e = HW.media.views.get(id); return e ? [e.v.videoWidth | 0, e.v.videoHeight | 0] : [0, 0]; },
+  close(id) {
+    const e = HW.media.views.get(id); if (!e) return;
+    HW.media.views.delete(id);
+    e.v.removeAttribute('src'); e.v.load(); URL.revokeObjectURL(e.url);
+  },
+};
+// The cameras (getUserMedia video): the devices as enumerated (ids and labels come once the user allowed a camera; until
+// then each camera is a placeholder opened by its kind), an open camera a playing <video> whose frames are grabbed into
+// a canvas for the Java side to draw into its surfaces.
+HW.camera = {
+  devices: [], open: new Map(), next: 1, enumerated: false,
+  async enumerate() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { HW.camera.enumerated = true; return; }
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      HW.camera.devices = all.filter((d) => d.kind === 'videoinput').map((d) => {
+        let facing = '', w = 0, h = 0, torch = false, zoom = null;
+        try {
+          const c = d.getCapabilities ? d.getCapabilities() : {};
+          facing = (c.facingMode && c.facingMode[0]) || '';
+          w = (c.width && c.width.max) | 0; h = (c.height && c.height.max) | 0;
+          torch = !!c.torch; zoom = c.zoom ? [c.zoom.min, c.zoom.max] : null;
+        } catch {}
+        return { id: d.deviceId || '', label: d.label || '', facing, w, h, torch, zoom };
+      });
+    } catch { HW.camera.devices = []; }
+    HW.camera.enumerated = true;
+  },
+  list() { return JSON.stringify(HW.camera.devices); },
+  async start(index, w, h, fps) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return '';
+    const dev = HW.camera.devices[index];
+    const video = { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps } };
+    if (dev && dev.id) video.deviceId = { exact: dev.id };
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video }); } catch (e) { HW.log(5, 'camera: ' + e); return ''; }
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.autoplay = true;
+    v.srcObject = stream;
+    try { await v.play(); } catch {}
+    if (!v.videoWidth) await new Promise((res) => { const t = setTimeout(res, 3000); v.addEventListener('loadeddata', () => { clearTimeout(t); res(); }, { once: true }); });
+    const track = stream.getVideoTracks()[0];
+    const e = { v, stream, track, frames: 0, waiters: [], canvas: null, grabbed: -1 };
+    const tick = () => { e.frames++; const w = e.waiters; e.waiters = []; for (const f of w) f(); if (e.v.requestVideoFrameCallback && !e.closed) e.v.requestVideoFrameCallback(tick); };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick);
+    else e.timer = setInterval(tick, 33);
+    const id = HW.camera.next++;
+    HW.camera.open.set(id, e);
+    // the enumeration's ids and labels are there now
+    HW.camera.enumerate();
+    const st = track.getSettings ? track.getSettings() : {};
+    let caps = {};
+    try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch {}
+    return JSON.stringify({ id, width: v.videoWidth | 0, height: v.videoHeight | 0, fps: st.frameRate || fps, facing: st.facingMode || '',
+      torch: !!caps.torch, zoom: caps.zoom ? [caps.zoom.min, caps.zoom.max] : null, label: track.label || '' });
+  },
+  /** resolves at the camera's next frame (or after 200 ms) */
+  frame(id, cb) {
+    const e = HW.camera.open.get(id);
+    if (!e) { cb(0); return; }
+    let done = false;
+    const fire = () => { if (!done) { done = true; cb(1); } };
+    e.waiters.push(fire);
+    setTimeout(fire, 200);
+  },
+  /** the latest frame drawn into the camera's canvas (its size: the video's) */
+  grab(id) {
+    const e = HW.camera.open.get(id); if (!e) return null;
+    const v = e.v, w = v.videoWidth | 0, h = v.videoHeight | 0;
+    if (!w || !h) return null;
+    if (!e.canvas || e.canvas.width !== w || e.canvas.height !== h) e.canvas = newCanvas(w, h);
+    try { ctxOf(e.canvas).drawImage(v, 0, 0, w, h); } catch { return null; }
+    return e.canvas;
+  },
+  size(id) { const e = HW.camera.open.get(id); return e ? [e.v.videoWidth | 0, e.v.videoHeight | 0] : [0, 0]; },
+  torch(id, on) { const e = HW.camera.open.get(id); if (e) e.track.applyConstraints({ advanced: [{ torch: !!on }] }).catch(() => {}); },
+  zoom(id, z) { const e = HW.camera.open.get(id); if (e) e.track.applyConstraints({ advanced: [{ zoom: z }] }).catch(() => {}); },
+  stop(id) {
+    const e = HW.camera.open.get(id); if (!e) return;
+    HW.camera.open.delete(id);
+    e.closed = true;
+    if (e.timer) clearInterval(e.timer);
+    for (const t of e.stream.getTracks()) t.stop();
+    e.v.srcObject = null;
+    for (const f of e.waiters) f();
+  },
+};
+if (navigator.mediaDevices) {
+  HW.camera.enumerate();
+  if (navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => HW.camera.enumerate());
+}
+// MediaCodec's codecs that the browser runs (WebCodecs): one decoder or encoder per codec, its outputs queued for the
+// Java side to take (frames turned into I420/NV12 bytes or kept for a surface, audio as interleaved PCM)
+HW.codec = {
+  m: new Map(), next: 1,
+  async probe(q) {
+    const out = [];
+    for (const item of q.split(';')) {
+      if (!item) continue;
+      const enc = item[0] === 'E', video = item[1] === 'V', codec = item.slice(2);
+      let ok = false;
+      try {
+        if (video && !enc && typeof VideoDecoder !== 'undefined') ok = (await VideoDecoder.isConfigSupported({ codec, codedWidth: 320, codedHeight: 240 })).supported;
+        else if (video && enc && typeof VideoEncoder !== 'undefined') ok = (await VideoEncoder.isConfigSupported({ codec, width: 320, height: 240, bitrate: 1e6, framerate: 30 })).supported;
+        else if (!video && !enc && typeof AudioDecoder !== 'undefined') {
+          const cfg = { codec, sampleRate: codec === 'opus' ? 48000 : 44100, numberOfChannels: 2 };
+          if (codec === 'vorbis') cfg.description = HW.codec.vorbisProbe();
+          ok = (await AudioDecoder.isConfigSupported(cfg)).supported;
+        } else if (!video && enc && typeof AudioEncoder !== 'undefined') ok = (await AudioEncoder.isConfigSupported({ codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })).supported;
+      } catch (e) { ok = false; }
+      if (ok) out.push(item + ';');
+    }
+    return out.join('');
+  },
+  // a Vorbis description (identification, comment and setup headers, Xiph-laced) for asking about Vorbis
+  vorbisProbe() {
+    const id = new Uint8Array(30); id.set([1, 0x76, 0x6f, 0x72, 0x62, 0x69, 0x73], 0); id[11] = 2; id.set([0x44, 0xac], 12); id[28] = 0xb8; id[29] = 1;
+    const cm = new Uint8Array([3, 0x76, 0x6f, 0x72, 0x62, 0x69, 0x73, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    const st = new Uint8Array([5, 0x76, 0x6f, 0x72, 0x62, 0x69, 0x73, 0, 1]);
+    const d = new Uint8Array(3 + id.length + cm.length + st.length);
+    d.set([2, id.length, cm.length], 0); d.set(id, 3); d.set(cm, 3 + id.length); d.set(st, 3 + id.length + cm.length);
+    return d;
+  },
+  create(kind, cfgJson, desc) {
+    const cfg = JSON.parse(cfgJson);
+    if (desc) cfg.description = new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength);
+    const e = { kind, cfg, out: [], waiters: [], inWaiters: [], error: null, pend: 0, nv12: !!cfg.a2wNv12, surface: !!cfg.a2wSurface, pcmFloat: !!cfg.a2wFloat, gen: 0 };
+    delete cfg.a2wNv12; delete cfg.a2wSurface; delete cfg.a2wFloat;
+    const push = (o) => { e.out.push(o); const w = e.waiters; e.waiters = []; w.forEach((f) => f()); };
+    const fail = (err) => { e.error = String(err && err.message || err); push({ t: 'error', msg: e.error }); };
+    const wake = () => { const w = e.inWaiters; e.inWaiters = []; w.forEach((f) => f()); };
+    e.push = push;
+    try {
+      if (kind === 'vd') {
+        e.c = new VideoDecoder({ output: (f) => HW.codec.videoOut(e, f, push), error: fail });
+      } else if (kind === 've') {
+        e.c = new VideoEncoder({ output: (ch, md) => HW.codec.chunkOut(e, ch, md, push), error: fail });
+      } else if (kind === 'ad') {
+        e.c = new AudioDecoder({ output: (a) => HW.codec.audioOut(e, a, push), error: fail });
+      } else {
+        e.c = new AudioEncoder({ output: (ch, md) => HW.codec.chunkOut(e, ch, md, push), error: fail });
+      }
+      e.c.addEventListener && e.c.addEventListener('dequeue', wake);
+      e.c.configure(cfg);
+    } catch (err) { return -1; }
+    e.wake = wake;
+    const id = HW.codec.next++;
+    HW.codec.m.set(id, e);
+    return id;
+  },
+  // a decoded frame: kept for a surface, else its pixels as I420 (or NV12) bytes of the visible rectangle
+  videoOut(e, f, push) {
+    const gen = e.gen;
+    const vr = f.visibleRect || { x: 0, y: 0, width: f.codedWidth, height: f.codedHeight };
+    const w = vr.width, h = vr.height, ts = f.timestamp;
+    if (e.surface) { push({ t: 'frame', ts, w, h, frame: f, gen }); return; }
+    e.pend++;
+    HW.codec.yuv(f, vr, e.nv12).then((data) => {
+      e.pend--; f.close();
+      if (gen === e.gen) push({ t: 'data', ts, w, h, data, key: 1, gen }); else if (e.pend === 0) e.wake();
+    }, (err) => { e.pend--; f.close(); push({ t: 'error', msg: String(err) }); });
+  },
+  async yuv(f, vr, nv12) {
+    const w = vr.width, h = vr.height, cw = (w + 1) >> 1, ch = (h + 1) >> 1;
+    const out = new Int8Array(w * h + 2 * cw * ch);
+    const layoutI420 = [{ offset: 0, stride: w }, { offset: w * h, stride: cw }, { offset: w * h + cw * ch, stride: cw }];
+    let done = false;
+    if (f.format === 'I420') {
+      try { await f.copyTo(out, { rect: vr, layout: layoutI420 }); done = true; } catch (e) { done = false; }
+    }
+    if (!done) {
+      try { await f.copyTo(out, { rect: vr, layout: layoutI420, format: 'I420' }); done = true; } catch (e) { done = false; }
+    }
+    if (!done && f.format === 'NV12') {
+      const tmp = new Uint8Array(w * h + 2 * cw * ch);
+      await f.copyTo(tmp, { rect: vr, layout: [{ offset: 0, stride: w }, { offset: w * h, stride: 2 * cw }] });
+      out.set(new Int8Array(tmp.buffer, 0, w * h), 0);
+      for (let i = 0; i < cw * ch; i++) { out[w * h + i] = tmp[w * h + 2 * i]; out[w * h + cw * ch + i] = tmp[w * h + 2 * i + 1]; }
+      done = true;
+    }
+    if (!done) {   // anything else: through a canvas, converted with BT.601 limited range
+      const c = newCanvas(w, h), x = ctxOf(c);
+      x.drawImage(f, vr.x, vr.y, w, h, 0, 0, w, h);
+      const px = x.getImageData(0, 0, w, h).data;
+      for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+        const p = (y * w + i) * 4, r = px[p], g = px[p + 1], b = px[p + 2];
+        out[y * w + i] = ((66 * r + 129 * g + 25 * b + 128) >> 8) + 16;
+        if ((y & 1) === 0 && (i & 1) === 0) {
+          const k = (y >> 1) * cw + (i >> 1);
+          out[w * h + k] = ((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128;
+          out[w * h + cw * ch + k] = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
+        }
+      }
+    }
+    if (nv12) {   // U and V interleaved
+      const uv = new Int8Array(2 * cw * ch);
+      for (let i = 0; i < cw * ch; i++) { uv[2 * i] = out[w * h + i]; uv[2 * i + 1] = out[w * h + cw * ch + i]; }
+      out.set(uv, w * h);
+    }
+    return out;
+  },
+  // decoded audio as interleaved 16-bit (or float) samples
+  audioOut(e, a, push) {
+    const n = a.numberOfFrames, chs = a.numberOfChannels, ts = a.timestamp, rate = a.sampleRate;
+    const planes = [];
+    try {
+      for (let c = 0; c < chs; c++) { const p = new Float32Array(n); a.copyTo(p, { planeIndex: c, format: 'f32-planar' }); planes.push(p); }
+    } catch (err) { a.close(); push({ t: 'error', msg: String(err) }); return; }
+    a.close();
+    let data;
+    if (e.pcmFloat) {
+      const f = new Float32Array(n * chs);
+      for (let i = 0; i < n; i++) for (let c = 0; c < chs; c++) f[i * chs + c] = planes[c][i];
+      data = new Int8Array(f.buffer);
+    } else {
+      const s = new Int16Array(n * chs);
+      for (let i = 0; i < n; i++) for (let c = 0; c < chs; c++) { const v = Math.max(-1, Math.min(1, planes[c][i])); s[i * chs + c] = v < 0 ? v * 32768 : v * 32767; }
+      data = new Int8Array(s.buffer);
+    }
+    push({ t: 'data', ts, data, key: 1, rate, chs, gen: e.gen });
+  },
+  chunkOut(e, ch, md, push) {
+    const data = new Int8Array(ch.byteLength);
+    ch.copyTo(data);
+    let desc = null;
+    if (md && md.decoderConfig && md.decoderConfig.description) {
+      const dd = md.decoderConfig.description;
+      desc = dd instanceof ArrayBuffer ? new Int8Array(dd.slice(0)) : new Int8Array(dd.buffer.slice(dd.byteOffset, dd.byteOffset + dd.byteLength));
+    }
+    push({ t: 'data', ts: ch.timestamp, dur: ch.duration || 0, data, key: ch.type === 'key' ? 1 : 0, desc, gen: e.gen });
+  },
+  decode(id, d, ts, key, dur) {
+    const e = HW.codec.m.get(id); if (!e || e.error) return false;
+    try {
+      const init = { type: key ? 'key' : 'delta', timestamp: ts, data: d };
+      if (dur > 0) init.duration = dur;
+      e.c.decode(e.kind === 'vd' ? new EncodedVideoChunk(init) : new EncodedAudioChunk(init));
+      return true;
+    } catch (err) { e.error = String(err); e.push({ t: 'error', msg: e.error }); return false; }
+  },
+  encodeVideo(id, d, w, h, nv12, ts, dur, key) {
+    const e = HW.codec.m.get(id); if (!e || e.error) return false;
+    try {
+      const init = { format: nv12 ? 'NV12' : 'I420', codedWidth: w, codedHeight: h, timestamp: ts };
+      if (dur > 0) init.duration = dur;
+      const f = new VideoFrame(new Uint8Array(d.buffer, d.byteOffset, d.byteLength), init);
+      e.c.encode(f, { keyFrame: !!key });
+      f.close();
+      return true;
+    } catch (err) { e.error = String(err); e.push({ t: 'error', msg: e.error }); return false; }
+  },
+  encodeCanvas(id, c, ts, key) {
+    const e = HW.codec.m.get(id); if (!e || e.error) return false;
+    try {
+      const f = new VideoFrame(c, { timestamp: ts });
+      e.c.encode(f, { keyFrame: !!key });
+      f.close();
+      return true;
+    } catch (err) { e.error = String(err); e.push({ t: 'error', msg: e.error }); return false; }
+  },
+  encodeAudio(id, d, rate, chs, isFloat, ts) {
+    const e = HW.codec.m.get(id); if (!e || e.error) return false;
+    try {
+      const n = d.byteLength / (chs * (isFloat ? 4 : 2));
+      if (n <= 0) return true;
+      const a = new AudioData({ format: isFloat ? 'f32' : 's16', sampleRate: rate, numberOfChannels: chs, numberOfFrames: n, timestamp: ts, data: new Uint8Array(d.buffer, d.byteOffset, d.byteLength) });
+      e.c.encode(a);
+      a.close();
+      return true;
+    } catch (err) { e.error = String(err); e.push({ t: 'error', msg: e.error }); return false; }
+  },
+  // the end of the input: every output, then an end-of-stream marker
+  eos(id) {
+    const e = HW.codec.m.get(id); if (!e) return;
+    const gen = e.gen;
+    e.c.flush().then(() => {
+      const fin = () => { if (gen !== e.gen) return; if (e.pend > 0) { setTimeout(fin, 1); return; } e.push({ t: 'eos', gen }); };
+      fin();
+    }, (err) => { if (gen === e.gen && !e.error) e.push({ t: 'error', msg: String(err) }); });
+  },
+  // a flush: drop what is queued and in the codec; the codec is configured again
+  reset(id) {
+    const e = HW.codec.m.get(id); if (!e) return;
+    e.gen++;
+    for (const o of e.out) if (o.frame) o.frame.close();
+    e.out = [];
+    try { if (e.c.state !== 'closed') { e.c.reset(); e.c.configure(e.cfg); } } catch (err) { e.error = String(err); }
+    e.error = null;
+  },
+  queued(id) {
+    const e = HW.codec.m.get(id); if (!e || !e.c) return 0;
+    return (e.kind === 'vd' || e.kind === 'ad' ? e.c.decodeQueueSize : e.c.encodeQueueSize) + e.pend;
+  },
+  available(id) { const e = HW.codec.m.get(id); return e ? e.out.length : 0; },
+  waitOutput(id, ms) {
+    const e = HW.codec.m.get(id); if (!e) return Promise.resolve(0);
+    if (e.out.length) return Promise.resolve(1);
+    return new Promise((res) => {
+      let t = null;
+      const f = () => { if (t) clearTimeout(t); res(e.out.length ? 1 : 0); };
+      e.waiters.push(f);
+      if (ms >= 0) t = setTimeout(() => { e.waiters = e.waiters.filter((x) => x !== f); res(0); }, ms);
+    });
+  },
+  waitInput(id, ms) {
+    const e = HW.codec.m.get(id); if (!e) return Promise.resolve(0);
+    return new Promise((res) => {
+      let done = false, t = null, poll = null;
+      const f = () => { if (done) return; done = true; if (t) clearTimeout(t); if (poll) clearInterval(poll); res(1); };
+      e.inWaiters.push(f);
+      poll = setInterval(() => { if (HW.codec.queued(id) < 4) f(); }, 4);
+      if (ms >= 0) t = setTimeout(() => { if (done) return; done = true; clearInterval(poll); res(0); }, ms);
+    });
+  },
+  take(id) { const e = HW.codec.m.get(id); return e && e.out.length ? e.out.shift() : null; },
+  peek(id) { const e = HW.codec.m.get(id); return e && e.out.length ? e.out[0] : null; },
+  // a kept frame drawn into a canvas of its size, then closed
+  frameCanvas(o) {
+    const c = newCanvas(o.w, o.h);
+    try { ctxOf(c).drawImage(o.frame, 0, 0, o.w, o.h); } catch (e) {}
+    try { o.frame.close(); } catch (e) {}
+    o.frame = null;
+    return c;
+  },
+  dropFrame(o) { if (o && o.frame) { try { o.frame.close(); } catch (e) {} o.frame = null; } },
+  close(id) {
+    const e = HW.codec.m.get(id); if (!e) return;
+    HW.codec.m.delete(id);
+    for (const o of e.out) if (o.frame) o.frame.close();
+    try { if (e.c.state !== 'closed') e.c.close(); } catch (err) {}
+    e.waiters.forEach((f) => f()); e.inWaiters.forEach((f) => f());
+  },
+};
 HW.bmp = {
   create: (w, h) => newCanvas(Math.max(1, w), Math.max(1, h)),
   ctx: (c) => ctxOf(c),
@@ -579,9 +1153,10 @@ function ttfMetrics(u8) {
     return [-yMax / upem, -asc / upem, -desc / upem, -yMin / upem];
   } catch { return ROBOTO; }
 }
-HW.loadFont = async (name, d) => {
+HW.loadFont = async (name, d, weight, italic) => {
   const u8 = new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice();
-  const face = new FontFace(name, u8);
+  // a face with a weight and slant (a font file's) matches requests for them without synthesized bold or italic
+  const face = weight ? new FontFace(name, u8, { weight: String(weight), style: italic ? 'italic' : 'normal' }) : new FontFace(name, u8);
   await face.load();
   document.fonts.add(face);
   fontMetrics.set(name, ttfMetrics(u8));
@@ -799,7 +1374,11 @@ function filterImage(img, f) {
       case 'DST_IN': x.globalCompositeOperation = 'destination-in'; x.fillStyle = col; x.fillRect(0, 0, w, h); break;
       case 'SCREEN': x.globalCompositeOperation = 'screen'; x.fillStyle = col; x.fillRect(0, 0, w, h);
         x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0); break;
-      default: x.globalCompositeOperation = 'source-atop'; x.fillStyle = col; x.fillRect(0, 0, w, h);
+      default:
+        if (f.pm && f.pm.startsWith('BLEND:')) {   // a blend mode color filter: blended, kept within the image's alpha
+          x.globalCompositeOperation = f.pm.slice(6); x.fillStyle = col; x.fillRect(0, 0, w, h);
+          x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+        } else { x.globalCompositeOperation = 'source-atop'; x.fillStyle = col; x.fillRect(0, 0, w, h); }
     }
     x.globalCompositeOperation = 'source-over';
   }
@@ -835,6 +1414,8 @@ HW.cv = {
       c.clip(p, 'evenodd');
     } else { p.rect(l, t, Math.max(0, r - l), Math.max(0, b - t)); c.clip(p); }
   },
+  /** a region of the page's GL canvas (kept between frames) drawn into a 2D context: PixelCopy of a GL surface */
+  drawGL(c, sx, sy, sw, sh, dw, dh) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(glCanvas, sx, sy, sw, sh, 0, 0, dw, dh); c.restore(); },
   clipPath(c, path, eo, op) {
     if (op === 2 || op === 3) return;
     if (op === 0 || op === 4) {
@@ -959,6 +1540,7 @@ const pointerPressure = (e) => (e.pointerType === 'pen' ? e.pressure : e.pointer
 uiCanvas.addEventListener('pointerdown', (e) => {
   if (!HW.java) return;
   unlockAudio();
+  unlockSensors();
   e.preventDefault();
   try { uiCanvas.setPointerCapture(e.pointerId); } catch {}
   if (activePointers.has(e.pointerId)) return;   // another mouse button on a held pointer
@@ -1150,10 +1732,33 @@ function webBootstrap(id, w) {
   const names = JSON.stringify([...w.ifaces]);
   return '<script>(function(){addEventListener("message",function(e){if(e.source===parent&&e.data&&typeof e.data.a2wEval==="string")' +
     '{try{(0,eval)(e.data.a2wEval);}catch(x){console.warn("WebView script: "+x);}}});' +
-    'var P;try{P=parent.HW&&parent.HW.web;}catch(x){}if(!P)return;' + names + '.forEach(function(n){' +
-    'window[n]=new Proxy({},{get:function(t,m){if(typeof m!=="string"||m==="then"||m==="toJSON")return undefined;' +
-    'return function(){return P.call(' + id + ',n,m,Array.prototype.slice.call(arguments));};}});});})();</' + 'script>';
+    'var P;try{P=parent.HW&&parent.HW.web;}catch(x){}if(!P)return;P.install(' + id + ',window);})();</' + 'script>';
 }
+/** a same-origin page's window, or null */
+function webWin(w) { try { const win = w.f.contentWindow; void win.document; return win; } catch { return null; } }
+function webDoc(w) { const win = webWin(w); return win ? win.document : null; }
+/** the message ports the app holds, by id */
+const webPorts = new Map();
+let webNextPort = 1;
+function webPort(p) { const id = webNextPort++; webPorts.set(id, p); return id; }
+function webTakePort(id) { const p = webPorts.get(id); webPorts.delete(id); return p; }
+/** the page's caller of a console method: [url, line] from a stack (the first frame is the hook) */
+function webCaller(stack) {
+  const frames = [];
+  for (const l of String(stack || '').split('\n')) {
+    const m = /\(?((?:[a-z][\w+.-]*):[^\s()]*?):(\d+):(\d+)\)?\s*$/i.exec(l);
+    if (m) frames.push([m[1], +m[2]]);
+  }
+  return frames[1] || null;
+}
+/** a console message's text: its arguments as strings, space-separated */
+function webConsoleText(args) {
+  return Array.prototype.map.call(args, (v) => { try { return typeof v === 'string' ? v : String(v); } catch { return Object.prototype.toString.call(v); } }).join(' ');
+}
+/** geolocation requests of pages waiting for the app's answer */
+const webGeoAsks = new Map();
+let webGeoNext = 1;
+function webAskGeolocation(id, cb) { const r = webGeoNext++; webGeoAsks.set(r, cb); HW.java.webGeolocation(id, r); }
 /** a navigation of the frame starts (scripts from Java wait for its page) / its document is set */
 function webLoading(w) { w.loading = true; }
 function webNavigate(w, set) { w.nav++; w.loading = true; set(); }
@@ -1171,17 +1776,33 @@ HW.web = {
     f.setAttribute('sandbox', SANDBOX);
     f.referrerPolicy = 'no-referrer';
     f.style.visibility = 'hidden';
-    const w = { f, rect: null, place: null, ifaces: new Set(), nav: 0, navDone: 0, loading: false, queued: [] };
+    f.name = 'hw-web-' + id;
+    const w = { f, rect: null, place: null, ifaces: new Set(), nav: 0, navDone: 0, loading: false, queued: [], scale: 1, hitType: 0 };
     f.addEventListener('load', () => {
+      if (w.nav === 0) return;   // the new frame's own blank document
       if (w.navDone < w.nav) {
         w.navDone = w.nav; w.loading = false;
         for (const c of w.queued.splice(0)) HW.web.js(id, c, false);
       }
-      HW.java.onWeb(id, 1, f.dataset.url || 'about:blank');
+      // a same-origin page the frame navigated to by itself gets its interfaces and listeners now
+      const win = webWin(w);
+      if (win) HW.web.install(id, win);
+      let url = f.dataset.url || 'about:blank', title = '';
+      if (win) {
+        try { const h = win.location.href; if (h && h !== 'about:srcdoc' && h !== 'about:blank') url = h; } catch {}
+        try { title = win.document.title || ''; } catch {}
+      }
+      HW.java.onWeb(id, 1, url + '\n' + title);
     });
     f.addEventListener('error', () => HW.java.onWeb(id, 2, f.dataset.url || ''));
     stage.appendChild(f);
-    w.place = () => { if (!w.rect) return; const [x, y, ww, hh] = w.rect; Object.assign(f.style, { left: x * cssScale + 'px', top: y * cssScale + 'px', width: ww * cssScale + 'px', height: hh * cssScale + 'px' }); };
+    // the zoom scales the frame: its page lays out in the view's size over the scale
+    w.place = () => {
+      if (!w.rect) return;
+      const [x, y, ww, hh] = w.rect, z = w.scale;
+      Object.assign(f.style, { left: x * cssScale + 'px', top: y * cssScale + 'px', width: ww * cssScale / z + 'px', height: hh * cssScale / z + 'px',
+        transform: z === 1 ? '' : 'scale(' + z + ')', transformOrigin: '0 0' });
+    };
     overlaysToPlace.add(w.place);
     webs.set(id, w);
   },
@@ -1206,6 +1827,162 @@ HW.web = {
       }
     } else if (/^https?:/i.test(u)) webNavigate(w, () => { w.f.setAttribute('sandbox', SANDBOX); w.f.removeAttribute('srcdoc'); w.f.src = u; });
     else webNavigate(w, () => { w.f.srcdoc = ''; });
+  },
+  /** postUrl: a form POST of the url-encoded body into the frame */
+  post(id, u, body) {
+    const w = webs.get(id); if (!w) return;
+    w.f.dataset.url = u;
+    const decode = (x) => { try { return decodeURIComponent(x.replace(/\+/g, ' ')); } catch { return x; } };
+    webNavigate(w, () => {
+      w.f.setAttribute('sandbox', SANDBOX);
+      w.f.removeAttribute('srcdoc');
+      const form = document.createElement('form');
+      form.method = 'POST'; form.action = u; form.target = w.f.name; form.style.display = 'none';
+      for (const pair of body.split('&')) {
+        if (!pair) continue;
+        const i = pair.indexOf('=');
+        const input = document.createElement('input');
+        input.type = 'hidden'; input.name = decode(i < 0 ? pair : pair.slice(0, i)); input.value = i < 0 ? '' : decode(pair.slice(i + 1));
+        form.appendChild(input);
+      }
+      document.body.appendChild(form);
+      form.submit();
+      form.remove();
+    });
+  },
+  stop(id) { const w = webs.get(id); const win = w && webWin(w); if (win) try { win.stop(); } catch {} },
+  loading(id) { const w = webs.get(id); return !!(w && w.loading); },
+  /** a same-origin page's window: the app's JavaScript interfaces, its links (shouldOverrideUrlLoading) and touches */
+  install(id, win) {
+    const w = webs.get(id); if (!w || win.__a2w) return;
+    win.__a2w = true;
+    for (const n of w.ifaces) {
+      win[n] = new win.Proxy({}, { get: (t, m) => {
+        if (typeof m !== 'string' || m === 'then' || m === 'toJSON') return undefined;
+        return function () { return HW.web.call(id, n, m, Array.prototype.slice.call(arguments)); };
+      } });
+    }
+    const doc = win.document;
+    doc.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const t = a.getAttribute('target');
+      if (t && t !== '_self') return;
+      const h = a.href;
+      if (!h || /^javascript:/i.test(h)) return;
+      if (h.split('#')[0] === win.location.href.split('#')[0] && h.indexOf('#') >= 0) return;   // in-page anchor
+      if (HW.java.webShouldOverride(id, h)) { e.preventDefault(); return; }
+      w.f.dataset.url = h; w.nav++; w.loading = true;
+    });
+    doc.addEventListener('pointerdown', (e) => HW.web.touch(id, e.target), true);
+    // the console and uncaught errors reach WebChromeClient.onConsoleMessage
+    const con = win.console, levels = { log: 1, info: 1, warn: 2, error: 3, debug: 4 };
+    for (const k of Object.keys(levels)) {
+      const orig = con[k];
+      if (typeof orig !== 'function') continue;
+      con[k] = function () {
+        try { orig.apply(con, arguments); } catch {}
+        const at = webCaller(new Error().stack) || ['', 0];
+        HW.java.onWebConsole(id, levels[k], webConsoleText(arguments), at[0], at[1]);
+      };
+    }
+    win.addEventListener('error', (e) => {
+      if (!e || typeof e.message !== 'string' || !e.message) return;
+      HW.java.onWebConsole(id, 3, /^Uncaught/.test(e.message) ? e.message : 'Uncaught ' + e.message, e.filename || '', e.lineno | 0);
+    });
+    // alert, confirm and prompt go to the WebChromeClient (the browser's own dialog when it doesn't handle one)
+    const nAlert = win.alert, nConfirm = win.confirm, nPrompt = win.prompt;
+    const dlg = (kind, m, d) => HW.java.webDialog(id, kind, m === undefined ? '' : String(m), d === undefined || d === null ? '' : String(d));
+    win.alert = function (m) { if (dlg(0, m) === '!') nAlert.call(win, m); };
+    win.confirm = function (m) { const r = dlg(1, m); return r === '!' ? nConfirm.call(win, m) : r === '1'; };
+    win.prompt = function (m, d) { const r = dlg(2, m, d); return r === '!' ? nPrompt.call(win, m, d) : r == null ? null : r.slice(1); };
+    // geolocation asks the app first (GeolocationPermissions, WebChromeClient.onGeolocationPermissionsShowPrompt)
+    const geo = win.navigator.geolocation;
+    if (geo) {
+      const get = geo.getCurrentPosition.bind(geo), watch = geo.watchPosition.bind(geo), clear = geo.clearWatch.bind(geo);
+      const denied = (e) => { if (typeof e === 'function') e({ code: 1, message: 'User denied Geolocation', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }); };
+      const watches = new Map();
+      let next = 1;
+      geo.getCurrentPosition = function (ok, err, o) { webAskGeolocation(id, (allow) => (allow ? get(ok, err, o) : denied(err))); };
+      geo.watchPosition = function (ok, err, o) {
+        const n = next++;
+        watches.set(n, null);
+        webAskGeolocation(id, (allow) => {
+          if (!watches.has(n)) return;
+          if (allow) watches.set(n, watch(ok, err, o)); else { watches.delete(n); denied(err); }
+        });
+        return n;
+      };
+      geo.clearWatch = function (n) { const r = watches.get(n); watches.delete(n); if (r != null) clear(r); };
+    }
+    // document.cookie is the WebView's cookie jar (CookieManager) for its URL
+    try {
+      Object.defineProperty(doc, 'cookie', { configurable: true, get: () => HW.java.webCookie(id) || '', set: (v) => { HW.java.webSetCookie(id, String(v)); } });
+    } catch {}
+  },
+  /** the app's answer to a page's geolocation request */
+  geoAnswer(r, allow) {
+    const cb = webGeoAsks.get(r);
+    webGeoAsks.delete(r);
+    if (cb) try { cb(!!allow); } catch (e) { HW.log(5, 'W/WebView: geolocation callback: ' + e); }
+  },
+  /** what a touch landed on, for getHitTestResult */
+  touch(id, el) {
+    const w = webs.get(id); if (!w || !el || !el.closest) return;
+    const a = el.closest('a[href]'), img = el.closest('img');
+    let type = 0, extra = '';
+    if (a && /^tel:/i.test(a.href)) { type = 2; extra = decodeURIComponent(a.href.slice(4)); }
+    else if (a && /^mailto:/i.test(a.href)) { type = 4; extra = decodeURIComponent(a.href.slice(7)); }
+    else if (a && /^geo:/i.test(a.href)) { type = 3; extra = decodeURIComponent(a.href.slice(4)); }
+    else if (a && img) { type = 8; extra = img.src; }
+    else if (a) { type = 7; extra = a.href; }
+    else if (img) { type = 5; extra = img.src; }
+    else if (el.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]')) type = 9;
+    Object.assign(w, { hitType: type, hitExtra: extra, hitUrl: a ? a.href : '', hitTitle: a ? (a.title || a.textContent.trim()) : '', hitSrc: img ? img.src : '' });
+  },
+  hit(id) { const w = webs.get(id); return w ? (w.hitType | 0) + '|' + (w.hitExtra || '') : '0|'; },
+  focusNode(id) { const w = webs.get(id); return w ? [w.hitUrl || '', w.hitTitle || '', w.hitSrc || ''].join('|') : '||'; },
+  hasImages(id) { const w = webs.get(id); const d = w && webDoc(w); return !!(d && d.images && d.images.length); },
+  zoom(id, s) { const w = webs.get(id); if (w) { w.scale = s; w.place(); } },
+  /** matches of the text in a same-origin page (case-insensitive) */
+  find(id, t) {
+    const w = webs.get(id); const d = w && webDoc(w); if (!d || !t) return 0;
+    const hay = (d.body ? d.body.innerText : '').toLowerCase(), needle = t.toLowerCase();
+    let n = 0, i = 0;
+    while ((i = hay.indexOf(needle, i)) >= 0) { n++; i += needle.length; }
+    try { d.getSelection().removeAllRanges(); } catch {}
+    return n;
+  },
+  findNext(id, t, forward) { const w = webs.get(id); const win = w && webWin(w); if (win) try { win.find(t, false, !forward, true, false, false, false); } catch {} },
+  clearFind(id) { const w = webs.get(id); const win = w && webWin(w); if (win) try { win.getSelection().removeAllRanges(); } catch {} },
+  contentHeight(id) {
+    const w = webs.get(id); const d = w && webDoc(w); if (!d) return -1;
+    return Math.max(d.documentElement ? d.documentElement.scrollHeight : 0, d.body ? d.body.scrollHeight : 0);
+  },
+  /** half a page up or down (-1, 1), or to the top or bottom (-2, 2): whether it scrolled */
+  page(id, how) {
+    const w = webs.get(id); const win = w && webWin(w); if (!win) return false;
+    const before = win.scrollY;
+    if (how === -2) win.scrollTo(win.scrollX, 0);
+    else if (how === 2) win.scrollTo(win.scrollX, win.document.documentElement ? win.document.documentElement.scrollHeight : 0);
+    else win.scrollBy(0, how * win.innerHeight / 2);
+    return win.scrollY !== before;
+  },
+  fling(id, vx, vy) { const w = webs.get(id); const win = w && webWin(w); if (win) win.scrollBy({ left: vx * 0.2, top: vy * 0.2, behavior: 'smooth' }); },
+  network(id, up) { const w = webs.get(id); const win = w && webWin(w); if (win) try { win.dispatchEvent(new win.Event(up ? 'online' : 'offline')); } catch {} },
+  print(id) { const w = webs.get(id); const win = w && webWin(w); if (win) try { win.print(); } catch {} },
+  /** web message channels: ports by id, posted to the page or kept by the app */
+  channel() { const c = new MessageChannel(); return [webPort(c.port1), webPort(c.port2)]; },
+  postMessage(id, d, origin, ids) {
+    const w = webs.get(id); if (!w) return;
+    try { w.f.contentWindow.postMessage(d, origin, Array.from(ids, webTakePort).filter(Boolean)); } catch (e) { HW.log(5, 'W/WebView: postWebMessage: ' + e); }
+  },
+  portPost(port, d, ids) { const p = webPorts.get(port); if (p) p.postMessage(d, Array.from(ids, webTakePort).filter(Boolean)); },
+  portClose(port) { const p = webPorts.get(port); if (p) { p.close(); webPorts.delete(port); } },
+  portListen(port, on) {
+    const p = webPorts.get(port); if (!p) return;
+    p.onmessage = on ? (e) => HW.java.onWebPort(port, typeof e.data === 'string' ? e.data : JSON.stringify(e.data), e.ports.map(webPort).join(',')) : null;
   },
   /** loadDataWithBaseURL: a base under file:///android_asset/ that the build served makes the page same-origin */
   html(id, d, base) {
@@ -1302,6 +2079,13 @@ async function assetPage(path) {
 // ------------------------------------------------------------------ audio: MediaPlayer on <audio>, SoundPool on Web Audio
 let actx = null;
 function audioCtx() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+// the device volume (android.media.AudioManager's music stream): a gain every sound goes through
+let masterGain = 1, masterNode = null;
+function audioOut() {
+  const ctx = audioCtx();
+  if (!masterNode) { masterNode = ctx.createGain(); masterNode.gain.value = masterGain; masterNode.connect(ctx.destination); }
+  return masterNode;
+}
 const pendingPlays = new Set();
 let audioUnlocked = false;
 function unlockAudio() {
@@ -1318,26 +2102,380 @@ const pools = new Map();   // sound id -> AudioBuffer (or promise)
 const streams = new Map();
 let nextStream = 1;
 const tracks = new Map();
+const recorders = new Map();
+let nextRecorder = 1;
+/** the microphone's stream (the browser asks the user the first time), unprocessed where the browser allows */
+const recPre = new Map();   // recording session -> { aec, agc, ns } (enabled pre-processing effects)
+function micStream(ch, sid) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('no microphone'));
+  const pre = recPre.get(sid) || {};
+  return navigator.mediaDevices.getUserMedia({ audio: { channelCount: ch, echoCancellation: !!pre.aec, noiseSuppression: !!pre.ns, autoGainControl: !!pre.agc } });
+}
 let nextTrack = 1;
 let pageHidden = false;
+/** a chunk's clock: the audio context's, or (while audio cannot play) the page's */
+const trackNow = (c) => (c.real ? audioCtx().currentTime : performance.now() / 1000);
+const trackFraction = (c) => Math.max(0, Math.min(1, (trackNow(c) - c.at) / c.dur));
+function trackBuffer(t, pcm, n) {
+  const buf = audioCtx().createBuffer(t.ch, n, t.rate);
+  for (let c = 0; c < t.ch; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) d[i] = pcm[i * t.ch + c] / 32768;
+  }
+  return buf;
+}
+/** the track's output: its left and right volumes (mono plays on both) */
+function trackNode(t) {
+  if (t.in) return t.in;
+  const ctx = audioCtx();
+  t.in = ctx.createGain();
+  t.in.channelCount = 2; t.in.channelCountMode = 'explicit'; t.in.channelInterpretation = 'speakers';
+  const sp = ctx.createChannelSplitter(2), m = ctx.createChannelMerger(2);
+  t.gl = ctx.createGain(); t.gr = ctx.createGain();
+  t.gl.gain.value = t.vol[0]; t.gr.gain.value = t.vol[1];
+  t.in.connect(sp); sp.connect(t.gl, 0); sp.connect(t.gr, 1);
+  t.gl.connect(m, 0, 0); t.gr.connect(m, 0, 1); m.connect(fxIn(t.session || 0));
+  t.m = m;
+  fxSends(t);
+  capWire('t', t);
+  return t.in;
+}
+// ---- playback capture (AudioPlaybackCaptureConfiguration): each capture is a bus the app's sources feed while the
+// capture admits them (by usage: media, games and unknown ones only, and only those whose capture policy allows
+// apps), recorded through a MediaStream as an AudioRecord records the microphone
+const captures = new Map();
+let nextCapture = 1;
+function capOut(kind, o) { return kind === 't' ? o.m : kind === 'p' ? o.node : (o.pan || o.gain); }
+function capAdmits(c, o) {
+  if (o.policy !== undefined && o.policy !== 1) return false;
+  const u = o.usage || 0;
+  if (u !== 0 && u !== 1 && u !== 14) return false;
+  if (c.none) return false;
+  if (c.match.length && !c.match.includes(u)) return false;
+  return !c.exclude.includes(u);
+}
+function capWire(kind, o) {
+  if (!o || (!captures.size && !(o.capTaps && o.capTaps.size))) return;
+  if (kind === 'p' && !o.node && captures.size) mpRoute(o);
+  const out = capOut(kind, o);
+  if (!out) return;
+  o.capTaps = o.capTaps || new Map();
+  for (const [id, bus] of [...o.capTaps]) if (!captures.has(id)) { try { out.disconnect(bus); } catch {} o.capTaps.delete(id); }
+  for (const [id, c] of captures) {
+    const want = capAdmits(c, o), has = o.capTaps.has(id);
+    if (want && !has) { out.connect(c.bus); o.capTaps.set(id, c.bus); }
+    else if (!want && has) { try { out.disconnect(c.bus); } catch {} o.capTaps.delete(id); }
+  }
+}
+function capRewire() {
+  for (const t of tracks.values()) capWire('t', t);
+  for (const p of players.values()) capWire('p', p);
+  for (const s of streams.values()) capWire('s', s);
+}
+// ---- audio effects (android.media.audiofx): each audio session's sources feed a chain of Web Audio nodes ending in the
+// output (masterNode); session 0, the output mix, runs its chain between masterNode and the speakers. Auxiliary
+// effects (reverbs on session 0) take sends from tracks and players and add their output to the mix. Visualizers
+// listen to the end of their session's chain.
+const fxSessions = new Map();   // session -> { in, effects: [] }
+const fxs = new Map();          // effect id -> effect
+let nextFx = 1;
+function fxIn(sid) {
+  if (!sid) return audioOut();
+  let s = fxSessions.get(sid);
+  if (!s) { s = { in: audioCtx().createGain(), effects: [] }; fxSessions.set(sid, s); s.in.connect(audioOut()); }
+  return s.in;
+}
+function fxRewire(sid) {
+  const ctx = audioCtx(), s = fxSessions.get(sid);
+  if (!s) return;
+  const head = sid === 0 ? audioOut() : s.in, dest = sid === 0 ? ctx.destination : audioOut();
+  try { head.disconnect(); } catch {}
+  for (const f of s.effects) if (f.insert) try { f.out.disconnect(); } catch {}
+  let node = head;
+  for (const f of s.effects) if (f.insert && f.enabled && f.in) { node.connect(f.in); node = f.out; }
+  node.connect(dest);
+  for (const f of s.effects) if (f.tap) node.connect(f.in);
+  if (sid === 0) for (const f of s.effects) if (f.aux && f.out) { try { f.out.disconnect(); } catch {} f.out.connect(head); }
+  // players play through the graph once their session (or the mix) has effects
+  for (const p of players.values()) if (s.effects.length && (sid === 0 || p.session === sid)) mpRoute(p);
+}
+/** a track's or player's send to the auxiliary effect it is attached to */
+function fxSends(t) {
+  if (t.sendNode) { try { t.sendNode.disconnect(); } catch {} t.sendNode = null; }
+  const f = t.aux ? fxs.get(t.aux) : null, from = t.m || t.node;
+  if (!f || !f.in || !from) return;
+  t.sendNode = audioCtx().createGain(); t.sendNode.gain.value = t.sendLevel || 0;
+  from.connect(t.sendNode); t.sendNode.connect(f.in);
+}
+/** a player whose session (or the output mix) has effects, or that sends to an auxiliary one, goes through the graph */
+function mpEffects(p) {
+  const has = (sid) => (fxSessions.get(sid) || { effects: [] }).effects.length > 0;
+  if (!p.node && (p.aux || has(0) || (p.session && has(p.session)))) mpRoute(p);
+}
+/** a player into the graph (a media element source; only same-origin and blob media, others would play silence) */
+function mpRoute(p) {
+  if (p.node) return;
+  try {
+    const src = p.a.currentSrc || p.a.src || '';
+    if (!src || (!src.startsWith('blob:') && !src.startsWith('data:') && new URL(src, location.href).origin !== location.origin)) return;
+    p.node = audioCtx().createMediaElementSource(p.a);
+    p.node.connect(fxIn(p.session || 0));
+    p.a.volume = p.vol ?? 1;
+    fxSends(p);
+    capWire('p', p);
+  } catch (e) { HW.log(5, 'W/AudioEffect: player not routed: ' + e); }
+}
+function fxReverbIR(ctx, decayMs, hfRatio, density) {
+  const rate = ctx.sampleRate, secs = Math.max(0.1, Math.min(7, decayMs / 1000)), len = Math.max(1, Math.round(rate * secs));
+  const buf = ctx.createBuffer(2, len, rate);
+  // high frequencies decay faster when the ratio is below 1: a low-pass on the tail, darker for smaller ratios
+  const cutoff = 1500 + 18500 * Math.max(0, Math.min(1, hfRatio / 2000)), a = Math.exp(-2 * Math.PI * cutoff / rate);
+  const sparse = 1 - Math.max(0, Math.min(1, density / 1000)) * 0.9;
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(10, -3 * (i / rate) / secs);
+      const n = Math.random() < sparse ? (Math.random() * 2 - 1) : (Math.random() * 2 - 1) * 0.3;
+      lp = a * lp + (1 - a) * n;
+      d[i] = lp * env;
+    }
+  }
+  return buf;
+}
+function fxCompressor(ctx, threshold, ratio, knee, attackMs, releaseMs) {
+  const c = ctx.createDynamicsCompressor();
+  c.threshold.value = Math.max(-100, Math.min(0, threshold));
+  c.ratio.value = Math.max(1, Math.min(20, ratio || 1));
+  c.knee.value = Math.max(0, Math.min(40, knee || 0));
+  c.attack.value = Math.max(0, Math.min(1, (attackMs || 0) / 1000));
+  c.release.value = Math.max(0, Math.min(1, (releaseMs || 0) / 1000));
+  return c;
+}
+const dB = (v) => Math.pow(10, (v || 0) / 20);
+/** builds an effect's nodes from its settings (some kinds anew each time) */
+function fxBuild(f) {
+  const ctx = audioCtx(), q = f.q || {};
+  const old = f.nodes || [];
+  if (f.kind === 'eq') {
+    if (!f.in) {
+      f.nodes = [60, 230, 910, 3600, 14000].map((hz) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = hz; b.Q.value = 0.96; return b; });
+      for (let i = 0; i < 4; i++) f.nodes[i].connect(f.nodes[i + 1]);
+      f.in = f.nodes[0]; f.out = f.nodes[4];
+    }
+    f.nodes.forEach((b, i) => { b.gain.value = (q.gains || [])[i] || 0; });
+    return false;
+  }
+  if (f.kind === 'bass') {
+    if (!f.in) { const b = ctx.createBiquadFilter(); b.type = 'lowshelf'; b.frequency.value = 90; f.in = f.out = b; f.nodes = [b]; }
+    f.in.gain.value = q.gain || 0;
+    return false;
+  }
+  if (f.kind === 'virt') {
+    if (!f.in) {
+      const i = ctx.createGain(), sp = ctx.createChannelSplitter(2), m = ctx.createChannelMerger(2), o = ctx.createGain();
+      i.channelCount = 2; i.channelCountMode = 'explicit';
+      const g = [0, 1, 2, 3].map(() => ctx.createGain());
+      i.connect(sp); sp.connect(g[0], 0); sp.connect(g[1], 1); sp.connect(g[2], 1); sp.connect(g[3], 0);
+      g[0].connect(m, 0, 0); g[1].connect(m, 0, 0); g[2].connect(m, 0, 1); g[3].connect(m, 0, 1); m.connect(o);
+      f.in = i; f.out = o; f.g = g; f.nodes = [i, sp, m, o, ...g];
+    }
+    // mid/side widening: the side signal scaled by k (1 leaves the sound as it is)
+    const k = q.width || 1;
+    f.g[0].gain.value = f.g[2].gain.value = (1 + k) / 2;
+    f.g[1].gain.value = f.g[3].gain.value = (1 - k) / 2;
+    return false;
+  }
+  if (f.kind === 'loud') {
+    if (!f.in) { const g = ctx.createGain(), c = fxCompressor(ctx, -1, 20, 0, 1, 100); g.connect(c); f.in = g; f.out = c; f.nodes = [g, c]; }
+    f.in.gain.value = dB((q.gainmB || 0) / 100);
+    return false;
+  }
+  if (f.kind === 'reverb') {
+    if (!f.in) {
+      const i = ctx.createGain(), dry = ctx.createGain(), conv = ctx.createConvolver(), wet = ctx.createGain(), o = ctx.createGain();
+      i.connect(conv); conv.connect(wet); wet.connect(o);
+      if (!f.aux) { i.connect(dry); dry.connect(o); }
+      Object.assign(f, { in: i, out: o, dry, wet, conv, nodes: [i, dry, conv, wet, o] });
+    }
+    const key = [q.decay, q.hfRatio, q.density].join();
+    if (key !== f.irKey) { f.irKey = key; f.conv.buffer = fxReverbIR(ctx, q.decay || 1490, q.hfRatio || 420, q.density == null ? 1000 : q.density); }
+    f.wet.gain.value = q.preset === 0 ? 0 : Math.min(4, dB((q.levelmB || -12000) / 100));
+    return false;
+  }
+  if (f.kind === 'dp') {
+    for (const n of old) try { n.disconnect(); } catch {}
+    const nodes = [], add = (n) => { nodes.push(n); return n; };
+    const i = add(ctx.createGain()), o = add(ctx.createGain());
+    i.gain.value = dB(q.inputGain);
+    let node = i;
+    const eq = (e) => {
+      if (!e || !e.inUse || !e.enabled) return;
+      let lo = 20;
+      (e.bands || []).forEach((b, k) => {
+        const hi = Math.max(lo + 1, b.cutoff || lo + 1);
+        if (b.enabled && b.gain) {
+          const flt = add(ctx.createBiquadFilter());
+          if (k === 0) { flt.type = 'lowshelf'; flt.frequency.value = hi; }
+          else { flt.type = 'peaking'; flt.frequency.value = Math.sqrt(lo * hi); flt.Q.value = Math.max(0.1, Math.sqrt(lo * hi) / (hi - lo)); }
+          flt.gain.value = b.gain;
+          node.connect(flt); node = flt;
+        }
+        lo = hi;
+      });
+    };
+    eq(q.preEq);
+    const mbc = q.mbc;
+    if (mbc && mbc.inUse && mbc.enabled && (mbc.bands || []).length) {
+      const sum = add(ctx.createGain());
+      let lo = 0;
+      mbc.bands.forEach((b, k) => {
+        const hi = k === mbc.bands.length - 1 ? 0 : b.cutoff;
+        let n = node;
+        if (lo > 0) { const hp = add(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = lo; n.connect(hp); n = hp; }
+        if (hi > 0) { const lp = add(ctx.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = hi; n.connect(lp); n = lp; }
+        if (b.enabled) {
+          const pre = add(ctx.createGain()), c = add(fxCompressor(ctx, b.threshold, b.ratio, b.knee, b.attack, b.release)), post = add(ctx.createGain());
+          pre.gain.value = dB(b.preGain); post.gain.value = dB(b.postGain);
+          n.connect(pre); pre.connect(c); c.connect(post); n = post;
+        }
+        n.connect(sum);
+        lo = b.cutoff;
+      });
+      node = sum;
+    }
+    eq(q.postEq);
+    const l = q.limiter;
+    if (l && l.inUse && l.enabled) {
+      const c = add(fxCompressor(ctx, l.threshold, l.ratio, 0, l.attack, l.release)), post = add(ctx.createGain());
+      post.gain.value = dB(l.postGain);
+      node.connect(c); c.connect(post); node = post;
+    }
+    node.connect(o);
+    Object.assign(f, { in: i, out: o, nodes });
+    return true;
+  }
+  if (f.kind === 'vis') {
+    if (!f.in) { const an = ctx.createAnalyser(); an.fftSize = 2048; f.in = f.out = an; f.nodes = [an]; }
+    return false;
+  }
+  return false;
+}
+/** chunks played to their end count as played; a playing track whose queue ran dry underran */
+function trackSettle(t) {
+  const had = t.queued.length;
+  t.queued = t.queued.filter((c) => {
+    if (trackNow(c) < c.at + c.dur) return true;
+    t.played += c.src;
+    return false;
+  });
+  if (had && !t.queued.length && t.playing && !t.stat) t.under++;
+  t.draining = t.draining.filter((c) => trackNow(c) < c.at + c.dur);
+}
+/** the track's frames written and not yet presented */
+function trackAhead(t) {
+  trackSettle(t);
+  let a = 0;
+  for (const c of t.pending) a += c.src;
+  for (const c of t.queued) a += (1 - trackFraction(c)) * c.src;
+  return a;
+}
+function trackSchedule(t, c) {
+  const audible = !pageHidden && audioCtx().state === 'running', dur = c.n / (t.rate * c.pr);
+  if (audible) {
+    const ctx = audioCtx(), now = ctx.currentTime;
+    if (t.end < now + 0.02) t.end = now + 0.02;
+    const node = ctx.createBufferSource();
+    node.buffer = c.buf; node.playbackRate.value = c.pr; node.connect(trackNode(t));
+    node.start(t.end, c.off / t.rate, c.n / t.rate);
+    t.queued.push({ ...c, node, at: t.end, dur, real: true });
+    t.end += dur;
+  } else {
+    const now = performance.now() / 1000;
+    if (t.vend < now) t.vend = now;
+    t.queued.push({ ...c, at: t.vend, dur, real: false });
+    t.vend += dur;
+  }
+}
+/** the pending chunks play once the start threshold is reached (or at once when already started) */
+function trackStart(t) {
+  if (!t.pending.length) return;
+  if (!t.started) {
+    let a = 0;
+    for (const c of t.pending) a += c.src;
+    if (a < Math.min(t.thresh, t.cap)) return;
+  }
+  for (const c of t.pending) trackSchedule(t, c);
+  t.pending = [];
+  t.started = true;
+}
+function trackStaticPlayed(sp) {
+  const now = sp.real ? audioCtx().currentTime : performance.now() / 1000;
+  return Math.min(sp.total, Math.max(0, (now - sp.at) * sp.rate * sp.pr));
+}
+/** a static track stops (keep: what it played still counts) */
+function trackStaticHalt(t, keep) {
+  const sp = t.splay; if (!sp) return;
+  if (keep) t.played += trackStaticPlayed(sp);
+  for (const n of sp.nodes) try { n.stop(); } catch {}
+  t.splay = null;
+}
 HW.audio = {
+  // a <video> element plays both audio and video; it sits in the page (invisible) so that its frames decode, and
+  // MediaPlayer draws them into its surface. Events to Java (onAudio): 1 ended, 2 | (error code << 8) error,
+  // 3 metadata loaded, 4 waiting for data, 5 playing again, 6 seek done, 0x100 + percent buffered
   mpCreate() {
     const id = nextPlayer++;
-    const a = new Audio();
+    const a = document.createElement('video');
     a.preload = 'auto';
-    a.addEventListener('ended', () => { if (!a.loop) HW.java.onAudio(id, 1); });
-    a.addEventListener('error', () => { if (a.src) HW.java.onAudio(id, 2); });
-    players.set(id, { a, url: null, wantPlay: false });
+    a.playsInline = true;
+    a.setAttribute('playsinline', '');
+    a.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    try { document.body.appendChild(a); } catch {}
+    const send = (ev) => { if (HW.java) HW.java.onAudio(id, ev); };
+    a.addEventListener('ended', () => { if (!a.loop) send(1); });
+    a.addEventListener('error', () => { if (a.src) send(2 | ((a.error ? a.error.code : 0) << 8)); });
+    a.addEventListener('loadedmetadata', () => send(3));
+    a.addEventListener('waiting', () => send(4));
+    a.addEventListener('playing', () => send(5));
+    a.addEventListener('seeked', () => send(6));
+    a.addEventListener('progress', () => {
+      if (!isFinite(a.duration) || a.duration <= 0 || !a.buffered.length) return;
+      send(0x100 + Math.min(100, Math.round(a.buffered.end(a.buffered.length - 1) * 100 / a.duration)));
+    });
+    players.set(id, { a, url: null, wantPlay: false, vol: 1 });
     return id;
+  },
+  mpUrl(id, url, loop) {
+    const p = players.get(id); if (!p) return;
+    if (p.url) { URL.revokeObjectURL(p.url); p.url = null; }
+    p.a.src = url;
+    p.a.loop = !!loop;
+    mpEffects(p);
+  },
+  mpVideoWidth(id) { const p = players.get(id); return p ? p.a.videoWidth | 0 : 0; },
+  mpVideoHeight(id) { const p = players.get(id); return p ? p.a.videoHeight | 0 : 0; },
+  // draws the current video frame (false: none yet)
+  mpDraw(id, ctx, x, y, w, h) {
+    const p = players.get(id);
+    if (!p || p.a.readyState < 2 || !p.a.videoWidth) return false;
+    try { ctx.drawImage(p.a, x, y, w, h); return true; } catch { return false; }
+  },
+  mpRate(id, rate, keepPitch) {
+    const p = players.get(id); if (!p) return;
+    try { p.a.playbackRate = rate; p.a.preservesPitch = !!keepPitch; } catch {}
   },
   mpSource(id, d, loop) {
     const p = players.get(id); if (!p) return;
     if (p.url) URL.revokeObjectURL(p.url);
     const bytes = new Uint8Array(d.buffer, d.byteOffset, d.byteLength);
-    const mime = bytes[0] === 0x4f && bytes[1] === 0x67 ? 'audio/ogg' : bytes[0] === 0x52 && bytes[1] === 0x49 ? 'audio/wav' : 'audio/mpeg';
+    const mime = bytes[0] === 0x4f && bytes[1] === 0x67 ? 'audio/ogg' : bytes[0] === 0x52 && bytes[1] === 0x49 ? 'audio/wav'
+      : bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70 ? 'video/mp4'
+      : bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3 ? 'video/webm' : 'audio/mpeg';
     p.url = URL.createObjectURL(new Blob([bytes], { type: mime }));
     p.a.src = p.url;
     p.a.loop = !!loop;
+    mpEffects(p);
   },
   mpPlay(id) {
     const p = players.get(id); if (!p) return;
@@ -1349,11 +2487,17 @@ HW.audio = {
   mpStop(id) { const p = players.get(id); if (p) { p.wantPlay = false; p.a.pause(); pendingPlays.delete(p.a); try { p.a.currentTime = 0; } catch {} } },
   mpSeek(id, ms) { const p = players.get(id); if (p) try { p.a.currentTime = ms / 1000; } catch {} },
   mpLoop(id, l) { const p = players.get(id); if (p) p.a.loop = !!l; },
-  mpVolume(id, v) { const p = players.get(id); if (p) p.a.volume = Math.max(0, Math.min(1, v)); },
+  mpVolume(id, v) { const p = players.get(id); if (p) { p.vol = Math.max(0, Math.min(1, v)); p.a.volume = p.vol * (p.node ? 1 : masterGain); } },
   mpPosition(id) { const p = players.get(id); return p ? Math.floor(p.a.currentTime * 1000) : 0; },
   mpDuration(id) { const p = players.get(id); return p && isFinite(p.a.duration) ? Math.floor(p.a.duration * 1000) : -1; },
   mpPlaying(id) { const p = players.get(id); return !!p && (p.wantPlay || !p.a.paused); },
-  mpRelease(id) { const p = players.get(id); if (p) { p.a.pause(); pendingPlays.delete(p.a); p.a.removeAttribute('src'); if (p.url) URL.revokeObjectURL(p.url); players.delete(id); } },
+  mpRelease(id) {
+    const p = players.get(id); if (!p) return;
+    p.a.pause(); pendingPlays.delete(p.a); p.a.removeAttribute('src');
+    if (p.url) URL.revokeObjectURL(p.url);
+    try { p.a.remove(); } catch {}
+    players.delete(id);
+  },
   spLoad(id, d) {
     const bytes = new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice();
     const pr = audioCtx().decodeAudioData(bytes.buffer).then((b) => { pools.set(id, b); HW.java.onAudio(id | 0x40000000, 0); },
@@ -1372,11 +2516,11 @@ HW.audio = {
     gain.gain.value = vol;
     if (pan) pan.pan.value = vol > 0 ? (r - l) / vol : 0;
     src.connect(gain);
-    if (pan) { gain.connect(pan); pan.connect(ctx.destination); } else gain.connect(ctx.destination);
+    if (pan) { gain.connect(pan); pan.connect(audioOut()); } else gain.connect(audioOut());
     const sid = nextStream++;
     const s = { src, gain, pan, id, vol, paused: false };
     if (loop < 0) src.loop = true;
-    else if (loop > 0) { src.loop = true; setTimeout(() => { try { src.loop = false; } catch {} }, (b.duration * loop * 1000) / src.playbackRate.value); }
+    else if (loop > 0) { src.loop = true; s.loopTimer = setTimeout(() => { try { src.loop = false; } catch {} }, (b.duration * loop * 1000) / src.playbackRate.value); }
     src.addEventListener('ended', () => streams.delete(sid));
     src.start();
     streams.set(sid, s);
@@ -1387,57 +2531,396 @@ HW.audio = {
   spResume(sid) { const s = streams.get(sid); if (s && s.paused) { s.paused = false; s.gain.gain.value = s.vol ?? 1; } },
   spVolume(sid, l, r) { const s = streams.get(sid); if (s) { const v = Math.max(l, r); s.vol = v; if (!s.paused) s.gain.gain.value = v; if (s.pan) s.pan.pan.value = v > 0 ? (r - l) / v : 0; } },
   spUnload(id) { pools.delete(id); },
-  // AudioTrack: PCM chunks scheduled back to back on Web Audio
-  trackCreate(rate, ch, bufMs) {
+  spRate(sid, rate) { const s = streams.get(sid); if (s) s.src.playbackRate.value = rate > 0 ? rate : 1; },
+  spLoop(sid, loop) {
+    const s = streams.get(sid); if (!s) return;
+    clearTimeout(s.loopTimer);
+    s.src.loop = loop !== 0;
+    if (loop > 0 && s.src.buffer) s.loopTimer = setTimeout(() => { try { s.src.loop = false; } catch {} }, (s.src.buffer.duration * loop * 1000) / s.src.playbackRate.value);
+  },
+  spActive(sid) { return streams.has(sid); },
+  // AudioTrack: PCM chunks played back to back on Web Audio (or, while audio cannot play, timed on the clock). A
+  // chunk holds n frames played at rate pr (the track's playback rate and pitch) and stands for src of the track's
+  // frames (more or fewer than n when time-stretched); positions count those. A static track plays one buffer.
+  trackCreate(rate, ch, cap) {
     const id = nextTrack++;
-    tracks.set(id, { rate, ch, bufMs, end: 0, start: 0, frames: 0, playing: false, gain: null, queued: [], vol: 1 });
+    tracks.set(id, { rate, ch, cap, thresh: cap, pending: [], queued: [], draining: [], played: 0, end: 0, vend: 0,
+      playing: false, started: false, under: 0, vol: [1, 1], in: null, stat: null, splay: null });
     return id;
   },
-  trackWrite(id, pcm) {
+  trackConfig(id, cap, thresh) { const t = tracks.get(id); if (t) { t.cap = cap; t.thresh = thresh; if (t.playing) trackStart(t); } },
+  trackWrite(id, pcm, src, pr) {
     const t = tracks.get(id);
     if (!t || !pcm.length) return 0;
-    const ctx = audioCtx(), n = Math.floor(pcm.length / t.ch);
-    if (!t.gain) { t.gain = ctx.createGain(); t.gain.gain.value = t.vol; t.gain.connect(ctx.destination); }
-    const buf = ctx.createBuffer(t.ch, n, t.rate);
-    for (let c = 0; c < t.ch; c++) {
-      const d = buf.getChannelData(c);
-      for (let i = 0; i < n; i++) d[i] = pcm[i * t.ch + c] / 32768;
-    }
-    let wait;
-    if (t.playing && !pageHidden && ctx.state === 'running') {
-      const now = ctx.currentTime;
-      if (t.end < now + 0.02) { t.end = now + 0.02; if (!t.start) t.start = t.end; }
-      const src = ctx.createBufferSource();
-      src.buffer = buf; src.connect(t.gain); src.start(t.end);
-      t.queued.push(src);
-      src.addEventListener('ended', () => { const k = t.queued.indexOf(src); if (k >= 0) t.queued.splice(k, 1); });
-      t.end += n / t.rate;
-      // the writer waits while more than the track's buffer is queued
-      const ahead = (t.end - now) * 1000 - t.bufMs;
-      wait = ahead > 0 ? Math.min(ahead, 200) : 0;
-    } else wait = Math.min((n / t.rate) * 1000, 200);   // not audible (paused, or audio not yet allowed): real-time pace
-    t.frames += n;
+    const n = Math.floor(pcm.length / t.ch), buf = trackBuffer(t, pcm, n);
+    const chunk = { buf, off: 0, n, src, pr };
+    if (!t.playing) { t.pending.push(chunk); return 0; }
+    trackSettle(t);
+    t.pending.push(chunk);
+    trackStart(t);
+    const wait = HW.audio.trackWait(id);
     if (wait > 0 && nativeDepth > 0) { HW.nativeWait = Math.max(HW.nativeWait || 0, wait); return 0; }
     return wait;
   },
+  /** how long (ms) a blocking writer waits for the queue to come down to the track's buffer size */
+  trackWait(id) {
+    const t = tracks.get(id);
+    if (!t || !t.playing) return 0;
+    const over = trackAhead(t) - t.cap, last = t.queued[t.queued.length - 1];
+    if (over <= 0 || !last) return 0;
+    return (over / (last.src / last.dur)) * 1000;
+  },
+  /** the frames a write can add without going over the buffer size */
+  trackSpace(id) { const t = tracks.get(id); return t ? Math.max(0, Math.floor(t.cap - trackAhead(t))) : 0; },
   trackControl(id, op) {
     const t = tracks.get(id); if (!t) return;
-    if (op === 1) { t.playing = true; try { audioCtx().resume(); } catch {} return; }
-    if (op === 2 || op === 3 || op === 4 || op === 5) {
-      if (op !== 2) for (const src of t.queued) try { src.stop(); } catch {}
-      if (op !== 2) { t.queued = []; t.end = 0; }
-      if (op !== 4) t.playing = op === 2 ? false : op === 3 ? false : t.playing;
-      if (op === 3) { t.frames = 0; t.start = 0; }
-      if (op === 5) { if (t.gain) t.gain.disconnect(); tracks.delete(id); }
+    trackSettle(t);
+    if (op === 1) {   // play: what was written, and what a pause held back, plays on
+      t.playing = true;
+      try { audioCtx().resume(); } catch {}
+      if (!t.stat) trackStart(t);
+    } else if (op === 2) {   // pause: what is queued but not yet presented is held for play()
+      t.playing = false;
+      const held = [];
+      for (const c of t.queued) {
+        const f = trackFraction(c), k = Math.min(c.n, Math.floor(f * c.n));
+        if (c.node) try { c.node.stop(); } catch {}
+        t.played += f * c.src;
+        if (k < c.n) held.push({ buf: c.buf, off: c.off + k, n: c.n - k, src: c.src * (1 - f), pr: c.pr });
+      }
+      t.queued = []; t.end = 0; t.vend = 0;
+      t.pending = held.concat(t.pending);
+      trackStaticHalt(t, true);
+    } else if (op === 3) {   // stop: a playing track plays out what was written; the position is 0 again
+      if (t.playing && !t.stat) { t.started = true; trackStart(t); t.draining.push(...t.queued.filter((c) => c.node)); }
+      else for (const c of t.queued) if (c.node) try { c.node.stop(); } catch {}
+      trackStaticHalt(t, false);
+      t.playing = false; t.queued = []; t.pending = []; t.played = 0; t.started = false; t.vend = 0;
+    } else if (op === 4 || op === 5) {   // flush: what was not presented is dropped (release: and the track)
+      for (const c of t.queued.concat(t.draining)) if (c.node) try { c.node.stop(); } catch {}
+      trackStaticHalt(t, false);
+      t.queued = []; t.pending = []; t.draining = []; t.played = 0; t.started = false; t.end = 0; t.vend = 0;
+      if (op === 5) { if (t.in) t.in.disconnect(); tracks.delete(id); }
     }
   },
-  trackVolume(id, v) { const t = tracks.get(id); if (t) { t.vol = v; if (t.gain) t.gain.gain.value = v; } },
+  trackVolume(id, l, r) {
+    const t = tracks.get(id); if (!t) return;
+    t.vol = [l, r];
+    if (t.gl) { t.gl.gain.value = l; t.gr.gain.value = r; }
+  },
+  trackUnderruns(id) { const t = tracks.get(id); return t ? t.under : 0; },
+  /** a static track's buffer */
+  trackStatic(id, pcm) {
+    const t = tracks.get(id); if (!t) return;
+    const n = Math.floor(pcm.length / t.ch);
+    t.stat = n > 0 ? { buf: trackBuffer(t, pcm, n), n } : null;
+  },
+  /** plays a static track's buffer from a frame, looping [ls, le) count more times (-1: for ever) */
+  trackStaticPlay(id, from, ls, le, count, pr) {
+    const t = tracks.get(id); if (!t || !t.stat) return;
+    t.playing = true;
+    try { audioCtx().resume(); } catch {}
+    trackStaticHalt(t, true);
+    const s = t.stat, loop = count !== 0 && from < le && ls < le;
+    const total = Math.max(0, loop ? (count < 0 ? Infinity : le - from + count * (le - ls) + s.n - le) : s.n - from);
+    const audible = !pageHidden && audioCtx().state === 'running';
+    const sp = { pr, rate: t.rate, total, real: audible, at: audible ? audioCtx().currentTime + 0.01 : performance.now() / 1000, nodes: [] };
+    t.splay = sp;
+    if (!audible || total === 0) return;
+    const ctx = audioCtx(), out = trackNode(t);
+    const a = ctx.createBufferSource();
+    a.buffer = s.buf; a.playbackRate.value = pr; a.connect(out);
+    if (loop) { a.loop = true; a.loopStart = ls / t.rate; a.loopEnd = le / t.rate; }
+    a.start(sp.at, from / t.rate);
+    sp.nodes.push(a);
+    if (loop && count > 0) {   // the last loop ends: the rest of the buffer follows
+      const t1 = sp.at + (le - from + count * (le - ls)) / (t.rate * pr);
+      a.stop(t1);
+      if (le < s.n) {
+        const b = ctx.createBufferSource();
+        b.buffer = s.buf; b.playbackRate.value = pr; b.connect(out);
+        b.start(t1, le / t.rate);
+        sp.nodes.push(b);
+      }
+    }
+  },
+  // AudioRecord: the microphone's samples (resampled to the record's rate, 16-bit interleaved) in a queue
+  recCreate(rate, ch, max) {
+    const id = nextRecorder++;
+    recorders.set(id, { rate, ch, max, chunks: [], avail: 0, captured: 0, state: 0, pos: 0, stopped: true });
+    return id;
+  },
+  recStart(id) {
+    const r = recorders.get(id); if (!r) return;
+    r.chunks = []; r.avail = 0; r.state = 0; r.stopped = false; r.pos = 0;
+    const cap = r.capture ? captures.get(r.capture) : null;
+    const input = r.capture ? (cap ? Promise.resolve(cap.dest.stream) : Promise.reject(new Error('the playback capture stopped'))) : micStream(r.ch, r.session);
+    input.then((stream) => {
+      if (r.stopped) { if (!r.capture) stream.getTracks().forEach((t) => t.stop()); return; }
+      let ctx;
+      try { ctx = new AudioContext({ sampleRate: r.rate }); } catch { ctx = new AudioContext(); }
+      const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, r.ch, r.ch), mute = ctx.createGain();
+      mute.gain.value = 0;
+      const step = ctx.sampleRate / r.rate;
+      proc.onaudioprocess = (e) => {
+        const ib = e.inputBuffer, len = ib.length, chans = [];
+        for (let c = 0; c < r.ch; c++) chans.push(ib.getChannelData(Math.min(c, ib.numberOfChannels - 1)));
+        const frames = [];
+        for (; r.pos < len; r.pos += step) frames.push(r.pos);
+        r.pos -= len;
+        const out = new Int16Array(frames.length * r.ch);
+        frames.forEach((p, i) => {
+          const k = Math.floor(p), f = p - k;
+          for (let c = 0; c < r.ch; c++) {
+            const d = chans[c], v = d[k] + ((k + 1 < len ? d[k + 1] : d[k]) - d[k]) * f;
+            out[i * r.ch + c] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
+          }
+        });
+        r.chunks.push(out); r.avail += out.length; r.captured += out.length;
+        while (r.avail > r.max && r.chunks.length > 1) r.avail -= r.chunks.shift().length;   // overrun: the oldest go
+      };
+      src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+      Object.assign(r, { ctx, stream, src, proc, state: 1 });
+      ctx.resume();
+    }, (e) => { HW.log(5, 'W/AudioRecord: the microphone: ' + e); r.state = -1; });
+  },
+  recStop(id) {
+    const r = recorders.get(id); if (!r) return;
+    r.stopped = true;
+    if (r.stream && !r.capture) r.stream.getTracks().forEach((t) => t.stop());
+    try { if (r.proc) r.proc.disconnect(); if (r.src) r.src.disconnect(); if (r.ctx) r.ctx.close(); } catch {}
+    Object.assign(r, { stream: null, proc: null, src: null, ctx: null });
+    if (r.state > 0) r.state = 0;
+  },
+  recRelease(id) { HW.audio.recStop(id); recorders.delete(id); },
+  /** the recorder records the capture's bus (0: the microphone) */
+  recCapture(id, cap) { const r = recorders.get(id); if (r) r.capture = cap; },
+  /** a source's usage and capture policy (t: track, p: player, s: sound pool stream) */
+  tag(kind, id, usage, policy) {
+    const o = kind === 't' ? tracks.get(id) : kind === 'p' ? players.get(id) : streams.get(id);
+    if (!o) return;
+    o.usage = usage; o.policy = policy;
+    capWire(kind, o);
+  },
+  /** a playback capture: usages it matches or excludes (comma-separated), none: it admits nothing (its uid rules) */
+  captureStart(match, exclude, none) {
+    const ctx = audioCtx(), bus = ctx.createGain(), dest = ctx.createMediaStreamDestination();
+    bus.connect(dest);
+    const list = (v) => (v ? String(v).split(',').filter((x) => x !== '').map(Number) : []);
+    const id = nextCapture++;
+    captures.set(id, { bus, dest, match: list(match), exclude: list(exclude), none: !!none });
+    capRewire();
+    return id;
+  },
+  captureStop(id) {
+    const c = captures.get(id); if (!c) return;
+    captures.delete(id);
+    capRewire();
+    try { c.bus.disconnect(); } catch {}
+    c.dest.stream.getTracks().forEach((t) => t.stop());
+  },
+  recRead(id, max) {
+    const r = recorders.get(id); if (!r || !r.avail || max <= 0) return new Int16Array(0);
+    const out = new Int16Array(Math.min(max, r.avail));
+    let n = 0;
+    while (n < out.length) {
+      const c = r.chunks[0], take = Math.min(c.length, out.length - n);
+      out.set(c.subarray(0, take), n); n += take;
+      if (take === c.length) r.chunks.shift(); else r.chunks[0] = c.subarray(take);
+    }
+    r.avail -= n;
+    return out;
+  },
+  recState(id) { const r = recorders.get(id); return r ? r.state : -1; },
+  recCaptured(id) { const r = recorders.get(id); return r ? r.captured : 0; },
+  // MediaRecorder: the browser's recorder on the microphone and/or a canvas's video; the bytes when it stops
+  mrStart(mime, bitrate, ch, rate) { return HW.audio.mrStartAV(mime, bitrate, 0, ch, rate, true, null, 0); },
+  mrStartAV(mime, abps, vbps, ch, rate, audio, canvas, fps) {
+    const id = nextRecorder++, m = { chunks: [], size: 0, done: false, bytes: null, rec: null, an: null, stream: null, finish: false, paused: false };
+    recorders.set(id, m);
+    let video = null;
+    if (canvas) {
+      try { video = canvas.captureStream(fps > 0 ? fps : 30).getVideoTracks()[0] || null; } catch (e) { HW.log(5, 'W/MediaRecorder: the video: ' + e); }
+    }
+    const go = (mic) => {
+      const stream = new MediaStream([...(video ? [video] : []), ...(mic ? mic.getAudioTracks() : [])]);
+      m.stream = stream;
+      if (m.finish) { stream.getTracks().forEach((t) => t.stop()); m.done = true; m.bytes = new Int8Array(0); return; }
+      if (mic) {
+        try {
+          const ctx = audioCtx(); const src = ctx.createMediaStreamSource(mic); m.an = ctx.createAnalyser(); m.an.fftSize = 2048; src.connect(m.an); m.src = src;
+          // the peak since getMaxAmplitude last asked: the analyser's window (about 43 ms) read every 20 ms
+          m.peak = 0; m.buf = new Float32Array(m.an.fftSize);
+          m.poll = setInterval(() => {
+            if (m.paused || !m.an) return;
+            m.an.getFloatTimeDomainData(m.buf);
+            for (const v of m.buf) { const a = Math.abs(v); if (a > m.peak) m.peak = a; }
+          }, 20);
+        } catch {}
+      }
+      const opts = {};
+      if (mime) opts.mimeType = mime;
+      if (abps > 0) opts.audioBitsPerSecond = abps;
+      if (vbps > 0) opts.videoBitsPerSecond = vbps;
+      let rec;
+      try { rec = new MediaRecorder(stream, opts); } catch (e) { HW.log(5, 'W/MediaRecorder: ' + e); stream.getTracks().forEach((t) => t.stop()); m.done = true; m.bytes = new Int8Array(0); return; }
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) { m.chunks.push(e.data); m.size += e.data.size; } };
+      rec.onstop = () => {
+        new Blob(m.chunks, { type: rec.mimeType }).arrayBuffer().then((b) => { m.bytes = new Int8Array(b); m.done = true; });
+        stream.getTracks().forEach((t) => t.stop());
+        try { if (m.src) m.src.disconnect(); } catch {}
+        if (m.poll) { clearInterval(m.poll); m.poll = 0; }
+      };
+      m.rec = rec;
+      rec.start(250);
+      if (m.paused) rec.pause();
+    };
+    if (audio) micStream(ch).then(go, (e) => { HW.log(5, 'W/MediaRecorder: the microphone: ' + e); m.done = true; m.bytes = new Int8Array(0); });
+    else go(null);
+    return id;
+  },
+  /** a canvas the recorder records (a page canvas: captureStream needs one) */
+  mrCanvas(w, h) { return Object.assign(document.createElement('canvas'), { width: w, height: h }); },
+  /** a frame drawn into the recorder's canvas */
+  mrDraw(canvas, img) { try { ctxOf(canvas).drawImage(img, 0, 0, canvas.width, canvas.height); } catch {} },
+  /** the camera's frames into the recorder's canvas (the middle of each at the canvas's aspect) until stopped */
+  mrFeed(canvas, host) {
+    const e = HW.camera.open.get(host); if (!e) return;
+    const c = ctxOf(canvas);
+    canvas.feeding = true;
+    const draw = () => {
+      if (!canvas.feeding || e.closed) return;
+      const vw = e.v.videoWidth, vh = e.v.videoHeight, cw = canvas.width, ch = canvas.height;
+      if (vw && vh) {
+        let sw = vw, sh = vh;
+        if (sw * ch > sh * cw) sw = sh * cw / ch; else sh = sw * ch / cw;
+        try { c.drawImage(e.v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, cw, ch); } catch {}
+      }
+      if (e.v.requestVideoFrameCallback) e.v.requestVideoFrameCallback(draw); else setTimeout(draw, 33);
+    };
+    draw();
+  },
+  mrUnfeed(canvas) { if (canvas) canvas.feeding = false; },
+  mrPause(id, p) { const m = recorders.get(id); if (!m) return; m.paused = p; if (m.rec) try { if (p) m.rec.pause(); else m.rec.resume(); } catch {} },
+  mrFinish(id) { const m = recorders.get(id); if (!m || m.finish) return; m.finish = true; if (m.rec && m.rec.state !== 'inactive') m.rec.stop(); },
+  mrDone(id) { const m = recorders.get(id); return !m || m.done; },
+  mrBytes(id) { const m = recorders.get(id); return m && m.bytes ? m.bytes : new Int8Array(0); },
+  mrSize(id) { const m = recorders.get(id); return m ? m.size : 0; },
+  /** the maximum absolute amplitude since the last call (MediaRecorder.getMaxAmplitude), as 16-bit */
+  mrAmplitude(id) {
+    const m = recorders.get(id); if (!m || !m.an || m.paused) return 0;
+    const d = m.buf || new Float32Array(m.an.fftSize); m.an.getFloatTimeDomainData(d);
+    let peak = m.peak || 0; for (const v of d) peak = Math.max(peak, Math.abs(v));
+    m.peak = 0;
+    return Math.min(32767, Math.round(peak * 32767));
+  },
+  mrRelease(id) { const m = recorders.get(id); if (m && m.poll) clearInterval(m.poll); if (m && m.stream) m.stream.getTracks().forEach((t) => t.stop()); recorders.delete(id); },
   trackPosition(id) {
-    const t = tracks.get(id); if (!t || !t.start) return 0;
-    const played = Math.max(0, (audioCtx().currentTime - t.start) * t.rate);
-    return Math.min(t.frames, Math.floor(played));
+    const t = tracks.get(id); if (!t) return 0;
+    trackSettle(t);
+    let p = t.played;
+    for (const c of t.queued) p += trackFraction(c) * c.src;
+    if (t.splay) p += trackStaticPlayed(t.splay);
+    return Math.floor(p);
   },
   debug: () => ({ players: [...players.entries()].map(([id, p]) => [id, p.a.src.slice(0, 30), p.a.paused, p.wantPlay, p.a.currentTime]), pools: pools.size, streams: streams.size, ctx: actx && actx.state }),
+  // the device volume (0..1) of every player, sound and track
+  setMaster(v) {
+    masterGain = Math.max(0, Math.min(1, v));
+    if (masterNode) masterNode.gain.value = masterGain;
+    for (const p of players.values()) p.a.volume = (p.vol ?? 1) * (p.node ? 1 : masterGain);
+  },
+  // whether anything is playing (AudioManager.isMusicActive)
+  active() {
+    for (const p of players.values()) if (!p.a.paused) return true;
+    for (const t of tracks.values()) if (t.playing && t.queued.length) return true;
+    return streams.size > 0;
+  },
+  sampleRate() { try { return audioCtx().sampleRate | 0; } catch { return 48000; } },
+  framesPerBuffer() { try { const c = audioCtx(); return Math.max(64, Math.round((c.baseLatency || 0.005) * c.sampleRate)); } catch { return 256; } },
+  // a short synthesized sound effect (AudioManager.playSoundEffect): a click, or a tone for the navigation ones
+  effect(type, volume) {
+    if (pageHidden) return;
+    const ctx = audioCtx(), t = ctx.currentTime, g = ctx.createGain(), o = ctx.createOscillator();
+    const freq = [0, 0, 0, 0, 0, 880, 1320, 660, 440, 0][type] || 1760;
+    o.type = type === 0 || type > 8 ? 'square' : 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15 * (volume < 0 ? 1 : volume), t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (type === 0 ? 0.012 : 0.06));
+    o.connect(g); g.connect(audioOut());
+    o.start(t); o.stop(t + 0.07);
+  },
+  // ---- audio effects
+  fxCreate(kind, sid, aux) {
+    const id = nextFx++, f = { id, kind, sid, aux: !!aux, enabled: false, q: {}, insert: kind !== 'vis' && !aux, tap: kind === 'vis' };
+    try { audioCtx(); } catch { return id; }
+    fxIn(sid);
+    if (!fxSessions.has(sid)) fxSessions.set(sid, { in: null, effects: [] });
+    fxs.set(id, f);
+    fxBuild(f);
+    fxSessions.get(sid).effects.push(f);
+    fxRewire(sid);
+    return id;
+  },
+  fxSet(id, json) {
+    const f = fxs.get(id); if (!f) return;
+    f.q = JSON.parse(json);
+    if (fxBuild(f)) fxRewire(f.sid);
+  },
+  fxEnable(id, on) {
+    const f = fxs.get(id); if (!f) return;
+    f.enabled = !!on;
+    if (f.aux && f.wet) f.in.gain.value = on ? 1 : 0;
+    fxRewire(f.sid);
+  },
+  fxRelease(id) {
+    const f = fxs.get(id); if (!f) return;
+    fxs.delete(id);
+    const s = fxSessions.get(f.sid);
+    if (s) s.effects = s.effects.filter((e) => e !== f);
+    for (const n of f.nodes || []) try { n.disconnect(); } catch {}
+    fxRewire(f.sid);
+  },
+  /** the last n samples a visualizer heard, mono (the analyser mixes the channels down) */
+  fxWave(id, n) {
+    const f = fxs.get(id), out = new Float32Array(n);
+    if (!f || !f.in || pageHidden) return out;
+    const all = new Float32Array(f.in.fftSize);
+    f.in.getFloatTimeDomainData(all);
+    out.set(all.subarray(all.length - n));
+    return out;
+  },
+  fxSampleRate() { try { return audioCtx().sampleRate; } catch { return 48000; } },
+  /** a track's or player's session and auxiliary send */
+  trackSession(id, sid) {
+    const t = tracks.get(id); if (!t) return;
+    t.session = sid;
+    if (t.m) { try { t.m.disconnect(); } catch {} t.m.connect(fxIn(sid)); fxSends(t); }
+  },
+  trackAux(id, fx, level) { const t = tracks.get(id); if (t) { t.aux = fx; t.sendLevel = level; if (t.m) fxSends(t); } },
+  mpSession(id, sid) {
+    const p = players.get(id); if (!p) return;
+    p.session = sid;
+    if (p.node) { try { p.node.disconnect(); } catch {} p.node.connect(fxIn(sid)); fxSends(p); }
+    else mpEffects(p);
+  },
+  mpAux(id, fx, level) {
+    const p = players.get(id); if (!p) return;
+    p.aux = fx; p.sendLevel = level;
+    if (fx && !p.node) mpRoute(p);
+    if (p.node) fxSends(p);
+  },
+  /** the pre-processing (AEC, AGC, NS) a recording session asks of the microphone */
+  recPre(sid, aec, agc, ns) {
+    recPre.set(sid, { aec, agc, ns });
+    for (const r of recorders.values()) if (r.session === sid && r.stream) {
+      for (const tr of r.stream.getAudioTracks()) tr.applyConstraints({ echoCancellation: !!aec, autoGainControl: !!agc, noiseSuppression: !!ns }).catch(() => {});
+    }
+  },
+  recSession(id, sid) { const r = recorders.get(id); if (r) r.session = sid; },
+  preSupported(kind) {
+    try { const c = navigator.mediaDevices.getSupportedConstraints(); return !!c[kind]; } catch { return false; }
+  },
   pageHidden(h) {
     pageHidden = h;
     if (h) {
@@ -1448,6 +2931,265 @@ HW.audio = {
       for (const p of players.values()) if (p.wantPlay) p.a.play().catch(() => pendingPlays.add(p.a));
     }
   },
+};
+
+// ------------------------------------------------------------------ device: motion sensors, location, vibration
+// Motion: devicemotion and deviceorientation(absolute) events, in the device frame Android uses (x right, y up, z out of
+// the screen); a2w.SensorManagerImpl turns them into Android's sensors. Location: navigator.geolocation for
+// android.location.LocationManager. Vibration: navigator.vibrate.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const TOUCH_DEVICE = navigator.maxTouchPoints > 0;
+const screenAngle = () => {
+  const a = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +(window.orientation || 0);
+  return ((Math.round(a / 90) * 90) % 360 + 360) % 360;
+};
+const finite = (v) => (v == null || !isFinite(v) ? NaN : +v);
+const motion = { seen: 0, active: 0, asked: false };   // bits: 1 motion, 2 orientation, 4 absolute orientation
+function onDeviceMotion(e) {
+  const g = e.accelerationIncludingGravity, a = e.acceleration, r = e.rotationRate;
+  const k = IOS ? -1 : 1;   // iOS Safari reports both accelerations with the opposite sign of the spec (and of Chrome)
+  const gx = g ? finite(g.x) * k : NaN, gy = g ? finite(g.y) * k : NaN, gz = g ? finite(g.z) * k : NaN;
+  const rx = r ? finite(r.beta) : NaN, ry = r ? finite(r.gamma) : NaN, rz = r ? finite(r.alpha) : NaN;
+  if (isNaN(gx) && isNaN(rx)) return;   // (desktop browsers may send one empty event)
+  motion.seen |= 1;
+  if (!(motion.active & 1) || !HW.java) return;
+  HW.java.onMotion(gx, gy, gz, a ? finite(a.x) * k : NaN, a ? finite(a.y) * k : NaN, a ? finite(a.z) * k : NaN,
+    rx, ry, rz, finite(e.interval), e.timeStamp, screenAngle());
+}
+function onDeviceOrientation(e, absoluteEvent) {
+  let alpha = finite(e.alpha), absolute = absoluteEvent || e.absolute === true;
+  const beta = finite(e.beta), gamma = finite(e.gamma);
+  let accuracy = -1;
+  if (e.webkitCompassHeading != null && isFinite(e.webkitCompassHeading)) {   // iOS: heading clockwise from north
+    alpha = (360 - e.webkitCompassHeading) % 360;
+    absolute = true;
+    if (isFinite(e.webkitCompassAccuracy) && e.webkitCompassAccuracy >= 0) accuracy = e.webkitCompassAccuracy * Math.PI / 180;
+  }
+  if (isNaN(alpha) || isNaN(beta) || isNaN(gamma)) return;
+  motion.seen |= absolute ? 4 : 2;
+  if (!(motion.active & (absolute ? 6 : 2)) || !HW.java) return;
+  HW.java.onOrientation(alpha, beta, gamma, absolute, accuracy, e.timeStamp, screenAngle());
+}
+window.addEventListener('devicemotion', onDeviceMotion);
+window.addEventListener('deviceorientation', (e) => onDeviceOrientation(e, false));
+window.addEventListener('deviceorientationabsolute', (e) => onDeviceOrientation(e, true));
+// iOS asks for motion access, from a user gesture: the first touch after the app registers a sensor listener
+function unlockSensors() {
+  if (!motion.active || motion.asked) return;
+  motion.asked = true;
+  for (const E of [globalThis.DeviceMotionEvent, globalThis.DeviceOrientationEvent]) {
+    if (E && typeof E.requestPermission === 'function') E.requestPermission().catch(() => {});
+  }
+}
+HW.sensors = {
+  // the kinds of readings the page has: seen, or expected on a touch device whose browser has the events
+  caps() {
+    let c = motion.seen;
+    if (TOUCH_DEVICE && 'DeviceMotionEvent' in window) c |= 1;
+    if (TOUCH_DEVICE && 'DeviceOrientationEvent' in window) c |= 2;
+    if (TOUCH_DEVICE && ('ondeviceorientationabsolute' in window || IOS)) c |= 4;
+    return c;
+  },
+  activate(mask) { motion.active = mask; },
+  screenAngle,
+};
+
+const geoWatches = new Map();   // Java request id -> geolocation watch id
+let geoState = navigator.geolocation ? 'prompt' : 'unavailable';
+if (navigator.geolocation && !window.isSecureContext) geoState = 'unavailable';   // browsers only locate secure pages
+if (geoState !== 'unavailable' && navigator.permissions) {
+  navigator.permissions.query({ name: 'geolocation' }).then((st) => {
+    geoState = st.state;
+    st.onchange = () => { geoState = st.state; if (HW.java) HW.java.onLocationState(); };
+  }, () => {});
+}
+const geoFix = (id) => (p) => {
+  const c = p.coords;
+  if (geoState === 'prompt') geoState = 'granted';
+  if (HW.java) HW.java.onLocation(id, c.latitude, c.longitude, finite(c.altitude), finite(c.accuracy), finite(c.altitudeAccuracy),
+    finite(c.heading), finite(c.speed), p.timestamp);
+};
+const geoError = (id) => (err) => {
+  if (err.code === 1) geoState = 'denied';
+  if (HW.java) HW.java.onLocationError(id, err.code, String(err.message || ''));
+};
+HW.geo = {
+  state: () => geoState,   // granted, prompt, denied, unavailable
+  watch(id, high, maxAge) {
+    if (geoState === 'unavailable') return;
+    geoWatches.set(id, navigator.geolocation.watchPosition(geoFix(id), geoError(id), { enableHighAccuracy: high, maximumAge: maxAge }));
+  },
+  clear(id) { const w = geoWatches.get(id); if (w != null) { navigator.geolocation.clearWatch(w); geoWatches.delete(id); } },
+  once(id, high, timeout, maxAge) {
+    if (geoState === 'unavailable') { if (HW.java) HW.java.onLocationError(id, 2, 'no geolocation'); return; }
+    navigator.geolocation.getCurrentPosition(geoFix(id), geoError(id), { enableHighAccuracy: high, timeout, maximumAge: maxAge });
+  },
+};
+
+// Android patterns start with an off time; navigator.vibrate's start with an on time
+HW.lastVibration = null;
+HW.vibrate = (pattern) => {
+  const p = pattern ? pattern.split(',').map(Number) : [];
+  HW.lastVibration = p;
+  try { return typeof navigator.vibrate === 'function' ? navigator.vibrate(p.length ? [0, ...p] : 0) : false; } catch { return false; }
+};
+HW.hasVibrator = () => TOUCH_DEVICE && typeof navigator.vibrate === 'function';
+
+// ------------------------------------------------------------------ network: online state and the Network Information API
+// android.net.ConnectivityManager reads the page's state (navigator.onLine; navigator.connection where the browser has
+// it: type, effectiveType, downlink in Mbit/s, rtt in ms, saveData) and hears of changes (onNetwork()).
+// The page's JavaScript heap, where the app's objects live (Chrome's performance.memory: used, total, limit in
+// bytes; -1 elsewhere).
+HW.memory = function (which) {
+  const m = performance.memory;
+  if (!m) return -1;
+  return which === 0 ? m.usedJSHeapSize : which === 1 ? m.totalJSHeapSize : m.jsHeapSizeLimit;
+};
+
+HW.net = {
+  conn() { return navigator.connection || navigator.mozConnection || navigator.webkitConnection || null; },
+  // online \u0001 type \u0001 effectiveType \u0001 downlink \u0001 rtt \u0001 saveData \u0001 downlinkMax
+  state() {
+    const c = HW.net.conn();
+    const n = v => (typeof v === 'number' && isFinite(v) ? v : -1);
+    return [navigator.onLine === false ? 0 : 1, c && c.type || '', c && c.effectiveType || '', c ? n(c.downlink) : -1,
+      c ? n(c.rtt) : -1, c && c.saveData ? 1 : 0, c ? n(c.downlinkMax) : -1].join('\u0001');
+  },
+  // bytes the page received (the Resource Timing API's transfer sizes; cross-origin responses without
+  // Timing-Allow-Origin count 0), and the number of responses
+  rx: 0, responses: 0,
+  count() {
+    if (HW.net.counting || typeof performance === 'undefined' || !performance.getEntriesByType) return;
+    HW.net.counting = true;
+    try { performance.setResourceTimingBufferSize(1e6); } catch {}
+    const add = entries => { for (const e of entries) { HW.net.rx += e.transferSize || 0; HW.net.responses++; } };
+    add(performance.getEntriesByType('navigation'));
+    add(performance.getEntriesByType('resource'));
+    if (typeof PerformanceObserver !== 'undefined') try { new PerformanceObserver(l => add(l.getEntries())).observe({ type: 'resource' }); } catch {}
+  },
+  received() { HW.net.count(); return HW.net.rx; },
+  responseCount() { HW.net.count(); return HW.net.responses; },
+  watch() {
+    if (HW.net.watching) return;
+    HW.net.watching = true;
+    const f = () => { if (HW.java) HW.java.onNetwork(); };
+    addEventListener('online', f);
+    addEventListener('offline', f);
+    const c = HW.net.conn();
+    if (c && c.addEventListener) c.addEventListener('change', f);
+  },
+};
+
+HW.net.count();
+
+// ------------------------------------------------------------------ notifications: the page's Notification API
+// android.app.NotificationManager posts here once the user allows notifications; a click or close goes back to Java
+// (onNotification(key, 0 click / 1 closed)). Browsers without a Notification constructor (Chrome on Android needs a
+// service worker) show nothing; the app still sees its notifications as posted.
+const pageNotes = new Map();
+HW.notify = {
+  permission: () => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission),
+  request() {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'default' || HW.notify.asked) return;
+    HW.notify.asked = true;
+    try { Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch {}
+  },
+  show(key, title, body, icon, silent, sticky) {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const old = pageNotes.get(key);
+    if (old) { pageNotes.delete(key); old.onclose = null; old.close(); }
+    let n;
+    try {
+      n = new Notification(title || LABEL, { body, icon: icon || undefined, tag: PKG + ':' + key, silent, requireInteraction: sticky });
+    } catch { return; }
+    pageNotes.set(key, n);
+    n.onclick = () => { try { window.focus(); } catch {} if (HW.java) HW.java.onNotification(key, 0); };
+    n.onclose = () => { if (pageNotes.get(key) === n) { pageNotes.delete(key); if (HW.java) HW.java.onNotification(key, 1); } };
+  },
+  close(key) { const n = pageNotes.get(key); if (n) { pageNotes.delete(key); n.onclose = null; n.close(); } },
+};
+
+// ------------------------------------------------------------------ text to speech: speechSynthesis
+// android.speech.tts.TextToSpeech keeps its queue; one utterance at a time is spoken here. Events to Java
+// (onTts(id, kind, a, b)): 0 start, 1 done, 2 error, 3 word boundary (a..b), 5 ready (a: 1 with speech).
+const synth = globalThis.speechSynthesis && globalThis.SpeechSynthesisUtterance ? globalThis.speechSynthesis : null;
+HW.tts = {
+  available: () => !!synth,
+  // the browser lists its voices asynchronously: ready once they are there (or after 1.5 s)
+  ready(id) {
+    const tell = () => { if (HW.java) HW.java.onTts(id, 5, synth ? 1 : 0, 0); };
+    if (!synth || synth.getVoices().length) { setTimeout(tell, 0); return; }
+    let told = false;
+    const once = () => { if (!told) { told = true; tell(); } };
+    synth.addEventListener('voiceschanged', once, { once: true });
+    setTimeout(once, 1500);
+  },
+  voices: () => (synth ? synth.getVoices().map((v) => [v.name, v.lang, v.localService ? 1 : 0, v.default ? 1 : 0].join('\t')).join('\n') : ''),
+  speak(id, text, lang, voice, rate, pitch, volume) {
+    const ev = (kind, a, b) => { if (HW.java) HW.java.onTts(id, kind, a | 0, b | 0); };
+    if (!synth) { setTimeout(() => ev(2, 0, 0), 0); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    if (lang) u.lang = lang;
+    const v = voice ? synth.getVoices().find((x) => x.name === voice) : null;
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = pitch; u.volume = volume;
+    let started = false, over = false;
+    u.onstart = () => { if (!started && !over) { started = true; ev(0, 0, 0); } };
+    u.onboundary = (e) => { if (!over && e.name !== 'sentence') ev(3, e.charIndex, e.charIndex + (e.charLength || 0)); };
+    u.onend = () => { if (over) return; over = true; if (!started) ev(0, 0, 0); ev(1, 0, 0); };
+    u.onerror = (e) => { if (over) return; over = true; if (e.error !== 'interrupted' && e.error !== 'canceled') ev(2, 0, 0); };
+    // some browsers never start an utterance (no voices, or no user gesture yet): an error rather than a stuck queue
+    setTimeout(() => { if (!started && !over) { over = true; synth.cancel(); ev(2, 0, 0); } }, 10000);
+    synth.speak(u);
+  },
+  cancel() { if (synth) synth.cancel(); },
+};
+
+// ------------------------------------------------------------------ speech recognition: SpeechRecognition (Web Speech)
+// a2w.WebSpeech, the system's recognizer: one recognition at a time. Events to Java (onSpeech(id, kind, data)): 0 audio
+// started, 1 speech started, 2 speech ended, 3 interim results, 4 final results ("text\tconfidence" lines, best first),
+// 5 error (the Web Speech error name), 6 ended.
+const SpeechRec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+let speechRec = null, speechId = 0;
+HW.speech = {
+  available: () => !!SpeechRec,
+  start(id, lang, interim, max) {
+    const ev = (kind, data) => { if (HW.java) HW.java.onSpeech(id, kind, data || ''); };
+    if (!SpeechRec) { setTimeout(() => ev(5, 'service-not-allowed'), 0); return; }
+    if (speechRec) { try { speechRec.abort(); } catch {} }
+    const r = new SpeechRec();
+    speechRec = r; speechId = id;
+    if (lang) r.lang = lang;
+    r.interimResults = !!interim;
+    r.maxAlternatives = max;
+    r.continuous = false;
+    let over = false;
+    const alternatives = (results) => {
+      // the alternatives of the whole utterance: each result's j-th alternative (or its last), joined
+      let n = 0;
+      for (const res of results) n = Math.max(n, res.length);
+      const lines = [];
+      for (let j = 0; j < n; j++) {
+        let text = '', conf = 0;
+        for (const res of results) { const alt = res[Math.min(j, res.length - 1)]; text += alt.transcript; conf = alt.confidence; }
+        lines.push(text.trim() + '\t' + (conf || 0));
+      }
+      return lines.join('\n');
+    };
+    r.onaudiostart = () => ev(0);
+    r.onspeechstart = () => ev(1);
+    r.onspeechend = () => ev(2);
+    r.onresult = (e) => {
+      const results = Array.from(e.results);
+      if (results.length && results.every((x) => x.isFinal)) { over = true; ev(4, alternatives(results)); }
+      else ev(3, alternatives(results));
+    };
+    r.onerror = (e) => { if (!over) { over = true; ev(5, e.error); } };
+    r.onend = () => { if (speechRec === r) speechRec = null; if (!over) { over = true; ev(6); } };
+    try { r.start(); } catch (e) { over = true; setTimeout(() => ev(5, 'not-allowed'), 0); }
+  },
+  stop(id) { if (speechRec && speechId === id) speechRec.stop(); },
+  abort(id) { if (speechRec && speechId === id) { const r = speechRec; speechRec = null; r.onend = r.onerror = r.onresult = null; r.abort(); } },
 };
 
 // ------------------------------------------------------------------ native libraries: the ARM emulator and JNI
@@ -1582,9 +3324,10 @@ async function fetchBytes(url, onProgress) {
 }
 /** the browser's language as the Java locale, and the app's best resource locale for the browser's languages
  *  (?lang=xx overrides both) */
-function pickLocale(have) {
+function pickLocale(have, appLocales) {
   const q = /[?&]lang=([\w-]+)/.exec(location.search);
-  const want = q ? [q[1]] : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en-US'];
+  const want = q ? [q[1]] : appLocales ? appLocales.split(',')
+    : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en-US'];
   const lower = have.map((h) => h.toLowerCase());
   let res = null;
   for (const l of want) {
@@ -1609,7 +3352,7 @@ async function boot() {
   if (CONFIG.version) { HW.config.versionName = CONFIG.version.name || ''; HW.config.versionCode = CONFIG.version.code || 0; }
   layout();
   progress(0, 'Loading…');
-  const loc = pickLocale(CONFIG.locales || []);
+  const loc = pickLocale(CONFIG.locales || [], HW.appSetting('appLocales'));   // the app's own locales (LocaleManager) first
   HW.locale = loc.res;
   HW.config.locale = loc.java;
   const [apkBytes, res, extra, files] = await Promise.all([
@@ -1618,6 +3361,7 @@ async function boot() {
     CONFIG.extra ? fetchBytes('extra.zip') : Promise.resolve(null),
     openDB().catch((e) => { console.warn('IndexedDB unavailable; files will not be saved', e); return []; }),
     CONFIG.sqlite ? loadSqlite().catch((e) => console.warn('SQLite unavailable', e)) : null,
+    uvProbe(),
   ]);
   apk = apkBytes;
   HW.res = res;

@@ -1,12 +1,14 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in.
 package android.os;
 
 public final class BugreportManager {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BugreportManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void cancelBugreport() { a2w.Stubs.hit("android.os.BugreportManager.cancelBugreport"); }
-  @a2w.NotImplemented public void startConnectivityBugreport(android.os.ParcelFileDescriptor bugreportFd, java.util.concurrent.Executor executor, android.os.BugreportManager.BugreportCallback callback) { a2w.Stubs.hit("android.os.BugreportManager.startConnectivityBugreport"); }
+  public void cancelBugreport() { /* none is running */ }
+  public void startConnectivityBugreport(android.os.ParcelFileDescriptor bugreportFd, java.util.concurrent.Executor executor, android.os.BugreportManager.BugreportCallback callback) { java.util.Objects.requireNonNull(bugreportFd);
+    java.util.Objects.requireNonNull(executor);
+    java.util.Objects.requireNonNull(callback);
+    executor.execute(() -> callback.onError(BugreportCallback.BUGREPORT_ERROR_RUNTIME)); }
 
     public static abstract class BugreportCallback {
     public static final int BUGREPORT_ERROR_ANOTHER_REPORT_IN_PROGRESS = 5;

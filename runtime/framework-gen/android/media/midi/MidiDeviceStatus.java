@@ -11,6 +11,6 @@ public final class MidiDeviceStatus implements android.os.Parcelable {
   @a2w.Absent public android.media.midi.MidiDeviceInfo getDeviceInfo() { return null; }
   @a2w.Absent public int getOutputPortOpenCount(int portNumber) { return 0; }
   @a2w.Absent public boolean isInputPortOpen(int portNumber) { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel parcel, int flags) {  }
 }

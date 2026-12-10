@@ -1,5 +1,4 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service.
 package android.os;
 
 public abstract class VibratorManager {
@@ -9,6 +8,9 @@ public abstract class VibratorManager {
   public abstract android.os.Vibrator getDefaultVibrator();
   public abstract android.os.Vibrator getVibrator(int p0);
   public abstract int[] getVibratorIds();
-  @a2w.NotImplemented public final void vibrate(android.os.CombinedVibration effect) { a2w.Stubs.hit("android.os.VibratorManager.vibrate"); }
-  @a2w.NotImplemented public final void vibrate(android.os.CombinedVibration effect, android.os.VibrationAttributes attributes) { a2w.Stubs.hit("android.os.VibratorManager.vibrate"); }
+  public final void vibrate(android.os.CombinedVibration effect) { vibrate(effect, null); }
+  public final void vibrate(android.os.CombinedVibration effect, android.os.VibrationAttributes attributes) {
+    if (effect == null) throw new NullPointerException("effect");
+    getDefaultVibrator().vibrate(effect.a2w$effect(), attributes);
+  }
 }

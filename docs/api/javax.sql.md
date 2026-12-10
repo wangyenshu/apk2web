@@ -12,12 +12,12 @@
 + setLoginTimeout(int): void  [API 9+]
 ```
 
-## ConnectionEvent — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## ConnectionEvent — framework (a2w.jdk.javax.sql.ConnectionEvent); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- ConnectionEvent(PooledConnection)  [API 1+]
-- ConnectionEvent(PooledConnection, SQLException)  [API 1+]
-- getSQLException(): SQLException  [API 1+]
++ ConnectionEvent(PooledConnection)  [API 1+]
++ ConnectionEvent(PooledConnection, SQLException)  [API 1+]
++ getSQLException(): SQLException  [API 1+]
 ```
 
 ## ConnectionEventListener — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -180,10 +180,10 @@
 + setUsername(String): void  [API 1+]
 ```
 
-## RowSetEvent — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## RowSetEvent — framework (a2w.jdk.javax.sql.RowSetEvent); API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- RowSetEvent(RowSet)  [API 1+]
++ RowSetEvent(RowSet)  [API 1+]
 ```
 
 ## RowSetInternal — declaration; API 1+ (5 +, 0 *, 0 ~, 0 -)
@@ -238,13 +238,13 @@
 + writeData(RowSetInternal): boolean  [API 1+]
 ```
 
-## StatementEvent — declaration; API 9+ (0 +, 0 *, 0 ~, 4 -)
+## StatementEvent — framework (a2w.jdk.javax.sql.StatementEvent); API 9+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- StatementEvent(PooledConnection, PreparedStatement)  [API 9+]
-- StatementEvent(PooledConnection, PreparedStatement, SQLException)  [API 9+]
-- getSQLException(): SQLException  [API 9+]
-- getStatement(): PreparedStatement  [API 9+]
++ StatementEvent(PooledConnection, PreparedStatement)  [API 9+]
++ StatementEvent(PooledConnection, PreparedStatement, SQLException)  [API 9+]
++ getSQLException(): SQLException  [API 9+]
++ getStatement(): PreparedStatement  [API 9+]
 ```
 
 ## StatementEventListener — declaration; API 9+ (2 +, 0 *, 0 ~, 0 -)

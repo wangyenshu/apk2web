@@ -1,48 +1,194 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
 package android.media.session;
 
+import android.content.ComponentName;
+import android.content.Context;
+import android.media.Session2Token;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Process;
+import android.text.TextUtils;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+
+/**
+ * MediaSessionManager, written for the runtime: sessions are created with records in the app's process
+ * ({@link MediaSessionRecord}). Listing or watching other sessions needs MEDIA_CONTENT_CONTROL or an enabled
+ * notification listener, which an app on the page cannot have, so those calls throw SecurityException as on a device;
+ * Session2 tokens are those this app notified.
+ */
 public final class MediaSessionManager {
-  /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
-  public MediaSessionManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void addOnActiveSessionsChangedListener(android.media.session.MediaSessionManager.OnActiveSessionsChangedListener sessionListener, android.content.ComponentName notificationListener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.addOnActiveSessionsChangedListener"); }
-  @a2w.NotImplemented public void addOnActiveSessionsChangedListener(android.media.session.MediaSessionManager.OnActiveSessionsChangedListener sessionListener, android.content.ComponentName notificationListener, android.os.Handler handler) { a2w.Stubs.hit("android.media.session.MediaSessionManager.addOnActiveSessionsChangedListener"); }
-  @a2w.NotImplemented public void addOnMediaKeyEventSessionChangedListener(java.util.concurrent.Executor executor, android.media.session.MediaSessionManager.OnMediaKeyEventSessionChangedListener listener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.addOnMediaKeyEventSessionChangedListener"); }
-  @a2w.NotImplemented public void addOnSession2TokensChangedListener(android.media.session.MediaSessionManager.OnSession2TokensChangedListener listener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.addOnSession2TokensChangedListener"); }
-  @a2w.NotImplemented public void addOnSession2TokensChangedListener(android.media.session.MediaSessionManager.OnSession2TokensChangedListener listener, android.os.Handler handler) { a2w.Stubs.hit("android.media.session.MediaSessionManager.addOnSession2TokensChangedListener"); }
-  @a2w.NotImplemented public java.util.List<android.media.session.MediaController> getActiveSessions(android.content.ComponentName notificationListener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.getActiveSessions"); return null; }
-  @a2w.NotImplemented public android.media.session.MediaSession.Token getMediaKeyEventSession() { a2w.Stubs.hit("android.media.session.MediaSessionManager.getMediaKeyEventSession"); return null; }
-  @a2w.NotImplemented public java.lang.String getMediaKeyEventSessionPackageName() { a2w.Stubs.hit("android.media.session.MediaSessionManager.getMediaKeyEventSessionPackageName"); return null; }
-  @a2w.NotImplemented public java.util.List<android.media.Session2Token> getSession2Tokens() { a2w.Stubs.hit("android.media.session.MediaSessionManager.getSession2Tokens"); return null; }
-  @a2w.NotImplemented public boolean isTrustedForMediaControl(android.media.session.MediaSessionManager.RemoteUserInfo userInfo) { a2w.Stubs.hit("android.media.session.MediaSessionManager.isTrustedForMediaControl"); return false; }
-  @a2w.NotImplemented public void notifySession2Created(android.media.Session2Token token) { a2w.Stubs.hit("android.media.session.MediaSessionManager.notifySession2Created"); }
-  @a2w.NotImplemented public void removeOnActiveSessionsChangedListener(android.media.session.MediaSessionManager.OnActiveSessionsChangedListener sessionListener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.removeOnActiveSessionsChangedListener"); }
-  @a2w.NotImplemented public void removeOnMediaKeyEventSessionChangedListener(android.media.session.MediaSessionManager.OnMediaKeyEventSessionChangedListener listener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.removeOnMediaKeyEventSessionChangedListener"); }
-  @a2w.NotImplemented public void removeOnSession2TokensChangedListener(android.media.session.MediaSessionManager.OnSession2TokensChangedListener listener) { a2w.Stubs.hit("android.media.session.MediaSessionManager.removeOnSession2TokensChangedListener"); }
+    /** (the listeners of every manager: the open sessions' tokens are the process's) */
+    private static final ArrayList<Object[]> sSession2Listeners = new ArrayList<>();
+    private final Object mSession2Tokens = sSession2Listeners;
+    private final ArrayList<Object[]> mSession2Listeners = sSession2Listeners;
+    private Context mContext;
+
+    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+    public MediaSessionManager(a2w.Hidden hidden) {}
+
+    /** @hide */
+    public MediaSessionManager(Context context) {
+        mContext = context;
+    }
+
+    /** @hide the session's record (AOSP asks MediaSessionService for one) */
+    public ISession createSession(MediaSession.CallbackStub cbStub, String tag, Bundle sessionInfo) {
+        Context context = mContext != null ? mContext : android.app.ActivityThread.currentApplication();
+        MediaSessionRecord record = new MediaSessionRecord(context, cbStub, tag, sessionInfo);
+        a2w.MediaSessions.add(record);
+        return record.getSessionBinder();
+    }
+
+    private static SecurityException noPermission() {
+        return new SecurityException("Missing permission to control media.");
+    }
+
+    private void verifyListener(ComponentName notificationListener) {
+        Context context = mContext != null ? mContext : android.app.ActivityThread.currentApplication();
+        if (notificationListener != null && context != null
+                && !TextUtils.equals(notificationListener.getPackageName(), context.getPackageName())) {
+            throw new SecurityException("Package name in ComponentName doesn't match caller");
+        }
+    }
+
+    public List<MediaController> getActiveSessions(ComponentName notificationListener) {
+        verifyListener(notificationListener);
+        throw noPermission();
+    }
+
+    public void addOnActiveSessionsChangedListener(OnActiveSessionsChangedListener sessionListener, ComponentName notificationListener) {
+        addOnActiveSessionsChangedListener(sessionListener, notificationListener, null);
+    }
+
+    public void addOnActiveSessionsChangedListener(OnActiveSessionsChangedListener sessionListener, ComponentName notificationListener,
+            Handler handler) {
+        Objects.requireNonNull(sessionListener, "sessionListener shouldn't be null");
+        verifyListener(notificationListener);
+        throw noPermission();
+    }
+
+    public void removeOnActiveSessionsChangedListener(OnActiveSessionsChangedListener sessionListener) {
+        Objects.requireNonNull(sessionListener, "sessionListener shouldn't be null");
+    }
+
+    /** the open MediaSession2 sessions' tokens */
+    public List<Session2Token> getSession2Tokens() {
+        return android.media.MediaSession2.a2w$tokens();
+    }
+
+    public void notifySession2Created(Session2Token token) {
+        Objects.requireNonNull(token, "token shouldn't be null");
+        if (token.getType() != Session2Token.TYPE_SESSION) {
+            throw new IllegalArgumentException("token's type should be TYPE_SESSION");
+        }
+        a2w$session2TokensChanged();
+    }
+
+    /** (runtime) a session opened or closed: the listeners hear of the tokens */
+    public static void a2w$session2TokensChanged() {
+        List<Session2Token> tokens = android.media.MediaSession2.a2w$tokens();
+        ArrayList<Object[]> listeners;
+        synchronized (sSession2Listeners) {
+            listeners = new ArrayList<>(sSession2Listeners);
+        }
+        for (Object[] l : listeners) {
+            OnSession2TokensChangedListener listener = (OnSession2TokensChangedListener) l[0];
+            ((Handler) l[1]).post(() -> listener.onSession2TokensChanged(tokens));
+        }
+    }
+
+    public void addOnSession2TokensChangedListener(OnSession2TokensChangedListener listener) {
+        addOnSession2TokensChangedListener(listener, new Handler());
+    }
+
+    public void addOnSession2TokensChangedListener(OnSession2TokensChangedListener listener, Handler handler) {
+        Objects.requireNonNull(listener, "listener shouldn't be null");
+        Objects.requireNonNull(handler, "handler shouldn't be null");
+        synchronized (mSession2Tokens) {
+            for (Object[] l : mSession2Listeners) {
+                if (l[0] == listener) {
+                    android.util.Log.w("SessionManager", "Attempted to add session listener twice, ignoring.");
+                    return;
+                }
+            }
+            mSession2Listeners.add(new Object[] {listener, handler});
+        }
+    }
+
+    public void removeOnSession2TokensChangedListener(OnSession2TokensChangedListener listener) {
+        Objects.requireNonNull(listener, "listener shouldn't be null");
+        synchronized (mSession2Tokens) {
+            mSession2Listeners.removeIf(l -> l[0] == listener);
+        }
+    }
+
+    public MediaSession.Token getMediaKeyEventSession() {
+        throw new SecurityException("MEDIA_CONTENT_CONTROL permission is required to get the media key event session");
+    }
+
+    public String getMediaKeyEventSessionPackageName() {
+        throw new SecurityException("MEDIA_CONTENT_CONTROL permission is required to get the media key event session");
+    }
+
+    public void addOnMediaKeyEventSessionChangedListener(Executor executor, OnMediaKeyEventSessionChangedListener listener) {
+        Objects.requireNonNull(executor, "executor shouldn't be null");
+        Objects.requireNonNull(listener, "listener shouldn't be null");
+        throw new SecurityException("MEDIA_CONTENT_CONTROL permission is required to listen to the media key event session");
+    }
+
+    public void removeOnMediaKeyEventSessionChangedListener(OnMediaKeyEventSessionChangedListener listener) {
+        Objects.requireNonNull(listener, "listener shouldn't be null");
+    }
+
+    /** trusted: the system (an app on the page holds neither MEDIA_CONTENT_CONTROL nor an enabled notification listener) */
+    public boolean isTrustedForMediaControl(RemoteUserInfo userInfo) {
+        Objects.requireNonNull(userInfo, "userInfo shouldn't be null");
+        if (userInfo.getPackageName() == null) return false;
+        return userInfo.getUid() == Process.SYSTEM_UID;
+    }
 
     public interface OnActiveSessionsChangedListener {
-    void onActiveSessionsChanged(java.util.List<android.media.session.MediaController> p0);
-  }
+        void onActiveSessionsChanged(List<MediaController> controllers);
+    }
 
     public interface OnMediaKeyEventSessionChangedListener {
-    void onMediaKeyEventSessionChanged(java.lang.String p0, android.media.session.MediaSession.Token p1);
-  }
+        void onMediaKeyEventSessionChanged(String packageName, MediaSession.Token sessionToken);
+    }
 
     public interface OnSession2TokensChangedListener {
-    void onSession2TokensChanged(java.util.List<android.media.Session2Token> p0);
-  }
+        void onSession2TokensChanged(List<Session2Token> tokens);
+    }
 
+    /** Information of a remote user of MediaSession or MediaBrowserService. */
     public static final class RemoteUserInfo {
-    /** (state of the property packageName, not part of the API) */ public java.lang.String a2w$packageName;
-    /** (state of the property pid, not part of the API) */ public int a2w$pid;
-    /** (state of the property uid, not part of the API) */ public int a2w$uid;
-    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
-    public RemoteUserInfo(a2w.Hidden hidden) { }
-    @a2w.Derived public RemoteUserInfo(java.lang.String packageName, int pid, int uid) { this((a2w.Hidden) null); this.a2w$packageName = packageName; this.a2w$pid = pid; this.a2w$uid = uid; }
-    @a2w.Derived public boolean equals(java.lang.Object obj) { if (this == obj) return true; if (!(obj instanceof android.media.session.MediaSessionManager.RemoteUserInfo)) return false; android.media.session.MediaSessionManager.RemoteUserInfo x = (android.media.session.MediaSessionManager.RemoteUserInfo) obj; return true && java.util.Objects.equals(a2w$packageName, x.a2w$packageName) && java.util.Objects.equals(a2w$pid, x.a2w$pid) && java.util.Objects.equals(a2w$uid, x.a2w$uid); }
-    @a2w.Derived public java.lang.String getPackageName() { return this.a2w$packageName; }
-    @a2w.Derived public int getPid() { return this.a2w$pid; }
-    @a2w.Derived public int getUid() { return this.a2w$uid; }
-    @a2w.Derived public int hashCode() { return java.util.Arrays.deepHashCode(new Object[]{a2w$packageName, a2w$pid, a2w$uid}); }
-  }
+        private final String mPackageName;
+        private final int mPid;
+        private final int mUid;
+
+        public RemoteUserInfo(String packageName, int pid, int uid) {
+            mPackageName = packageName;
+            mPid = pid;
+            mUid = uid;
+        }
+
+        public String getPackageName() { return mPackageName; }
+        public int getPid() { return mPid; }
+        public int getUid() { return mUid; }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (!(obj instanceof RemoteUserInfo)) return false;
+            if (this == obj) return true;
+            RemoteUserInfo otherUserInfo = (RemoteUserInfo) obj;
+            return TextUtils.equals(mPackageName, otherUserInfo.mPackageName) && mPid == otherUserInfo.mPid
+                && mUid == otherUserInfo.mUid;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(mPackageName, mPid, mUid);
+        }
+    }
 }

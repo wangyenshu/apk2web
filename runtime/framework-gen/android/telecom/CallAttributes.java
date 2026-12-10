@@ -19,15 +19,15 @@ public final class CallAttributes implements android.os.Parcelable {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public CallAttributes(a2w.Hidden hidden) { }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Absent public android.net.Uri getAddress() { return null; }
   @a2w.Derived public int getCallCapabilities() { return this.a2w$callCapabilities; }
   @a2w.Derived public int getCallType() { return this.a2w$callType; }
   @a2w.Absent public int getDirection() { return 0; }
   @a2w.Absent public java.lang.CharSequence getDisplayName() { return null; }
   @a2w.Derived public android.telecom.PhoneAccountHandle getPhoneAccountHandle() { return this.a2w$phoneAccountHandle; }
-  @a2w.Absent public int hashCode() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public int hashCode() { return System.identityHashCode(this); }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 
   @a2w.Generated

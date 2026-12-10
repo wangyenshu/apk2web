@@ -45,6 +45,41 @@ public abstract class SAXParser {
     }
     r.parse(is);
   }
+  public void parse(InputStream is, a2w.xml.sax.HandlerBase hb) throws SAXException, IOException {
+    if (is == null) throw new IllegalArgumentException("InputStream cannot be null");
+    parse(new InputSource(is), hb);
+  }
+  public void parse(InputStream is, a2w.xml.sax.HandlerBase hb, String systemId) throws SAXException, IOException {
+    if (is == null) throw new IllegalArgumentException("InputStream cannot be null");
+    InputSource in = new InputSource(is);
+    in.setSystemId(systemId);
+    parse(in, hb);
+  }
+  public void parse(String uri, a2w.xml.sax.HandlerBase hb) throws SAXException, IOException {
+    if (uri == null) throw new IllegalArgumentException("uri cannot be null");
+    parse(new InputSource(uri), hb);
+  }
+  public void parse(File f, a2w.xml.sax.HandlerBase hb) throws SAXException, IOException {
+    if (f == null) throw new IllegalArgumentException("File cannot be null");
+    try (InputStream in = new java.io.FileInputStream(f)) {
+      InputSource s = new InputSource(in);
+      s.setSystemId("file:" + f.getAbsolutePath());
+      parse(s, hb);
+    }
+  }
+  /** SAX 1: the document goes to a HandlerBase through the Parser that getParser() adapts from the XMLReader */
+  public void parse(InputSource is, a2w.xml.sax.HandlerBase hb) throws SAXException, IOException {
+    if (is == null) throw new IllegalArgumentException("InputSource cannot be null");
+    a2w.xml.sax.Parser p = getParser();
+    if (hb != null) {
+      p.setDocumentHandler(hb);
+      p.setEntityResolver(hb);
+      p.setErrorHandler(hb);
+      p.setDTDHandler(hb);
+    }
+    p.parse(is);
+  }
+  public abstract a2w.xml.sax.Parser getParser() throws SAXException;
   public abstract XMLReader getXMLReader() throws SAXException;
   public abstract boolean isNamespaceAware();
   public abstract boolean isValidating();
@@ -57,6 +92,7 @@ public abstract class SAXParser {
     final a2w.xml.PullReader reader;
     Impl(a2w.xml.PullReader r) { reader = r; }
     @Override public XMLReader getXMLReader() { return reader; }
+    @Override public a2w.xml.sax.Parser getParser() { return new a2w.xml.sax.helpers.XMLReaderAdapter(reader); }
     @Override public boolean isNamespaceAware() { try { return reader.getFeature("http://xml.org/sax/features/namespaces"); } catch (SAXException e) { return false; } }
     @Override public boolean isValidating() { return false; }
     @Override public void setProperty(String name, Object value) throws a2w.xml.sax.SAXNotRecognizedException, a2w.xml.sax.SAXNotSupportedException { reader.setProperty(name, value); }

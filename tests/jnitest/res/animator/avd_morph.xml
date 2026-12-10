@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+  <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="300"
+      android:valueFrom="M2,2 L22,2 L22,22 Z" android:valueTo="M2,2 L12,2 L12,12 Z" />
+  <objectAnimator android:propertyName="trimPathEnd" android:duration="300">
+    <propertyValuesHolder android:propertyName="trimPathEnd">
+      <keyframe android:fraction="0" android:value="0" />
+      <keyframe android:fraction="0.5" android:value="1" />
+      <keyframe android:fraction="1" android:value="1" />
+    </propertyValuesHolder>
+  </objectAnimator>
+  <objectAnimator android:propertyName="fillColor" android:valueType="colorType" android:valueFrom="#ff0000ff" android:valueTo="#ffff0000"
+      android:duration="300" />
+</set>

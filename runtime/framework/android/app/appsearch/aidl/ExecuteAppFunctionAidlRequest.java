@@ -1,0 +1,92 @@
+// Ported from AOSP platform/packages/modules/AppSearch@5776d8d321cc framework/java/android/app/appsearch/aidl/ExecuteAppFunctionAidlRequest.java (Apache License 2.0); annotations removed.
+/*
+ * Copyright (C) 2024 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package android.app.appsearch.aidl;
+
+import android.app.appsearch.safeparcel.SafeParcelable;
+import android.app.appsearch.functions.ExecuteAppFunctionRequest;
+import android.app.appsearch.safeparcel.AbstractSafeParcelable;
+import android.os.Parcel;
+import android.os.Parcelable;
+import android.os.UserHandle;
+
+import java.util.Objects;
+
+/**
+ * Encapsulates a request to make a binder call to execute an app function.
+ *
+ * @hide
+ */
+@SafeParcelable.Class(creator = "ExecuteAppFunctionAidlRequestCreator")
+public final class ExecuteAppFunctionAidlRequest extends AbstractSafeParcelable {
+
+    public static final Parcelable.Creator<ExecuteAppFunctionAidlRequest> CREATOR =
+            new ExecuteAppFunctionAidlRequestCreator();
+
+
+    @Field(id = 1, getter = "getClientRequest")
+    private final ExecuteAppFunctionRequest mClientRequest;
+
+
+    @Field(id = 2, getter = "getCallerAttributionSource")
+    private final AppSearchAttributionSource mCallerAttributionSource;
+
+    @Field(id = 3, getter = "getUserHandle")
+    private final UserHandle mUserHandle;
+
+    @Field(id = 4, getter = "getBinderCallStartTimeMillis")
+
+    private final long mBinderCallStartTimeMillis;
+
+    @Constructor
+    public ExecuteAppFunctionAidlRequest(
+            @Param(id = 1) ExecuteAppFunctionRequest clientRequest,
+            @Param(id = 2) AppSearchAttributionSource callerAttributionSource,
+            @Param(id = 3) UserHandle userHandle,
+            @Param(id = 4) long binderCallStartTimeMillis) {
+        mClientRequest = Objects.requireNonNull(clientRequest);
+        mCallerAttributionSource = Objects.requireNonNull(callerAttributionSource);
+        mUserHandle = Objects.requireNonNull(userHandle);
+        mBinderCallStartTimeMillis = binderCallStartTimeMillis;
+    }
+
+    /** Returns the original request created by the client. */
+
+    public ExecuteAppFunctionRequest getClientRequest() {
+        return mClientRequest;
+    }
+
+
+    public AppSearchAttributionSource getCallerAttributionSource() {
+        return mCallerAttributionSource;
+    }
+
+
+    public UserHandle getUserHandle() {
+        return mUserHandle;
+    }
+
+
+    public long getBinderCallStartTimeMillis() {
+        return mBinderCallStartTimeMillis;
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        ExecuteAppFunctionAidlRequestCreator.writeToParcel(this, dest, flags);
+    }
+}

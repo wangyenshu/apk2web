@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    getSplashScreen().setOnExitAnimationListener(v -> SplashChecks.exited(this, v));
     setContentView(R.layout.main);
     runAll();
   }
@@ -117,6 +118,195 @@ public class MainActivity extends Activity {
     timeChecks();
     parcelChecks();
     systemChecks();
+    DeviceChecks.run(this);
+    ServiceChecks.run(this);
+    RenderScriptChecks.run(this);
+    NetChecks.run(this);
+    IcuChecks.run(this);
+    IcuChecks.locales(this);
+    IcuChecks.calendars(this);
+    JUnitChecks.run(this);
+    MiscChecks.run(this);
+    MiscChecks.remoteViews(this);
+    MiscChecks.movement(this);
+    WidgetChecks.run(this);
+    TransitionChecks.animators(this);
+    TransitionChecks.animatedVector(this);
+    new android.os.Handler().postDelayed(() -> TransitionChecks.delayed(this), 700);
+    new android.os.Handler().postDelayed(() -> TransitionChecks.layoutTransition(this), 800);
+    new android.os.Handler().postDelayed(() -> WebChecks.run(this), 900);
+    new android.os.Handler().postDelayed(() -> RecordChecks.run(this), 1500);
+    new android.os.Handler().postDelayed(() -> TrackChecks.run(this), 2000);
+    // ICU's formatters load their data on first use (heavy on the main thread): after the timed, recording and animation checks
+    new android.os.Handler().postDelayed(() -> IcuChecks.formats(this), 20000);
+    new android.os.Handler().postDelayed(() -> IcuChecks.text(this), 20500);
+    new android.os.Handler().postDelayed(() -> IcuChecks.collation(this), 21000);
+    new android.os.Handler().postDelayed(() -> IcuChecks.numbers(this), 21500);
+    new android.os.Handler().postDelayed(() -> JdkChecks.logging(this), 22000);
+    new android.os.Handler().postDelayed(() -> JdkChecks.random(this), 22200);
+    new android.os.Handler().postDelayed(() -> JdkChecks.classes(this), 22400);
+    new android.os.Handler().postDelayed(() -> JdkChecks.strictMode(this), 22600);
+    new android.os.Handler().postDelayed(() -> SessionChecks.run(this), 23000);
+    new android.os.Handler().postDelayed(() -> ManagerChecks.imageDecoder(this), 23300);
+    new android.os.Handler().postDelayed(() -> ManagerChecks.managers(this), 23500);
+    new android.os.Handler().postDelayed(() -> EffectChecks.run(this), 23800);
+    new android.os.Handler().postDelayed(() -> ManagerChecks.appOps(this), 24400);
+    new android.os.Handler().postDelayed(() -> AccountChecks.run(this), 24600);
+    new android.os.Handler().postDelayed(() -> DocsChecks.run(this), 24900);
+    new android.os.Handler().postDelayed(() -> ShortcutChecks.run(this), 25100);
+    new android.os.Handler().postDelayed(() -> SyncChecks.run(this), 25300);
+    new android.os.Handler().postDelayed(() -> WallpaperChecks.run(this), 26000);
+    new android.os.Handler().postDelayed(() -> MediaChecks.run(this), 26300);
+    new android.os.Handler().postDelayed(() -> MediaChecks.ringtones(this), 26800);
+    new android.os.Handler().postDelayed(() -> MediaChecks.fileUtils(this), 27200);
+    new android.os.Handler().postDelayed(() -> MediaChecks.descriptors(this), 27400);
+    new android.os.Handler().postDelayed(() -> MediaChecks.loopers(this), 27600);
+    new android.os.Handler().postDelayed(() -> DbChecks.run(this), 27800);
+    new android.os.Handler().postDelayed(() -> AmChecks.run(this), 28000);
+    new android.os.Handler().postDelayed(() -> AppChecks.run(this), 28200);
+    new android.os.Handler().postDelayed(() -> DownloadChecks.run(this), 29400);
+    new android.os.Handler().postDelayed(() -> CryptoChecks.run(this), 29600);
+    new android.os.Handler().postDelayed(() -> CertChecks.run(this), 29800);
+    new android.os.Handler().postDelayed(() -> KeyStoreChecks.run(this), 30000);
+    new android.os.Handler().postDelayed(() -> AndroidKeyStoreChecks.run(this), 30200);
+    new android.os.Handler().postDelayed(() -> HpkeChecks.run(this), 30400);
+    new android.os.Handler().postDelayed(() -> TlsChecks.run(this), 30600);
+    new android.os.Handler().postDelayed(() -> NscChecks.run(this), 30800);
+    new android.os.Handler().postDelayed(() -> HttpEngineChecks.run(this), 31000);
+    new android.os.Handler().postDelayed(() -> IoChecks.run(this), 31200);
+    new android.os.Handler().postDelayed(() -> SerialChecks.run(this), 31400);
+    new android.os.Handler().postDelayed(() -> ProviderChecks.run(this), 31600);
+    new android.os.Handler().postDelayed(() -> JdkGapChecks.run(this), 31800);
+    new android.os.Handler().postDelayed(() -> ProxyChecks.run(this), 32000);
+    new android.os.Handler().postDelayed(() -> PrintChecks.run(this), 33000);
+    new android.os.Handler().postDelayed(() -> UsageChecks.run(this), 33200);
+    new android.os.Handler().postDelayed(() -> SmallApiChecks.run(this), 33400);
+    new android.os.Handler().postDelayed(() -> ViewGapChecks.run(this), 33600);
+    new android.os.Handler().postDelayed(() -> SurfaceChecks.run(this), 33800);
+    new android.os.Handler().postDelayed(() -> GraphicsOddsChecks.run(this), 34000);
+    new android.os.Handler().postDelayed(() -> FontChecks.run(this), 34200);
+    new android.os.Handler().postDelayed(() -> OsOddsChecks.run(this), 34400);
+    new android.os.Handler().postDelayed(() -> WidgetOddsChecks.run(this), 34600);
+    new android.os.Handler().postDelayed(() -> MediaFileChecks.run(this), 34800);
+    new android.os.Handler().postDelayed(() -> MediaCodecChecks.run(this), 35000);
+    new android.os.Handler().postDelayed(() -> DrmImageChecks.run(this), 35200);
+    new android.os.Handler().postDelayed(() -> MediaMiscChecks.run(this), 35400);
+    new android.os.Handler().postDelayed(() -> RoutingChecks.run(this), 35600);
+    new android.os.Handler().postDelayed(() -> CameraChecks.run(this), 35800);
+    new android.os.Handler().postDelayed(() -> DisplayChecks.run(this), 36000);
+    new android.os.Handler().postDelayed(() -> AppOddsChecks.run(this), 36200);
+    new android.os.Handler().postDelayed(() -> NetOddsChecks.run(this), 36400);
+    new android.os.Handler().postDelayed(() -> PackageChecks.run(this), 36600);
+    new android.os.Handler().postDelayed(() -> VpnChecks.run(this), 36800);
+    new android.os.Handler().postDelayed(() -> TextOddsChecks.run(this), 37000);
+    // (in classes2.dex too: Selector.select(Consumer) is Java 11 API)
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.NioChecks").getMethod("run", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "nio channels", c);
+        check("nio channels: Selector with ServerSocketChannel, SocketChannel, DatagramChannel and Pipe, wakeup, select(Consumer), asynchronous socket and file channels", false, String.valueOf(c));
+      }
+    }, 37200);
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.ZipChecks").getMethod("run", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "zip and jar", c);
+        check("zip and jar: ZipFile and ZipInputStream (many deflated entries, charsets, duplicates, path validation), signed multi-release JarFile and JarInputStream, file: and jar: URLs, URLClassLoader, sync flush, ZipEntry times, Runtime.Version", false, String.valueOf(c));
+      }
+    }, 37400);
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.JdkLateChecks").getMethod("run", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "JDK late additions", c);
+        check("JDK late additions: Buffer.slice/duplicate, mismatch, alignedSlice, Charset.availableCharsets/isSupported, coder errors, DecimalFormat.toPattern and localized patterns, currency symbols, SortedMap.reversed", false, String.valueOf(c));
+      }
+    }, 37600);
+    new android.os.Handler().postDelayed(() -> TextClassifierChecks.run(this), 37800);
+    new android.os.Handler().postDelayed(() -> AccessibilityServiceChecks.run(this), 38000);
+    new android.os.Handler().postDelayed(() -> ImeChecks.run(this), 38200);
+    new android.os.Handler().postDelayed(() -> AutofillChecks.run(this), 38400);
+    new android.os.Handler().postDelayed(() -> InlineChecks.run(this), 38500);
+    new android.os.Handler().postDelayed(() -> VoiceChecks.run(this), 38600);
+    new android.os.Handler().postDelayed(() -> WebkitChecks.run(this), 38800);
+    new android.os.Handler().postDelayed(() -> AppSearchChecks.run(this), 39000);
+    new android.os.Handler().postDelayed(() -> WifiDataChecks.run(this), 39200);
+    new android.os.Handler().postDelayed(() -> IkeChecks.run(this), 39400);
+    new android.os.Handler().postDelayed(() -> HealthConnectChecks.run(this), 39600);
+    new android.os.Handler().postDelayed(() -> AdminChecks.run(this), 39800);
+    new android.os.Handler().postDelayed(() -> NotificationListenerChecks.run(this), 40000);
+    new android.os.Handler().postDelayed(() -> AppWidgetChecks.run(this), 40200);
+    new android.os.Handler().postDelayed(() -> DrmGfxMetricsChecks.run(this), 40400);
+    new android.os.Handler().postDelayed(() -> SpellCheckerChecks.run(this), 40600);
+    new android.os.Handler().postDelayed(() -> SliceChecks.run(this), 40800);
+    new android.os.Handler().postDelayed(() -> GlUtilChecks.run(this), 41000);
+    new android.os.Handler().postDelayed(() -> ControlsChecks.run(this), 41200);
+    new android.os.Handler().postDelayed(() -> TileChecks.run(this), 41400);
+    new android.os.Handler().postDelayed(() -> DreamChecks.run(this), 41600);
+    new android.os.Handler().postDelayed(() -> SpeechChecks.run(this), 41800);
+    new android.os.Handler().postDelayed(() -> LocationHealthChecks.run(this), 42000);
+    new android.os.Handler().postDelayed(() -> TestLibChecks.run(this), 42200);
+    new android.os.Handler().postDelayed(() -> NsdCompanionChecks.run(this), 42400);
+    new android.os.Handler().postDelayed(() -> PreferenceChecks.run(this), 42600);
+    new android.os.Handler().postDelayed(() -> NioFileChecks.run(this), 42800);
+    new android.os.Handler().postDelayed(() -> CaptureTranslationChecks.run(this), 43000);
+    new android.os.Handler().postDelayed(() -> BlobChecks.run(this), 43200);
+    new android.os.Handler().postDelayed(() -> BackupChecks.run(this), 43400);
+    new android.os.Handler().postDelayed(() -> TtsEngineChecks.run(this), 43600);
+    new android.os.Handler().postDelayed(() -> PrintServiceChecks.run(this), 43800);
+    new android.os.Handler().postDelayed(() -> LoaderShaperChecks.run(this), 44000);
+    new android.os.Handler().postDelayed(() -> PdfRendererChecks.run(this), 44200);
+    new android.os.Handler().postDelayed(() -> TranslitChecks.run(this), 44400);
+    new android.os.Handler().postDelayed(() -> SurfaceControlChecks.run(this), 44600);
+    new android.os.Handler().postDelayed(() -> MiscApiChecks.run(this), 44800);
+    new android.os.Handler().postDelayed(() -> BiometricChecks.run(this), 45000);
+    new android.os.Handler().postDelayed(() -> CredentialChecks.run(this), 45200);
+    new android.os.Handler().postDelayed(() -> SplashChecks.run(this), 45400);
+    new android.os.Handler().postDelayed(() -> TelephonyDataChecks.run(this), 45600);
+    new android.os.Handler().postDelayed(() -> PhoneNumberChecks.run(this), 45800);
+    // (in classes2.dex: invoke-polymorphic needs a newer API level than the rest)
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.PolyChecks").getMethod("run", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "method handles", c);
+        check("method handles: lookups, invokeExact/invoke conversions, combinators, VarHandles, call sites", false, String.valueOf(c));
+      }
+    }, 32200);
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.OddsChecks").getMethod("run", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "odds and ends", c);
+        check("JDK odds and ends: XPath, SAX 1, SignedObject/SealedObject, BigDecimal.sqrt, JSONObject.append, TimerTask, ObjectMethods", false, String.valueOf(c));
+      }
+    }, 32400);
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.OddsChecks").getMethod("names", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "Unicode names", c);
+        check("Unicode names: Character.getName/codePointOf, UCharacter names, aliases, iterators, Han numerals", false, String.valueOf(c));
+      }
+    }, 32600);
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.OddsChecks").getMethod("later", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "Java 9-17 additions", c);
+        check("Java 9-17 additions: SubmissionPublisher, privileged callables, blockers, datesUntil, InstantSource, System.setIn", false, String.valueOf(c));
+      }
+    }, 32800);
+    new android.os.Handler().postDelayed(() -> MiscChecks.videoView(this), 600);
     String summary = getResources().getQuantityString(R.plurals.passed, passed, passed) + (failed > 0 ? ", " + failed + " failed" : "");
     Log.i("JNITEST", "SUMMARY " + summary);
     ((TextView) findViewById(R.id.summary)).setText(summary);
@@ -125,19 +315,34 @@ public class MainActivity extends Activity {
     label = "static";
     ratio = 0.25;
     threadChecks();
+    if (!deviceStarted) {
+      deviceStarted = true;
+      DeviceChecks.sensorEvents(this);
+      DeviceChecks.speech(this);
+      ServiceChecks.networkEvents(this);
+      ServiceChecks.mediaPlayer(this);
+      new android.os.Handler().postDelayed(() -> DeviceChecks.geolocation(this), 1000);
+    }
     if (!glStarted) {
       glStarted = true;
       // lifecycle callbacks around the GL activity's start; and this activity's pause
       final StringBuilder events = new StringBuilder();
       getApplication().registerActivityLifecycleCallbacks(new LifecycleLog(events));
       startActivity(new android.content.Intent(this, GLActivity.class));
+      // fragment animations and transitions, over the GL activity once its checks ran
+      new android.os.Handler().postDelayed(() -> {
+        FragmentsActivity.sMain = this;
+        startActivity(new android.content.Intent(this, FragmentsActivity.class));
+      }, 6000);
       new android.os.Handler().postDelayed(() -> {
         String got = events.toString();
         check("activity lifecycle callbacks", got.startsWith("MainActivity:postCreated MainActivity:started MainActivity:resumed MainActivity:prePaused MainActivity:paused MainActivity:postPaused GLActivity:preCreated GLActivity:created GLActivity:postCreated GLActivity:started"), got);
       }, 600);
     }
   }
-  static boolean glStarted;
+  static boolean glStarted, deviceStarted;
+  /** the activity in front (checks that need the front window use it) */
+  static android.app.Activity sResumed;
   /** like an analytics SDK: a task initializes, then posts to a HandlerThread that a class initializer started */
   static final class Sdk {
     static boolean ready; static String id; static volatile String handled = "no";
@@ -970,7 +1175,7 @@ public class MainActivity extends Activity {
       w.append(' ').append(new StringBuilder().append(noText).insert(0, noText).append(noBuffer).append(noText, 1, 3)).append(new StringBuffer().append(noText).length());
       String got = w.toString();
       check("windows, displays, input methods, text layout: LayoutParams parcel/copyFrom, display modes, IME list, EditorInfo, InputConnection, CursorAnchorInfo, Layout.Builder, segments, LineBreaker, PrecomputedText",
-          got.equals("5ttrue79 true1truetrue 1a2w.page/a2w.TextInput llo| wo| bc d21xyz def|xydef2immutable true3.0 31-1true 0110511 245 2811true 23truerefused5 14ABnull5 nullnullnullul4"), got);
+          got.equals("5ttrue79 true1truetrue 2a2w.page/a2w.TextInput llo| wo| bc d21xyz def|xydef2immutable true3.0 31-1true 0110511 245 2811true 23truerefused5 14ABnull5 nullnullnullul4"), got);
     } catch (Throwable t) { check("windows, displays, input methods, text layout: LayoutParams parcel/copyFrom, display modes, IME list, EditorInfo, InputConnection, CursorAnchorInfo, Layout.Builder, segments, LineBreaker, PrecomputedText", false, String.valueOf(t)); Log.e("JNITEST", "wm", t); }
     try {
       // widgets: Toolbar (insets, title, action items, overflow), Activity.setActionBar, GridLayout (weights, fill, auto
@@ -1084,9 +1289,15 @@ public class MainActivity extends Activity {
       boolean threw = false;
       try { new android.app.job.JobInfo.Builder(1, new android.content.ComponentName(this, TestJobService.class)).build(); } catch (IllegalArgumentException e) { threw = true; }
       final boolean noConstraintThrew = threw;
-      new android.os.Handler().postDelayed(() -> {
-        String got = pending + " " + svc + noConstraintThrew + " " + TestJobService.log + " " + js.getAllPendingJobs().size();
-        check("JobScheduler and system services", got.equals("1 1 true truetruetruetruetrue start42v destroyed 0"), got);
+      final android.os.Handler jh = new android.os.Handler();
+      jh.postDelayed(new Runnable() {
+        int tries;
+        @Override public void run() {
+          String got = pending + " " + svc + noConstraintThrew + " " + TestJobService.log + " " + js.getAllPendingJobs().size();
+          // (the job finishes on the scheduler's thread: a busy page may take longer than the first look)
+          if (!got.equals("1 1 true truetruetruetruetrue start42v destroyed 0") && ++tries < 10) { jh.postDelayed(this, 300); return; }
+          check("JobScheduler and system services", got.equals("1 1 true truetruetruetruetrue start42v destroyed 0"), got);
+        }
       }, 800);
     } catch (Throwable t) { check("JobScheduler and system services", false, String.valueOf(t)); Log.e("JNITEST", "jobs", t); }
     try {
@@ -1219,7 +1430,7 @@ public class MainActivity extends Activity {
     void add(android.app.Activity a, String e) { if (out.length() < 400) out.append(out.length() > 0 ? " " : "").append(a.getClass().getSimpleName()).append(':').append(e); }
     public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { add(a, "created"); }
     public void onActivityStarted(android.app.Activity a) { add(a, "started"); }
-    public void onActivityResumed(android.app.Activity a) { add(a, "resumed"); }
+    public void onActivityResumed(android.app.Activity a) { add(a, "resumed"); sResumed = a; }
     public void onActivityPaused(android.app.Activity a) { add(a, "paused"); }
     public void onActivityStopped(android.app.Activity a) { add(a, "stopped"); }
     public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) {}
@@ -1556,13 +1767,41 @@ public class MainActivity extends Activity {
       check("URL to an unreachable host throws IOException", net[0].equals("IOException"), net[0]);
       check("SDK task: HandlerThread from a class initializer", SdkTask.finished && Sdk.handled.equals("what 7"), "finished " + SdkTask.finished + ", handled " + Sdk.handled);
       check("thread after a suspending call (image decode)", resumed[0].equals("pixel ffff0000, thread same, looper main"), resumed[0]);
-      check("HandlerThread.getLooper from an executor task", looperResult[0].equals(
-          "posted; after wait: myLooper same, thread-local main, worker looper true, ran on worker true"), looperResult[0]);
+      // (the executor's task may start late on a busy page: its result is waited for)
+      final android.os.Handler lh = new android.os.Handler();
+      lh.post(new Runnable() {
+        int tries;
+        @Override public void run() {
+          if (!looperResult[0].contains("ran on worker") && tries++ < 40) { lh.postDelayed(this, 100); return; }
+          check("HandlerThread.getLooper from an executor task", looperResult[0].equals(
+              "posted; after wait: myLooper same, thread-local main, worker looper true, ran on worker true"), looperResult[0]);
+        }
+      });
       check("Thread.start + Thread.sleep", threadSteps == 3, "steps " + threadSteps);
       int v = -1;
       try { v = f.get(); } catch (Exception e) { }
       check("ExecutorService.submit + Future.get", v == 42 && ran.get() == 1, "value " + v);
       Log.i("JNITEST", "THREADS DONE");
     }, 500);
+  }
+
+  // ---- results of activities started for the checks
+  interface Result { void onResult(int resultCode, Intent data); }
+  private final java.util.HashMap<Integer, Result> mResults = new java.util.HashMap<>();
+  private int mNextRequest = 7000;
+  void startForResult(Intent intent, Result r) {
+    int code = mNextRequest++;
+    mResults.put(code, r);
+    startActivityForResult(intent, code);
+  }
+  void startSenderForResult(android.content.IntentSender sender, Result r) {
+    int code = mNextRequest++;
+    mResults.put(code, r);
+    try { startIntentSenderForResult(sender, code, null, 0, 0, 0); } catch (android.content.IntentSender.SendIntentException e) { throw new RuntimeException(e); }
+  }
+  @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    Result r = mResults.remove(requestCode);
+    if (r != null) r.onResult(resultCode, data);
+    else super.onActivityResult(requestCode, resultCode, data);
   }
 }

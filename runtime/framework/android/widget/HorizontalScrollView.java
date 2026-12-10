@@ -20,6 +20,7 @@ public class HorizontalScrollView extends FrameLayout {
 
   public HorizontalScrollView(Context c) { this(c, null); }
   public HorizontalScrollView(Context c, AttributeSet a) { this(c, a, 0); }
+  public HorizontalScrollView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public HorizontalScrollView(Context c, AttributeSet a, int d) {
     super(c, a, d);
     mScroller = new Scroller(c);
@@ -354,4 +355,11 @@ public class HorizontalScrollView extends FrameLayout {
       if (x != mScrollX || y != mScrollY) super.scrollTo(x, y);
     }
   }
+  private int mEdgeColorLeft = new EdgeEffect(getContext()).getColor(), mEdgeColorRight = mEdgeColorLeft;
+  public void setEdgeEffectColor(int color) { mEdgeColorLeft = mEdgeColorRight = color; }
+  public void setLeftEdgeEffectColor(int color) { mEdgeColorLeft = color; }
+  public void setRightEdgeEffectColor(int color) { mEdgeColorRight = color; }
+  public int getLeftEdgeEffectColor() { return mEdgeColorLeft; }
+  public int getRightEdgeEffectColor() { return mEdgeColorRight; }
+  public boolean isSmoothScrollingEnabled() { return mSmoothScrollingEnabled; }
 }

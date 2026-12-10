@@ -53,6 +53,7 @@ public abstract class CompoundButton extends Button implements Checkable {
     if (mChecked != c) {
       mChecked = c;
       refreshDrawableState();
+      if (isAutofillable()) a2w.Autofills.valueChanged(this);
       if (mBroadcasting) return;
       mBroadcasting = true;
       if (mOnCheckedChangeListener != null) mOnCheckedChangeListener.onCheckedChanged(this, mChecked);
@@ -135,5 +136,14 @@ public abstract class CompoundButton extends Button implements Checkable {
     super.onRestoreInstanceState(ss.getSuperState());
     setChecked(ss.checked);
     requestLayout();
+  }
+  @Override public void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfoInternal(info);
+    info.setCheckable(true);
+    info.setChecked(mChecked);
+  }
+  @Override public void onInitializeAccessibilityEventInternal(android.view.accessibility.AccessibilityEvent event) {
+    super.onInitializeAccessibilityEventInternal(event);
+    event.setChecked(mChecked);
   }
 }

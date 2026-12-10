@@ -2,14 +2,14 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## Buffer — TeaVM class library; API 1+ (17 +, 0 *, 0 ~, 3 -)
+## Buffer — TeaVM class library; API 1+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + array(): Object  [API 9+]
 + arrayOffset(): int  [API 9+]
 + capacity(): int  [API 1+]
 + clear(): Buffer  [API 1+]
-- duplicate(): Buffer  [API 34+]
++ duplicate(): Buffer  [API 34+]
 + flip(): Buffer  [API 1+]
 + hasArray(): boolean  [API 9+]
 + hasRemaining(): boolean  [API 1+]
@@ -23,8 +23,8 @@
 + remaining(): int  [API 1+]
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
-- slice(): Buffer  [API 34+]
-- slice(int, int): Buffer  [API 34+]
++ slice(): Buffer  [API 34+]
++ slice(int, int): Buffer  [API 34+]
 ```
 
 ## BufferOverflowException — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -39,11 +39,11 @@
 + BufferUnderflowException()  [API 1+]
 ```
 
-## ByteBuffer — TeaVM class library; API 1+ (71 +, 0 *, 0 ~, 2 -)
+## ByteBuffer — TeaVM class library; API 1+ (73 +, 0 *, 0 ~, 0 -)
 
 ```
-- alignedSlice(int): ByteBuffer  [API 33+]
-- alignmentOffset(int, int): int  [API 33+]
++ alignedSlice(int): ByteBuffer  [API 33+]
++ alignmentOffset(int, int): int  [API 33+]
 + allocate(int): ByteBuffer [static]  [API 1+]
 + allocateDirect(int): ByteBuffer [static]  [API 1+]
 + array(): byte[]  [API 1+]
@@ -126,7 +126,7 @@
 + toString(): String  [API 1+]
 ```
 
-## CharBuffer — TeaVM class library; API 1+ (50 +, 0 *, 0 ~, 2 -)
+## CharBuffer — TeaVM class library; API 1+ (52 +, 0 *, 0 ~, 0 -)
 
 ```
 + allocate(int): CharBuffer [static]  [API 1+]
@@ -157,7 +157,7 @@
 + length(): int  [API 1+]
 + limit(int): Buffer  [API 1+]
 + mark(): Buffer  [API 1+]
-- mismatch(CharBuffer): int  [API 34+]
++ mismatch(CharBuffer): int  [API 34+]
 + order(): ByteOrder  [API 1+]
 + position(int): Buffer  [API 1+]
 + put(CharBuffer): CharBuffer  [API 1+]
@@ -174,7 +174,7 @@
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
 + slice(): CharBuffer  [API 1+]
-- slice(int, int): CharBuffer  [API 34+]
++ slice(int, int): CharBuffer  [API 34+]
 + subSequence(int, int): CharBuffer  [API 19+]
 + toString(): String  [API 1+]
 + wrap(CharSequence): CharBuffer [static]  [API 1+]
@@ -183,7 +183,7 @@
 + wrap(char[], int, int): CharBuffer [static]  [API 1+]
 ```
 
-## DoubleBuffer — TeaVM class library; API 1+ (37 +, 0 *, 0 ~, 2 -)
+## DoubleBuffer — TeaVM class library; API 1+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
 + allocate(int): DoubleBuffer [static]  [API 1+]
@@ -207,7 +207,7 @@
 + isDirect(): boolean  [API 1+]
 + limit(int): Buffer  [API 1+]
 + mark(): Buffer  [API 1+]
-- mismatch(DoubleBuffer): int  [API 34+]
++ mismatch(DoubleBuffer): int  [API 34+]
 + order(): ByteOrder  [API 1+]
 + position(int): Buffer  [API 1+]
 + put(DoubleBuffer): DoubleBuffer  [API 1+]
@@ -221,13 +221,13 @@
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
 + slice(): DoubleBuffer  [API 1+]
-- slice(int, int): DoubleBuffer  [API 34+]
++ slice(int, int): DoubleBuffer  [API 34+]
 + toString(): String  [API 1+]
 + wrap(double[]): DoubleBuffer [static]  [API 1+]
 + wrap(double[], int, int): DoubleBuffer [static]  [API 1+]
 ```
 
-## FloatBuffer — TeaVM class library; API 1+ (37 +, 0 *, 0 ~, 2 -)
+## FloatBuffer — TeaVM class library; API 1+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
 + allocate(int): FloatBuffer [static]  [API 1+]
@@ -251,7 +251,7 @@
 + isDirect(): boolean  [API 1+]
 + limit(int): Buffer  [API 1+]
 + mark(): Buffer  [API 1+]
-- mismatch(FloatBuffer): int  [API 34+]
++ mismatch(FloatBuffer): int  [API 34+]
 + order(): ByteOrder  [API 1+]
 + position(int): Buffer  [API 1+]
 + put(FloatBuffer): FloatBuffer  [API 1+]
@@ -265,13 +265,13 @@
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
 + slice(): FloatBuffer  [API 1+]
-- slice(int, int): FloatBuffer  [API 34+]
++ slice(int, int): FloatBuffer  [API 34+]
 + toString(): String  [API 1+]
 + wrap(float[]): FloatBuffer [static]  [API 1+]
 + wrap(float[], int, int): FloatBuffer [static]  [API 1+]
 ```
 
-## IntBuffer — TeaVM class library; API 1+ (37 +, 0 *, 0 ~, 2 -)
+## IntBuffer — TeaVM class library; API 1+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
 + allocate(int): IntBuffer [static]  [API 1+]
@@ -295,7 +295,7 @@
 + isDirect(): boolean  [API 1+]
 + limit(int): Buffer  [API 1+]
 + mark(): Buffer  [API 1+]
-- mismatch(IntBuffer): int  [API 34+]
++ mismatch(IntBuffer): int  [API 34+]
 + order(): ByteOrder  [API 1+]
 + position(int): Buffer  [API 1+]
 + put(IntBuffer): IntBuffer  [API 1+]
@@ -309,7 +309,7 @@
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
 + slice(): IntBuffer  [API 1+]
-- slice(int, int): IntBuffer  [API 34+]
++ slice(int, int): IntBuffer  [API 34+]
 + toString(): String  [API 1+]
 + wrap(int[]): IntBuffer [static]  [API 1+]
 + wrap(int[], int, int): IntBuffer [static]  [API 1+]
@@ -321,7 +321,7 @@
 + InvalidMarkException()  [API 1+]
 ```
 
-## LongBuffer — TeaVM class library; API 1+ (37 +, 0 *, 0 ~, 2 -)
+## LongBuffer — TeaVM class library; API 1+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
 + allocate(int): LongBuffer [static]  [API 1+]
@@ -345,7 +345,7 @@
 + isDirect(): boolean  [API 1+]
 + limit(int): Buffer  [API 1+]
 + mark(): Buffer  [API 1+]
-- mismatch(LongBuffer): int  [API 34+]
++ mismatch(LongBuffer): int  [API 34+]
 + order(): ByteOrder  [API 1+]
 + position(int): Buffer  [API 1+]
 + put(LongBuffer): LongBuffer  [API 1+]
@@ -359,7 +359,7 @@
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
 + slice(): LongBuffer  [API 1+]
-- slice(int, int): LongBuffer  [API 34+]
++ slice(int, int): LongBuffer  [API 34+]
 + toString(): String  [API 1+]
 + wrap(long[]): LongBuffer [static]  [API 1+]
 + wrap(long[], int, int): LongBuffer [static]  [API 1+]
@@ -391,7 +391,7 @@
 + ReadOnlyBufferException()  [API 1+]
 ```
 
-## ShortBuffer — TeaVM class library; API 1+ (37 +, 0 *, 0 ~, 2 -)
+## ShortBuffer — TeaVM class library; API 1+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
 + allocate(int): ShortBuffer [static]  [API 1+]
@@ -415,7 +415,7 @@
 + isDirect(): boolean  [API 1+]
 + limit(int): Buffer  [API 1+]
 + mark(): Buffer  [API 1+]
-- mismatch(ShortBuffer): int  [API 34+]
++ mismatch(ShortBuffer): int  [API 34+]
 + order(): ByteOrder  [API 1+]
 + position(int): Buffer  [API 1+]
 + put(ShortBuffer): ShortBuffer  [API 1+]
@@ -429,7 +429,7 @@
 + reset(): Buffer  [API 1+]
 + rewind(): Buffer  [API 1+]
 + slice(): ShortBuffer  [API 1+]
-- slice(int, int): ShortBuffer  [API 34+]
++ slice(int, int): ShortBuffer  [API 34+]
 + toString(): String  [API 1+]
 + wrap(short[]): ShortBuffer [static]  [API 1+]
 + wrap(short[], int, int): ShortBuffer [static]  [API 1+]

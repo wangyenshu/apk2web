@@ -18,7 +18,20 @@ public final class Looper {
   public static MessageQueue myQueue() { return local.get().queue; }
   public Thread getThread() { return thread; }
   public MessageQueue getQueue() { return queue; }
-  public void quit() { queue.quit(); }
+  public void quit() { queue.quit(false); }
+  /** ends the loop once the messages already due have run */
+  public void quitSafely() { queue.quit(true); }
+  public boolean isCurrentThread() { return thread == Thread.currentThread(); }
+  private android.util.Printer logging;
+  /** the printer hears ">>>>> Dispatching to" and "<<<<< Finished to" around each message */
+  public void setMessageLogging(android.util.Printer printer) { logging = printer; }
+  public void dump(android.util.Printer pw, String prefix) {
+    pw.println(prefix + toString());
+    queue.dump(pw, prefix + "  ");
+  }
+  @Override public String toString() {
+    return "Looper (" + thread.getName() + ", tid " + thread.getId() + ") {" + Integer.toHexString(System.identityHashCode(this)) + "}";
+  }
 
   public static void loop() {
     Looper me = myLooper();
@@ -26,11 +39,14 @@ public final class Looper {
       Message m = me.queue.next();
       if (m == null) return;
       if (me == main) dispatching = m;
+      android.util.Printer log = me.logging;
+      if (log != null) log.println(">>>>> Dispatching to " + m.target + " " + (m.callback != null ? m.callback : null) + ": " + m.what);
       try {
         m.target.dispatchMessage(m);
       } catch (Throwable t) {
         a2w.Host.uncaught(t);
       }
+      if (log != null) log.println("<<<<< Finished to " + m.target + " " + (m.callback != null ? m.callback : null));
       if (me == main) dispatching = null;
     }
   }

@@ -71,11 +71,11 @@
 + getPoint(): EdECPoint  [API 33+]
 ```
 
-## RSAKey — declaration; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## RSAKey — framework (a2w.jdk.security.interfaces.RSAKey); API 1+ (1 +, 0 *, 1 ~, 0 -)
 
 ```
 + getModulus(): BigInteger  [API 1+]
-- getParams(): AlgorithmParameterSpec  [API 35+]
+~ getParams(): AlgorithmParameterSpec  [API 35+]
 ```
 
 ## RSAMultiPrimePrivateCrtKey — declaration; API 1+ (7 +, 0 *, 0 ~, 0 -)

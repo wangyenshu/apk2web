@@ -29,7 +29,7 @@ public final class Bundle extends BaseBundle implements Parcelable, Cloneable {
   public ClassLoader getClassLoader() { return loader; }
   public void setClassLoader(ClassLoader loader) { this.loader = loader; }
   public boolean hasFileDescriptors() {
-    for (Object v : map.values()) if (v instanceof ParcelFileDescriptor || v instanceof java.io.FileDescriptor || v instanceof Bundle b && b.hasFileDescriptors()) return true;
+    for (Object v : map.values()) if (v instanceof ParcelFileDescriptor || v instanceof a2w.jdk.FileDescriptor || v instanceof Bundle b && b.hasFileDescriptors()) return true;
     return false;
   }
 
@@ -43,6 +43,8 @@ public final class Bundle extends BaseBundle implements Parcelable, Cloneable {
   public void putSizeF(String key, android.util.SizeF value) { map.put(key, value); }
   public void putParcelableArray(String key, Parcelable[] value) { map.put(key, value); }
   public void putParcelableArrayList(String key, ArrayList<? extends Parcelable> value) { map.put(key, value); }
+  /** @hide (AOSP's) a list of parcelables, read back as an ArrayList */
+  public void putParcelableList(String key, java.util.List<? extends Parcelable> value) { map.put(key, value == null ? null : new ArrayList<>(value)); }
   public void putSparseParcelableArray(String key, android.util.SparseArray<? extends Parcelable> value) { map.put(key, value); }
   public void putIntegerArrayList(String key, ArrayList<Integer> value) { map.put(key, value); }
   public void putStringArrayList(String key, ArrayList<String> value) { map.put(key, value); }
@@ -97,4 +99,6 @@ public final class Bundle extends BaseBundle implements Parcelable, Cloneable {
   @Override public void writeToParcel(Parcel p, int flags) { writeMap(p); }
   public void readFromParcel(Parcel p) { map.clear(); readMap(p, loader); }
   @Override public String toString() { return "Bundle[" + map + "]"; }
+  /** @hide the bundle may be unparcelled without class checks (all of the app's here): the same bundle */
+  public static Bundle setDefusable(Bundle bundle, boolean defusable) { return bundle; }
 }

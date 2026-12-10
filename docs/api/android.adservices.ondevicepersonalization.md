@@ -2,10 +2,9 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AppInfo — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
+## AppInfo — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
 
 ```
-* AppInfo(boolean)  [API 36+]
 + CREATOR [field]  [API 35+]
 * describeContents(): int  [API 35+]
 * equals(Object): boolean  [API 35+]
@@ -14,10 +13,9 @@
 * writeToParcel(Parcel, int): void  [API 35+]
 ```
 
-## DownloadCompletedInput — declaration; API 35+ (0 +, 4 *, 0 ~, 0 -)
+## DownloadCompletedInput — declaration; API 35+ (0 +, 3 *, 0 ~, 0 -)
 
 ```
-* DownloadCompletedInput(KeyValueStore)  [API 36+]
 * equals(Object): boolean  [API 35+]
 * getDownloadedContents(): KeyValueStore  [API 35+]
 * hashCode(): int  [API 35+]
@@ -40,10 +38,9 @@
 * setRetainedKeys(List): DownloadCompletedOutput.Builder  [API 35+]
 ```
 
-## EventInput — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
+## EventInput — declaration; API 35+ (0 +, 4 *, 0 ~, 0 -)
 
 ```
-* EventInput(RequestLogRecord, PersistableBundle)  [API 36+]
 * equals(Object): boolean  [API 35+]
 * getParameters(): PersistableBundle  [API 35+]
 * getRequestLogRecord(): RequestLogRecord  [API 35+]
@@ -99,52 +96,17 @@
 - createEventTrackingUrlWithResponse(PersistableBundle, byte[], String): Uri  [API 35+]
 ```
 
-## ExecuteInIsolatedServiceRequest — declaration; API 36+ (0 +, 3 *, 0 ~, 0 -)
+## ExecuteInput — declaration; API 35+ (0 +, 2 *, 0 ~, 0 -)
 
 ```
-* getAppParams(): PersistableBundle  [API 36+]
-* getOutputSpec(): ExecuteInIsolatedServiceRequest.OutputSpec  [API 36+]
-* getService(): ComponentName  [API 36+]
-```
-
-## ExecuteInIsolatedServiceRequest.Builder — declaration; API 36+ (0 +, 4 *, 0 ~, 0 -)
-
-```
-* Builder(ComponentName)  [API 36+]
-* build(): ExecuteInIsolatedServiceRequest  [API 36+]
-* setAppParams(PersistableBundle): ExecuteInIsolatedServiceRequest.Builder  [API 36+]
-* setOutputSpec(ExecuteInIsolatedServiceRequest.OutputSpec): ExecuteInIsolatedServiceRequest.Builder  [API 36+]
-```
-
-## ExecuteInIsolatedServiceRequest.OutputSpec — declaration; API 36+ (0 +, 0 *, 0 ~, 3 -)
-
-```
-- buildBestValueSpec(int): ExecuteInIsolatedServiceRequest.OutputSpec  [API 36+]
-- getMaxIntValue(): int  [API 36+]
-- getOutputType(): int  [API 36+]
-```
-
-## ExecuteInIsolatedServiceResponse — declaration; API 36+ (0 +, 3 *, 0 ~, 0 -)
-
-```
-* ExecuteInIsolatedServiceResponse(SurfacePackageToken, int)  [API 36+]
-* getBestValue(): int  [API 36+]
-* getSurfacePackageToken(): SurfacePackageToken  [API 36+]
-```
-
-## ExecuteInput — declaration; API 35+ (0 +, 3 *, 0 ~, 0 -)
-
-```
-* ExecuteInput(String, PersistableBundle)  [API 36+]
 * getAppPackageName(): String  [API 35+]
 * getAppParams(): PersistableBundle  [API 35+]
 ```
 
-## ExecuteOutput — declaration; API 35+ (0 +, 7 *, 0 ~, 0 -)
+## ExecuteOutput — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
 
 ```
 * equals(Object): boolean  [API 35+]
-* getBestValue(): int  [API 36+]
 * getEventLogRecords(): List  [API 35+]
 * getOutputData(): byte[]  [API 35+]
 * getRenderingConfig(): RenderingConfig  [API 35+]
@@ -152,13 +114,12 @@
 * hashCode(): int  [API 35+]
 ```
 
-## ExecuteOutput.Builder — declaration; API 35+ (0 +, 8 *, 0 ~, 0 -)
+## ExecuteOutput.Builder — declaration; API 35+ (0 +, 7 *, 0 ~, 0 -)
 
 ```
 * Builder()  [API 35+]
 * addEventLogRecord(EventLogRecord): ExecuteOutput.Builder  [API 35+]
 * build(): ExecuteOutput  [API 35+]
-* setBestValue(int): ExecuteOutput.Builder  [API 36+]
 * setEventLogRecords(List): ExecuteOutput.Builder  [API 35+]
 * setOutputData(byte[]): ExecuteOutput.Builder  [API 35+]
 * setRenderingConfig(RenderingConfig): ExecuteOutput.Builder  [API 35+]
@@ -274,13 +235,10 @@
 + onRequest(RequestToken): IsolatedWorker  [API 35+]
 ```
 
-## IsolatedServiceException — declaration; API 35+ (0 +, 0 *, 0 ~, 4 -)
+## IsolatedServiceException — declaration; API 35+ (0 +, 0 *, 0 ~, 1 -)
 
 ```
 - IsolatedServiceException(int)  [API 35+]
-- IsolatedServiceException(int, String, Throwable)  [API 36+]
-- IsolatedServiceException(int, Throwable)  [API 36+]
-- getErrorCode(): int  [API 36+]
 ```
 
 ## IsolatedWorker — declaration; API 35+ (6 +, 0 *, 0 ~, 0 -)
@@ -327,11 +285,10 @@
 - getErrorCode(): int  [API 35+]
 ```
 
-## OnDevicePersonalizationManager — declaration; API 35+ (0 +, 0 *, 0 ~, 3 -)
+## OnDevicePersonalizationManager — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
 
 ```
 - execute(ComponentName, PersistableBundle, Executor, OutcomeReceiver): void  [API 35+]
-- executeInIsolatedService(ExecuteInIsolatedServiceRequest, Executor, OutcomeReceiver): void  [API 36+]
 - requestSurfacePackage(SurfacePackageToken, IBinder, int, int, int, Executor, OutcomeReceiver): void  [API 35+]
 ```
 
@@ -342,10 +299,9 @@
 - getSurfacePackageToken(): SurfacePackageToken  [API 35+]
 ```
 
-## RenderInput — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
+## RenderInput — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
 
 ```
-* RenderInput(int, int, RenderingConfig)  [API 36+]
 * equals(Object): boolean  [API 35+]
 * getHeight(): int  [API 35+]
 * getRenderingConfig(): RenderingConfig  [API 35+]
@@ -437,12 +393,10 @@
 * setTrainingExample(byte[]): TrainingExampleRecord.Builder  [API 35+]
 ```
 
-## TrainingExamplesInput — declaration; API 35+ (0 +, 7 *, 0 ~, 0 -)
+## TrainingExamplesInput — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
 
 ```
-* TrainingExamplesInput(String, String, byte[], String)  [API 36+]
 * equals(Object): boolean  [API 35+]
-* getCollectionName(): String  [API 36+]
 * getPopulationName(): String  [API 35+]
 * getResumptionToken(): byte[]  [API 35+]
 * getTaskName(): String  [API 35+]
@@ -502,10 +456,9 @@
 - writeToParcel(Parcel, int): void  [API 35+]
 ```
 
-## WebTriggerInput — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
+## WebTriggerInput — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
 
 ```
-* WebTriggerInput(Uri, String, byte[])  [API 36+]
 * equals(Object): boolean  [API 35+]
 * getAppPackageName(): String  [API 35+]
 * getData(): byte[]  [API 35+]

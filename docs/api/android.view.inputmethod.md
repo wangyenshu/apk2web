@@ -42,10 +42,10 @@
 + takeSnapshot(): TextSnapshot  [API 3+]
 ```
 
-## CompletionInfo — framework; API 3+ (7 +, 0 *, 2 ~, 0 -)
+## CompletionInfo — framework; API 3+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 3+]
++ CREATOR [field]  [API 3+]
 + CompletionInfo(long, int, CharSequence)  [API 3+]
 + CompletionInfo(long, int, CharSequence, CharSequence)  [API 3+]
 ~ describeContents(): int  [API 3+]
@@ -54,7 +54,7 @@
 + getPosition(): int  [API 3+]
 + getText(): CharSequence  [API 3+]
 + toString(): String  [API 3+]
-~ writeToParcel(Parcel, int): void  [API 3+]
++ writeToParcel(Parcel, int): void  [API 3+]
 ```
 
 ## ConnectionlessHandwritingCallback — declaration; API 35+ (2 +, 0 *, 0 ~, 0 -)
@@ -64,17 +64,17 @@
 + onResult(CharSequence): void  [API 35+]
 ```
 
-## CorrectionInfo — framework; API 11+ (5 +, 0 *, 2 ~, 0 -)
+## CorrectionInfo — framework; API 11+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 11+]
++ CREATOR [field]  [API 11+]
 + CorrectionInfo(int, CharSequence, CharSequence)  [API 11+]
 ~ describeContents(): int  [API 11+]
 + getNewText(): CharSequence  [API 11+]
 + getOffset(): int  [API 11+]
 + getOldText(): CharSequence  [API 11+]
 + toString(): String  [API 11+]
-~ writeToParcel(Parcel, int): void  [API 11+]
++ writeToParcel(Parcel, int): void  [API 11+]
 ```
 
 ## CursorAnchorInfo — framework; API 21+ (20 +, 0 *, 1 ~, 0 -)
@@ -121,50 +121,50 @@
 + setTextAppearanceInfo(TextAppearanceInfo): CursorAnchorInfo.Builder  [API 34+]
 ```
 
-## DeleteGesture — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
+## DeleteGesture — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getDeletionArea(): RectF  [API 34+]
-* getGranularity(): int  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getDeletionArea(): RectF  [API 34+]
++ getGranularity(): int  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## DeleteGesture.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
+## DeleteGesture.Builder — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): DeleteGesture  [API 34+]
-* setDeletionArea(RectF): DeleteGesture.Builder  [API 34+]
-* setFallbackText(String): DeleteGesture.Builder  [API 34+]
-* setGranularity(int): DeleteGesture.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): DeleteGesture  [API 34+]
++ setDeletionArea(RectF): DeleteGesture.Builder  [API 34+]
++ setFallbackText(String): DeleteGesture.Builder  [API 34+]
++ setGranularity(int): DeleteGesture.Builder  [API 34+]
 ```
 
-## DeleteRangeGesture — declaration; API 34+ (0 +, 7 *, 0 ~, 0 -)
+## DeleteRangeGesture — framework; API 34+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getDeletionEndArea(): RectF  [API 34+]
-* getDeletionStartArea(): RectF  [API 34+]
-* getGranularity(): int  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getDeletionEndArea(): RectF  [API 34+]
++ getDeletionStartArea(): RectF  [API 34+]
++ getGranularity(): int  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## DeleteRangeGesture.Builder — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
+## DeleteRangeGesture.Builder — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): DeleteRangeGesture  [API 34+]
-* setDeletionEndArea(RectF): DeleteRangeGesture.Builder  [API 34+]
-* setDeletionStartArea(RectF): DeleteRangeGesture.Builder  [API 34+]
-* setFallbackText(String): DeleteRangeGesture.Builder  [API 34+]
-* setGranularity(int): DeleteRangeGesture.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): DeleteRangeGesture  [API 34+]
++ setDeletionEndArea(RectF): DeleteRangeGesture.Builder  [API 34+]
++ setDeletionStartArea(RectF): DeleteRangeGesture.Builder  [API 34+]
++ setFallbackText(String): DeleteRangeGesture.Builder  [API 34+]
++ setGranularity(int): DeleteRangeGesture.Builder  [API 34+]
 ```
 
 ## EditorBoundsInfo — declaration; API 33+ (0 +, 7 *, 0 ~, 0 -)
@@ -230,10 +230,10 @@
 + writeToParcel(Parcel, int): void  [API 3+]
 ```
 
-## ExtractedText — framework; API 3+ (1 +, 0 *, 2 ~, 0 -)
+## ExtractedText — framework; API 3+ (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 3+]
++ CREATOR [field]  [API 3+]
 + ExtractedText()  [API 3+]
 ~ describeContents(): int  [API 3+]
 + flags [field]  [API 3+]
@@ -244,97 +244,97 @@
 + selectionStart [field]  [API 3+]
 + startOffset [field]  [API 3+]
 + text [field]  [API 3+]
-~ writeToParcel(Parcel, int): void  [API 3+]
++ writeToParcel(Parcel, int): void  [API 3+]
 ```
 
-## ExtractedTextRequest — framework; API 3+ (1 +, 0 *, 2 ~, 0 -)
+## ExtractedTextRequest — framework; API 3+ (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 3+]
++ CREATOR [field]  [API 3+]
 + ExtractedTextRequest()  [API 3+]
 ~ describeContents(): int  [API 3+]
 + flags [field]  [API 3+]
 + hintMaxChars [field]  [API 3+]
 + hintMaxLines [field]  [API 3+]
 + token [field]  [API 3+]
-~ writeToParcel(Parcel, int): void  [API 3+]
++ writeToParcel(Parcel, int): void  [API 3+]
 ```
 
-## HandwritingGesture — declaration; API 34+ (0 +, 1 *, 0 ~, 0 -)
+## HandwritingGesture — framework; API 34+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-* getFallbackText(): String  [API 34+]
++ getFallbackText(): String  [API 34+]
 ```
 
-## InlineSuggestion — declaration; API 30+ (0 +, 0 *, 0 ~, 7 -)
+## InlineSuggestion — framework; API 30+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-- getInfo(): InlineSuggestionInfo  [API 30+]
-- hashCode(): int  [API 30+]
-- inflate(Context, Size, Executor, Consumer): void  [API 30+]
-- toString(): String  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getInfo(): InlineSuggestionInfo  [API 30+]
++ hashCode(): int  [API 30+]
++ inflate(Context, Size, Executor, Consumer): void  [API 30+]
++ toString(): String  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## InlineSuggestionInfo — declaration; API 30+ (0 +, 0 *, 0 ~, 10 -)
+## InlineSuggestionInfo — framework; API 30+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-- getAutofillHints(): String[]  [API 30+]
-- getInlinePresentationSpec(): InlinePresentationSpec  [API 30+]
-- getSource(): String  [API 30+]
-- getType(): String  [API 30+]
-- hashCode(): int  [API 30+]
-- isPinned(): boolean  [API 30+]
-- toString(): String  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getAutofillHints(): String[]  [API 30+]
++ getInlinePresentationSpec(): InlinePresentationSpec  [API 30+]
++ getSource(): String  [API 30+]
++ getType(): String  [API 30+]
++ hashCode(): int  [API 30+]
++ isPinned(): boolean  [API 30+]
++ toString(): String  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## InlineSuggestionsRequest — declaration; API 30+ (0 +, 5 *, 0 ~, 6 -)
+## InlineSuggestionsRequest — framework; API 30+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-* getExtras(): Bundle  [API 30+]
-- getHostPackageName(): String  [API 30+]
-* getInlinePresentationSpecs(): List  [API 30+]
-* getInlineTooltipPresentationSpec(): InlinePresentationSpec  [API 31+]
-* getMaxSuggestionCount(): int  [API 30+]
-* getSupportedLocales(): LocaleList  [API 30+]
-- hashCode(): int  [API 30+]
-- toString(): String  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getExtras(): Bundle  [API 30+]
++ getHostPackageName(): String  [API 30+]
++ getInlinePresentationSpecs(): List  [API 30+]
++ getInlineTooltipPresentationSpec(): InlinePresentationSpec  [API 31+]
++ getMaxSuggestionCount(): int  [API 30+]
++ getSupportedLocales(): LocaleList  [API 30+]
++ hashCode(): int  [API 30+]
++ toString(): String  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## InlineSuggestionsRequest.Builder — declaration; API 30+ (0 +, 8 *, 0 ~, 0 -)
+## InlineSuggestionsRequest.Builder — framework; API 30+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder(List)  [API 30+]
-* addInlinePresentationSpecs(InlinePresentationSpec): InlineSuggestionsRequest.Builder  [API 30+]
-* build(): InlineSuggestionsRequest  [API 30+]
-* setExtras(Bundle): InlineSuggestionsRequest.Builder  [API 30+]
-* setInlinePresentationSpecs(List): InlineSuggestionsRequest.Builder  [API 30+]
-* setInlineTooltipPresentationSpec(InlinePresentationSpec): InlineSuggestionsRequest.Builder  [API 31+]
-* setMaxSuggestionCount(int): InlineSuggestionsRequest.Builder  [API 30+]
-* setSupportedLocales(LocaleList): InlineSuggestionsRequest.Builder  [API 30+]
++ Builder(List)  [API 30+]
++ addInlinePresentationSpecs(InlinePresentationSpec): InlineSuggestionsRequest.Builder  [API 30+]
++ build(): InlineSuggestionsRequest  [API 30+]
++ setExtras(Bundle): InlineSuggestionsRequest.Builder  [API 30+]
++ setInlinePresentationSpecs(List): InlineSuggestionsRequest.Builder  [API 30+]
++ setInlineTooltipPresentationSpec(InlinePresentationSpec): InlineSuggestionsRequest.Builder  [API 31+]
++ setMaxSuggestionCount(int): InlineSuggestionsRequest.Builder  [API 30+]
++ setSupportedLocales(LocaleList): InlineSuggestionsRequest.Builder  [API 30+]
 ```
 
-## InlineSuggestionsResponse — declaration; API 30+ (0 +, 0 *, 0 ~, 6 -)
+## InlineSuggestionsResponse — framework; API 30+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-- getInlineSuggestions(): List  [API 30+]
-- hashCode(): int  [API 30+]
-- toString(): String  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getInlineSuggestions(): List  [API 30+]
++ hashCode(): int  [API 30+]
++ toString(): String  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
 ## InputBinding — framework; API 3+ (8 +, 0 *, 1 ~, 0 -)
@@ -477,21 +477,20 @@
 + sessionCreated(InputMethodSession): void  [API 3+]
 ```
 
-## InputMethodInfo — framework; API 3+ (16 +, 0 *, 10 ~, 0 -)
+## InputMethodInfo — framework; API 3+ (24 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 3+]
 + InputMethodInfo(Context, ResolveInfo)  [API 3+]
 + InputMethodInfo(String, String, CharSequence, String)  [API 3+]
-~ createImeLanguageSettingsActivityIntent(): Intent  [API 36+]
-~ createStylusHandwritingSettingsActivityIntent(): Intent  [API 34+]
++ createStylusHandwritingSettingsActivityIntent(): Intent  [API 34+]
 ~ describeContents(): int  [API 3+]
 + dump(Printer, String): void  [API 3+]
 + equals(Object): boolean  [API 3+]
 + getComponent(): ComponentName  [API 3+]
-~ getConfigChanges(): int  [API 31+]
++ getConfigChanges(): int  [API 31+]
 + getId(): String  [API 3+]
-~ getIsDefaultResourceId(): int  [API 3+]
++ getIsDefaultResourceId(): int  [API 3+]
 + getPackageName(): String  [API 3+]
 + getServiceInfo(): ServiceInfo  [API 3+]
 + getServiceName(): String  [API 3+]
@@ -499,17 +498,17 @@
 + getSubtypeAt(int): InputMethodSubtype  [API 11+]
 + getSubtypeCount(): int  [API 11+]
 + hashCode(): int  [API 3+]
-~ loadIcon(PackageManager): Drawable  [API 3+]
++ loadIcon(PackageManager): Drawable  [API 3+]
 + loadLabel(PackageManager): CharSequence  [API 3+]
-~ shouldShowInInputMethodPicker(): boolean  [API 31+]
-~ supportsConnectionlessStylusHandwriting(): boolean  [API 35+]
-~ supportsStylusHandwriting(): boolean  [API 33+]
-~ suppressesSpellChecker(): boolean  [API 31+]
++ shouldShowInInputMethodPicker(): boolean  [API 31+]
++ supportsConnectionlessStylusHandwriting(): boolean  [API 35+]
++ supportsStylusHandwriting(): boolean  [API 33+]
++ suppressesSpellChecker(): boolean  [API 31+]
 + toString(): String  [API 3+]
 + writeToParcel(Parcel, int): void  [API 3+]
 ```
 
-## InputMethodManager — framework; API 3+ (23 +, 0 *, 32 ~, 0 -)
+## InputMethodManager — framework; API 3+ (47 +, 0 *, 8 ~, 0 -)
 
 ```
 ~ acceptStylusHandwritingDelegation(View): boolean  [API 34+]
@@ -517,56 +516,56 @@
 + acceptStylusHandwritingDelegation(View, String, Executor, Consumer): void  [API 35+]
 + acceptStylusHandwritingDelegation(View, String, int, Executor, Consumer): void  [API 35+]
 + dispatchKeyEventFromInputMethod(View, KeyEvent): void  [API 24+]
-~ displayCompletions(View, CompletionInfo[]): void  [API 3+]
++ displayCompletions(View, CompletionInfo[]): void  [API 3+]
 + getCurrentInputMethodInfo(): InputMethodInfo  [API 34+]
-~ getCurrentInputMethodSubtype(): InputMethodSubtype  [API 11+]
++ getCurrentInputMethodSubtype(): InputMethodSubtype  [API 11+]
 + getEnabledInputMethodList(): List  [API 3+]
 + getEnabledInputMethodSubtypeList(InputMethodInfo, boolean): List  [API 11+]
 + getInputMethodList(): List  [API 3+]
-~ getLastInputMethodSubtype(): InputMethodSubtype  [API 14+]
++ getLastInputMethodSubtype(): InputMethodSubtype  [API 14+]
 + getShortcutInputMethodsAndSubtypes(): Map  [API 11+]
 + hideSoftInputFromInputMethod(IBinder, int): void  [API 3+, deprecated in 28]
 + hideSoftInputFromWindow(IBinder, int): boolean  [API 3+]
 + hideSoftInputFromWindow(IBinder, int, ResultReceiver): boolean  [API 3+]
-~ hideStatusIcon(IBinder): void  [API 3+, deprecated in 28]
++ hideStatusIcon(IBinder): void  [API 3+, deprecated in 28]
 + invalidateInput(View): void  [API 33+]
 + isAcceptingText(): boolean  [API 3+]
 + isActive(): boolean  [API 3+]
 + isActive(View): boolean  [API 3+]
 ~ isConnectionlessStylusHandwritingAvailable(): boolean  [API 35+]
-~ isFullscreenMode(): boolean  [API 3+]
-~ isInputMethodSuppressingSpellChecker(): boolean  [API 31+]
++ isFullscreenMode(): boolean  [API 3+]
++ isInputMethodSuppressingSpellChecker(): boolean  [API 31+]
 ~ isStylusHandwritingAvailable(): boolean  [API 34+]
 ~ isWatchingCursor(View): boolean  [API 3+, deprecated in 21]
 ~ prepareStylusHandwritingDelegation(View): void  [API 34+]
 ~ prepareStylusHandwritingDelegation(View, String): void  [API 34+]
 + restartInput(View): void  [API 3+]
-~ sendAppPrivateCommand(View, String, Bundle): void  [API 3+]
-~ setAdditionalInputMethodSubtypes(String, InputMethodSubtype[]): void  [API 14+, deprecated in 29]
-~ setCurrentInputMethodSubtype(InputMethodSubtype): boolean  [API 11+, deprecated in 29]
-~ setExplicitlyEnabledInputMethodSubtypes(String, int[]): void  [API 34+]
-~ setInputMethod(IBinder, String): void  [API 3+, deprecated in 28]
-~ setInputMethodAndSubtype(IBinder, String, InputMethodSubtype): void  [API 11+, deprecated in 28]
-~ shouldOfferSwitchingToNextInputMethod(IBinder): boolean  [API 19+, deprecated in 28]
-~ showInputMethodAndSubtypeEnabler(String): void  [API 11+]
-~ showInputMethodPicker(): void  [API 3+]
++ sendAppPrivateCommand(View, String, Bundle): void  [API 3+]
++ setAdditionalInputMethodSubtypes(String, InputMethodSubtype[]): void  [API 14+, deprecated in 29]
++ setCurrentInputMethodSubtype(InputMethodSubtype): boolean  [API 11+, deprecated in 29]
++ setExplicitlyEnabledInputMethodSubtypes(String, int[]): void  [API 34+]
++ setInputMethod(IBinder, String): void  [API 3+, deprecated in 28]
++ setInputMethodAndSubtype(IBinder, String, InputMethodSubtype): void  [API 11+, deprecated in 28]
++ shouldOfferSwitchingToNextInputMethod(IBinder): boolean  [API 19+, deprecated in 28]
++ showInputMethodAndSubtypeEnabler(String): void  [API 11+]
++ showInputMethodPicker(): void  [API 3+]
 + showSoftInput(View, int): boolean  [API 3+]
 + showSoftInput(View, int, ResultReceiver): boolean  [API 3+]
-~ showSoftInputFromInputMethod(IBinder, int): void  [API 3+, deprecated in 28]
-~ showStatusIcon(IBinder, String, int): void  [API 3+, deprecated in 28]
++ showSoftInputFromInputMethod(IBinder, int): void  [API 3+, deprecated in 28]
++ showStatusIcon(IBinder, String, int): void  [API 3+, deprecated in 28]
 + startConnectionlessStylusHandwriting(View, CursorAnchorInfo, Executor, ConnectionlessHandwritingCallback): void  [API 35+]
 + startConnectionlessStylusHandwritingForDelegation(View, CursorAnchorInfo, Executor, ConnectionlessHandwritingCallback): void  [API 35+]
 + startConnectionlessStylusHandwritingForDelegation(View, CursorAnchorInfo, String, Executor, ConnectionlessHandwritingCallback): void  [API 35+]
 ~ startStylusHandwriting(View): void  [API 33+]
-~ switchToLastInputMethod(IBinder): boolean  [API 11+, deprecated in 28]
-~ switchToNextInputMethod(IBinder, boolean): boolean  [API 16+, deprecated in 28]
++ switchToLastInputMethod(IBinder): boolean  [API 11+, deprecated in 28]
++ switchToNextInputMethod(IBinder, boolean): boolean  [API 16+, deprecated in 28]
 + toggleSoftInput(int, int): void  [API 3+, deprecated in 31]
 + toggleSoftInputFromWindow(IBinder, int, int): void  [API 3+, deprecated in 31]
-~ updateCursor(View, int, int, int, int): void  [API 3+, deprecated in 21]
-~ updateCursorAnchorInfo(View, CursorAnchorInfo): void  [API 21+]
-~ updateExtractedText(View, int, ExtractedText): void  [API 3+]
-~ updateSelection(View, int, int, int, int): void  [API 3+]
-~ viewClicked(View): void  [API 14+, deprecated in 29]
++ updateCursor(View, int, int, int, int): void  [API 3+, deprecated in 21]
++ updateCursorAnchorInfo(View, CursorAnchorInfo): void  [API 21+]
++ updateExtractedText(View, int, ExtractedText): void  [API 3+]
++ updateSelection(View, int, int, int, int): void  [API 3+]
++ viewClicked(View): void  [API 14+, deprecated in 29]
 ```
 
 ## InputMethodSession — declaration; API 3+ (12 +, 0 *, 0 ~, 0 -)
@@ -638,137 +637,137 @@
 + setSubtypeNameResId(int): InputMethodSubtype.InputMethodSubtypeBuilder  [API 19+]
 ```
 
-## InsertGesture — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
+## InsertGesture — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getInsertionPoint(): PointF  [API 34+]
-* getTextToInsert(): String  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getInsertionPoint(): PointF  [API 34+]
++ getTextToInsert(): String  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## InsertGesture.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
+## InsertGesture.Builder — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): InsertGesture  [API 34+]
-* setFallbackText(String): InsertGesture.Builder  [API 34+]
-* setInsertionPoint(PointF): InsertGesture.Builder  [API 34+]
-* setTextToInsert(String): InsertGesture.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): InsertGesture  [API 34+]
++ setFallbackText(String): InsertGesture.Builder  [API 34+]
++ setInsertionPoint(PointF): InsertGesture.Builder  [API 34+]
++ setTextToInsert(String): InsertGesture.Builder  [API 34+]
 ```
 
-## InsertModeGesture — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
-
-```
-+ CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getCancellationSignal(): CancellationSignal  [API 34+]
-* getInsertionPoint(): PointF  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
-```
-
-## InsertModeGesture.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
-
-```
-* Builder()  [API 34+]
-* build(): InsertModeGesture  [API 34+]
-* setCancellationSignal(CancellationSignal): InsertModeGesture.Builder  [API 34+]
-* setFallbackText(String): InsertModeGesture.Builder  [API 34+]
-* setInsertionPoint(PointF): InsertModeGesture.Builder  [API 34+]
-```
-
-## JoinOrSplitGesture — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
+## InsertModeGesture — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getJoinOrSplitPoint(): PointF  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getCancellationSignal(): CancellationSignal  [API 34+]
++ getInsertionPoint(): PointF  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## JoinOrSplitGesture.Builder — declaration; API 34+ (0 +, 4 *, 0 ~, 0 -)
+## InsertModeGesture.Builder — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): JoinOrSplitGesture  [API 34+]
-* setFallbackText(String): JoinOrSplitGesture.Builder  [API 34+]
-* setJoinOrSplitPoint(PointF): JoinOrSplitGesture.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): InsertModeGesture  [API 34+]
++ setCancellationSignal(CancellationSignal): InsertModeGesture.Builder  [API 34+]
++ setFallbackText(String): InsertModeGesture.Builder  [API 34+]
++ setInsertionPoint(PointF): InsertModeGesture.Builder  [API 34+]
 ```
 
-## PreviewableHandwritingGesture — declaration; API 34+ (0 +, 0 *, 0 ~, 0 -)
-
-## RemoveSpaceGesture — declaration; API 34+ (0 +, 0 *, 0 ~, 6 -)
-
-```
-- CREATOR [field]  [API 34+]
-- describeContents(): int  [API 34+]
-- equals(Object): boolean  [API 34+]
-- getEndPoint(): PointF  [API 34+]
-- getStartPoint(): PointF  [API 34+]
-- hashCode(): int  [API 34+]
-- writeToParcel(Parcel, int): void  [API 34+]
-```
-
-## RemoveSpaceGesture.Builder — declaration; API 34+ (0 +, 3 *, 0 ~, 1 -)
-
-```
-* Builder()  [API 34+]
-* build(): RemoveSpaceGesture  [API 34+]
-* setFallbackText(String): RemoveSpaceGesture.Builder  [API 34+]
-- setPoints(PointF, PointF): RemoveSpaceGesture.Builder  [API 34+]
-```
-
-## SelectGesture — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
+## JoinOrSplitGesture — framework; API 34+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getGranularity(): int  [API 34+]
-* getSelectionArea(): RectF  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getJoinOrSplitPoint(): PointF  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## SelectGesture.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
+## JoinOrSplitGesture.Builder — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): SelectGesture  [API 34+]
-* setFallbackText(String): SelectGesture.Builder  [API 34+]
-* setGranularity(int): SelectGesture.Builder  [API 34+]
-* setSelectionArea(RectF): SelectGesture.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): JoinOrSplitGesture  [API 34+]
++ setFallbackText(String): JoinOrSplitGesture.Builder  [API 34+]
++ setJoinOrSplitPoint(PointF): JoinOrSplitGesture.Builder  [API 34+]
 ```
 
-## SelectRangeGesture — declaration; API 34+ (0 +, 7 *, 0 ~, 0 -)
+## PreviewableHandwritingGesture — framework; API 34+ (0 +, 0 *, 0 ~, 0 -)
+
+## RemoveSpaceGesture — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
-* describeContents(): int  [API 34+]
-* equals(Object): boolean  [API 34+]
-* getGranularity(): int  [API 34+]
-* getSelectionEndArea(): RectF  [API 34+]
-* getSelectionStartArea(): RectF  [API 34+]
-* hashCode(): int  [API 34+]
-* writeToParcel(Parcel, int): void  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getEndPoint(): PointF  [API 34+]
++ getStartPoint(): PointF  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## SelectRangeGesture.Builder — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
+## RemoveSpaceGesture.Builder — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): SelectRangeGesture  [API 34+]
-* setFallbackText(String): SelectRangeGesture.Builder  [API 34+]
-* setGranularity(int): SelectRangeGesture.Builder  [API 34+]
-* setSelectionEndArea(RectF): SelectRangeGesture.Builder  [API 34+]
-* setSelectionStartArea(RectF): SelectRangeGesture.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): RemoveSpaceGesture  [API 34+]
++ setFallbackText(String): RemoveSpaceGesture.Builder  [API 34+]
++ setPoints(PointF, PointF): RemoveSpaceGesture.Builder  [API 34+]
+```
+
+## SelectGesture — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
+
+```
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getGranularity(): int  [API 34+]
++ getSelectionArea(): RectF  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
+```
+
+## SelectGesture.Builder — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
+
+```
++ Builder()  [API 34+]
++ build(): SelectGesture  [API 34+]
++ setFallbackText(String): SelectGesture.Builder  [API 34+]
++ setGranularity(int): SelectGesture.Builder  [API 34+]
++ setSelectionArea(RectF): SelectGesture.Builder  [API 34+]
+```
+
+## SelectRangeGesture — framework; API 34+ (6 +, 0 *, 1 ~, 0 -)
+
+```
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getGranularity(): int  [API 34+]
++ getSelectionEndArea(): RectF  [API 34+]
++ getSelectionStartArea(): RectF  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
+```
+
+## SelectRangeGesture.Builder — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
+
+```
++ Builder()  [API 34+]
++ build(): SelectRangeGesture  [API 34+]
++ setFallbackText(String): SelectRangeGesture.Builder  [API 34+]
++ setGranularity(int): SelectRangeGesture.Builder  [API 34+]
++ setSelectionEndArea(RectF): SelectRangeGesture.Builder  [API 34+]
++ setSelectionStartArea(RectF): SelectRangeGesture.Builder  [API 34+]
 ```
 
 ## SurroundingText — declaration; API 31+ (0 +, 7 *, 0 ~, 0 -)

@@ -10,39 +10,93 @@ public class PathParser {
     if (pathData != null) parse(pathData, p);
     return p;
   }
-  public static boolean canMorph(PathData a, PathData b) { return a != null && b != null && a.data.equals(b.data); }
-  public static boolean interpolatePathData(PathData out, PathData from, PathData to, float fraction) { out.data = fraction < 1 ? from.data : to.data; return true; }
-
-  public static class PathData {
-    String data = "";
-    public PathData() {}
-    public PathData(String s) { data = s == null ? "" : s; }
-    public PathData(PathData o) { data = o.data; }
-    public void setPathData(PathData o) { data = o.data; }
-    public String toString() { return data; }
+  /** whether the two can be interpolated: the same commands, each with as many numbers */
+  public static boolean canMorph(PathData a, PathData b) {
+    if (a == null || b == null || a.nodes.length != b.nodes.length) return false;
+    for (int i = 0; i < a.nodes.length; i++) {
+      if (a.nodes[i].verb != b.nodes[i].verb || a.nodes[i].params.length != b.nodes[i].params.length) return false;
+    }
+    return true;
   }
-  public static void createPathFromPathData(Path out, PathData data) { out.reset(); parse(data.data, out); }
+  /** out = from + (to - from) * fraction, number by number; false when the two cannot morph */
+  public static boolean interpolatePathData(PathData out, PathData from, PathData to, float fraction) {
+    if (!canMorph(from, to)) return false;
+    Node[] nodes = out.nodes.length == from.nodes.length && canMorph(out, from) ? out.nodes : new Node[from.nodes.length];
+    for (int i = 0; i < nodes.length; i++) {
+      Node a = from.nodes[i], b = to.nodes[i];
+      if (nodes[i] == null) nodes[i] = new Node(a.verb, new float[a.params.length]);
+      float[] o = nodes[i].params;
+      for (int k = 0; k < o.length; k++) o[k] = a.params[k] + (b.params[k] - a.params[k]) * fraction;
+    }
+    out.nodes = nodes;
+    out.string = null;
+    return true;
+  }
+
+  /** a command and its numbers (one use of the command: implicit repeats are nodes of their own) */
+  static final class Node {
+    final char verb;
+    final float[] params;
+    Node(char verb, float[] params) { this.verb = verb; this.params = params; }
+  }
+  /** parsed path data, which animations interpolate */
+  public static class PathData {
+    Node[] nodes = new Node[0];
+    String string = "";
+    public PathData() {}
+    public PathData(String s) { string = s == null ? "" : s; nodes = nodes(string); }
+    public PathData(PathData o) { setPathData(o); }
+    public void setPathData(PathData o) {
+      nodes = new Node[o.nodes.length];
+      for (int i = 0; i < nodes.length; i++) nodes[i] = new Node(o.nodes[i].verb, o.nodes[i].params.clone());
+      string = o.string;
+    }
+    @Override public String toString() {
+      if (string == null) {
+        StringBuilder b = new StringBuilder();
+        for (Node n : nodes) {
+          b.append(n.verb);
+          for (int i = 0; i < n.params.length; i++) b.append(i == 0 ? "" : ",").append(n.params[i]);
+          b.append(' ');
+        }
+        string = b.toString().trim();
+      }
+      return string;
+    }
+  }
+  public static void createPathFromPathData(Path out, PathData data) { out.reset(); toPath(data.nodes, out); }
 
   /** parses d into p */
-  public static void parse(String d, Path p) {
+  public static void parse(String d, Path p) { toPath(nodes(d), p); }
+
+  private static int arity(char verb) {
+    switch (Character.toLowerCase(verb)) {
+      case 'm': case 'l': case 't': return 2;
+      case 'h': case 'v': return 1;
+      case 'c': return 6;
+      case 's': case 'q': return 4;
+      case 'a': return 7;
+      case 'z': return 0;
+      default: return -1;
+    }
+  }
+  /** the commands of path data, each use on its own (further pairs after a move are lines) */
+  static Node[] nodes(String d) {
+    ArrayList<Node> out = new ArrayList<>();
     int n = d.length(), i = 0;
-    float cx = 0, cy = 0, sx = 0, sy = 0, lcx = 0, lcy = 0;   // current point, subpath start, last control point
-    char cmd = 0, prev = 0;
+    char cmd = 0;
     float[] a = new float[7];
     while (i < n) {
       char c = d.charAt(i);
       if (Character.isWhitespace(c) || c == ',') { i++; continue; }
-      if (Character.isLetter(c) && c != 'e' && c != 'E') { cmd = c; i++; if (cmd == 'z' || cmd == 'Z') { p.close(); cx = sx; cy = sy; prev = cmd; continue; } }
-      else if (cmd == 0) { i++; continue; }
-      int need;
-      switch (Character.toLowerCase(cmd)) {
-        case 'm': case 'l': case 't': need = 2; break;
-        case 'h': case 'v': need = 1; break;
-        case 'c': need = 6; break;
-        case 's': case 'q': need = 4; break;
-        case 'a': need = 7; break;
-        default: i++; continue;
-      }
+      if (Character.isLetter(c) && c != 'e' && c != 'E') {
+        cmd = c;
+        i++;
+        if (cmd == 'z' || cmd == 'Z') out.add(new Node(cmd, new float[0]));
+        continue;
+      } else if (cmd == 0 || cmd == 'z' || cmd == 'Z') { i++; continue; }
+      int need = arity(cmd);
+      if (need <= 0) { i++; continue; }
       int got = 0;
       while (got < need) {
         while (i < n && (Character.isWhitespace(d.charAt(i)) || d.charAt(i) == ',')) i++;
@@ -64,12 +118,24 @@ public class PathParser {
         try { a[got++] = Float.parseFloat(d.substring(start, i)); } catch (NumberFormatException e) { got = -1; break; }
       }
       if (got != need) break;
+      out.add(new Node(cmd, java.util.Arrays.copyOf(a, need)));
+      if (cmd == 'm') cmd = 'l'; else if (cmd == 'M') cmd = 'L';   // further pairs are lines
+    }
+    return out.toArray(new Node[0]);
+  }
+  /** draws the commands into p */
+  static void toPath(Node[] nodes, Path p) {
+    float cx = 0, cy = 0, sx = 0, sy = 0, lcx = 0, lcy = 0;   // current point, subpath start, last control point
+    char prev = 0;
+    for (Node node : nodes) {
+      char cmd = node.verb;
+      float[] a = node.params;
+      if (cmd == 'z' || cmd == 'Z') { p.close(); cx = sx; cy = sy; prev = cmd; continue; }
       boolean rel = Character.isLowerCase(cmd);
       float ox = rel ? cx : 0, oy = rel ? cy : 0;
       switch (Character.toLowerCase(cmd)) {
         case 'm':
           cx = a[0] + ox; cy = a[1] + oy; sx = cx; sy = cy; p.moveTo(cx, cy);
-          cmd = rel ? 'l' : 'L';   // further pairs are lines
           break;
         case 'l': cx = a[0] + ox; cy = a[1] + oy; p.lineTo(cx, cy); break;
         case 'h': cx = a[0] + ox; p.lineTo(cx, cy); break;
@@ -97,6 +163,7 @@ public class PathParser {
           arc(p, cx, cy, x, y, a[0], a[1], a[2], a[3] != 0, a[4] != 0);
           cx = x; cy = y; break;
         }
+        default: break;
       }
       prev = cmd;
     }

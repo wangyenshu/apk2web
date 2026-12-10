@@ -2,11 +2,11 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## UsbAccessory — declaration; API 12+ (11 +, 0 *, 0 ~, 0 -)
+## UsbAccessory — framework; API 12+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 12+]
-+ describeContents(): int  [API 12+]
++ CREATOR [field]  [API 12+]
+~ describeContents(): int  [API 12+]
 + equals(Object): boolean  [API 12+]
 + getDescription(): String  [API 12+]
 + getManufacturer(): String  [API 12+]
@@ -19,11 +19,11 @@
 + writeToParcel(Parcel, int): void  [API 12+]
 ```
 
-## UsbConfiguration — declaration; API 21+ (10 +, 0 *, 0 ~, 0 -)
+## UsbConfiguration — framework; API 21+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 21+]
-+ describeContents(): int  [API 21+]
++ CREATOR [field]  [API 21+]
+~ describeContents(): int  [API 21+]
 + getId(): int  [API 21+]
 + getInterface(int): UsbInterface  [API 21+]
 + getInterfaceCount(): int  [API 21+]
@@ -41,11 +41,11 @@
 + UsbConstants()  [API 12+]
 ```
 
-## UsbDevice — declaration; API 12+ (22 +, 0 *, 0 ~, 0 -)
+## UsbDevice — framework; API 12+ (21 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 12+]
-+ describeContents(): int  [API 12+]
++ CREATOR [field]  [API 12+]
+~ describeContents(): int  [API 12+]
 + equals(Object): boolean  [API 12+]
 + getConfiguration(int): UsbConfiguration  [API 21+]
 + getConfigurationCount(): int  [API 21+]
@@ -89,11 +89,11 @@
 + setInterface(UsbInterface): boolean  [API 21+]
 ```
 
-## UsbEndpoint — declaration; API 12+ (10 +, 0 *, 0 ~, 0 -)
+## UsbEndpoint — framework; API 12+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 12+]
-+ describeContents(): int  [API 12+]
++ CREATOR [field]  [API 12+]
+~ describeContents(): int  [API 12+]
 + getAddress(): int  [API 12+]
 + getAttributes(): int  [API 12+]
 + getDirection(): int  [API 12+]
@@ -105,11 +105,11 @@
 + writeToParcel(Parcel, int): void  [API 12+]
 ```
 
-## UsbInterface — declaration; API 12+ (11 +, 0 *, 0 ~, 0 -)
+## UsbInterface — framework; API 12+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 12+]
-+ describeContents(): int  [API 12+]
++ CREATOR [field]  [API 12+]
+~ describeContents(): int  [API 12+]
 + getAlternateSetting(): int  [API 21+]
 + getEndpoint(int): UsbEndpoint  [API 12+]
 + getEndpointCount(): int  [API 12+]

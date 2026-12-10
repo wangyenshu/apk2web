@@ -215,6 +215,7 @@ public final class Drawables {
     if (v.viewportWidth <= 0) v.viewportWidth = v.width;
     if (v.viewportHeight <= 0) v.viewportHeight = v.height;
     v.rootAlpha = num(r, n.a("alpha"), 1);
+    v.rootName = n.a("name");
     v.setAutoMirrored(Values.parseBool(attr(n.a("autoMirrored")), false));
     vectorGroup(r, n, v.root);
     String tint = attr(n.a("tint"));
@@ -259,7 +260,9 @@ public final class Drawables {
           p.clip = c.tag.equals("clip-path");
           String d = attr(c.a("pathData"));
           if (d != null && Values.isRef(d)) d = r.getString(Values.refId(d));
-          p.path = android.util.PathParser.createPathFromPathData(d);
+          p.pathData = new android.util.PathParser.PathData(d);
+          p.path = new android.graphics.Path();
+          android.util.PathParser.createPathFromPathData(p.path, p.pathData);
           if (!p.clip) {
             p.fill = fill(r, c.a("fillColor"));
             p.stroke = fill(r, c.a("strokeColor"));
@@ -405,7 +408,18 @@ public final class Drawables {
       case "animated-vector": {
         Drawable v = ref(r, n.a("drawable"));
         if (v == null) for (XmlNode c : n.children()) if (c.tag.equals("vector")) v = vector(r, c);   // (inline aapt:attr)
-        return new AnimatedVectorDrawable(v);
+        AnimatedVectorDrawable avd = new AnimatedVectorDrawable(v);
+        for (XmlNode t : n.children()) {
+          if (!t.tag.equals("target")) continue;
+          String anim = attr(t.a("animation"));
+          if (t.a("name") == null || anim == null || !Values.isRef(anim)) continue;
+          try {
+            avd.addTarget(t.a("name"), android.animation.AnimatorInflater.loadAnimator(r, theme, Values.refId(anim)));
+          } catch (RuntimeException e) {
+            android.util.Log.w("AnimatedVectorDrawable", "animation " + anim + " of " + t.a("name") + ": " + e);
+          }
+        }
+        return avd;
       }
       case "ripple": return ripple(r, n);
       case "animated-selector": {
@@ -590,6 +604,12 @@ public final class Drawables {
         s.addState(new int[0], new ColorDrawable(0));
         return s;
       }
+      case "drawable/ic_media_play": return new MediaIcon(MediaIcon.PLAY);
+      case "drawable/ic_media_pause": return new MediaIcon(MediaIcon.PAUSE);
+      case "drawable/ic_media_ff": return new MediaIcon(MediaIcon.FF);
+      case "drawable/ic_media_rew": return new MediaIcon(MediaIcon.REW);
+      case "drawable/ic_media_next": return new MediaIcon(MediaIcon.NEXT);
+      case "drawable/ic_media_previous": return new MediaIcon(MediaIcon.PREVIOUS);
       case "color/transparent": return new ColorDrawable(0);
       case "color/black": return new ColorDrawable(0xff000000);
       case "color/white": return new ColorDrawable(0xffffffff);
@@ -606,5 +626,41 @@ public final class Drawables {
     if (name.startsWith("drawable/btn_radio")) return new WidgetDrawables.Indicator(WidgetDrawables.Indicator.RADIO);
     if (name.startsWith("drawable/btn_star")) return new WidgetDrawables.Indicator(WidgetDrawables.Indicator.STAR);
     return new ColorDrawable(0);
+  }
+
+  /** the media control icons (ic_media_*): white triangles and bars, as the platform's 32dp icons */
+  static final class MediaIcon extends Drawable {
+    static final int PLAY = 0, PAUSE = 1, FF = 2, REW = 3, NEXT = 4, PREVIOUS = 5;
+    private final int type;
+    private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    MediaIcon(int type) { this.type = type; paint.setColor(0xffffffff); }
+    @Override public int getIntrinsicWidth() { return (int) dp(32); }
+    @Override public int getIntrinsicHeight() { return (int) dp(32); }
+    private void triangle(android.graphics.Canvas c, float x0, float x1, float top, float bottom, boolean right) {
+      android.graphics.Path p = new android.graphics.Path();
+      if (right) { p.moveTo(x0, top); p.lineTo(x1, (top + bottom) / 2); p.lineTo(x0, bottom); }
+      else { p.moveTo(x1, top); p.lineTo(x0, (top + bottom) / 2); p.lineTo(x1, bottom); }
+      p.close();
+      c.drawPath(p, paint);
+    }
+    @Override public void draw(android.graphics.Canvas c) {
+      android.graphics.Rect b = getBounds();
+      float size = Math.min(b.width(), b.height()) * 0.6f;
+      float cx = b.exactCenterX(), cy = b.exactCenterY(), l = cx - size / 2, r = cx + size / 2, t = cy - size / 2, bt = cy + size / 2;
+      switch (type) {
+        case PLAY: triangle(c, l + size * 0.15f, r, t, bt, true); break;
+        case PAUSE:
+          c.drawRect(l + size * 0.15f, t, l + size * 0.4f, bt, paint);
+          c.drawRect(r - size * 0.4f, t, r - size * 0.15f, bt, paint);
+          break;
+        case FF: triangle(c, l, cx, t, bt, true); triangle(c, cx, r, t, bt, true); break;
+        case REW: triangle(c, l, cx, t, bt, false); triangle(c, cx, r, t, bt, false); break;
+        case NEXT: triangle(c, l, r - size * 0.2f, t, bt, true); c.drawRect(r - size * 0.2f, t, r, bt, paint); break;
+        default: c.drawRect(l, t, l + size * 0.2f, bt, paint); triangle(c, l + size * 0.2f, r, t, bt, false); break;
+      }
+    }
+    @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+    @Override public void setColorFilter(android.graphics.ColorFilter cf) { paint.setColorFilter(cf); }
+    @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
   }
 }

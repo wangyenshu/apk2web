@@ -43,7 +43,7 @@ public final class BluetoothCodecConfig implements android.os.Parcelable {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BluetoothCodecConfig(a2w.Hidden hidden) { }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Derived public int getBitsPerSample() { return this.a2w$bitsPerSample; }
   @a2w.Derived public int getChannelMode() { return this.a2w$channelMode; }
   @a2w.Derived public int getCodecPriority() { return this.a2w$codecPriority; }
@@ -54,9 +54,9 @@ public final class BluetoothCodecConfig implements android.os.Parcelable {
   @a2w.Derived public int getCodecType() { return this.a2w$codecType; }
   @a2w.Derived public android.bluetooth.BluetoothCodecType getExtendedCodecType() { return this.a2w$extendedCodecType; }
   @a2w.Derived public int getSampleRate() { return this.a2w$sampleRate; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean isMandatoryCodec() { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel out, int flags) {  }
 
   @a2w.Generated

@@ -12,4 +12,9 @@ public class TextPaint extends android.graphics.Paint {
   public float getStrikeThruThickness() { return getTextSize() / 18f; }
   public int underlineColor;
   public float underlineThickness;
+  /** @hide an underline of this color and thickness (SuggestionSpan's) */
+  public void setUnderlineText(int color, float thickness) {
+    underlineColor = color;
+    underlineThickness = thickness;
+  }
 }

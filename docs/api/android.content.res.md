@@ -2,52 +2,52 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AssetFileDescriptor — framework; API 1+ (9 +, 0 *, 3 ~, 2 -)
+## AssetFileDescriptor — framework; API 1+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
 + AssetFileDescriptor(ParcelFileDescriptor, long, long)  [API 1+]
 + AssetFileDescriptor(ParcelFileDescriptor, long, long, Bundle)  [API 19+]
-- CREATOR [field]  [API 3+]
-~ close(): void  [API 1+]
++ CREATOR [field]  [API 3+]
++ close(): void  [API 1+]
 + createInputStream(): FileInputStream  [API 3+]
 + createOutputStream(): FileOutputStream  [API 3+]
-- describeContents(): int  [API 1+]
++ describeContents(): int  [API 1+]
 + getDeclaredLength(): long  [API 3+]
-~ getExtras(): Bundle  [API 19+]
++ getExtras(): Bundle  [API 19+]
 + getFileDescriptor(): FileDescriptor  [API 1+]
 + getLength(): long  [API 1+]
 + getParcelFileDescriptor(): ParcelFileDescriptor  [API 1+]
-~ getStartOffset(): long  [API 1+]
++ getStartOffset(): long  [API 1+]
 + toString(): String  [API 1+]
-- writeToParcel(Parcel, int): void  [API 1+]
++ writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## AssetFileDescriptor.AutoCloseInputStream — missing; API 3+ (0 +, 0 *, 0 ~, 11 -)
+## AssetFileDescriptor.AutoCloseInputStream — framework; API 3+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
-- AutoCloseInputStream(AssetFileDescriptor)  [API 3+]
-- available(): int  [API 3+]
-- close(): void  [API 3+]
-- getChannel(): FileChannel  [API 3+]
-- mark(int): void  [API 3+]
-- markSupported(): boolean  [API 3+]
-- read(): int  [API 3+]
-- read(byte[]): int  [API 3+]
-- read(byte[], int, int): int  [API 3+]
-- reset(): void  [API 3+]
-- skip(long): long  [API 3+]
++ AutoCloseInputStream(AssetFileDescriptor)  [API 3+]
++ available(): int  [API 3+]
++ close(): void  [API 3+]
++ getChannel(): FileChannel  [API 3+]
++ mark(int): void  [API 3+]
++ markSupported(): boolean  [API 3+]
++ read(): int  [API 3+]
++ read(byte[]): int  [API 3+]
++ read(byte[], int, int): int  [API 3+]
++ reset(): void  [API 3+]
++ skip(long): long  [API 3+]
 ```
 
-## AssetFileDescriptor.AutoCloseOutputStream — declaration; API 3+ (0 +, 0 *, 0 ~, 4 -)
+## AssetFileDescriptor.AutoCloseOutputStream — framework; API 3+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- AutoCloseOutputStream(AssetFileDescriptor)  [API 3+]
-- write(byte[]): void  [API 3+]
-- write(byte[], int, int): void  [API 3+]
-- write(int): void  [API 3+]
++ AutoCloseOutputStream(AssetFileDescriptor)  [API 3+]
++ write(byte[]): void  [API 3+]
++ write(byte[], int, int): void  [API 3+]
++ write(int): void  [API 3+]
 ```
 
-## AssetManager — framework; API 1+ (8 +, 0 *, 1 ~, 2 -)
+## AssetManager — framework; API 1+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
 ~ close(): void  [API 1+]
@@ -59,24 +59,24 @@
 + openFd(String): AssetFileDescriptor  [API 1+]
 + openNonAssetFd(String): AssetFileDescriptor  [API 1+]
 + openNonAssetFd(int, String): AssetFileDescriptor  [API 1+]
-- openXmlResourceParser(String): XmlResourceParser  [API 1+]
-- openXmlResourceParser(int, String): XmlResourceParser  [API 1+]
++ openXmlResourceParser(String): XmlResourceParser  [API 1+]
++ openXmlResourceParser(int, String): XmlResourceParser  [API 1+]
 ```
 
-## AssetManager.AssetInputStream — declaration; API 1+ (0 +, 0 *, 0 ~, 11 -)
+## AssetManager.AssetInputStream — framework; API 1+ (9 +, 0 *, 2 ~, 0 -)
 
 ```
-- available(): int  [API 1+]
-- close(): void  [API 1+]
-- finalize(): void  [API 1+]
-- getAssetInt(): int  [API 1-20, removed in 21]
-- mark(int): void  [API 1+]
-- markSupported(): boolean  [API 1+]
-- read(): int  [API 1+]
-- read(byte[]): int  [API 1+]
-- read(byte[], int, int): int  [API 1+]
-- reset(): void  [API 1+]
-- skip(long): long  [API 1+]
++ available(): int  [API 1+]
++ close(): void  [API 1+]
++ finalize(): void  [API 1+]
+~ getAssetInt(): int  [API 1-20, removed in 21]
++ mark(int): void  [API 1+]
+~ markSupported(): boolean  [API 1+]
++ read(): int  [API 1+]
++ read(byte[]): int  [API 1+]
++ read(byte[], int, int): int  [API 1+]
++ reset(): void  [API 1+]
++ skip(long): long  [API 1+]
 ```
 
 ## ColorStateList — framework; API 1+ (13 +, 0 *, 1 ~, 0 -)
@@ -151,35 +151,35 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## FontScaleConverter — declaration; API 35+ (2 +, 0 *, 0 ~, 2 -)
+## FontScaleConverter — framework; API 35+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + convertDpToSp(float): float  [API 35+]
 + convertSpToDp(float): float  [API 35+]
-- forScale(float): FontScaleConverter [static]  [API 35+]
-- isNonLinearFontScalingActive(float): boolean [static]  [API 35+]
++ forScale(float): FontScaleConverter [static]  [API 35+]
++ isNonLinearFontScalingActive(float): boolean [static]  [API 35+]
 ```
 
-## ObbInfo — declaration; API 9+ (0 +, 0 *, 0 ~, 3 -)
+## ObbInfo — framework; API 9+ (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 9+]
-- describeContents(): int  [API 9+]
++ CREATOR [field]  [API 9+]
+~ describeContents(): int  [API 9+]
 + filename [field]  [API 9+]
 + flags [field]  [API 9+]
 + packageName [field]  [API 9+]
-- toString(): String  [API 9+]
++ toString(): String  [API 9+]
 + version [field]  [API 9+]
-- writeToParcel(Parcel, int): void  [API 9+]
++ writeToParcel(Parcel, int): void  [API 9+]
 ```
 
-## ObbScanner — declaration; API 9+ (0 +, 0 *, 0 ~, 1 -)
+## ObbScanner — framework; API 9+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- getObbInfo(String): ObbInfo [static]  [API 9+]
++ getObbInfo(String): ObbInfo [static]  [API 9+]
 ```
 
-## Resources — framework; API 1+ (49 +, 0 *, 4 ~, 5 -)
+## Resources — framework; API 1+ (52 +, 0 *, 4 ~, 2 -)
 
 ```
 + Resources(AssetManager, DisplayMetrics, Configuration)  [API 1+, deprecated in 25]
@@ -188,7 +188,7 @@
 ~ flushLayoutCache(): void  [API 1+]
 + getAnimation(int): XmlResourceParser  [API 1+]
 + getAssets(): AssetManager  [API 1+]
-- getAttributeSetSourceResId(AttributeSet): int [static]  [API 29+]
++ getAttributeSetSourceResId(AttributeSet): int [static]  [API 29+]
 + getBoolean(int): boolean  [API 3+]
 + getColor(int): int  [API 1+, deprecated in 23]
 + getColor(int, Resources.Theme): int  [API 23+]
@@ -227,7 +227,7 @@
 + getTextArray(int): CharSequence[]  [API 1+]
 + getValue(String, TypedValue, boolean): void  [API 1+]
 + getValue(int, TypedValue, boolean): void  [API 1+]
-- getValueForDensity(int, int, TypedValue, boolean): void  [API 15+]
++ getValueForDensity(int, int, TypedValue, boolean): void  [API 15+]
 + getXml(int): XmlResourceParser  [API 1+]
 + newTheme(): Resources.Theme  [API 1+]
 + obtainAttributes(AttributeSet, int[]): TypedArray  [API 1+]
@@ -237,17 +237,17 @@
 + openRawResourceFd(int): AssetFileDescriptor  [API 1+]
 + parseBundleExtra(String, AttributeSet, Bundle): void  [API 3+]
 + parseBundleExtras(XmlResourceParser, Bundle): void  [API 3+]
-- registerResourcePaths(String, ApplicationInfo): void [static]  [API 35+]
++ registerResourcePaths(String, ApplicationInfo): void [static]  [API 35+]
 - removeLoaders(ResourcesLoader[]): void  [API 30+]
 + updateConfiguration(Configuration, DisplayMetrics): void  [API 1+, deprecated in 25]
 ```
 
-## Resources.NotFoundException — framework; API 1+ (2 +, 0 *, 0 ~, 1 -)
+## Resources.NotFoundException — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + NotFoundException()  [API 1+]
 + NotFoundException(String)  [API 1+]
-- NotFoundException(String, Exception)  [API 24+]
++ NotFoundException(String, Exception)  [API 24+]
 ```
 
 ## Resources.Theme — framework; API 1+ (13 +, 0 *, 3 ~, 0 -)

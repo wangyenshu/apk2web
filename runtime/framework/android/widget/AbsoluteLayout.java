@@ -12,6 +12,7 @@ public class AbsoluteLayout extends ViewGroup {
   public AbsoluteLayout(Context c) { super(c); }
   public AbsoluteLayout(Context c, AttributeSet a) { super(c, a); }
   public AbsoluteLayout(Context c, AttributeSet a, int d) { super(c, a, d); }
+  public AbsoluteLayout(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   @Override protected void onMeasure(int ws, int hs) {
     int count = getChildCount();
     int maxHeight = 0, maxWidth = 0;
@@ -49,6 +50,11 @@ public class AbsoluteLayout extends ViewGroup {
   public static class LayoutParams extends ViewGroup.LayoutParams {
     public int x, y;
     public LayoutParams(int w, int h, int x, int y) { super(w, h); this.x = x; this.y = y; }
+    /** (debugging) a description of these parameters */
+    public String debug(String output) {
+      return output + "Absolute.LayoutParams={width=" + size(width) + ", height=" + size(height) + " x=" + x + " y=" + y + "}";
+    }
+    private static String size(int s) { return s == MATCH_PARENT ? "match-parent" : s == WRAP_CONTENT ? "wrap-content" : String.valueOf(s); }
     public LayoutParams(Context c, AttributeSet attrs) {
       super(c, attrs);
       if (attrs instanceof Attrs) {

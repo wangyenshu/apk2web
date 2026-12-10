@@ -15,6 +15,21 @@ public final class PersistableBundle extends BaseBundle implements Cloneable, Pa
   public PersistableBundle() {}
   public PersistableBundle(int capacity) {}
   public PersistableBundle(PersistableBundle b) { super(b); }
+  /** @hide a Bundle of the types a PersistableBundle holds (nested Bundles become PersistableBundles) */
+  public PersistableBundle(Bundle b) {
+    for (String k : b.keySet()) {
+      Object v = b.get(k);
+      if (v instanceof Bundle) v = new PersistableBundle((Bundle) v);
+      else if (!isValidType(v)) throw new IllegalArgumentException("Bad value in PersistableBundle key=" + k + " value=" + v);
+      map.put(k, v);
+    }
+  }
+  /** @hide */
+  public static boolean isValidType(Object value) {
+    return value == null || value instanceof Integer || value instanceof Long || value instanceof Double || value instanceof String
+        || value instanceof int[] || value instanceof long[] || value instanceof double[] || value instanceof String[]
+        || value instanceof PersistableBundle || value instanceof Boolean || value instanceof boolean[];
+  }
 
   public void putPersistableBundle(String key, PersistableBundle value) { map.put(key, value); }
   public PersistableBundle getPersistableBundle(String key) { Object o = map.get(key); return o instanceof PersistableBundle ? (PersistableBundle) o : null; }

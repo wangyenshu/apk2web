@@ -30,6 +30,7 @@ public class LinearLayout extends ViewGroup {
 
   public LinearLayout(Context c) { super(c); }
   public LinearLayout(Context c, AttributeSet a) { this(c, a, 0); }
+  public LinearLayout(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public LinearLayout(Context c, AttributeSet a, int d) {
     super(c, a, d);
     if (a instanceof Attrs) {
@@ -537,6 +538,11 @@ public class LinearLayout extends ViewGroup {
   @Override protected boolean checkLayoutParams(ViewGroup.LayoutParams p) { return p instanceof LayoutParams; }
 
   public static class LayoutParams extends ViewGroup.MarginLayoutParams {
+    /** (debugging) a description of these parameters */
+    public String debug(String output) {
+      return output + "LinearLayout.LayoutParams={width=" + size(width) + ", height=" + size(height) + " weight=" + weight + "}";
+    }
+    private static String size(int s) { return s == MATCH_PARENT ? "match-parent" : s == WRAP_CONTENT ? "wrap-content" : String.valueOf(s); }
     public float weight;
     public int gravity = -1;
     public LayoutParams(Context c, AttributeSet attrs) {

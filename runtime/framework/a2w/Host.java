@@ -24,7 +24,10 @@ public final class Host {
   @JSBody(script = "HW.exitApp();")
   public static native void exitApp();
   /** System.exit (calls rewritten by jarproc) */
-  public static void exit(int code) { exitApp(); }
+  public static void exit(int code) {
+    Processes.exiting(android.app.ApplicationExitInfo.REASON_EXIT_SELF, code, null);
+    exitApp();
+  }
   @JSBody(params = "u", script = "HW.openUrl(u);")
   public static native void openUrl(String url);
   @JSBody(params = {"v"}, script = "HW.menuButton(v);")
@@ -66,6 +69,8 @@ public final class Host {
   public static native int fileLength(String p);
   @JSBody(params = {"p"}, script = "return HW.fs.mtime(p);")
   public static native double fileTime(String p);
+  @JSBody(params = {"p", "t"}, script = "return HW.fs.utime(p, t);")
+  public static native boolean setFileTime(String p, double t);
   @JSBody(params = {"p"}, script = "HW.fs.rm(p);")
   public static native void fileDelete(String p);
   @JSBody(params = {"p"}, script = "HW.fs.rmdir(p);")
@@ -144,6 +149,12 @@ public final class Host {
   @Async static native Integer loadFontAsync(String name, Int8Array d);
   static void loadFontAsync(String name, Int8Array d, AsyncCallback<Integer> cb) { loadFontJS(name, d, v -> cb.complete(v)); }
   public static boolean loadFont(String name, byte[] data) { return loadFontAsync(name, js(data)) != 0; }
+  // a face with its weight and slant (a font file's): asking for them matches it, so the page makes nothing up
+  @JSBody(params = {"n", "d", "w", "it", "cb"}, script = "HW.loadFont(n, d, w, it).then(function(){cb(1)}, function(e){ HW.log(6, 'font failed: ' + e); cb(0); });")
+  static native void loadStyledFontJS(String name, Int8Array d, int w, boolean it, IntCb cb);
+  @Async static native Integer loadStyledFontAsync(String name, Int8Array d, int w, boolean it);
+  static void loadStyledFontAsync(String name, Int8Array d, int w, boolean it, AsyncCallback<Integer> cb) { loadStyledFontJS(name, d, w, it, v -> cb.complete(v)); }
+  public static boolean loadFont(String name, byte[] data, int weight, boolean italic) { return loadStyledFontAsync(name, js(data), weight, italic) != 0; }
 
   /** Lets the browser run (rendering, events) and resumes on the next macrotask. */
   @JSBody(params = {"cb"}, script = "setTimeout(function(){cb(0)}, 0);")
@@ -151,4 +162,7 @@ public final class Host {
   @Async static native Integer yieldAsync();
   static void yieldAsync(AsyncCallback<Integer> cb) { yieldJS(v -> cb.complete(v)); }
   public static void yieldToBrowser() { yieldAsync(); }
+  /** the page's address (the system property a2w.page.url): what a converted app resolves its own server's paths against */
+  @org.teavm.jso.JSBody(script = "return location.href;")
+  public static native String pageUrl();
 }

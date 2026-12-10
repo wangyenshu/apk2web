@@ -29,4 +29,5 @@ public abstract class DynamicDrawableSpan extends ReplacementSpan {
     b.draw(canvas);
     canvas.restore();
   }
+  @Override public String toString() { return "DynamicDrawableSpan{" + "verticalAlignment=" + getVerticalAlignment() + ", drawable=" + getDrawable() + '}'; }
 }

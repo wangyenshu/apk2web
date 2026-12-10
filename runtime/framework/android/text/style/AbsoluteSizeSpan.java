@@ -16,4 +16,5 @@ public class AbsoluteSizeSpan extends MetricAffectingSpan implements android.tex
   @Override public int getSpanTypeId() { return 16; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeInt(size); dest.writeInt(dip ? 1 : 0); }
+  @Override public String toString() { return "AbsoluteSizeSpan{size=" + getSize() + ", isDip=" + getDip() + '}'; }
 }

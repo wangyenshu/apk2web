@@ -110,8 +110,13 @@ public class Matrix {
     m[0] = sx; m[1] = 0; m[2] = tx; m[3] = 0; m[4] = sy; m[5] = ty; m[6] = 0; m[7] = 0; m[8] = 1;
     return true;
   }
-  public String toString() { return "Matrix" + java.util.Arrays.toString(m); }
-  public String toShortString() { return java.util.Arrays.toString(m); }
+  public String toString() { return "Matrix{" + toShortString() + "}"; }
+  /** "[a, b, c][d, e, f][g, h, i]" */
+  public String toShortString() {
+    float[] v = new float[9];
+    getValues(v);
+    return "[" + v[0] + ", " + v[1] + ", " + v[2] + "][" + v[3] + ", " + v[4] + ", " + v[5] + "][" + v[6] + ", " + v[7] + ", " + v[8] + "]";
+  }
   public boolean isAffine() { return m[6] == 0 && m[7] == 0 && m[8] == 1; }
   /** vectors: the mapped point minus the mapped origin (translation drops out) */
   public void mapVectors(float[] dst, int dstIndex, float[] src, int srcIndex, int vectorCount) {

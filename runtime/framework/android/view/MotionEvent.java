@@ -1,6 +1,31 @@
 package android.view;
 
 public final class MotionEvent extends InputEvent {
+  public static final int AXIS_GENERIC_10 = 41;
+  public static final int AXIS_GENERIC_11 = 42;
+  public static final int AXIS_GENERIC_12 = 43;
+  public static final int AXIS_GENERIC_13 = 44;
+  public static final int AXIS_GENERIC_14 = 45;
+  public static final int AXIS_GENERIC_15 = 46;
+  public static final int AXIS_GENERIC_16 = 47;
+  public static final int AXIS_GENERIC_2 = 33;
+  public static final int AXIS_GENERIC_3 = 34;
+  public static final int AXIS_GENERIC_4 = 35;
+  public static final int AXIS_GENERIC_5 = 36;
+  public static final int AXIS_GENERIC_6 = 37;
+  public static final int AXIS_GENERIC_7 = 38;
+  public static final int AXIS_GENERIC_8 = 39;
+  public static final int AXIS_GENERIC_9 = 40;
+  public static final int AXIS_GESTURE_PINCH_SCALE_FACTOR = 52;
+  public static final int AXIS_GESTURE_SCROLL_X_DISTANCE = 50;
+  public static final int AXIS_GESTURE_SCROLL_Y_DISTANCE = 51;
+  public static final int AXIS_GESTURE_X_OFFSET = 48;
+  public static final int AXIS_GESTURE_Y_OFFSET = 49;
+  public static final int CLASSIFICATION_AMBIGUOUS_GESTURE = 1;
+  public static final int CLASSIFICATION_DEEP_PRESS = 2;
+  public static final int CLASSIFICATION_PINCH = 5;
+  public static final int CLASSIFICATION_TWO_FINGER_SWIPE = 3;
+  public static final int FLAG_CANCELED = 32;
   public static final int ACTION_MASK = 0xff, ACTION_DOWN = 0, ACTION_UP = 1, ACTION_MOVE = 2, ACTION_CANCEL = 3, ACTION_OUTSIDE = 4,
       ACTION_POINTER_DOWN = 5, ACTION_POINTER_UP = 6, ACTION_HOVER_MOVE = 7, ACTION_SCROLL = 8, ACTION_HOVER_ENTER = 9, ACTION_HOVER_EXIT = 10,
       ACTION_POINTER_INDEX_MASK = 0xff00, ACTION_POINTER_INDEX_SHIFT = 8,
@@ -28,6 +53,8 @@ public final class MotionEvent extends InputEvent {
     private java.util.HashMap<Integer, Float> axes;
     public PointerCoords() {}
     public PointerCoords(PointerCoords o) { copyFrom(o); }
+    /** events are real samples */
+    public boolean isResampled() { return false; }
     public void clear() { x = y = pressure = size = touchMajor = touchMinor = toolMajor = toolMinor = orientation = 0; axes = null; }
     public void copyFrom(PointerCoords o) {
       x = o.x; y = o.y; pressure = o.pressure; size = o.size; touchMajor = o.touchMajor; touchMinor = o.touchMinor;
@@ -170,6 +197,7 @@ public final class MotionEvent extends InputEvent {
     e.coords = new PointerCoords[o.coords.length];
     for (int i = 0; i < o.coords.length; i++) e.coords[i] = new PointerCoords(o.coords[i]);
     e.timesNs = o.timesNs.clone();
+    e.mFromPage = o.mFromPage;
     return e;
   }
   public static MotionEvent obtainNoHistory(MotionEvent o) {

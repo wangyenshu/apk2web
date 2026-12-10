@@ -59,4 +59,24 @@ public class TimePicker extends FrameLayout {
   public void setOnTimeChangedListener(OnTimeChangedListener l) { mListener = l; }
   public boolean validateInput() { return true; }
   @Override public void setEnabled(boolean e) { super.setEnabled(e); mHour.setEnabled(e); mMinute.setEnabled(e); mAmPm.setEnabled(e); }
+
+  // ---- autofill, as AOSP's: the time of day as a date value (today at that time)
+  @Override public int getAutofillType() { return isEnabled() ? AUTOFILL_TYPE_DATE : AUTOFILL_TYPE_NONE; }
+  @Override public android.view.autofill.AutofillValue getAutofillValue() {
+    if (!isEnabled()) return null;
+    java.util.Calendar c = java.util.Calendar.getInstance();
+    c.set(java.util.Calendar.HOUR_OF_DAY, getHour());
+    c.set(java.util.Calendar.MINUTE, getMinute());
+    c.set(java.util.Calendar.SECOND, 0);
+    c.set(java.util.Calendar.MILLISECOND, 0);
+    return android.view.autofill.AutofillValue.forDate(c.getTimeInMillis());
+  }
+  @Override public void autofill(android.view.autofill.AutofillValue value) {
+    if (value == null || !isEnabled()) return;
+    if (!value.isDate()) { android.util.Log.w("TimePicker", value + " could not be autofilled into " + this); return; }
+    java.util.Calendar c = java.util.Calendar.getInstance();
+    c.setTimeInMillis(value.getDateValue());
+    setHour(c.get(java.util.Calendar.HOUR_OF_DAY));
+    setMinute(c.get(java.util.Calendar.MINUTE));
+  }
 }

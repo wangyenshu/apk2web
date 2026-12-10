@@ -12,37 +12,37 @@
 - onUnbind(Intent): boolean  [API 23+]
 ```
 
-## MediaBrowserService — declaration; API 21+ (5 +, 0 *, 0 ~, 9 -)
+## MediaBrowserService — framework; API 21+ (13 +, 0 *, 1 ~, 0 -)
 
 ```
-- MediaBrowserService()  [API 21+]
-- dump(FileDescriptor, PrintWriter, String[]): void  [API 21+]
-- getBrowserRootHints(): Bundle  [API 24+]
-- getCurrentBrowserInfo(): MediaSessionManager.RemoteUserInfo  [API 28+]
-- getSessionToken(): MediaSession.Token  [API 21+]
-- notifyChildrenChanged(String): void  [API 21+]
-- notifyChildrenChanged(String, Bundle): void  [API 24+]
-- onBind(Intent): IBinder  [API 21+]
++ MediaBrowserService()  [API 21+]
+~ dump(FileDescriptor, PrintWriter, String[]): void  [API 21+]
++ getBrowserRootHints(): Bundle  [API 24+]
++ getCurrentBrowserInfo(): MediaSessionManager.RemoteUserInfo  [API 28+]
++ getSessionToken(): MediaSession.Token  [API 21+]
++ notifyChildrenChanged(String): void  [API 21+]
++ notifyChildrenChanged(String, Bundle): void  [API 24+]
++ onBind(Intent): IBinder  [API 21+]
 + onCreate(): void  [API 21+]
 + onGetRoot(String, int, Bundle): MediaBrowserService.BrowserRoot  [API 21+]
 + onLoadChildren(String, MediaBrowserService.Result): void  [API 21+]
 + onLoadChildren(String, MediaBrowserService.Result, Bundle): void  [API 24+]
 + onLoadItem(String, MediaBrowserService.Result): void  [API 23+]
-- setSessionToken(MediaSession.Token): void  [API 21+]
++ setSessionToken(MediaSession.Token): void  [API 21+]
 ```
 
-## MediaBrowserService.BrowserRoot — declaration; API 21+ (0 +, 3 *, 0 ~, 0 -)
+## MediaBrowserService.BrowserRoot — framework; API 21+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-* BrowserRoot(String, Bundle)  [API 21+]
-* getExtras(): Bundle  [API 21+]
-* getRootId(): String  [API 21+]
++ BrowserRoot(String, Bundle)  [API 21+]
++ getExtras(): Bundle  [API 21+]
++ getRootId(): String  [API 21+]
 ```
 
-## MediaBrowserService.Result — declaration; API 21+ (0 +, 0 *, 0 ~, 2 -)
+## MediaBrowserService.Result — framework; API 21+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- detach(): void  [API 21+]
-- sendResult(Object): void  [API 21+]
++ detach(): void  [API 21+]
++ sendResult(Object): void  [API 21+]
 ```
 

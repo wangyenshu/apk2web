@@ -24,6 +24,22 @@ public class AnimationSet extends Animation {
     if (shareInterpolator) mFlags |= PROPERTY_SHARE_INTERPOLATOR_MASK;
     mStartTime = 0;
   }
+  /** a <set> of XML (its children are added by the inflater): shareInterpolator, and the set's own properties */
+  public AnimationSet(android.content.Context context, android.util.AttributeSet attrs) {
+    super(context, attrs);
+    android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, new int[] {android.R.attr.shareInterpolator,
+        android.R.attr.duration, android.R.attr.fillBefore, android.R.attr.fillAfter, android.R.attr.repeatMode, android.R.attr.startOffset});
+    // (as AOSP's field initializer after super(): the flags the inherited setters set go)
+    mFlags = 0;
+    if (a.getBoolean(0, true)) mFlags |= PROPERTY_SHARE_INTERPOLATOR_MASK;
+    if (a.hasValue(1)) mFlags |= PROPERTY_DURATION_MASK;
+    if (a.hasValue(2)) mFlags |= PROPERTY_FILL_BEFORE_MASK;
+    if (a.hasValue(3)) mFlags |= PROPERTY_FILL_AFTER_MASK;
+    if (a.hasValue(4)) mFlags |= PROPERTY_REPEAT_MODE_MASK;
+    if (a.hasValue(5)) mFlags |= PROPERTY_START_OFFSET_MASK;
+    a.recycle();
+    mStartTime = 0;
+  }
   @Override public void setFillAfter(boolean f) { mFlags |= PROPERTY_FILL_AFTER_MASK; super.setFillAfter(f); }
   @Override public void setFillBefore(boolean f) { mFlags |= PROPERTY_FILL_BEFORE_MASK; super.setFillBefore(f); }
   @Override public void setRepeatMode(int m) { mFlags |= PROPERTY_REPEAT_MODE_MASK; super.setRepeatMode(m); }

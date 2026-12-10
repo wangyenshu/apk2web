@@ -24,7 +24,9 @@ final class Gen {
   final List<String> sos;
   static final int CHUNK = 250;
   static final Set<String> ANNOTATION_GETTERS = Set.of("getAnnotation", "isAnnotationPresent", "getAnnotations", "getDeclaredAnnotations",
-      "getAnnotationsByType", "getDeclaredAnnotation", "getDeclaredAnnotationsByType");
+      "getAnnotationsByType", "getDeclaredAnnotation", "getDeclaredAnnotationsByType", "getParameterAnnotations");
+  static final Set<String> EXECUTABLES = Set.of("a2w/jdk/reflect/Method", "a2w/jdk/reflect/Constructor", "a2w/jdk/reflect/Executable",
+      "a2w/jdk/reflect/AccessibleObject", "java/lang/reflect/AccessibleObject", "java/lang/reflect/AnnotatedElement", "a2w/jdk/lang/reflect/Parameter");
   static final Pattern CLASS_NAME = Pattern.compile("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)+");
   static final Pattern IDENT = Pattern.compile("[A-Za-z_$][\\w$]*|<init>");
   /** what cocos2d-x's script bridges pass: int (also Lua function handles), float, boolean, String */
@@ -35,7 +37,7 @@ final class Gen {
       "(" + CTX + ATTRS + "II)V", "(Landroid/app/Application;)V");
   static final List<String> INSTANTIATED_BASES = List.of("android/app/Activity", "android/app/Service", "android/content/BroadcastReceiver",
       "android/content/ContentProvider", "android/app/Application", "android/app/Fragment", "android/view/View",
-      "android/app/backup/BackupAgent", "android/app/Instrumentation");
+      "android/app/backup/BackupAgent", "android/app/Instrumentation", "android/app/AppComponentFactory");
 
   Gen(Link l, Link.Roots r, List<String> sos) { L = l; roots = r; this.sos = sos; }
 
@@ -47,17 +49,40 @@ final class Gen {
   final Set<String> methodNamesWanted = new TreeSet<>();
   final Set<String> fieldNamesWanted = new TreeSet<>();
   final Set<String> ctorClassesWanted = new TreeSet<>();
+  final Set<String> junitCases = new TreeSet<>();   // the app's JUnit 3 test cases
   final Map<String, List<StringBuilder>> packedInts = new LinkedHashMap<>();
   final List<FieldEntry> fields = new ArrayList<>();      // reflection on fields
   record FieldEntry(String owner, FieldNode f, boolean constant) {}
   boolean fieldReflect;
+  // serialization (the app uses ObjectOutputStream or ObjectInputStream): its Serializable classes
+  boolean serialUse;
+  /** fields registered for serialization only (not for Class.getDeclaredFields) */
+  final Set<FieldEntry> serialOnly = Collections.newSetFromMap(new IdentityHashMap<>());
+  /** per class: [owner, spec, suid, flags, alloc, classMods, writeObject, readObject, readObjectNoData, writeReplace, readResolve, persistentFields, values] */
+  final List<Object[]> serialClasses = new ArrayList<>();
+  /** serialNew cases: [class, constructor's class, its desc] */
+  final List<String[]> serialAllocs = new ArrayList<>();
+  /** serialCall cases: [kind, owner, name, desc, invoke opcode] */
+  final List<String[]> serialCalls = new ArrayList<>();
   final Set<String> arrayTypes = new TreeSet<>();
   // annotations reflection reads (Method/Field.getAnnotation: EventBus's @Subscribe, Gson's @SerializedName ...)
   boolean methodAnnotations, fieldAnnotations;
-  record AnnUse(String owner, String member, String desc, boolean field, AnnotationNode an) {}
+  /** an annotation of a field, a method or constructor, or (param >= 0) one of its parameters */
+  record AnnUse(String owner, String member, String desc, boolean field, AnnotationNode an, int param) {
+    AnnUse(String owner, String member, String desc, boolean field, AnnotationNode an) { this(owner, member, desc, field, an, -1); }
+  }
   final List<AnnUse> annUses = new ArrayList<>();
   final LinkedHashMap<String, String> annImpls = new LinkedHashMap<>();   // annotation interface -> generated class
   final List<ClassNode> extraClasses = new ArrayList<>();   // classes whose array type reflection creates (getSpans, Array.newInstance)
+  boolean enclosingUse, syntheticUse, proxyUse;
+  /** {class, method name} a method handle lookup names (a JDK class's public methods of that name are registered) */
+  final List<String[]> handleLookups = new ArrayList<>();
+  /** {proxy class, its interfaces} (a2w.jdk.reflect.Proxy) */
+  final List<Object[]> proxies = new ArrayList<>();
+  final Set<String> proxyInterfaces = new LinkedHashSet<>();
+  final Set<List<String>> proxyCombos = new LinkedHashSet<>();
+  final List<Object[]> enclosing = new ArrayList<>();               // {class, enclosing class, method, params or shape}
+  final Set<String> syntheticClasses = new TreeSet<>();
   final Set<String> genericCallers = new TreeSet<>();             // classes that ask for generic superclasses/interfaces
   final LinkedHashMap<String, String> classSigs = new LinkedHashMap<>();   // internal name -> Signature attribute
   // jni
@@ -92,6 +117,17 @@ final class Gen {
         if (L.world.containsKey((p + t).replace('.', '/')) || L.template((p + t).replace('.', '/')) != null) { materialize.add(p + t); break; }
     }
     want.addAll(roots.strings);
+    // providers the framework finds by a class name of its own (javax.xml.datatype's default factory), when the app
+    // bundles them
+    for (String p : FRAMEWORK_PROVIDERS) {
+      Link.CI pc = L.world.get(p.replace('.', '/'));
+      if (pc != null && pc.origin == Link.APP) want.add(p);
+    }
+    // the view inspection companions the annotation processor generates: StaticInspectionCompanionProvider loads
+    // "<view class>$InspectionCompanion" by name
+    for (Link.CI c : L.world.values()) {
+      if (c.origin == Link.APP && c.name.endsWith("$InspectionCompanion")) want.add(c.name.replace('/', '.'));
+    }
     boolean reflectiveNew = false;
     Set<String> dynamicPackages = new TreeSet<>();
     Set<String> literals = new LinkedHashSet<>();
@@ -110,7 +146,7 @@ final class Gen {
             }
           }
           if (n instanceof MethodInsnNode an && ANNOTATION_GETTERS.contains(an.name)) {
-            if (an.owner.equals("a2w/jdk/reflect/Method") || an.owner.equals("a2w/jdk/reflect/AccessibleObject") || an.owner.equals("java/lang/reflect/AccessibleObject") || an.owner.equals("java/lang/reflect/AnnotatedElement")) methodAnnotations = true;
+            if (EXECUTABLES.contains(an.owner)) methodAnnotations = true;
             if (an.owner.equals("a2w/jdk/reflect/Field") || an.owner.equals("a2w/jdk/reflect/AccessibleObject") || an.owner.equals("java/lang/reflect/AccessibleObject") || an.owner.equals("java/lang/reflect/AnnotatedElement")) fieldAnnotations = true;
           }
           // getSpans(start, end, X.class) and Array.newInstance(X.class, n) create X[]: TeaVM needs that array type
@@ -135,6 +171,51 @@ final class Gen {
                 methodNamesWanted.add("set" + cap); methodNamesWanted.add("get" + cap);
                 break;
               }
+          } else if (n instanceof MethodInsnNode mi && mi.owner.equals("android/widget/RemoteViews") && mi.name.startsWith("set")
+              && mi.desc.startsWith("(ILjava/lang/String;")) {
+            // RemoteViews.setInt(id, "setFoo", v): the views' setter is called by name when the RemoteViews is applied
+            AbstractInsnNode p = mi.getPrevious();
+            for (int k = 0; k < 12 && p != null && !(p instanceof MethodInsnNode); k++, p = p.getPrevious())
+              if (p instanceof LdcInsnNode pl && pl.cst instanceof String s && !s.isEmpty() && s.length() < 80 && Character.isJavaIdentifierStart(s.charAt(0)))
+                methodNamesWanted.add(s);
+          } else if (n instanceof MethodInsnNode mi && (mi.owner.equals("a2w/jdk/io/ObjectOutputStream") || mi.owner.equals("a2w/jdk/io/ObjectInputStream")
+              || mi.owner.equals("a2w/jdk/io/ObjectStreamClass"))) {
+            serialUse = true;
+          } else if (n instanceof MethodInsnNode mi && (mi.owner.equals("a2w/jdk/lang/invoke/MethodHandles$Lookup")
+              || mi.owner.equals("a2w/jdk/lang/invoke/MethodHandles") && mi.name.equals("a2w$handle"))) {
+            // a method handle lookup: the member named (and the class) just before the call
+            String named = null, klass = null;
+            AbstractInsnNode p = mi.getPrevious();
+            for (int k = 0; k < 30 && p != null && (named == null || klass == null); k++, p = p.getPrevious()) {
+              if (p instanceof LdcInsnNode pl && pl.cst instanceof String str && named == null && !str.startsWith("(")) named = str;
+              else if (p instanceof LdcInsnNode pl && pl.cst instanceof Type t && t.getSort() == Type.OBJECT) klass = t.getInternalName();
+            }
+            String mn = mi.name.equals("a2w$handle") ? "a2w$handle" : mi.name;
+            if (mn.equals("findConstructor") || mn.equals("a2w$handle") && "<init>".equals(named)) {
+              if (klass != null) ctorClassesWanted.add(klass);
+              reflectiveNew = true;
+            } else if (mn.startsWith("findVirtual") || mn.equals("findStatic") || mn.equals("findSpecial") || mn.equals("bind") || mn.equals("a2w$handle")) {
+              if (named != null) {
+                methodNamesWanted.add(named);
+                if (klass != null) handleLookups.add(new String[] {klass, named});
+              }
+            }
+            if (mn.endsWith("Getter") || mn.endsWith("Setter") || mn.endsWith("VarHandle") || mn.equals("a2w$handle")) {
+              fieldReflect = true;
+              if (named != null) fieldNamesWanted.add(named);
+            }
+          } else if (n instanceof MethodInsnNode mi && mi.owner.equals("a2w/jdk/reflect/Proxy")
+              && (mi.name.equals("newProxyInstance") || mi.name.equals("getProxyClass"))) {
+            proxyUse = true;
+            // a list of interfaces given literally (new Class[] {A.class, B.class})
+            List<String> combo = new ArrayList<>();
+            AbstractInsnNode p = mi.getPrevious();
+            for (int k = 0; k < 40 && p != null && !(p instanceof MethodInsnNode); k++, p = p.getPrevious())
+              if (p instanceof LdcInsnNode pl && pl.cst instanceof Type t && t.getSort() == Type.OBJECT) {
+                Link.CI ic = L.world.get(t.getInternalName());
+                if (ic != null && ic.isInterface()) combo.add(0, t.getInternalName());
+              }
+            if (combo.size() > 1) proxyCombos.add(combo);
           } else if (n instanceof MethodInsnNode mi && mi.owner.equals("a2w/jdk/Compat")) {
             if (mi.name.startsWith("Class_getConstructor") || mi.name.startsWith("Class_getDeclaredConstructor") || mi.name.equals("Class_newInstance"))
               reflectiveNew = true;
@@ -154,6 +235,8 @@ final class Gen {
                 if (p instanceof LdcInsnNode pl && pl.cst instanceof String s) { fieldNamesWanted.add(s); break; }
             }
             if (mi.name.equals("Class_getGenericSuperclass") || mi.name.equals("Class_getGenericInterfaces")) genericCallers.add(c.name);
+            if (mi.name.equals("Class_getEnclosingMethod") || mi.name.equals("Class_getEnclosingConstructor")) enclosingUse = true;
+            if (mi.name.equals("Class_isSynthetic")) syntheticUse = true;
             if (mi.name.equals("Class_getMethod") || mi.name.equals("Class_getDeclaredMethod")) {
               AbstractInsnNode p = mi.getPrevious();
               for (int k = 0; k < 8 && p != null; k++, p = p.getPrevious())
@@ -169,10 +252,17 @@ final class Gen {
       for (Link.CI c : L.world.values()) {
         if (c.origin != Link.APP || c.node == null) continue;
         for (MethodNode m : c.node.methods) {
-          if (m.visibleAnnotations == null || m.name.startsWith("<")) continue;
+          if (m.name.equals("<clinit>")) continue;
           boolean any = false;
-          for (AnnotationNode an : m.visibleAnnotations) if (annotationUsable(an.desc)) { annUses.add(new AnnUse(c.name, m.name, m.desc, false, an)); any = true; }
-          if (any) methodNamesWanted.add(m.name);
+          if (m.visibleAnnotations != null)
+            for (AnnotationNode an : m.visibleAnnotations) if (annotationUsable(an.desc)) { annUses.add(new AnnUse(c.name, m.name, m.desc, false, an)); any = true; }
+          // and its parameters' (Retrofit's @Path, @Query)
+          if (m.visibleParameterAnnotations != null)
+            for (int pi = 0; pi < m.visibleParameterAnnotations.length; pi++)
+              if (m.visibleParameterAnnotations[pi] != null)
+                for (AnnotationNode an : m.visibleParameterAnnotations[pi])
+                  if (annotationUsable(an.desc)) { annUses.add(new AnnUse(c.name, m.name, m.desc, false, an, pi)); any = true; }
+          if (any && !m.name.startsWith("<")) methodNamesWanted.add(m.name);
         }
       }
     // WebView JavaScript interfaces: the methods marked @JavascriptInterface, and (apps from before that annotation)
@@ -197,6 +287,19 @@ final class Gen {
         }
       }
     }
+    // JUnit 3: a TestSuite made from a TestCase class lists its public test methods and makes an instance per method
+    // (TestCase(String) or TestCase()), and runTest calls the method by name
+    for (Link.CI c : L.world.values()) {
+      if (c.origin != Link.APP || c.node == null || !L.isSubclass(c.name, "junit/framework/TestCase")) continue;
+      if (c.concrete()) { regNames.putIfAbsent(c.name.replace('/', '.'), c.name); junitCases.add(c.name); }
+      for (MethodNode m : c.node.methods)
+        if ((m.access & Opcodes.ACC_PUBLIC) != 0 && m.name.startsWith("test") && m.desc.equals("()V")) methodNamesWanted.add(m.name);
+    }
+    // platform fragments: FragmentManager makes them again by class name from saved state (Fragment.instantiate),
+    // however the app created them
+    for (Link.CI c : L.world.values())
+      if (c.origin == Link.APP && c.node != null && c.concrete() && L.isSubclass(c.name, "android/app/Fragment"))
+        regNames.putIfAbsent(c.name.replace('/', '.'), c.name);
     // (only the app's own packages, those of its manifest components: libraries probe for optional classes this way)
     List<String> own = new ArrayList<>();
     for (String a : roots.activities) own.add(a.replace('.', '/'));
@@ -225,6 +328,9 @@ final class Gen {
       for (String b : INSTANTIATED_BASES) if (L.isSubclass(in, b)) { base = true; break; }
       if (reflectiveNew || base) regNames.putIfAbsent(in.replace('/', '.'), in);
     }
+    // bundles ResourceBundle.getBundle makes by name (a2w.jdk.util.ResourceBundle.Control.newBundle)
+    for (Link.CI c : L.world.values())
+      if (c.origin == Link.APP && c.concrete() && L.isSubclass(c.name, "a2w/jdk/util/ResourceBundle")) regNames.putIfAbsent(c.name.replace('/', '.'), c.name);
     // generic signatures: of the subclasses of the classes that read them (TypeToken, TypeReference ...); when those
     // read them of anything (a utility method), of every class whose superclass has type arguments
     if (!genericCallers.isEmpty()) {
@@ -281,7 +387,7 @@ final class Gen {
         String d = k.substring(6);
         // the platform's shapes; and when the app looks constructors up itself (getConstructor(Application.class,
         // Context.class, ...)), any constructor of its own classes it names
-        if (!SIG_SHAPES.contains(d) && !(reflectiveNew && c.origin == Link.APP)) continue;
+        if (!SIG_SHAPES.contains(d) && !(reflectiveNew && c.origin == Link.APP) && !(junitCases.contains(in) && d.equals("(Ljava/lang/String;)V"))) continue;
         if (c.origin == Link.JDK && (c.methods.get(k) & Opcodes.ACC_PUBLIC) == 0) continue;
         int si = sigs.indexOf(d);
         if (si < 0) { sigs.add(d); si = sigs.size() - 1; }
@@ -303,15 +409,59 @@ final class Gen {
         regNames.putIfAbsent(in.replace('/', '.'), in);
       }
     }
+    // Class.getEnclosingMethod/Constructor: the EnclosingMethod attributes of the app's local and anonymous classes, and
+    // those methods and constructors registered for reflection
+    if (enclosingUse)
+      for (Link.CI c : new ArrayList<>(L.world.values())) {
+        if (c.origin != Link.APP || c.node == null || c.node.outerMethod == null || c.node.outerClass == null) continue;
+        Link.CI oc = L.world.get(c.node.outerClass);
+        if (oc == null || oc.node == null || oc.origin != Link.APP) continue;
+        String name = c.node.outerMethod, d = c.node.outerMethodDesc;
+        int n;
+        if (name.equals("<init>")) {
+          int si = sigs.indexOf(d);
+          if (si < 0) { sigs.add(d); si = sigs.size() - 1; }
+          boolean have = false;
+          for (String[] e : ctors) if (e[0].equals(oc.name) && e[1].equals(d)) { have = true; break; }
+          if (!have) ctors.add(new String[] {oc.name, d, String.valueOf(si)});
+          regNames.putIfAbsent(oc.name.replace('/', '.'), oc.name);
+          n = si;
+        } else {
+          methodNamesWanted.add(name);
+          n = Type.getArgumentTypes(d).length;
+        }
+        enclosing.add(new Object[] {c.name, oc.name, name, n});
+      }
+    // dynamic proxies: a class for each interface the app names with a class literal, and each literal list
+    if (proxyUse) {
+      for (String n : literals) {
+        Link.CI ic = L.world.get(n);
+        if (ic != null && ic.isInterface() && (ic.access & Opcodes.ACC_ANNOTATION) == 0) proxyInterfaces.add(n);
+      }
+      for (String n : proxyInterfaces) proxyClass(List.of(n));
+      for (List<String> combo : proxyCombos) proxyClass(combo);
+    }
+    if (syntheticUse)
+      for (Link.CI c : L.world.values())
+        if (c.origin == Link.APP && (c.access & Opcodes.ACC_SYNTHETIC) != 0) syntheticClasses.add(c.name);
     if (!methodNamesWanted.isEmpty())
       for (Link.CI c : L.world.values()) {
-        // the app's own methods, and the platform's public ones (an SDK probing for a newer API by name)
-        if (c.origin != Link.APP && c.origin != Link.FW || c.isInterface() || c.node == null) continue;
+        // the app's own methods (abstract ones and its interfaces' too), and the platform's public ones (an SDK probing
+        // for a newer API by name)
+        if (c.origin != Link.APP && c.origin != Link.FW || c.isInterface() && c.origin != Link.APP || c.node == null) continue;
         for (MethodNode m : c.node.methods)
-          if (methodNamesWanted.contains(m.name) && (m.access & Opcodes.ACC_ABSTRACT) == 0 && !m.name.startsWith("<")
+          if (methodNamesWanted.contains(m.name) && ((m.access & Opcodes.ACC_ABSTRACT) == 0 || c.origin == Link.APP) && !m.name.startsWith("<")
               && (c.origin == Link.APP || (m.access & Opcodes.ACC_PUBLIC) != 0))
             methods.add(new String[] {c.name, m.name, m.desc, (m.access & Opcodes.ACC_STATIC) != 0 ? "1" : "0", (m.access & Opcodes.ACC_PRIVATE) != 0 ? "1" : "0"});
       }
+    // the JDK classes' methods method handles look up (their classes have no class file here: the names they declare)
+    for (String[] hl : handleLookups) {
+      Link.CI c = L.world.get(hl[0]);
+      if (c == null || c.node != null) continue;
+      for (Map.Entry<String, Integer> e : c.methods.entrySet())
+        if (e.getKey().startsWith(hl[1] + "(") && (e.getValue() & Opcodes.ACC_PUBLIC) != 0)
+          methodId(c.name, hl[1], e.getKey().substring(hl[1].length()), (e.getValue() & Opcodes.ACC_STATIC) != 0);
+    }
     // fields, when the app looks fields up by name: of the classes it can name (strings, class literals) and of its R
     // classes (resource ids by name). static final constants are registered by value
     if (fieldReflect) {
@@ -342,6 +492,173 @@ final class Gen {
           fields.add(new FieldEntry(c.name, f, constant));
         }
       }
+    }
+    if (serialUse) collectSerial();
+  }
+
+  static final List<String> FRAMEWORK_PROVIDERS = List.of("org.apache.xerces.jaxp.datatype.DatatypeFactoryImpl");
+
+  // ================================================================ serialization
+  static final String OOS = "a2w/jdk/io/ObjectOutputStream", OIS = "a2w/jdk/io/ObjectInputStream";
+
+  /** the JDK's name for a type the linker renamed (a2w/jdk/util/UUID is java/util/UUID in streams) */
+  static String jdkName(String n) {
+    if (n.startsWith("a2w/jdk/sec/")) return "java/security/" + n.substring(12);
+    if (n.startsWith("a2w/jdk/crypto/")) return "javax/crypto/" + n.substring(15);
+    if (n.startsWith("a2w/jdk/javax/")) return "javax/" + n.substring(14);
+    if (n.startsWith("a2w/jdkx/")) return n.substring(9);
+    if (n.startsWith("a2w/jdk/")) return "java/" + n.substring(8);
+    return n;
+  }
+  static String jdkDesc(String desc) {
+    Type t = Type.getType(desc);
+    if (t.getSort() == Type.ARRAY) {
+      Type e = t.getElementType();
+      return "[".repeat(t.getDimensions()) + (e.getSort() == Type.OBJECT ? "L" + jdkName(e.getInternalName()) + ";" : e.getDescriptor());
+    }
+    return t.getSort() == Type.OBJECT ? "L" + jdkName(t.getInternalName()) + ";" : desc;
+  }
+
+  int fieldId(String owner, FieldNode f) {
+    for (int i = 0; i < fields.size(); i++) if (fields.get(i).owner().equals(owner) && fields.get(i).f() == f) return i + 1;
+    FieldEntry fe = new FieldEntry(owner, f, false);
+    fields.add(fe);
+    serialOnly.add(fe);
+    return fields.size();
+  }
+
+  MethodNode method(Link.CI c, String name, String desc) {
+    if (c == null || c.node == null) return null;
+    for (MethodNode m : c.node.methods) if (m.name.equals(name) && m.desc.equals(desc)) return m;
+    return null;
+  }
+  static String pkg(String n) { int i = n.lastIndexOf('/'); return i < 0 ? "" : n.substring(0, i); }
+
+  /** a private instance method of the class itself (writeObject, readObject, readObjectNoData) */
+  int privateCall(Link.CI c, String kind, String name, String desc) {
+    MethodNode m = method(c, name, desc);
+    if (m == null || (m.access & Opcodes.ACC_PRIVATE) == 0 || (m.access & Opcodes.ACC_STATIC) != 0) return 0;
+    serialCalls.add(new String[] {kind, c.name, name, desc, String.valueOf(Opcodes.INVOKESPECIAL)});
+    return serialCalls.size();
+  }
+  /** writeReplace or readResolve: the class's own, or an accessible one it inherits */
+  int inheritableCall(Link.CI c, String name) {
+    String desc = "()Ljava/lang/Object;";
+    for (Link.CI k = c; k != null && k.node != null && k.origin != Link.JDK; k = k.sup == null ? null : L.world.get(k.sup)) {
+      MethodNode m = method(k, name, desc);
+      if (m == null) continue;
+      if ((m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0) return 0;
+      boolean priv = (m.access & Opcodes.ACC_PRIVATE) != 0;
+      if (priv && k != c) return 0;
+      if ((m.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) == 0 && !priv && !pkg(k.name).equals(pkg(c.name))) return 0;
+      serialCalls.add(new String[] {"replace", k.name, name, desc, String.valueOf(priv ? Opcodes.INVOKESPECIAL : Opcodes.INVOKEVIRTUAL)});
+      return serialCalls.size();
+    }
+    return 0;
+  }
+
+  /** whether a class is Serializable: through its own interfaces, or a JDK superclass that is (the page's library
+   *  does not say, so the JDK the linker runs on is asked) */
+  final Map<String, Boolean> jdkSerializable = new HashMap<>();
+  boolean serializable(String n) {
+    if (L.isSubclass(n, "java/io/Serializable")) return true;
+    for (Link.CI k = L.world.get(n); k != null; k = k.sup == null ? null : L.world.get(k.sup)) {
+      if (k.origin != Link.JDK) continue;
+      Boolean b = jdkSerializable.computeIfAbsent(k.name, x -> {
+        try {
+          return java.io.Serializable.class.isAssignableFrom(Class.forName(jdkName(x).replace('/', '.'), false, ClassLoader.getPlatformClassLoader()));
+        } catch (Throwable e) {
+          return false;
+        }
+      });
+      if (b) return true;
+    }
+    return false;
+  }
+
+  /** the app's Serializable classes and enums: fields, serialVersionUID, methods and an allocation each */
+  void collectSerial() {
+    Set<String> todo = new LinkedHashSet<>();
+    for (Link.CI c : L.world.values()) {
+      if (c.origin != Link.APP || c.node == null || c.isInterface()) continue;
+      // (an enum constant's own class is described by its enum's)
+      boolean isEnum = "java/lang/Enum".equals(c.sup);
+      if (!isEnum && (c.access & Opcodes.ACC_ENUM) != 0) continue;
+      if (isEnum || serializable(c.name)) todo.add(c.name);
+    }
+    // framework superclasses that are Serializable and have no serialization methods of their own (those would take
+    // the JDK's stream classes)
+    for (String n : new ArrayList<>(todo))
+      for (Link.CI k = L.world.get(L.world.get(n).sup); k != null && k.origin == Link.FW && k.node != null; k = k.sup == null ? null : L.world.get(k.sup)) {
+        if (!serializable(k.name)) break;
+        boolean own = method(k, "writeObject", "(Ljava/io/ObjectOutputStream;)V") != null || method(k, "readObject", "(Ljava/io/ObjectInputStream;)V") != null;
+        if (!own) todo.add(k.name);
+      }
+    for (String n : todo) {
+      Link.CI c = L.world.get(n);
+      ClassNode orig = L.origNodes.get(n);
+      boolean isEnum = "java/lang/Enum".equals(c.sup);
+      boolean ext = !isEnum && L.isSubclass(n, "a2w/jdk/io/Externalizable");
+      int flags = isEnum ? 0x12 : ext ? 0x04 : 0x02;
+      regNames.putIfAbsent(n.replace('/', '.'), n);
+      // fields: every instance field (the runtime picks the serializable ones), and serialPersistentFields
+      StringBuilder spec = new StringBuilder();
+      int persistent = 0;
+      if (!isEnum)
+        for (FieldNode f : c.node.fields) {
+          String oname = L.fieldOrigName.getOrDefault(n + "." + f.name, f.name);
+          if ((f.access & Opcodes.ACC_STATIC) != 0) {
+            if (oname.equals("serialPersistentFields") && f.desc.equals("[La2w/jdk/io/ObjectStreamField;")) persistent = fieldId(n, f);
+            continue;
+          }
+          String desc = f.desc;
+          if (orig != null) for (FieldNode of : orig.fields) if (of.name.equals(oname)) { desc = of.desc; break; }
+          if (spec.length() > 0) spec.append('\n');
+          spec.append(oname).append(' ').append(jdkDesc(desc)).append(' ').append(fieldId(n, f)).append(' ').append(f.access & 0xFFFF);
+        }
+      long suid = isEnum ? 0 : orig != null ? Suid.of(orig) : Suid.of(c.node);
+      int wo = 0, ro = 0, rond = 0, wr = 0, rr = 0, values = 0, alloc = 0;
+      if (isEnum) {
+        MethodNode v = method(c, "values", "()[L" + n + ";");
+        if (v != null && (v.access & Opcodes.ACC_STATIC) != 0) {
+          serialCalls.add(new String[] {"values", n, "values", v.desc, String.valueOf(Opcodes.INVOKESTATIC)});
+          values = serialCalls.size();
+        }
+      } else {
+        if (!ext) {
+          wo = privateCall(c, "write", "writeObject", "(L" + OOS + ";)V");
+          ro = privateCall(c, "read", "readObject", "(L" + OIS + ";)V");
+          rond = privateCall(c, "none", "readObjectNoData", "()V");
+          if (wo != 0) flags |= 0x01;
+        }
+        wr = inheritableCall(c, "writeReplace");
+        rr = inheritableCall(c, "readResolve");
+        // the object to read into: Externalizable's public no-argument constructor; else the first non-serializable
+        // superclass's (or the nearest JDK superclass's, whose own data the runtime's forms read)
+        if (c.concrete()) {
+          String ctorOwner = null;
+          if (ext) {
+            Integer acc = c.methods.get("<init>()V");
+            if (acc != null && (acc & Opcodes.ACC_PUBLIC) != 0) ctorOwner = n;
+          } else {
+            Link.CI k = c.sup == null ? null : L.world.get(c.sup);
+            while (k != null && k.origin != Link.JDK && serializable(k.name)) k = k.sup == null ? null : L.world.get(k.sup);
+            if (k != null) {
+              Integer acc = k.methods.get("<init>()V");
+              if (acc != null && (acc & Opcodes.ACC_PRIVATE) == 0
+                  && ((acc & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0 || pkg(k.name).equals(pkg(n)))) ctorOwner = k.name;
+            }
+          }
+          if (ctorOwner != null) {
+            serialAllocs.add(new String[] {n, ctorOwner});
+            alloc = serialAllocs.size();
+          }
+        }
+      }
+      int classMods = Suid.classModifiers(orig != null ? orig : c.node);
+      serialClasses.add(new Object[] {n, spec.toString(), suid, flags, alloc, classMods, wo, ro, rond, wr, rr, persistent, values});
+      // arrays of the class, which streams may hold
+      if (c.origin == Link.APP) arrayTypes.add(n);
     }
   }
 
@@ -555,9 +872,12 @@ final class Gen {
   }
 
   ClassNode reflectClass() {
+    // the classes the registered methods' and constructors' generic signatures name
+    for (String[] m : methods) { MethodNode n = methodNode(m[0], m[1], m[2]); if (n != null && n.signature != null) registerSignatureClasses(n.signature); }
+    for (String[] c : ctors) { MethodNode n = methodNode(c[0], "<init>", c[1]); if (n != null && n.signature != null) registerSignatureClasses(n.signature); }
     if (fieldAnnotations)
       for (FieldEntry fe : fields)
-        if (fe.f().visibleAnnotations != null)
+        if (fe.f().visibleAnnotations != null && !serialOnly.contains(fe))
           for (AnnotationNode an : fe.f().visibleAnnotations)
             if (annotationUsable(an.desc)) annUses.add(new AnnUse(fe.owner(), L.fieldOrigName.getOrDefault(fe.owner() + "." + fe.f().name, fe.f().name), fe.f().desc, true, an));
     ClassNode cn = Link.newClass("a2w/gen/Reflect", "java/lang/Object", Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL);
@@ -571,27 +891,63 @@ final class Gen {
     for (int i = 0; i < ctors.size(); i++) {
       String[] c = ctors.get(i);
       int id = i + 1;
+      MethodNode node = methodNode(c[0], "<init>", c[1]);
       reg.add(il -> {
         il.add(new LdcInsnNode(Type.getObjectType(c[0])));
         il.add(Link.push(Integer.parseInt(c[2])));
         il.add(Link.push(id));
-        il.add(call("a2w/Reflection", "ctor", "(Ljava/lang/Class;II)V"));
+        if (node == null) { il.add(call("a2w/Reflection", "ctor", "(Ljava/lang/Class;II)V")); return; }
+        il.add(Link.push(node.access & 0xFFFF));
+        pushExceptions(il, node);
+        il.add(node.signature != null ? new LdcInsnNode(node.signature) : new InsnNode(Opcodes.ACONST_NULL));
+        il.add(call("a2w/Reflection", "ctor", "(Ljava/lang/Class;III[Ljava/lang/Class;Ljava/lang/String;)V"));
       });
     }
     for (int i = 0; i < methods.size(); i++) {
       String[] m = methods.get(i);
       int id = i + 1;
+      MethodNode node = methodNode(m[0], m[1], m[2]);
+      Link.CI owner = L.world.get(m[0]);
+      int access = node != null ? node.access & 0xFFFF
+          : owner != null && owner.methods.containsKey(m[1] + m[2]) ? owner.methods.get(m[1] + m[2]) & 0xFFFF
+          : Opcodes.ACC_PUBLIC | (m[3].equals("1") ? Opcodes.ACC_STATIC : 0);
       reg.add(il -> {
         il.add(new LdcInsnNode(Type.getObjectType(m[0])));
         il.add(new LdcInsnNode(m[1]));
         pushClassArray(il, Type.getArgumentTypes(m[2]));
+        Type rt = Type.getReturnType(m[2]);
+        if (rt.getSort() == Type.VOID) il.add(new FieldInsnNode(Opcodes.GETSTATIC, "java/lang/Void", "TYPE", "Ljava/lang/Class;"));
+        else pushClass(il, rt);
+        il.add(Link.push(access));
+        pushExceptions(il, node);
+        il.add(node != null && node.signature != null ? new LdcInsnNode(node.signature) : new InsnNode(Opcodes.ACONST_NULL));
         il.add(Link.push(id));
-        il.add(call("a2w/Reflection", "method", "(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;I)V"));
+        il.add(call("a2w/Reflection", "method", "(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;Ljava/lang/Class;I[Ljava/lang/Class;Ljava/lang/String;I)V"));
+        // an annotation element's default
+        if (node != null && node.annotationDefault != null) {
+          il.add(Link.push(id));
+          pushAnnValue(il, node.annotationDefault, rt);
+          il.add(call("a2w/Reflection", "methodDefault", "(ILjava/lang/Object;)V"));
+        }
+      });
+    }
+    for (int k = 0; k < proxies.size(); k++) {
+      Object[] px = proxies.get(k);
+      int index = k + 1;
+      reg.add(il -> {
+        il.add(Link.push(index));
+        il.add(new LdcInsnNode(Type.getObjectType((String) px[0])));
+        @SuppressWarnings("unchecked") List<String> itfs = (List<String>) px[1];
+        Type[] ts = new Type[itfs.size()];
+        for (int q = 0; q < ts.length; q++) ts[q] = Type.getObjectType(itfs.get(q));
+        pushClassArray(il, ts);
+        il.add(call("a2w/jdk/reflect/Proxy", "register", "(ILjava/lang/Class;[Ljava/lang/Class;)V"));
       });
     }
     for (int i = 0; i < fields.size(); i++) {
       FieldEntry fe = fields.get(i);
       int id = i + 1;
+      if (serialOnly.contains(fe)) continue;
       reg.add(il -> {
         il.add(new LdcInsnNode(Type.getObjectType(fe.owner())));
         il.add(new LdcInsnNode(L.fieldOrigName.getOrDefault(fe.owner() + "." + fe.f().name, fe.f().name)));
@@ -613,17 +969,30 @@ final class Gen {
       il.add(new LdcInsnNode(Type.getObjectType(u.owner())));
       il.add(new LdcInsnNode(u.member()));
       il.add(Link.push(u.field() ? -1 : Type.getArgumentTypes(u.desc()).length));
+      if (u.param() >= 0) il.add(Link.push(u.param()));
       pushAnnotation(il, u.an());
-      il.add(call("a2w/Annotations", "add", "(Ljava/lang/Class;Ljava/lang/String;ILjava/lang/Object;)V"));
+      if (u.param() >= 0) il.add(call("a2w/Annotations", "addParam", "(Ljava/lang/Class;Ljava/lang/String;IILjava/lang/Object;)V"));
+      else il.add(call("a2w/Annotations", "add", "(Ljava/lang/Class;Ljava/lang/String;ILjava/lang/Object;)V"));
     });
     for (String t : arrayTypes) reg.add(il -> { il.add(new InsnNode(Opcodes.ICONST_0)); il.add(new TypeInsnNode(Opcodes.ANEWARRAY, t)); il.add(new InsnNode(Opcodes.POP)); });
+    for (Object[] e : enclosing) reg.add(il -> {
+      il.add(new LdcInsnNode(Type.getObjectType((String) e[0])));
+      il.add(new LdcInsnNode(Type.getObjectType((String) e[1])));
+      il.add(new LdcInsnNode(e[2]));
+      il.add(Link.push((Integer) e[3]));
+      il.add(call("a2w/Reflection", "enclosing", "(Ljava/lang/Class;Ljava/lang/Class;Ljava/lang/String;I)V"));
+    });
+    for (String sc : syntheticClasses) reg.add(il -> {
+      il.add(new LdcInsnNode(Type.getObjectType(sc)));
+      il.add(call("a2w/Reflection", "synthetic", "(Ljava/lang/Class;)V"));
+    });
     for (Map.Entry<String, String> e : classSigs.entrySet()) reg.add(il -> {
       il.add(new LdcInsnNode(Type.getObjectType(e.getKey())));
       il.add(new LdcInsnNode(e.getValue()));
       il.add(call("a2w/Generics", "classSig", "(Ljava/lang/Class;Ljava/lang/String;)V"));
     });
     for (FieldEntry fe : fields) {
-      if (fe.f().signature == null) continue;
+      if (fe.f().signature == null || serialOnly.contains(fe)) continue;
       reg.add(il -> {
         il.add(new LdcInsnNode(Type.getObjectType(fe.owner())));
         il.add(new LdcInsnNode(L.fieldOrigName.getOrDefault(fe.owner() + "." + fe.f().name, fe.f().name)));
@@ -631,7 +1000,15 @@ final class Gen {
         il.add(call("a2w/Generics", "fieldSig", "(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;)V"));
       });
     }
+    for (Object[] sc : serialClasses) reg.add(il -> {
+      il.add(new LdcInsnNode(Type.getObjectType((String) sc[0])));
+      il.add(new LdcInsnNode(sc[1]));
+      il.add(new LdcInsnNode(sc[2]));
+      for (int k = 3; k < sc.length; k++) il.add(Link.push((Integer) sc[k]));
+      il.add(call("a2w/jdk/io/SerialMeta", "app", "(Ljava/lang/Class;Ljava/lang/String;JIIIIIIIIII)V"));
+    });
     registerMethods(cn, "register", reg);
+    serialMethods(cn);
 
     // fieldGet(int id, Object target) Object, fieldSet(int id, Object target, Object value)
     List<Consumer<InsnList>> fget = new ArrayList<>(), fset = new ArrayList<>();
@@ -677,13 +1054,77 @@ final class Gen {
       if (!st) { il.add(new VarInsnNode(Opcodes.ALOAD, 1)); il.add(new TypeInsnNode(Opcodes.CHECKCAST, m[0])); }
       Type[] p = Type.getArgumentTypes(m[2]);
       for (int i = 0; i < p.length; i++) unboxArg(il, 2, i, p[i]);
-      int op = st ? Opcodes.INVOKESTATIC : m[4].equals("1") ? Opcodes.INVOKESPECIAL : Opcodes.INVOKEVIRTUAL;
-      il.add(new MethodInsnNode(op, m[0], m[1], m[2], false));
+      Link.CI oc = L.world.get(m[0]);
+      boolean itf = oc != null && oc.isInterface();
+      int op = st ? Opcodes.INVOKESTATIC : m[4].equals("1") ? Opcodes.INVOKESPECIAL : itf ? Opcodes.INVOKEINTERFACE : Opcodes.INVOKEVIRTUAL;
+      il.add(new MethodInsnNode(op, m[0], m[1], m[2], itf));
       box(il, Type.getReturnType(m[2]));
       il.add(new InsnNode(Opcodes.ARETURN));
     });
     dispatch(cn, "invoke", "(ILjava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", cases, il -> { il.add(new InsnNode(Opcodes.ACONST_NULL)); il.add(new InsnNode(Opcodes.ARETURN)); });
+    // proxyNew(index, handler): a new instance of a proxy class
+    cases = new ArrayList<>();
+    for (Object[] px : proxies) cases.add(il -> {
+      il.add(new TypeInsnNode(Opcodes.NEW, (String) px[0]));
+      il.add(new InsnNode(Opcodes.DUP));
+      il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+      il.add(new TypeInsnNode(Opcodes.CHECKCAST, "a2w/jdk/reflect/InvocationHandler"));
+      il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, (String) px[0], "<init>", "(La2w/jdk/reflect/InvocationHandler;)V", false));
+      il.add(new InsnNode(Opcodes.ARETURN));
+    });
+    dispatch(cn, "proxyNew", "(ILjava/lang/Object;)Ljava/lang/Object;", cases, il -> { il.add(new InsnNode(Opcodes.ACONST_NULL)); il.add(new InsnNode(Opcodes.ARETURN)); });
     return cn;
+  }
+
+  /** serialNew(id), serialCall(id, target, arg), and a Throwable's message and cause for serialization */
+  void serialMethods(ClassNode cn) {
+    List<Consumer<InsnList>> cases = new ArrayList<>();
+    for (String[] a : serialAllocs) cases.add(il -> {
+      // the class's object, initialized by the constructor of a superclass (as serialization does)
+      il.add(new TypeInsnNode(Opcodes.NEW, a[0]));
+      il.add(new InsnNode(Opcodes.DUP));
+      il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, a[1], "<init>", "()V", false));
+      il.add(new InsnNode(Opcodes.ARETURN));
+    });
+    dispatch(cn, "serialNew", "(I)Ljava/lang/Object;", cases, il -> { il.add(new InsnNode(Opcodes.ACONST_NULL)); il.add(new InsnNode(Opcodes.ARETURN)); });
+    cases = new ArrayList<>();
+    for (String[] m : serialCalls) cases.add(il -> {
+      int op = Integer.parseInt(m[4]);
+      if (op != Opcodes.INVOKESTATIC) { il.add(new VarInsnNode(Opcodes.ALOAD, 1)); il.add(new TypeInsnNode(Opcodes.CHECKCAST, m[1])); }
+      if (m[0].equals("write") || m[0].equals("read")) {
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, m[0].equals("write") ? OOS : OIS));
+      }
+      il.add(new MethodInsnNode(op, m[1], m[2], m[3], false));
+      if (Type.getReturnType(m[3]).getSort() == Type.VOID) il.add(new InsnNode(Opcodes.ACONST_NULL));
+      il.add(new InsnNode(Opcodes.ARETURN));
+    });
+    dispatch(cn, "serialCall", "(ILjava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", cases, il -> { il.add(new InsnNode(Opcodes.ACONST_NULL)); il.add(new InsnNode(Opcodes.ARETURN)); });
+    // throwableSet(t, message, cause, setCause), throwableMessage(t): Throwable's private fields, read and set for
+    // serialization only (an app without it keeps the plain bodies)
+    MethodNode set = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "throwableSet", "(Ljava/lang/Throwable;Ljava/lang/String;Ljava/lang/Throwable;Z)V", null, null);
+    MethodNode get = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "throwableMessage", "(Ljava/lang/Throwable;)Ljava/lang/String;", null, null);
+    if (serialUse) {
+      LabelNode done = new LabelNode();
+      set.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+      set.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+      set.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, "java/lang/Throwable", "message", "Ljava/lang/String;"));
+      set.instructions.add(new VarInsnNode(Opcodes.ILOAD, 3));
+      set.instructions.add(new JumpInsnNode(Opcodes.IFEQ, done));
+      set.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+      set.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+      set.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, "java/lang/Throwable", "cause", "Ljava/lang/Throwable;"));
+      set.instructions.add(done);
+      get.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+      get.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, "java/lang/Throwable", "message", "Ljava/lang/String;"));
+    } else {
+      get.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+      get.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Throwable", "getMessage", "()Ljava/lang/String;", false));
+    }
+    set.instructions.add(new InsnNode(Opcodes.RETURN));
+    get.instructions.add(new InsnNode(Opcodes.ARETURN));
+    cn.methods.add(set);
+    cn.methods.add(get);
   }
 
   // ================================================================ JNI
@@ -1022,6 +1463,102 @@ final class Gen {
     String box = boxName(t);
     if (box != null) il.add(new FieldInsnNode(Opcodes.GETSTATIC, box, "TYPE", "Ljava/lang/Class;"));
     else il.add(new LdcInsnNode(t));
+  }
+  /** the id (1-based) of a method in the reflection tables, added if it is not there */
+  int methodId(String owner, String name, String desc, boolean isStatic) {
+    for (int i = 0; i < methods.size(); i++) {
+      String[] m = methods.get(i);
+      if (m[0].equals(owner) && m[1].equals(name) && m[2].equals(desc)) return i + 1;
+    }
+    methods.add(new String[] {owner, name, desc, isStatic ? "1" : "0", "0"});
+    return methods.size();
+  }
+
+  /**
+   * a2w/gen/Proxy$N extends a2w.jdk.reflect.Proxy implementing itfs: Object's equals, hashCode and toString and each
+   * of the interfaces' instance methods call Proxy.a2w$call(this, method id, boxed arguments or null), and return its
+   * answer unboxed or cast.
+   */
+  void proxyClass(List<String> itfs) {
+    String name = "a2w/gen/Proxy$" + (proxies.size() + 1);
+    ClassNode cn = Link.newClass(name, "a2w/jdk/reflect/Proxy", Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL);
+    cn.interfaces.addAll(itfs);
+    MethodNode init = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(La2w/jdk/reflect/InvocationHandler;)V", null, null);
+    init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+    init.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+    init.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "a2w/jdk/reflect/Proxy", "<init>", "(La2w/jdk/reflect/InvocationHandler;)V", false));
+    init.instructions.add(new InsnNode(Opcodes.RETURN));
+    cn.methods.add(init);
+    // name+desc -> declaring type (Object's three first, as the JDK's proxies give them)
+    LinkedHashMap<String, String> ms = new LinkedHashMap<>();
+    for (String k : new String[] {"equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;"}) ms.put(k, "java/lang/Object");
+    ArrayDeque<String> todo = new ArrayDeque<>(itfs);
+    Set<String> seen = new HashSet<>();
+    while (!todo.isEmpty()) {
+      String i = todo.poll();
+      if (!seen.add(i)) continue;
+      Link.CI ic = L.world.get(i);
+      if (ic == null) continue;
+      for (Map.Entry<String, Integer> e : ic.methods.entrySet()) {
+        String k = e.getKey();
+        if (k.startsWith("<") || (e.getValue() & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0) continue;
+        ms.putIfAbsent(k, i);
+      }
+      todo.addAll(ic.itfs);
+    }
+    for (Map.Entry<String, String> e : ms.entrySet()) {
+      String k = e.getKey(), mname = k.substring(0, k.indexOf('(')), desc = k.substring(k.indexOf('('));
+      int id = methodId(e.getValue(), mname, desc, false);
+      MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, mname, desc, null, null);
+      InsnList il = m.instructions;
+      il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+      il.add(Link.push(id));
+      Type[] ps = Type.getArgumentTypes(desc);
+      if (ps.length == 0) il.add(new InsnNode(Opcodes.ACONST_NULL));
+      else {
+        il.add(Link.push(ps.length));
+        il.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        int slot = 1;
+        for (int q = 0; q < ps.length; q++) {
+          il.add(new InsnNode(Opcodes.DUP));
+          il.add(Link.push(q));
+          il.add(new VarInsnNode(ps[q].getOpcode(Opcodes.ILOAD), slot));
+          box(il, ps[q]);
+          il.add(new InsnNode(Opcodes.AASTORE));
+          slot += ps[q].getSize();
+        }
+      }
+      il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/jdk/reflect/Proxy", "a2w$call", "(La2w/jdk/reflect/Proxy;I[Ljava/lang/Object;)Ljava/lang/Object;", false));
+      Type rt = Type.getReturnType(desc);
+      String bx = boxName(rt);
+      if (rt.getSort() == Type.VOID) { il.add(new InsnNode(Opcodes.POP)); il.add(new InsnNode(Opcodes.RETURN)); }
+      else if (bx != null) {
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, bx));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, bx, rt.getClassName() + "Value", "()" + rt.getDescriptor(), false));
+        il.add(new InsnNode(rt.getOpcode(Opcodes.IRETURN)));
+      } else {
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, rt.getSort() == Type.ARRAY ? rt.getDescriptor() : rt.getInternalName()));
+        il.add(new InsnNode(Opcodes.ARETURN));
+      }
+      cn.methods.add(m);
+    }
+    extraClasses.add(cn);
+    proxies.add(new Object[] {name, new ArrayList<>(itfs)});
+  }
+
+  /** the class file's method (the app's or framework's), or null */
+  MethodNode methodNode(String owner, String name, String desc) {
+    Link.CI c = L.world.get(owner);
+    if (c == null || c.node == null) return null;
+    for (MethodNode m : c.node.methods) if (m.name.equals(name) && m.desc.equals(desc)) return m;
+    return null;
+  }
+  /** a method's declared exceptions, as a Class[] (those the world has) */
+  void pushExceptions(InsnList il, MethodNode m) {
+    List<Type> ts = new ArrayList<>();
+    if (m != null && m.exceptions != null)
+      for (String e : m.exceptions) if (L.world.containsKey(e)) ts.add(Type.getObjectType(e));
+    pushClassArray(il, ts.toArray(new Type[0]));
   }
   static void pushClassArray(InsnList il, Type[] ts) {
     il.add(Link.push(ts.length));

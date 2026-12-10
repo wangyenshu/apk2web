@@ -69,4 +69,13 @@ public class RectF implements android.os.Parcelable {
     result = 31 * result + (right != +0.0f ? Float.floatToIntBits(right) : 0);
     return 31 * result + (bottom != +0.0f ? Float.floatToIntBits(bottom) : 0);
   }
+  /** @hide scales the rectangle's coordinates */
+  public void scale(float scale) {
+    if (scale != 1.0f) {
+      left = left * scale;
+      top = top * scale;
+      right = right * scale;
+      bottom = bottom * scale;
+    }
+  }
 }

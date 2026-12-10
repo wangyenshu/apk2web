@@ -1,15 +1,170 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.a2w.jnitest" android:versionCode="1" android:versionName="1.0">
   <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="19" />
-  <application android:label="@string/app_name">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.health.READ_STEPS" />
+  <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+  <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+  <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+  <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+  <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+  <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+  <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+  <uses-permission android:name="android.permission.health.READ_NUTRITION" />
+  <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+  <application android:label="@string/app_name" android:appComponentFactory=".TestComponentFactory"
+      android:networkSecurityConfig="@xml/network_security_config"
+      android:backupAgent=".TestBackupAgent" android:fullBackupContent="@xml/backup_rules">
     <uses-library android:name="org.apache.http.legacy" android:required="false" />
+    <service android:name=".TestPrintService" android:exported="true" android:label="Test print service"
+        android:permission="android.permission.BIND_PRINT_SERVICE">
+      <intent-filter>
+        <action android:name="android.printservice.PrintService" />
+      </intent-filter>
+    </service>
+    <service android:name=".TestTtsService" android:exported="true" android:label="Test speech">
+      <intent-filter>
+        <action android:name="android.intent.action.TTS_SERVICE" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <meta-data android:name="android.speech.tts" android:resource="@xml/tts_engine" />
+    </service>
     <activity android:name=".MainActivity" android:screenOrientation="portrait">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
     </activity>
     <activity android:name=".GLActivity" android:screenOrientation="portrait" />
+    <activity android:name=".TestPrefActivity" android:label="Test settings" android:screenOrientation="portrait" />
+    <activity android:name=".ImeActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+    <activity android:name=".AutofillActivity" android:screenOrientation="portrait" />
+    <activity android:name=".CredentialProviderActivity" android:exported="false" />
+    <activity android:name=".ShareTargetActivity" android:exported="true" android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="com.a2w.jnitest.SHARE" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="127.0.0.1" />
+        <data android:scheme="https" android:host="localhost" />
+        <data android:scheme="https" android:host="links.a2w.example" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="other.a2w.example" />
+      </intent-filter>
+    </activity>
+    <activity android:name=".VoiceActivity" android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="com.a2w.jnitest.VOICE" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.VOICE" />
+      </intent-filter>
+    </activity>
+    <activity android:name=".FragmentsActivity" android:screenOrientation="portrait" />
+    <activity android:name=".ProbeActivity" android:screenOrientation="portrait" android:parentActivityName=".MainActivity"
+        android:configChanges="locale|layoutDirection|uiMode" />
+    <receiver android:name=".TestAdminReceiver" android:label="Test admin" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true">
+      <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+      <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+    </receiver>
+    <service android:name=".TestNotificationListener" android:label="jnitest listener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+    </service>
+    <receiver android:name=".TestWidgetProvider" android:label="Test widget" android:exported="true">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+    </receiver>
+    <service android:name=".TestSpellChecker" android:label="jnitest spell checker" android:permission="android.permission.BIND_TEXT_SERVICE" android:exported="true">
+      <intent-filter><action android:name="android.service.textservice.SpellCheckerService" /></intent-filter>
+      <meta-data android:name="android.view.textservice.scs" android:resource="@xml/spellchecker" />
+    </service>
+    <provider android:name=".TestSliceProvider" android:authorities="com.a2w.jnitest.slices" android:exported="true">
+      <intent-filter>
+        <action android:name="com.a2w.jnitest.SLICE" />
+        <category android:name="android.app.slice.category.SLICE" />
+      </intent-filter>
+    </provider>
+    <service android:name=".TestRecognitionService" android:exported="true">
+      <intent-filter><action android:name="android.speech.RecognitionService" /></intent-filter>
+    </service>
+    <service android:name=".TestDreamService" android:label="Test dream" android:exported="true"
+        android:permission="android.permission.BIND_DREAM_SERVICE">
+      <intent-filter><action android:name="android.service.dreams.DreamService" /></intent-filter>
+      <meta-data android:name="android.service.dream" android:resource="@xml/dream" />
+    </service>
+    <service android:name=".TestTileService" android:label="Test tile" android:icon="@drawable/dot"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+      <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
+    </service>
+    <service android:name=".TestControlsProvider" android:permission="android.permission.BIND_CONTROLS" android:exported="true">
+      <intent-filter><action android:name="android.service.controls.ControlsProviderService" /></intent-filter>
+    </service>
+    <service android:name=".TestWallpaperService" android:permission="android.permission.BIND_WALLPAPER" android:exported="true">
+      <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
+      <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper" />
+    </service>
+    <service android:name=".TestVpnService" android:permission="android.permission.BIND_VPN_SERVICE" android:exported="false">
+      <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
+    </service>
+    <service android:name=".TestA11yService" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="false"
+        android:label="@string/a11y_label">
+      <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+      <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility" />
+    </service>
+    <service android:name=".TestIme" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="false"
+        android:label="@string/ime_label">
+      <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+      <meta-data android:name="android.view.im" android:resource="@xml/method" />
+    </service>
+    <service android:name=".TestCredentialProvider" android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE"
+        android:exported="true" android:label="Test Vault">
+      <intent-filter><action android:name="android.service.credentials.CredentialProviderService" /></intent-filter>
+      <meta-data android:name="android.credentials.provider" android:resource="@xml/credential_provider" />
+    </service>
+    <service android:name=".TestAutofillService" android:permission="android.permission.BIND_AUTOFILL_SERVICE" android:exported="false"
+        android:label="@string/autofill_label">
+      <intent-filter><action android:name="android.service.autofill.AutofillService" /></intent-filter>
+    </service>
+    <service android:name=".TestVoiceService" android:permission="android.permission.BIND_VOICE_INTERACTION" android:exported="false"
+        android:label="@string/voice_label">
+      <intent-filter><action android:name="android.service.voice.VoiceInteractionService" /></intent-filter>
+      <meta-data android:name="android.voice_interaction" android:resource="@xml/voice_interaction" />
+    </service>
+    <service android:name=".TestVoiceSessionService" android:permission="android.permission.BIND_VOICE_INTERACTION" android:exported="false" />
     <service android:name=".TestJobService" android:permission="android.permission.BIND_JOB_SERVICE" />
+    <service android:name=".TestViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+    <service android:name=".TestBrowserService" android:exported="false">
+      <intent-filter><action android:name="android.media.browse.MediaBrowserService" /></intent-filter>
+    </service>
+    <provider android:name=".TestDocumentsProvider" android:authorities="com.a2w.jnitest.documents" android:exported="true"
+        android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+      <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+    </provider>
+    <service android:name=".TestSyncService" android:exported="false">
+      <intent-filter><action android:name="android.content.SyncAdapter" /></intent-filter>
+      <meta-data android:name="android.content.SyncAdapter" android:resource="@xml/syncadapter" />
+    </service>
+    <service android:name=".TestAuthenticatorService" android:exported="false">
+      <intent-filter><action android:name="android.accounts.AccountAuthenticator" /></intent-filter>
+      <meta-data android:name="android.accounts.AccountAuthenticator" android:resource="@xml/authenticator" />
+    </service>
+    <service android:name=".TestRouteProviderService" android:exported="true">
+      <intent-filter><action android:name="android.media.MediaRoute2ProviderService" /></intent-filter>
+    </service>
+    <service android:name=".TestSession2Service" android:exported="true">
+      <intent-filter><action android:name="android.media.MediaSession2Service" /></intent-filter>
+    </service>
   </application>
 </manifest>

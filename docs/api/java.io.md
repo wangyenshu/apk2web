@@ -162,19 +162,19 @@
 + close(): void  [API 1+]
 ```
 
-## Console — TeaVM class library; API 9+ (0 +, 0 *, 0 ~, 10 -)
+## Console — framework (a2w.jdk.io.Console); API 9+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- charset(): Charset  [API 35+]
-- flush(): void  [API 9+]
-- format(String, Object[]): Console  [API 9+]
-- printf(String, Object[]): Console  [API 9+]
-- readLine(): String  [API 9+]
-- readLine(String, Object[]): String  [API 9+]
-- readPassword(): char[]  [API 9+]
-- readPassword(String, Object[]): char[]  [API 9+]
-- reader(): Reader  [API 9+]
-- writer(): PrintWriter  [API 9+]
++ charset(): Charset  [API 35+]
++ flush(): void  [API 9+]
++ format(String, Object[]): Console  [API 9+]
++ printf(String, Object[]): Console  [API 9+]
++ readLine(): String  [API 9+]
++ readLine(String, Object[]): String  [API 9+]
++ readPassword(): char[]  [API 9+]
++ readPassword(String, Object[]): char[]  [API 9+]
++ reader(): Reader  [API 9+]
++ writer(): PrintWriter  [API 9+]
 ```
 
 ## DataInput — TeaVM class library; API 1+ (15 +, 0 *, 0 ~, 0 -)
@@ -269,14 +269,14 @@
 + EOFException(String)  [API 1+]
 ```
 
-## Externalizable — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## Externalizable — framework (a2w.jdk.io.Externalizable); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- readExternal(ObjectInput): void  [API 1+]
-- writeExternal(ObjectOutput): void  [API 1+]
++ readExternal(ObjectInput): void  [API 1+]
++ writeExternal(ObjectOutput): void  [API 1+]
 ```
 
-## File — TeaVM class library; API 1+ (53 +, 0 *, 0 ~, 1 -)
+## File — TeaVM class library; API 1+ (54 +, 0 *, 0 ~, 0 -)
 
 ```
 + File(File, String)  [API 1+]
@@ -333,7 +333,7 @@
 + setReadable(boolean, boolean): boolean  [API 9+]
 + setWritable(boolean): boolean  [API 9+]
 + setWritable(boolean, boolean): boolean  [API 9+]
-- toPath(): Path  [API 26+]
++ toPath(): Path  [API 26+]
 + toString(): String  [API 1+]
 + toURI(): URI  [API 1+]
 + toURL(): URL  [API 1+, deprecated in 15]
@@ -356,16 +356,16 @@
 + accept(File): boolean  [API 1+]
 ```
 
-## FileInputStream — framework (a2w.jdk.FileInputStream); API 1+ (10 +, 0 *, 1 ~, 1 -)
+## FileInputStream — framework (a2w.jdk.FileInputStream); API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + FileInputStream(File)  [API 1+]
 + FileInputStream(FileDescriptor)  [API 1+]
 + FileInputStream(String)  [API 1+]
 + available(): int  [API 1+]
-~ close(): void  [API 1+]
++ close(): void  [API 1+]
 + finalize(): void  [API 1+]
-- getChannel(): FileChannel  [API 1+]
++ getChannel(): FileChannel  [API 1+]
 + getFD(): FileDescriptor  [API 1+]
 + read(): int  [API 1+]
 + read(byte[]): int  [API 1+]
@@ -380,7 +380,7 @@
 + FileNotFoundException(String)  [API 1+]
 ```
 
-## FileOutputStream — TeaVM class library; API 1+ (10 +, 0 *, 0 ~, 2 -)
+## FileOutputStream — TeaVM class library; API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + FileOutputStream(File)  [API 1+]
@@ -390,42 +390,42 @@
 + FileOutputStream(String, boolean)  [API 1+]
 + close(): void  [API 1+]
 + finalize(): void  [API 1+]
-- getChannel(): FileChannel  [API 1+]
-- getFD(): FileDescriptor  [API 1+]
++ getChannel(): FileChannel  [API 1+]
++ getFD(): FileDescriptor  [API 1+]
 + write(byte[]): void  [API 1+]
 + write(byte[], int, int): void  [API 1+]
 + write(int): void  [API 1+]
 ```
 
-## FilePermission — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## FilePermission — framework (a2w.jdk.io.FilePermission); API 1+ (1 +, 0 *, 2 ~, 0 -)
 
 ```
-- FilePermission(String, String)  [API 1+]
-- getActions(): String  [API 1+]
-- implies(Permission): boolean  [API 1+]
++ FilePermission(String, String)  [API 1+]
+~ getActions(): String  [API 1+]
+~ implies(Permission): boolean  [API 1+]
 ```
 
-## FileReader — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 3 -)
+## FileReader — TeaVM class library; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + FileReader(File)  [API 1+]
-- FileReader(File, Charset)  [API 33+]
-- FileReader(FileDescriptor)  [API 1+]
++ FileReader(File, Charset)  [API 33+]
++ FileReader(FileDescriptor)  [API 1+]
 + FileReader(String)  [API 1+]
-- FileReader(String, Charset)  [API 33+]
++ FileReader(String, Charset)  [API 33+]
 ```
 
-## FileWriter — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 5 -)
+## FileWriter — TeaVM class library; API 1+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
 + FileWriter(File)  [API 1+]
-- FileWriter(File, Charset)  [API 33+]
-- FileWriter(File, Charset, boolean)  [API 33+]
++ FileWriter(File, Charset)  [API 33+]
++ FileWriter(File, Charset, boolean)  [API 33+]
 + FileWriter(File, boolean)  [API 1+]
-- FileWriter(FileDescriptor)  [API 1+]
++ FileWriter(FileDescriptor)  [API 1+]
 + FileWriter(String)  [API 1+]
-- FileWriter(String, Charset)  [API 33+]
-- FileWriter(String, Charset, boolean)  [API 33+]
++ FileWriter(String, Charset)  [API 33+]
++ FileWriter(String, Charset, boolean)  [API 33+]
 + FileWriter(String, boolean)  [API 1+]
 ```
 
@@ -478,16 +478,16 @@
 + skip(long): long  [API 1+]
 ```
 
-## FilterWriter — declaration; API 1+ (0 +, 0 *, 0 ~, 6 -)
+## FilterWriter — framework (a2w.jdk.io.FilterWriter); API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- FilterWriter(Writer)  [API 1+]
-- close(): void  [API 1+]
-- flush(): void  [API 1+]
++ FilterWriter(Writer)  [API 1+]
++ close(): void  [API 1+]
++ flush(): void  [API 1+]
 + out [field]  [API 1+]
-- write(String, int, int): void  [API 1+]
-- write(char[], int, int): void  [API 1+]
-- write(int): void  [API 1+]
++ write(String, int, int): void  [API 1+]
++ write(char[], int, int): void  [API 1+]
++ write(int): void  [API 1+]
 ```
 
 ## Flushable — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -570,33 +570,33 @@
 + InvalidObjectException(String)  [API 1+]
 ```
 
-## LineNumberInputStream — declaration; API 1+, deprecated in 1 (0 +, 0 *, 0 ~, 9 -)
+## LineNumberInputStream — framework (a2w.jdk.io.LineNumberInputStream); API 1+, deprecated in 1 (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- LineNumberInputStream(InputStream)  [API 1+]
-- available(): int  [API 1+]
-- getLineNumber(): int  [API 1+]
-- mark(int): void  [API 1+]
-- read(): int  [API 1+]
-- read(byte[], int, int): int  [API 1+]
-- reset(): void  [API 1+]
-- setLineNumber(int): void  [API 1+]
-- skip(long): long  [API 1+]
++ LineNumberInputStream(InputStream)  [API 1+, deprecated in 29]
++ available(): int  [API 1+]
++ getLineNumber(): int  [API 1+, deprecated in 29]
++ mark(int): void  [API 1+]
++ read(): int  [API 1+]
++ read(byte[], int, int): int  [API 1+]
++ reset(): void  [API 1+]
++ setLineNumber(int): void  [API 1+, deprecated in 29]
++ skip(long): long  [API 1+]
 ```
 
-## LineNumberReader — declaration; API 1+ (0 +, 0 *, 0 ~, 10 -)
+## LineNumberReader — framework (a2w.jdk.io.LineNumberReader); API 1+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- LineNumberReader(Reader)  [API 1+]
-- LineNumberReader(Reader, int)  [API 1+]
-- getLineNumber(): int  [API 1+]
-- mark(int): void  [API 1+]
-- read(): int  [API 1+]
-- read(char[], int, int): int  [API 1+]
-- readLine(): String  [API 1+]
-- reset(): void  [API 1+]
-- setLineNumber(int): void  [API 1+]
-- skip(long): long  [API 1+]
++ LineNumberReader(Reader)  [API 1+]
++ LineNumberReader(Reader, int)  [API 1+]
++ getLineNumber(): int  [API 1+]
++ mark(int): void  [API 1+]
++ read(): int  [API 1+]
++ read(char[], int, int): int  [API 1+]
++ readLine(): String  [API 1+]
++ reset(): void  [API 1+]
++ setLineNumber(int): void  [API 1+]
++ skip(long): long  [API 1+]
 ```
 
 ## NotActiveException — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -625,45 +625,45 @@
 + skip(long): long  [API 1+]
 ```
 
-## ObjectInputStream — declaration; API 1+ (0 +, 0 *, 0 ~, 33 -)
+## ObjectInputStream — framework (a2w.jdk.io.ObjectInputStream); API 1+ (32 +, 0 *, 1 ~, 0 -)
 
 ```
-- ObjectInputStream()  [API 1+]
-- ObjectInputStream(InputStream)  [API 1+]
-- available(): int  [API 1+]
-- close(): void  [API 1+]
-- defaultReadObject(): void  [API 1+]
-- enableResolveObject(boolean): boolean  [API 1+]
-- read(): int  [API 1+]
-- read(byte[], int, int): int  [API 1+]
-- readBoolean(): boolean  [API 1+]
-- readByte(): byte  [API 1+]
-- readChar(): char  [API 1+]
-- readClassDescriptor(): ObjectStreamClass  [API 1+]
-- readDouble(): double  [API 1+]
-- readFields(): ObjectInputStream.GetField  [API 1+]
-- readFloat(): float  [API 1+]
-- readFully(byte[]): void  [API 1+]
-- readFully(byte[], int, int): void  [API 1+]
-- readInt(): int  [API 1+]
-- readLine(): String  [API 1+]
-- readLong(): long  [API 1+]
-- readObject(): Object  [API 1+]
-- readObjectOverride(): Object  [API 1+]
-- readShort(): short  [API 1+]
-- readStreamHeader(): void  [API 1+]
-- readUTF(): String  [API 1+]
-- readUnshared(): Object  [API 1+]
-- readUnsignedByte(): int  [API 1+]
-- readUnsignedShort(): int  [API 1+]
-- registerValidation(ObjectInputValidation, int): void  [API 1+]
-- resolveClass(ObjectStreamClass): Class  [API 1+]
-- resolveObject(Object): Object  [API 1+]
-- resolveProxyClass(String[]): Class  [API 1+]
-- skipBytes(int): int  [API 1+]
++ ObjectInputStream()  [API 1+]
++ ObjectInputStream(InputStream)  [API 1+]
++ available(): int  [API 1+]
++ close(): void  [API 1+]
++ defaultReadObject(): void  [API 1+]
++ enableResolveObject(boolean): boolean  [API 1+]
++ read(): int  [API 1+]
++ read(byte[], int, int): int  [API 1+]
++ readBoolean(): boolean  [API 1+]
++ readByte(): byte  [API 1+]
++ readChar(): char  [API 1+]
++ readClassDescriptor(): ObjectStreamClass  [API 1+]
++ readDouble(): double  [API 1+]
++ readFields(): ObjectInputStream.GetField  [API 1+]
++ readFloat(): float  [API 1+]
++ readFully(byte[]): void  [API 1+]
++ readFully(byte[], int, int): void  [API 1+]
++ readInt(): int  [API 1+]
++ readLine(): String  [API 1+]
++ readLong(): long  [API 1+]
++ readObject(): Object  [API 1+]
+~ readObjectOverride(): Object  [API 1+]
++ readShort(): short  [API 1+]
++ readStreamHeader(): void  [API 1+]
++ readUTF(): String  [API 1+]
++ readUnshared(): Object  [API 1+]
++ readUnsignedByte(): int  [API 1+]
++ readUnsignedShort(): int  [API 1+]
++ registerValidation(ObjectInputValidation, int): void  [API 1+]
++ resolveClass(ObjectStreamClass): Class  [API 1+]
++ resolveObject(Object): Object  [API 1+]
++ resolveProxyClass(String[]): Class  [API 1+]
++ skipBytes(int): int  [API 1+]
 ```
 
-## ObjectInputStream.GetField — declaration; API 1+ (12 +, 0 *, 0 ~, 0 -)
+## ObjectInputStream.GetField — framework (a2w.jdk.io.ObjectInputStream$GetField); API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
 + GetField()  [API 1+]
@@ -697,45 +697,45 @@
 + writeObject(Object): void  [API 1+]
 ```
 
-## ObjectOutputStream — declaration; API 1+ (0 +, 0 *, 0 ~, 33 -)
+## ObjectOutputStream — framework (a2w.jdk.io.ObjectOutputStream); API 1+ (30 +, 0 *, 3 ~, 0 -)
 
 ```
-- ObjectOutputStream()  [API 1+]
-- ObjectOutputStream(OutputStream)  [API 1+]
-- annotateClass(Class): void  [API 1+]
-- annotateProxyClass(Class): void  [API 1+]
-- close(): void  [API 1+]
-- defaultWriteObject(): void  [API 1+]
-- drain(): void  [API 1+]
-- enableReplaceObject(boolean): boolean  [API 1+]
-- flush(): void  [API 1+]
-- putFields(): ObjectOutputStream.PutField  [API 1+]
-- replaceObject(Object): Object  [API 1+]
-- reset(): void  [API 1+]
-- useProtocolVersion(int): void  [API 1+]
-- write(byte[]): void  [API 1+]
-- write(byte[], int, int): void  [API 1+]
-- write(int): void  [API 1+]
-- writeBoolean(boolean): void  [API 1+]
-- writeByte(int): void  [API 1+]
-- writeBytes(String): void  [API 1+]
-- writeChar(int): void  [API 1+]
-- writeChars(String): void  [API 1+]
-- writeClassDescriptor(ObjectStreamClass): void  [API 1+]
-- writeDouble(double): void  [API 1+]
-- writeFields(): void  [API 1+]
-- writeFloat(float): void  [API 1+]
-- writeInt(int): void  [API 1+]
-- writeLong(long): void  [API 1+]
-- writeObject(Object): void  [API 1+]
-- writeObjectOverride(Object): void  [API 1+]
-- writeShort(int): void  [API 1+]
-- writeStreamHeader(): void  [API 1+]
-- writeUTF(String): void  [API 1+]
-- writeUnshared(Object): void  [API 1+]
++ ObjectOutputStream()  [API 1+]
++ ObjectOutputStream(OutputStream)  [API 1+]
+~ annotateClass(Class): void  [API 1+]
+~ annotateProxyClass(Class): void  [API 1+]
++ close(): void  [API 1+]
++ defaultWriteObject(): void  [API 1+]
++ drain(): void  [API 1+]
++ enableReplaceObject(boolean): boolean  [API 1+]
++ flush(): void  [API 1+]
++ putFields(): ObjectOutputStream.PutField  [API 1+]
++ replaceObject(Object): Object  [API 1+]
++ reset(): void  [API 1+]
++ useProtocolVersion(int): void  [API 1+]
++ write(byte[]): void  [API 1+]
++ write(byte[], int, int): void  [API 1+]
++ write(int): void  [API 1+]
++ writeBoolean(boolean): void  [API 1+]
++ writeByte(int): void  [API 1+]
++ writeBytes(String): void  [API 1+]
++ writeChar(int): void  [API 1+]
++ writeChars(String): void  [API 1+]
++ writeClassDescriptor(ObjectStreamClass): void  [API 1+]
++ writeDouble(double): void  [API 1+]
++ writeFields(): void  [API 1+]
++ writeFloat(float): void  [API 1+]
++ writeInt(int): void  [API 1+]
++ writeLong(long): void  [API 1+]
++ writeObject(Object): void  [API 1+]
+~ writeObjectOverride(Object): void  [API 1+]
++ writeShort(int): void  [API 1+]
++ writeStreamHeader(): void  [API 1+]
++ writeUTF(String): void  [API 1+]
++ writeUnshared(Object): void  [API 1+]
 ```
 
-## ObjectOutputStream.PutField — declaration; API 1+ (11 +, 0 *, 0 ~, 0 -)
+## ObjectOutputStream.PutField — framework (a2w.jdk.io.ObjectOutputStream$PutField); API 1+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
 + PutField()  [API 1+]
@@ -751,25 +751,25 @@
 + write(ObjectOutput): void  [API 1+, deprecated in 15]
 ```
 
-## ObjectStreamClass — declaration; API 1+ (0 +, 0 *, 0 ~, 8 -)
+## ObjectStreamClass — framework (a2w.jdk.io.ObjectStreamClass); API 1+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- NO_FIELDS [field]  [API 1+]
-- forClass(): Class  [API 1+]
-- getField(String): ObjectStreamField  [API 1+]
-- getFields(): ObjectStreamField[]  [API 1+]
-- getName(): String  [API 1+]
-- getSerialVersionUID(): long  [API 1+]
-- lookup(Class): ObjectStreamClass [static]  [API 1+]
-- lookupAny(Class): ObjectStreamClass [static]  [API 9+]
-- toString(): String  [API 1+]
++ NO_FIELDS [field]  [API 1+]
++ forClass(): Class  [API 1+]
++ getField(String): ObjectStreamField  [API 1+]
++ getFields(): ObjectStreamField[]  [API 1+]
++ getName(): String  [API 1+]
++ getSerialVersionUID(): long  [API 1+]
++ lookup(Class): ObjectStreamClass [static]  [API 1+]
++ lookupAny(Class): ObjectStreamClass [static]  [API 9+]
++ toString(): String  [API 1+]
 ```
 
-## ObjectStreamConstants — declaration; API 1+ (0 +, 0 *, 0 ~, 0 -)
+## ObjectStreamConstants — framework (a2w.jdk.io.ObjectStreamConstants); API 1+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- SUBCLASS_IMPLEMENTATION_PERMISSION [field]  [API 1+]
-- SUBSTITUTION_PERMISSION [field]  [API 1+]
++ SUBCLASS_IMPLEMENTATION_PERMISSION [field]  [API 1+]
++ SUBSTITUTION_PERMISSION [field]  [API 1+]
 ```
 
 ## ObjectStreamException — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -779,24 +779,24 @@
 + ObjectStreamException(String)  [API 1+]
 ```
 
-## ObjectStreamField — declaration; API 1+ (0 +, 7 *, 0 ~, 5 -)
+## ObjectStreamField — framework (a2w.jdk.io.ObjectStreamField); API 1+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
-* ObjectStreamField(String, Class)  [API 1+]
-* ObjectStreamField(String, Class, boolean)  [API 1+]
-- compareTo(Object): int  [API 1+]
-* getName(): String  [API 1+]
-* getOffset(): int  [API 1+]
-* getType(): Class  [API 1+]
-- getTypeCode(): char  [API 1+]
-- getTypeString(): String  [API 1+]
-- isPrimitive(): boolean  [API 1+]
-* isUnshared(): boolean  [API 1+]
-* setOffset(int): void  [API 1+]
-- toString(): String  [API 1+]
++ ObjectStreamField(String, Class)  [API 1+]
++ ObjectStreamField(String, Class, boolean)  [API 1+]
++ compareTo(Object): int  [API 1+]
++ getName(): String  [API 1+]
++ getOffset(): int  [API 1+]
++ getType(): Class  [API 1+]
++ getTypeCode(): char  [API 1+]
++ getTypeString(): String  [API 1+]
++ isPrimitive(): boolean  [API 1+]
++ isUnshared(): boolean  [API 1+]
++ setOffset(int): void  [API 1+]
++ toString(): String  [API 1+]
 ```
 
-## OptionalDataException — declaration; API 1+ (0 +, 0 *, 0 ~, 0 -)
+## OptionalDataException — framework (a2w.jdk.io.OptionalDataException); API 1+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
 + eof [field]  [API 1+]
@@ -832,13 +832,13 @@
 + write(int): void  [API 1+]
 ```
 
-## PipedInputStream — TeaVM class library; API 1+ (8 +, 0 *, 0 ~, 2 -)
+## PipedInputStream — TeaVM class library; API 1+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
 + PipedInputStream()  [API 1+]
 + PipedInputStream(PipedOutputStream)  [API 1+]
-- PipedInputStream(PipedOutputStream, int)  [API 9+]
-- PipedInputStream(int)  [API 9+]
++ PipedInputStream(PipedOutputStream, int)  [API 9+]
++ PipedInputStream(int)  [API 9+]
 + available(): int  [API 1+]
 + buffer [field]  [API 1+]
 + close(): void  [API 1+]
@@ -862,44 +862,44 @@
 + write(int): void  [API 1+]
 ```
 
-## PipedReader — declaration; API 1+ (0 +, 0 *, 0 ~, 9 -)
+## PipedReader — framework (a2w.jdk.io.PipedReader); API 1+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- PipedReader()  [API 1+]
-- PipedReader(PipedWriter)  [API 1+]
-- PipedReader(PipedWriter, int)  [API 9+]
-- PipedReader(int)  [API 9+]
-- close(): void  [API 1+]
-- connect(PipedWriter): void  [API 1+]
-- read(): int  [API 1+]
-- read(char[], int, int): int  [API 1+]
-- ready(): boolean  [API 1+]
++ PipedReader()  [API 1+]
++ PipedReader(PipedWriter)  [API 1+]
++ PipedReader(PipedWriter, int)  [API 9+]
++ PipedReader(int)  [API 9+]
++ close(): void  [API 1+]
++ connect(PipedWriter): void  [API 1+]
++ read(): int  [API 1+]
++ read(char[], int, int): int  [API 1+]
++ ready(): boolean  [API 1+]
 ```
 
-## PipedWriter — declaration; API 1+ (0 +, 0 *, 0 ~, 7 -)
+## PipedWriter — framework (a2w.jdk.io.PipedWriter); API 1+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- PipedWriter()  [API 1+]
-- PipedWriter(PipedReader)  [API 1+]
-- close(): void  [API 1+]
-- connect(PipedReader): void  [API 1+]
-- flush(): void  [API 1+]
-- write(char[], int, int): void  [API 1+]
-- write(int): void  [API 1+]
++ PipedWriter()  [API 1+]
++ PipedWriter(PipedReader)  [API 1+]
++ close(): void  [API 1+]
++ connect(PipedReader): void  [API 1+]
++ flush(): void  [API 1+]
++ write(char[], int, int): void  [API 1+]
++ write(int): void  [API 1+]
 ```
 
-## PrintStream — TeaVM class library; API 1+ (43 +, 0 *, 0 ~, 2 -)
+## PrintStream — TeaVM class library; API 1+ (45 +, 0 *, 0 ~, 0 -)
 
 ```
 + PrintStream(File)  [API 1+]
-- PrintStream(File, Charset)  [API 33+]
++ PrintStream(File, Charset)  [API 33+]
 + PrintStream(File, String)  [API 1+]
 + PrintStream(OutputStream)  [API 1+]
 + PrintStream(OutputStream, boolean)  [API 1+]
 + PrintStream(OutputStream, boolean, Charset)  [API 33+]
 + PrintStream(OutputStream, boolean, String)  [API 1+]
 + PrintStream(String)  [API 1+]
-- PrintStream(String, Charset)  [API 33+]
++ PrintStream(String, Charset)  [API 33+]
 + PrintStream(String, String)  [API 1+]
 + append(CharSequence): PrintStream  [API 1+]
 + append(CharSequence, int, int): PrintStream  [API 1+]
@@ -938,17 +938,17 @@
 + writeBytes(byte[]): void  [API 34+]
 ```
 
-## PrintWriter — TeaVM class library; API 1+ (43 +, 0 *, 0 ~, 4 -)
+## PrintWriter — TeaVM class library; API 1+ (46 +, 0 *, 0 ~, 1 -)
 
 ```
 + PrintWriter(File)  [API 1+]
-- PrintWriter(File, Charset)  [API 33+]
++ PrintWriter(File, Charset)  [API 33+]
 + PrintWriter(File, String)  [API 1+]
 + PrintWriter(OutputStream)  [API 1+]
 + PrintWriter(OutputStream, boolean)  [API 1+]
-- PrintWriter(OutputStream, boolean, Charset)  [API 33+]
++ PrintWriter(OutputStream, boolean, Charset)  [API 33+]
 + PrintWriter(String)  [API 1+]
-- PrintWriter(String, Charset)  [API 33+]
++ PrintWriter(String, Charset)  [API 33+]
 + PrintWriter(String, String)  [API 1+]
 + PrintWriter(Writer)  [API 1+]
 + PrintWriter(Writer, boolean)  [API 1+]
@@ -1029,15 +1029,15 @@
 + unread(int): void  [API 1+]
 ```
 
-## RandomAccessFile — TeaVM class library; API 1+ (40 +, 0 *, 0 ~, 2 -)
+## RandomAccessFile — framework (a2w.jdk.io.RandomAccessFile); API 1+ (42 +, 0 *, 0 ~, 0 -)
 
 ```
 + RandomAccessFile(File, String)  [API 1+]
 + RandomAccessFile(String, String)  [API 1+]
 + close(): void  [API 1+]
 + finalize(): void  [API 1+]
-- getChannel(): FileChannel  [API 1+]
-- getFD(): FileDescriptor  [API 1+]
++ getChannel(): FileChannel  [API 1+]
++ getFD(): FileDescriptor  [API 1+]
 + getFilePointer(): long  [API 1+]
 + length(): long  [API 1+]
 + read(): int  [API 1+]
@@ -1096,26 +1096,26 @@
 + transferTo(Writer): long  [API 33+]
 ```
 
-## SequenceInputStream — declaration; API 1+ (0 +, 0 *, 0 ~, 6 -)
+## SequenceInputStream — framework (a2w.jdk.io.SequenceInputStream); API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- SequenceInputStream(Enumeration)  [API 1+]
-- SequenceInputStream(InputStream, InputStream)  [API 1+]
-- available(): int  [API 1+]
-- close(): void  [API 1+]
-- read(): int  [API 1+]
-- read(byte[], int, int): int  [API 1+]
++ SequenceInputStream(Enumeration)  [API 1+]
++ SequenceInputStream(InputStream, InputStream)  [API 1+]
++ available(): int  [API 1+]
++ close(): void  [API 1+]
++ read(): int  [API 1+]
++ read(byte[], int, int): int  [API 1+]
 ```
 
 ## Serial — declaration; API 34+ (0 +, 0 *, 0 ~, 0 -)
 
 ## Serializable — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## SerializablePermission — declaration; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## SerializablePermission — framework (a2w.jdk.io.SerializablePermission); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- SerializablePermission(String)  [API 1+]
-- SerializablePermission(String, String)  [API 1+]
++ SerializablePermission(String)  [API 1+]
++ SerializablePermission(String, String)  [API 1+]
 ```
 
 ## StreamCorruptedException — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -1151,18 +1151,18 @@
 + wordChars(int, int): void  [API 1+]
 ```
 
-## StringBufferInputStream — declaration; API 1+, deprecated in 1 (0 +, 0 *, 0 ~, 6 -)
+## StringBufferInputStream — framework (a2w.jdk.io.StringBufferInputStream); API 1+, deprecated in 1 (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- StringBufferInputStream(String)  [API 1+]
-- available(): int  [API 1+]
-+ buffer [field]  [API 1+]
-+ count [field]  [API 1+]
-+ pos [field]  [API 1+]
-- read(): int  [API 1+]
-- read(byte[], int, int): int  [API 1+]
-- reset(): void  [API 1+]
-- skip(long): long  [API 1+]
++ StringBufferInputStream(String)  [API 1+, deprecated in 29]
++ available(): int  [API 1+]
++ buffer [field]  [API 1+, deprecated in 29]
++ count [field]  [API 1+, deprecated in 29]
++ pos [field]  [API 1+, deprecated in 29]
++ read(): int  [API 1+]
++ read(byte[], int, int): int  [API 1+]
++ reset(): void  [API 1+]
++ skip(long): long  [API 1+]
 ```
 
 ## StringReader — TeaVM class library; API 1+ (9 +, 0 *, 0 ~, 0 -)
@@ -1225,13 +1225,13 @@
 + UnsupportedEncodingException(String)  [API 1+]
 ```
 
-## WriteAbortedException — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## WriteAbortedException — framework (a2w.jdk.io.WriteAbortedException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- WriteAbortedException(String, Exception)  [API 1+]
++ WriteAbortedException(String, Exception)  [API 1+]
 + detail [field]  [API 1+, deprecated in 34]
-- getCause(): Throwable  [API 1+]
-- getMessage(): String  [API 1+]
++ getCause(): Throwable  [API 1+]
++ getMessage(): String  [API 1+]
 ```
 
 ## Writer — TeaVM class library; API 1+ (13 +, 0 *, 0 ~, 0 -)

@@ -298,7 +298,7 @@ class Build:
         src = os.path.join(ROOT, 'tools', 'd2jfix', 'D2jFix.java')
         translator = [j for j in deps['dex2jar'] if os.path.basename(j).startswith('dex-translator-')]
         if not translator: return None
-        key = sha256(src)[:12] + '-' + os.path.basename(translator[0])[:-4]
+        key = sha256(src)[:12] + sha256(os.path.join(ROOT, 'tools', 'jarproc', 'src', 'main', 'java', 'jp', 'D2jPatch.java'))[:8] + '-' + os.path.basename(translator[0])[:-4]
         out = os.path.join(self.cache, 'd2jfix-' + key)
         if os.path.isdir(out): return out
         tmp = out + '.tmp'
@@ -543,7 +543,10 @@ class Build:
         shutil.copy(emu_js, os.path.join(out, 'emu.js'))
         shutil.copy(emu_wasm, os.path.join(out, 'emu.wasm'))
         libs = [os.path.basename(s) for s in sos]
-        sqlite = self.uses(self.jars, b'android/database/sqlite/')
+        # SQLite: the app's own databases, and the media store (MediaStore, RingtoneManager) and the downloads
+        # (DownloadManager), which the page keeps in SQLite databases of its own
+        sqlite = any(self.uses(self.jars, p) for p in (b'android/database/sqlite/', b'android/provider/MediaStore',
+                                                         b'android/media/RingtoneManager', b'android/app/DownloadManager'))
         if sqlite:
             d = self.sqljs()
             for f in SQLJS_FILES: shutil.copy(os.path.join(d, f), os.path.join(out, f))

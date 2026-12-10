@@ -94,14 +94,37 @@ public abstract class AbstractCursor implements CrossProcessCursor {
   public void registerDataSetObserver(DataSetObserver observer) { mDataSetObservable.registerObserver(observer); }
   public void unregisterDataSetObserver(DataSetObserver observer) { mDataSetObservable.unregisterObserver(observer); }
   protected void onChange(boolean selfChange) { mContentObservable.dispatchChange(selfChange, null); }
+  /** the updates of rows by row id (the deprecated update API: nothing writes them here) */
+  @Deprecated protected java.util.HashMap<Long, java.util.Map<String, Object>> mUpdatedRows = new java.util.HashMap<>();
+  @Deprecated protected boolean isFieldUpdated(int columnIndex) {
+    if (mRowIdColumnIndex != -1 && mUpdatedRows.size() > 0) {
+      java.util.Map<String, Object> updates = mUpdatedRows.get(mCurrentRowID);
+      if (updates != null && updates.containsKey(getColumnNames()[columnIndex])) return true;
+    }
+    return false;
+  }
+  @Deprecated protected Object getUpdatedField(int columnIndex) {
+    java.util.Map<String, Object> updates = mUpdatedRows.get(mCurrentRowID);
+    return updates == null ? null : updates.get(getColumnNames()[columnIndex]);
+  }
+  /** a cursor's observer of its notification uri */
+  protected static class SelfContentObserver extends ContentObserver {
+    final java.lang.ref.WeakReference<AbstractCursor> mCursor;
+    public SelfContentObserver(AbstractCursor cursor) {
+      super(null);
+      mCursor = new java.lang.ref.WeakReference<>(cursor);
+    }
+    @Override public boolean deliverSelfNotifications() { return false; }
+    @Override public void onChange(boolean selfChange) {
+      AbstractCursor cursor = mCursor.get();
+      if (cursor != null) cursor.onChange(false);
+    }
+  }
   public void setNotificationUri(ContentResolver cr, Uri notifyUri) {
     mNotifyUri = notifyUri;
     mContentResolver = cr;
     if (mSelfObserver != null && mSelfObserverRegistered) cr.unregisterContentObserver(mSelfObserver);
-    mSelfObserver = new ContentObserver(null) {
-      @Override public boolean deliverSelfNotifications() { return false; }
-      @Override public void onChange(boolean selfChange) { AbstractCursor.this.onChange(false); }
-    };
+    mSelfObserver = new SelfContentObserver(this);
     if (cr != null && notifyUri != null) { cr.registerContentObserver(notifyUri, true, mSelfObserver); mSelfObserverRegistered = true; }
   }
   public Uri getNotificationUri() { return mNotifyUri; }

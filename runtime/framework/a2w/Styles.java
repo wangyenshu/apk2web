@@ -18,6 +18,10 @@ public final class Styles {
     FRAMEWORK.put("TextAppearance.Small", new String[] {"a", "textSize", "14sp", "a", "textColor", "?android:attr/textColorSecondary"});
     FRAMEWORK.put("TextAppearance.Medium", new String[] {"a", "textSize", "18sp", "a", "textColor", "?android:attr/textColorSecondary"});
     FRAMEWORK.put("TextAppearance.Large", new String[] {"a", "textSize", "22sp", "a", "textColor", "?android:attr/textColorPrimary"});
+    // the Material list rows' (textAppearanceListItem, ...Secondary) and categories'
+    FRAMEWORK.put("TextAppearance.Material.Subhead", new String[] {"a", "textSize", "16sp", "a", "textColor", "?android:attr/textColorPrimary"});
+    FRAMEWORK.put("TextAppearance.Material.Body1", new String[] {"a", "textSize", "14sp", "a", "textColor", "?android:attr/textColorSecondary"});
+    FRAMEWORK.put("TextAppearance.Material.Body2", new String[] {"a", "textSize", "14sp", "a", "textStyle", "bold", "a", "textColor", "?android:attr/textColorPrimary"});
     FRAMEWORK.put("TextAppearance.Small.Inverse", new String[] {"a", "textSize", "14sp", "a", "textColor", "?android:attr/textColorSecondaryInverse"});
     FRAMEWORK.put("TextAppearance.Medium.Inverse", new String[] {"a", "textSize", "18sp", "a", "textColor", "?android:attr/textColorSecondaryInverse"});
     FRAMEWORK.put("Widget.ProgressBar", new String[] {"a", "indeterminateOnly", "true", "a", "indeterminateDrawable", "@android:drawable/progress_medium_white",

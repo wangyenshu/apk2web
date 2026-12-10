@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AbstractCursor — framework; API 1+ (44 +, 0 *, 4 ~, 4 -)
+## AbstractCursor — framework; API 1+ (48 +, 0 *, 4 ~, 0 -)
 
 ```
 + AbstractCursor()  [API 1+]
@@ -25,18 +25,18 @@
 + getInt(int): int  [API 1+]
 + getLong(int): long  [API 1+]
 + getNotificationUri(): Uri  [API 11+]
-- getNotificationUris(): List  [API 1+]
++ getNotificationUris(): List  [API 1+]
 + getPosition(): int  [API 1+]
 + getShort(int): short  [API 1+]
 + getString(int): String  [API 1+]
 ~ getType(int): int  [API 1+]
-- getUpdatedField(int): Object  [API 1+, deprecated in 15]
++ getUpdatedField(int): Object  [API 1+, deprecated in 15]
 ~ getWantsAllOnMoveCalls(): boolean  [API 1+]
 ~ getWindow(): CursorWindow  [API 1+]
 + isAfterLast(): boolean  [API 1+]
 + isBeforeFirst(): boolean  [API 1+]
 + isClosed(): boolean  [API 1+]
-- isFieldUpdated(int): boolean  [API 1+, deprecated in 15]
++ isFieldUpdated(int): boolean  [API 1+, deprecated in 15]
 + isFirst(): boolean  [API 1+]
 + isLast(): boolean  [API 1+]
 + isNull(int): boolean  [API 1+]
@@ -45,7 +45,7 @@
 + mCurrentRowID [field]  [API 1-22, removed in 23, deprecated in 16]
 + mPos [field]  [API 1+, deprecated in 23]
 + mRowIdColumnIndex [field]  [API 1-22, removed in 23, deprecated in 16]
-- mUpdatedRows [field]  [API 1-22, removed in 23, deprecated in 15]
++ mUpdatedRows [field]  [API 1-22, removed in 23, deprecated in 15]
 + move(int): boolean  [API 1+]
 + moveToFirst(): boolean  [API 1+]
 + moveToLast(): boolean  [API 1+]
@@ -60,16 +60,16 @@
 + respond(Bundle): Bundle  [API 1+]
 + setExtras(Bundle): void  [API 1+]
 + setNotificationUri(ContentResolver, Uri): void  [API 1+]
-- setNotificationUris(ContentResolver, List): void  [API 1+]
++ setNotificationUris(ContentResolver, List): void  [API 1+]
 + unregisterContentObserver(ContentObserver): void  [API 1+]
 + unregisterDataSetObserver(DataSetObserver): void  [API 1+]
 ```
 
-## AbstractCursor.SelfContentObserver — declaration; API 1+ (1 +, 0 *, 0 ~, 2 -)
+## AbstractCursor.SelfContentObserver — framework; API 1+ (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- SelfContentObserver(AbstractCursor)  [API 1+]
-- deliverSelfNotifications(): boolean  [API 1+]
++ SelfContentObserver(AbstractCursor)  [API 1+]
+~ deliverSelfNotifications(): boolean  [API 1+]
 + onChange(boolean): void  [API 1+]
 ```
 
@@ -117,17 +117,17 @@
 + registerObserver(ContentObserver): void  [API 1+]
 ```
 
-## ContentObserver — framework; API 1+ (6 +, 0 *, 1 ~, 3 -)
+## ContentObserver — framework; API 1+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
 + ContentObserver(Handler)  [API 1+]
 ~ deliverSelfNotifications(): boolean  [API 1+]
 + dispatchChange(boolean): void  [API 1+, deprecated in 16]
-- dispatchChange(boolean, Collection, int): void  [API 30+]
++ dispatchChange(boolean, Collection, int): void  [API 30+]
 + dispatchChange(boolean, Uri): void  [API 16+]
-- dispatchChange(boolean, Uri, int): void  [API 30+]
++ dispatchChange(boolean, Uri, int): void  [API 30+]
 + onChange(boolean): void  [API 1+]
-- onChange(boolean, Collection, int): void  [API 30+]
++ onChange(boolean, Collection, int): void  [API 30+]
 + onChange(boolean, Uri): void  [API 16+]
 + onChange(boolean, Uri, int): void  [API 30+]
 ```
@@ -149,7 +149,7 @@
 + onMove(int, int): boolean  [API 15+]
 ```
 
-## Cursor — framework; API 1+ (41 +, 0 *, 0 ~, 2 -)
+## Cursor — framework; API 1+ (43 +, 0 *, 0 ~, 0 -)
 
 ```
 + close(): void  [API 1+]
@@ -168,7 +168,7 @@
 + getInt(int): int  [API 1+]
 + getLong(int): long  [API 1+]
 + getNotificationUri(): Uri  [API 19+]
-- getNotificationUris(): List  [API 29+]
++ getNotificationUris(): List  [API 29+]
 + getPosition(): int  [API 1+]
 + getShort(int): short  [API 1+]
 + getString(int): String  [API 1+]
@@ -192,7 +192,7 @@
 + respond(Bundle): Bundle  [API 1+]
 + setExtras(Bundle): void  [API 23+]
 + setNotificationUri(ContentResolver, Uri): void  [API 1+]
-- setNotificationUris(ContentResolver, List): void  [API 29+]
++ setNotificationUris(ContentResolver, List): void  [API 29+]
 + unregisterContentObserver(ContentObserver): void  [API 1+]
 + unregisterDataSetObserver(DataSetObserver): void  [API 1+]
 ```
@@ -224,18 +224,18 @@
 + values(): CursorJoiner.Result[] [static]  [API 1+]
 ```
 
-## CursorWindow — framework; API 1+ (26 +, 0 *, 1 ~, 9 -)
+## CursorWindow — framework; API 1+ (35 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 1+]
++ CREATOR [field]  [API 1+]
 + CursorWindow(String)  [API 15+]
 + CursorWindow(String, long)  [API 28+]
 + CursorWindow(boolean)  [API 1+, deprecated in 15]
 + allocRow(): boolean  [API 1+]
 + clear(): void  [API 1+]
-~ close(): void  [API 1-15, removed in 16]
++ close(): void  [API 1-15, removed in 16]
 + copyStringToBuffer(int, int, CharArrayBuffer): void  [API 1+]
-- describeContents(): int  [API 1+]
+~ describeContents(): int  [API 1+]
 + finalize(): void  [API 1+]
 + freeLastRow(): void  [API 1+]
 + getBlob(int, int): byte[]  [API 1+]
@@ -248,13 +248,13 @@
 + getStartPosition(): int  [API 1+]
 + getString(int, int): String  [API 1+]
 + getType(int, int): int  [API 11+]
-- isBlob(int, int): boolean  [API 1+, deprecated in 15]
-- isFloat(int, int): boolean  [API 5+, deprecated in 15]
-- isLong(int, int): boolean  [API 5+, deprecated in 15]
-- isNull(int, int): boolean  [API 1+, deprecated in 15]
-- isString(int, int): boolean  [API 5+, deprecated in 15]
-- newFromParcel(Parcel): CursorWindow [static]  [API 1+]
-- onAllReferencesReleased(): void  [API 1+]
++ isBlob(int, int): boolean  [API 1+, deprecated in 15]
++ isFloat(int, int): boolean  [API 5+, deprecated in 15]
++ isLong(int, int): boolean  [API 5+, deprecated in 15]
++ isNull(int, int): boolean  [API 1+, deprecated in 15]
++ isString(int, int): boolean  [API 5+, deprecated in 15]
++ newFromParcel(Parcel): CursorWindow [static]  [API 1+]
++ onAllReferencesReleased(): void  [API 1+]
 + putBlob(byte[], int, int): boolean  [API 1+]
 + putDouble(double, int, int): boolean  [API 1+]
 + putLong(long, int, int): boolean  [API 1+]
@@ -263,7 +263,7 @@
 + setNumColumns(int): boolean  [API 1+]
 + setStartPosition(int): void  [API 1+]
 + toString(): String  [API 1+]
-- writeToParcel(Parcel, int): void  [API 1+]
++ writeToParcel(Parcel, int): void  [API 1+]
 ```
 
 ## CursorWindowAllocationException — framework; API 33+ (1 +, 0 *, 0 ~, 0 -)
@@ -272,7 +272,7 @@
 + CursorWindowAllocationException(String)  [API 33+]
 ```
 
-## CursorWrapper — framework; API 1+ (43 +, 0 *, 0 ~, 2 -)
+## CursorWrapper — framework; API 1+ (45 +, 0 *, 0 ~, 0 -)
 
 ```
 + CursorWrapper(Cursor)  [API 1+]
@@ -292,7 +292,7 @@
 + getInt(int): int  [API 1+]
 + getLong(int): long  [API 1+]
 + getNotificationUri(): Uri  [API 1+]
-- getNotificationUris(): List  [API 1+]
++ getNotificationUris(): List  [API 1+]
 + getPosition(): int  [API 1+]
 + getShort(int): short  [API 1+]
 + getString(int): String  [API 1+]
@@ -317,7 +317,7 @@
 + respond(Bundle): Bundle  [API 1+]
 + setExtras(Bundle): void  [API 1+]
 + setNotificationUri(ContentResolver, Uri): void  [API 1+]
-- setNotificationUris(ContentResolver, List): void  [API 1+]
++ setNotificationUris(ContentResolver, List): void  [API 1+]
 + unregisterContentObserver(ContentObserver): void  [API 1+]
 + unregisterDataSetObserver(DataSetObserver): void  [API 1+]
 ```
@@ -344,34 +344,34 @@
 + onCorruption(SQLiteDatabase): void  [API 11+]
 ```
 
-## DatabaseUtils — framework; API 1+ (34 +, 0 *, 0 ~, 14 -)
+## DatabaseUtils — framework; API 1+ (48 +, 0 *, 0 ~, 0 -)
 
 ```
 + DatabaseUtils()  [API 1+]
 + appendEscapedSQLString(StringBuilder, String): void [static]  [API 1+]
 + appendSelectionArgs(String[], String[]): String[] [static]  [API 11+]
 + appendValueToSql(StringBuilder, Object): void [static]  [API 1+]
-- bindObjectToProgram(SQLiteProgram, int, Object): void [static]  [API 1+]
-- blobFileDescriptorForQuery(SQLiteDatabase, String, String[]): ParcelFileDescriptor [static]  [API 11+]
-- blobFileDescriptorForQuery(SQLiteStatement, String[]): ParcelFileDescriptor [static]  [API 11+]
++ bindObjectToProgram(SQLiteProgram, int, Object): void [static]  [API 1+]
++ blobFileDescriptorForQuery(SQLiteDatabase, String, String[]): ParcelFileDescriptor [static]  [API 11+]
++ blobFileDescriptorForQuery(SQLiteStatement, String[]): ParcelFileDescriptor [static]  [API 11+]
 + concatenateWhere(String, String): String [static]  [API 11+]
 + createDbFromSqlStatements(Context, String, int, String): void [static]  [API 1+]
 + cursorDoubleToContentValues(Cursor, String, ContentValues, String): void [static]  [API 1+]
-- cursorDoubleToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
++ cursorDoubleToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
 + cursorDoubleToCursorValues(Cursor, String, ContentValues): void [static]  [API 1+]
-- cursorFloatToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
++ cursorFloatToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
 + cursorIntToContentValues(Cursor, String, ContentValues): void [static]  [API 1+]
 + cursorIntToContentValues(Cursor, String, ContentValues, String): void [static]  [API 1+]
-- cursorIntToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
++ cursorIntToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
 + cursorLongToContentValues(Cursor, String, ContentValues): void [static]  [API 1+]
 + cursorLongToContentValues(Cursor, String, ContentValues, String): void [static]  [API 1+]
-- cursorLongToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
++ cursorLongToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
 + cursorRowToContentValues(Cursor, ContentValues): void [static]  [API 1+]
-- cursorShortToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
++ cursorShortToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
 + cursorStringToContentValues(Cursor, String, ContentValues): void [static]  [API 1+]
 + cursorStringToContentValues(Cursor, String, ContentValues, String): void [static]  [API 1+]
-- cursorStringToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
-- cursorStringToInsertHelper(Cursor, String, DatabaseUtils.InsertHelper, int): void [static]  [API 1+]
++ cursorStringToContentValuesIfPresent(Cursor, ContentValues, String): void [static]  [API 8+]
++ cursorStringToInsertHelper(Cursor, String, DatabaseUtils.InsertHelper, int): void [static]  [API 1+]
 + dumpCurrentRow(Cursor): void [static]  [API 1+]
 + dumpCurrentRow(Cursor, PrintStream): void [static]  [API 1+]
 + dumpCurrentRow(Cursor, StringBuilder): void [static]  [API 1+]
@@ -388,34 +388,34 @@
 + queryNumEntries(SQLiteDatabase, String): long [static]  [API 1+]
 + queryNumEntries(SQLiteDatabase, String, String): long [static]  [API 11+]
 + queryNumEntries(SQLiteDatabase, String, String, String[]): long [static]  [API 11+]
-- readExceptionFromParcel(Parcel): void [static]  [API 1+]
-- readExceptionWithFileNotFoundExceptionFromParcel(Parcel): void [static]  [API 1+]
-- readExceptionWithOperationApplicationExceptionFromParcel(Parcel): void [static]  [API 5+]
++ readExceptionFromParcel(Parcel): void [static]  [API 1+]
++ readExceptionWithFileNotFoundExceptionFromParcel(Parcel): void [static]  [API 1+]
++ readExceptionWithOperationApplicationExceptionFromParcel(Parcel): void [static]  [API 5+]
 + sqlEscapeString(String): String [static]  [API 1+]
 + stringForQuery(SQLiteDatabase, String, String[]): String [static]  [API 1+]
 + stringForQuery(SQLiteStatement, String[]): String [static]  [API 1+]
-- writeExceptionToParcel(Parcel, Exception): void [static]  [API 1+]
++ writeExceptionToParcel(Parcel, Exception): void [static]  [API 1+]
 ```
 
-## DatabaseUtils.InsertHelper — declaration; API 1+, deprecated in 17 (0 +, 0 *, 0 ~, 16 -)
+## DatabaseUtils.InsertHelper — framework; API 1+, deprecated in 17 (16 +, 0 *, 0 ~, 0 -)
 
 ```
-- InsertHelper(SQLiteDatabase, String)  [API 1+]
-- bind(int, String): void  [API 1+]
-- bind(int, boolean): void  [API 1+]
-- bind(int, byte[]): void  [API 1+]
-- bind(int, double): void  [API 1+]
-- bind(int, float): void  [API 1+]
-- bind(int, int): void  [API 1+]
-- bind(int, long): void  [API 1+]
-- bindNull(int): void  [API 1+]
-- close(): void  [API 1+]
-- execute(): long  [API 1+]
-- getColumnIndex(String): int  [API 1+]
-- insert(ContentValues): long  [API 1+]
-- prepareForInsert(): void  [API 1+]
-- prepareForReplace(): void  [API 1+]
-- replace(ContentValues): long  [API 1+]
++ InsertHelper(SQLiteDatabase, String)  [API 1+, deprecated in 29]
++ bind(int, String): void  [API 1+, deprecated in 29]
++ bind(int, boolean): void  [API 1+, deprecated in 29]
++ bind(int, byte[]): void  [API 1+, deprecated in 29]
++ bind(int, double): void  [API 1+, deprecated in 29]
++ bind(int, float): void  [API 1+, deprecated in 29]
++ bind(int, int): void  [API 1+, deprecated in 29]
++ bind(int, long): void  [API 1+, deprecated in 29]
++ bindNull(int): void  [API 1+, deprecated in 29]
++ close(): void  [API 1+, deprecated in 29]
++ execute(): long  [API 1+, deprecated in 29]
++ getColumnIndex(String): int  [API 1+, deprecated in 29]
++ insert(ContentValues): long  [API 1+, deprecated in 29]
++ prepareForInsert(): void  [API 1+, deprecated in 29]
++ prepareForReplace(): void  [API 1+, deprecated in 29]
++ replace(ContentValues): long  [API 1+, deprecated in 29]
 ```
 
 ## DefaultDatabaseErrorHandler — framework; API 11+ (2 +, 0 *, 0 ~, 0 -)

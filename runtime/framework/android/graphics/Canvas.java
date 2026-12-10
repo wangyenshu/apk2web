@@ -72,6 +72,10 @@ public class Canvas {
   /** (Z ordering of render nodes; the page draws in order) */
   public void enableZ() {}
   public void disableZ() {}
+  /** draws a render node's display list at its position, through its properties */
+  public void drawRenderNode(RenderNode renderNode) { renderNode.drawInto(this); }
+  @JSBody(params = {"c", "f"}, script = "c.filter = f;")
+  static native void jsFilter(JSObject c, String f);
   public void restore() {
     if (saveCount <= 1) throw new IllegalStateException("Underflow in restore");
     jsRestore(ctx);
@@ -108,6 +112,52 @@ public class Canvas {
   public final void rotate(float deg, float px, float py) { translate(px, py); rotate(deg); translate(-px, -py); }
   public void skew(float sx, float sy) { jsTransform(ctx, 1, sy, sx, 1, 0, 0); }
   /** a perspective matrix becomes the affine map that agrees with it at the clip's center and two edge midpoints */
+  /** glyphs (code points: TextRunShaper's ids) drawn as characters with the font's face at their positions */
+  public void drawGlyphs(int[] glyphIds, int glyphIdOffset, float[] positions, int positionOffset, int glyphCount,
+      android.graphics.fonts.Font font, Paint paint) {
+    java.util.Objects.requireNonNull(glyphIds);
+    java.util.Objects.requireNonNull(positions);
+    java.util.Objects.requireNonNull(font);
+    java.util.Objects.requireNonNull(paint);
+    if (glyphCount < 0 || glyphIdOffset < 0 || glyphIdOffset + glyphCount > glyphIds.length || positionOffset < 0 || positionOffset + glyphCount * 2 > positions.length) {
+      throw new IndexOutOfBoundsException();
+    }
+    Paint p = new Paint(paint);
+    p.setTypeface(font.a2w$typeface());
+    p.setTextAlign(Paint.Align.LEFT);
+    for (int i = 0; i < glyphCount; i++) {
+      int id = glyphIds[glyphIdOffset + i];
+      if (id <= 0 || !Character.isValidCodePoint(id)) continue;
+      drawText(new String(Character.toChars(id)), positions[positionOffset + 2 * i], positions[positionOffset + 2 * i + 1], p);
+    }
+  }
+  /** a range of measured text, shaped in its context */
+  public void drawTextRun(android.graphics.text.MeasuredText text, int start, int end, int contextStart, int contextEnd, float x, float y,
+      boolean isRtl, Paint paint) {
+    java.util.Objects.requireNonNull(text);
+    char[] chars = text.a2w$chars();
+    drawTextRun(chars, start, end - start, contextStart, contextEnd - contextStart, x, y, isRtl, paint);
+  }
+  /** a 4x4 matrix: its 2D part (x, y and the perspective row; z drops out) */
+  public void concat(Matrix44 m) {
+    if (m == null) return;
+    Matrix a = new Matrix();
+    a.setValues(new float[] {m.get(0, 0), m.get(0, 1), m.get(0, 3), m.get(1, 0), m.get(1, 1), m.get(1, 3), m.get(3, 0), m.get(3, 1), m.get(3, 3)});
+    concat(a);
+  }
+  /** the page canvas can't clip to a shader's coverage: these leave the clip as it is */
+  public void clipShader(Shader shader) { if (shader == null) throw new NullPointerException("shader must not be null"); }
+  public void clipOutShader(Shader shader) { if (shader == null) throw new NullPointerException("shader must not be null"); }
+
+  // a canvas made for GL (API 1 to 15): it draws into a bitmap the size of its viewport
+  private javax.microedition.khronos.opengles.GL mGL;
+  @Deprecated public Canvas(javax.microedition.khronos.opengles.GL gl) { this(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)); mGL = gl; }
+  @Deprecated public javax.microedition.khronos.opengles.GL getGL() { return mGL; }
+  @Deprecated public static void freeGlCaches() { }
+  @Deprecated public void setViewport(int width, int height) {
+    if (mGL != null && width > 0 && height > 0) setBitmap(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888));
+  }
+
   public void concat(Matrix m) {
     if (m == null || m.isIdentity()) return;
     if (!m.isAffine()) {
@@ -237,9 +287,24 @@ public class Canvas {
   }
   public void drawColor(long color) { drawColor(Paint.toArgb(color)); }
   public void drawColor(long color, BlendMode mode) { drawColor(Paint.toArgb(color), mode); }
-  public void drawOval(float left, float top, float right, float bottom, Paint paint) { jsArc(ctx, left, top, right, bottom, 0, 360, false, paint.js()); }
-  public void drawRoundRect(float left, float top, float right, float bottom, float rx, float ry, Paint paint) { jsRRect(ctx, left, top, right, bottom, rx, ry, paint.js()); }
-  public void drawArc(float left, float top, float right, float bottom, float startAngle, float sweepAngle, boolean useCenter, Paint paint) { jsArc(ctx, left, top, right, bottom, startAngle, sweepAngle, useCenter, paint.js()); }
+  public void drawOval(float left, float top, float right, float bottom, Paint paint) {
+    if (effect(paint)) { Path s = new Path(); s.addOval(left, top, right, bottom, Path.Direction.CW); drawEffected(s, paint); return; }
+    jsArc(ctx, left, top, right, bottom, 0, 360, false, paint.js());
+  }
+  public void drawRoundRect(float left, float top, float right, float bottom, float rx, float ry, Paint paint) {
+    if (effect(paint)) { Path s = new Path(); s.addRoundRect(left, top, right, bottom, rx, ry, Path.Direction.CW); drawEffected(s, paint); return; }
+    jsRRect(ctx, left, top, right, bottom, rx, ry, paint.js());
+  }
+  public void drawArc(float left, float top, float right, float bottom, float startAngle, float sweepAngle, boolean useCenter, Paint paint) {
+    if (effect(paint)) {
+      Path s = new Path();
+      if (useCenter) { s.moveTo((left + right) / 2, (top + bottom) / 2); s.arcTo(left, top, right, bottom, startAngle, sweepAngle, false); s.close(); }
+      else s.addArc(left, top, right, bottom, startAngle, sweepAngle);
+      drawEffected(s, paint);
+      return;
+    }
+    jsArc(ctx, left, top, right, bottom, startAngle, sweepAngle, useCenter, paint.js());
+  }
   /** the area between two round rectangles (even-odd fill of both) */
   public void drawDoubleRoundRect(RectF outer, float outerRx, float outerRy, RectF inner, float innerRx, float innerRy, Paint paint) {
     Path p = new Path();
@@ -257,20 +322,52 @@ public class Canvas {
   public void drawARGB(int a, int r, int g, int b) { drawColor(Color.argb(a, r, g, b)); }
   public void drawRGB(int r, int g, int b) { drawColor(Color.rgb(r, g, b)); }
   public void drawPaint(Paint p) { jsRect(ctx, -1e5f, -1e5f, 1e5f, 1e5f, p.js()); }
-  public void drawRect(float l, float t, float r, float b, Paint p) { jsRect(ctx, l, t, r, b, p.js()); }
+  public void drawRect(float l, float t, float r, float b, Paint p) {
+    if (effect(p)) { Path s = new Path(); s.addRect(l, t, r, b, Path.Direction.CW); drawEffected(s, p); return; }
+    jsRect(ctx, l, t, r, b, p.js());
+  }
   public void drawRect(RectF r, Paint p) { drawRect(r.left, r.top, r.right, r.bottom, p); }
   public void drawRect(Rect r, Paint p) { drawRect(r.left, r.top, r.right, r.bottom, p); }
-  public void drawRoundRect(RectF r, float rx, float ry, Paint p) { jsRRect(ctx, r.left, r.top, r.right, r.bottom, rx, ry, p.js()); }
-  public void drawOval(RectF r, Paint p) { jsArc(ctx, r.left, r.top, r.right, r.bottom, 0, 360, false, p.js()); }
-  public void drawCircle(float cx, float cy, float rad, Paint p) { jsArc(ctx, cx - rad, cy - rad, cx + rad, cy + rad, 0, 360, false, p.js()); }
-  public void drawArc(RectF o, float start, float sweep, boolean useCenter, Paint p) { jsArc(ctx, o.left, o.top, o.right, o.bottom, start, sweep, useCenter, p.js()); }
-  public void drawLine(float x0, float y0, float x1, float y1, Paint p) { jsLines(ctx, Float32Array.copyFromJavaArray(new float[] {x0, y0, x1, y1}), p.js()); }
-  public void drawLines(float[] pts, int off, int count, Paint p) { float[] a = new float[count]; System.arraycopy(pts, off, a, 0, count); jsLines(ctx, Float32Array.copyFromJavaArray(a), p.js()); }
+  public void drawRoundRect(RectF r, float rx, float ry, Paint p) { drawRoundRect(r.left, r.top, r.right, r.bottom, rx, ry, p); }
+  public void drawOval(RectF r, Paint p) { drawOval(r.left, r.top, r.right, r.bottom, p); }
+  public void drawCircle(float cx, float cy, float rad, Paint p) {
+    if (effect(p)) { Path s = new Path(); s.addCircle(cx, cy, rad, Path.Direction.CW); drawEffected(s, p); return; }
+    jsArc(ctx, cx - rad, cy - rad, cx + rad, cy + rad, 0, 360, false, p.js());
+  }
+  public void drawArc(RectF o, float start, float sweep, boolean useCenter, Paint p) { drawArc(o.left, o.top, o.right, o.bottom, start, sweep, useCenter, p); }
+  public void drawLine(float x0, float y0, float x1, float y1, Paint p) {
+    if (effect(p)) { Path s = new Path(); s.moveTo(x0, y0); s.lineTo(x1, y1); drawEffected(s, p); return; }
+    jsLines(ctx, Float32Array.copyFromJavaArray(new float[] {x0, y0, x1, y1}), p.js());
+  }
+  public void drawLines(float[] pts, int off, int count, Paint p) {
+    if (effect(p)) {
+      Path s = new Path();
+      for (int i = off; i + 3 < off + count; i += 4) { s.moveTo(pts[i], pts[i + 1]); s.lineTo(pts[i + 2], pts[i + 3]); }
+      drawEffected(s, p);
+      return;
+    }
+    float[] a = new float[count]; System.arraycopy(pts, off, a, 0, count); jsLines(ctx, Float32Array.copyFromJavaArray(a), p.js());
+  }
   public void drawLines(float[] pts, Paint p) { drawLines(pts, 0, pts.length, p); }
   public void drawPoint(float x, float y, Paint p) { jsPoints(ctx, Float32Array.copyFromJavaArray(new float[] {x, y}), p.js()); }
   public void drawPoints(float[] pts, int off, int count, Paint p) { float[] a = new float[count]; System.arraycopy(pts, off, a, 0, count); jsPoints(ctx, Float32Array.copyFromJavaArray(a), p.js()); }
   public void drawPoints(float[] pts, Paint p) { drawPoints(pts, 0, pts.length, p); }
-  public void drawPath(Path path, Paint p) { jsPath(ctx, path.js(), path.evenOdd(), p.js()); }
+  public void drawPath(Path path, Paint p) {
+    if (effect(p)) { drawEffected(path, p); return; }
+    jsPath(ctx, path.js(), path.evenOdd(), p.js());
+  }
+  /** a path effect the geometry takes (a plain dash is the page canvas's line dash) */
+  private static boolean effect(Paint p) { return p.pathEffect != null && p.pathEffect.geometric(); }
+  /** the shape through the paint's path effect, drawn with the paint without it (filled when the effect says so) */
+  private void drawEffected(Path shape, Paint p) {
+    boolean[] fill = {false};
+    Path r = p.pathEffect.apply(shape, fill);
+    if (r == null) { jsPath(ctx, shape.js(), shape.evenOdd(), p.js()); return; }
+    Paint q = new Paint(p);
+    q.setPathEffect(null);
+    if (fill[0]) q.setStyle(Paint.Style.FILL);
+    jsPath(ctx, r.js(), r.evenOdd(), q.js());
+  }
 
   private static Paint defaultBitmapPaint;
   private static JSObject bp(Paint p) {

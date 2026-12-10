@@ -17,7 +17,7 @@
 
 package android.sax;
 
-import org.xml.sax.Attributes;
+import a2w.xml.sax.Attributes;
 
 /**
  * Listens for the beginning of elements.

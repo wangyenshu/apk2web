@@ -5,35 +5,35 @@
 ## FingerprintManager — declaration; API 23+, deprecated in 28 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ authenticate(FingerprintManager.CryptoObject, CancellationSignal, int, FingerprintManager.AuthenticationCallback, Handler): void  [API 23+]
-+ hasEnrolledFingerprints(): boolean  [API 23+]
-+ isHardwareDetected(): boolean  [API 23+]
++ authenticate(FingerprintManager.CryptoObject, CancellationSignal, int, FingerprintManager.AuthenticationCallback, Handler): void  [API 23+, deprecated in 28]
++ hasEnrolledFingerprints(): boolean  [API 23+, deprecated in 28]
++ isHardwareDetected(): boolean  [API 23+, deprecated in 28]
 ```
 
 ## FingerprintManager.AuthenticationCallback — declaration; API 23+, deprecated in 28 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-+ AuthenticationCallback()  [API 23+]
-+ onAuthenticationError(int, CharSequence): void  [API 23+]
-+ onAuthenticationFailed(): void  [API 23+]
-+ onAuthenticationHelp(int, CharSequence): void  [API 23+]
-+ onAuthenticationSucceeded(FingerprintManager.AuthenticationResult): void  [API 23+]
++ AuthenticationCallback()  [API 23+, deprecated in 29]
++ onAuthenticationError(int, CharSequence): void  [API 23+, deprecated in 29]
++ onAuthenticationFailed(): void  [API 23+, deprecated in 29]
++ onAuthenticationHelp(int, CharSequence): void  [API 23+, deprecated in 29]
++ onAuthenticationSucceeded(FingerprintManager.AuthenticationResult): void  [API 23+, deprecated in 29]
 ```
 
 ## FingerprintManager.AuthenticationResult — declaration; API 23+, deprecated in 28 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ getCryptoObject(): FingerprintManager.CryptoObject  [API 23+]
++ getCryptoObject(): FingerprintManager.CryptoObject  [API 23+, deprecated in 29]
 ```
 
 ## FingerprintManager.CryptoObject — declaration; API 23+, deprecated in 28 (0 +, 6 *, 0 ~, 0 -)
 
 ```
-* CryptoObject(Cipher)  [API 23+]
-* CryptoObject(Mac)  [API 23+]
-* CryptoObject(Signature)  [API 23+]
-* getCipher(): Cipher  [API 23+]
-* getMac(): Mac  [API 23+]
-* getSignature(): Signature  [API 23+]
+* CryptoObject(Cipher)  [API 23+, deprecated in 29]
+* CryptoObject(Mac)  [API 23+, deprecated in 29]
+* CryptoObject(Signature)  [API 23+, deprecated in 29]
+* getCipher(): Cipher  [API 23+, deprecated in 29]
+* getMac(): Mac  [API 23+, deprecated in 29]
+* getSignature(): Signature  [API 23+, deprecated in 29]
 ```
 

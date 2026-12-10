@@ -7,6 +7,7 @@ import java.util.ArrayList;
 
 /** A token for sending an intent later; equal requests (type, code, Intent.filterEquals) share one token. */
 public final class PendingIntent implements android.os.Parcelable {
+  public static final int FLAG_ALLOW_UNSAFE_IMPLICIT_INTENT = 16777216;
   public static final int FLAG_ONE_SHOT = 0x40000000, FLAG_NO_CREATE = 0x20000000, FLAG_CANCEL_CURRENT = 0x10000000, FLAG_UPDATE_CURRENT = 0x08000000,
       FLAG_IMMUTABLE = 0x04000000, FLAG_MUTABLE = 0x02000000;
   static final int TYPE_ACTIVITY = 1, TYPE_BROADCAST = 2, TYPE_SERVICE = 3;
@@ -100,4 +101,9 @@ public final class PendingIntent implements android.os.Parcelable {
   };
   /** (not part of the API) the intent this sends, filled in */
   public Intent webIntent(Intent fill) { Intent i = new Intent(intent); if (fill != null) i.fillIn(fill, 0); return i; }
+  /** PendingIntent{hash: its target}, as AOSP's (the target is the intent it sends, kept in the app) */
+  @Override public String toString() {
+    return "PendingIntent{" + Integer.toHexString(System.identityHashCode(this)) + ": " + "PendingIntentRecord{" + Integer.toHexString(System.identityHashCode(intent))
+        + " " + ctx.getPackageName() + " " + (type == TYPE_ACTIVITY ? "startActivity" : type == TYPE_BROADCAST ? "broadcastIntent" : "startService") + "}" + '}';
+  }
 }

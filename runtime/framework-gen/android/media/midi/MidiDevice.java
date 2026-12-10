@@ -12,7 +12,7 @@ public final class MidiDevice implements java.io.Closeable {
   @a2w.Absent public android.media.midi.MidiDeviceInfo getInfo() { return null; }
   @a2w.Absent public android.media.midi.MidiInputPort openInputPort(int portNumber) { return null; }
   @a2w.Absent public android.media.midi.MidiOutputPort openOutputPort(int portNumber) { return null; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
 
   @a2w.Generated
   public class MidiConnection implements java.io.Closeable {

@@ -1188,6 +1188,15 @@ public final class GenApi {
       b.append(";\n");
       return;
     }
+    // Object's methods of a class whose feature the device lacks: Object's own (identity, a name), not absent answers
+    if (!itf && !st && !abs && isAbsent(c.name) && !absentOverrides.containsKey(c.name + "." + name) && objectMethod(name, ms)) {
+      String body = name.equals("equals") ? "return this == " + names.get(0) + ";"
+          : name.equals("hashCode") ? "return System.identityHashCode(this);"
+          : "return getClass().getName() + \"@\" + Integer.toHexString(System.identityHashCode(this));";
+      b.append(in2).append("public ").append((macc & Opcodes.ACC_FINAL) != 0 ? "final " : "").append(render(ms.ret)).append(' ').append(name)
+          .append('(').append(params(ms, names, macc)).append(") { ").append(body).append(" }\n");
+      return;
+    }
     // an empty onX callback is the platform's own behaviour in listener and callback types, which exist to be overridden
     boolean cb = callback(name, typeOf(ms.ret)) && (itf || callbackClass(c));
     String supCall = !itf && !st && !abs ? superMethod(sup, name, ms, names) : null;
@@ -1225,6 +1234,10 @@ public final class GenApi {
       int eq = l.indexOf(" = ");
       if (eq > 0) absentOverrides.put(l.substring(0, eq).strip(), l.substring(eq + 3).strip());
     }
+  }
+  static boolean objectMethod(String name, MSig ms) {
+    int n = ms.params.size();
+    return name.equals("toString") && n == 0 || name.equals("hashCode") && n == 0 || name.equals("equals") && n == 1;
   }
   boolean isAbsent(String cls) {
     for (String pre : absentPrefixes) if (cls.startsWith(pre)) return true;

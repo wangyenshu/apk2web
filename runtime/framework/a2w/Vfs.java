@@ -7,7 +7,7 @@ import org.teavm.runtime.fs.VirtualFileSystem;
 
 /**
  * The page's file system (HW.fs: the emulator's MEMFS, persisted in IndexedDB) as TeaVM's virtual file system, so
- * java.io.File, FileInputStream, RandomAccessFile, ZipFile... work on the same files as the native code.
+ * java.io.File, FileInputStream, ZipFile... work on the same files as the native code (RandomAccessFile: a2w.jdk.io.RandomAccessFile).
  */
 public final class Vfs implements VirtualFileSystem {
   public static void install() { org.teavm.runtime.fs.VirtualFileSystemProvider.setInstance(new Vfs()); }
@@ -15,6 +15,17 @@ public final class Vfs implements VirtualFileSystem {
   @Override public String getUserDir() { return "/"; }
   @Override public boolean isWindows() { return false; }
   @Override public String[] getRoots() { return new String[] {"/"}; }
+  /** the path without "." and ".." segments or repeated slashes */
+  public static String canonicalPath(String path) {
+    String[] parts = path.split("/");
+    java.util.ArrayList<String> out = new java.util.ArrayList<>();
+    for (String p : parts) {
+      if (p.isEmpty() || p.equals(".")) continue;
+      if (p.equals("..")) { if (!out.isEmpty()) out.remove(out.size() - 1); continue; }
+      out.add(p);
+    }
+    return "/" + String.join("/", out);
+  }
   @Override public String canonicalize(String path) {
     String[] parts = path.split("/");
     java.util.ArrayList<String> out = new java.util.ArrayList<>();
@@ -40,11 +51,16 @@ public final class Vfs implements VirtualFileSystem {
       return s == null || s.isEmpty() ? new String[0] : s.split("\n");
     }
     @Override public VirtualFileAccessor createAccessor(boolean readable, boolean writable, boolean append) {
+      // BlockGuardOs.open: every open reads the disk, and a writable one writes it (StrictMode's thread policy)
+      android.os.StrictMode.noteDiskRead();
+      if (writable) android.os.StrictMode.noteDiskWrite();
       if (!isFile()) {
         if (!writable) return null;
         String parent = path.substring(0, Math.max(1, path.lastIndexOf('/')));
         if (!Host.dirExists(parent) && !parent.equals("/")) return null;
         Host.fileWrite(path, new byte[0], false);
+      } else if (writable && !readable && !append) {
+        Host.fileWrite(path, new byte[0], false);   // new FileOutputStream(f): O_TRUNC
       }
       return new Acc(path, append);
     }
@@ -81,7 +97,7 @@ public final class Vfs implements VirtualFileSystem {
     @Override public boolean canRead() { return isFile() || isDirectory(); }
     @Override public boolean canWrite() { return canRead(); }
     @Override public long lastModified() { return (long) Host.fileTime(path); }
-    @Override public boolean setLastModified(long t) { return canRead(); }
+    @Override public boolean setLastModified(long t) { return canRead() && Host.setFileTime(path, t); }
     @Override public boolean setReadOnly(boolean r) { return canRead(); }
     @Override public int length() { return isFile() ? Host.fileLength(path) : 0; }
   }

@@ -13,6 +13,16 @@ public final class Annotations {
   public static void add(Class<?> owner, String member, int params, Object annotation) {
     if (annotation instanceof Annotation) BY_MEMBER.computeIfAbsent(owner.getName() + "." + member + "/" + params, k -> new ArrayList<>()).add((Annotation) annotation);
   }
+  /** an annotation of parameter index of a method (or "<init>") with params parameters */
+  public static void addParam(Class<?> owner, String member, int params, int index, Object annotation) {
+    add(owner, member + "#" + index, params, annotation);
+  }
+  /** the annotations of each parameter */
+  public static Annotation[][] ofParams(Class<?> owner, String member, int params) {
+    Annotation[][] out = new Annotation[params][];
+    for (int i = 0; i < params; i++) out[i] = of(owner, member + "#" + i, params);
+    return out;
+  }
   public static Annotation[] of(Class<?> owner, String member, int params) {
     Reflection.ensure();
     ArrayList<Annotation> l = BY_MEMBER.get(owner.getName() + "." + member + "/" + params);

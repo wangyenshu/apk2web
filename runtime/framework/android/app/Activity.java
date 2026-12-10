@@ -11,6 +11,8 @@ import a2w.ActivityThread;
 import a2w.PhoneWindow;
 
 public class Activity extends ContextThemeWrapper implements LayoutInflater.Factory2, Window.Callback, KeyEvent.Callback, View.OnCreateContextMenuListener, ComponentCallbacks2 {
+  public static final int OVERRIDE_TRANSITION_CLOSE = 1;
+  public static final int OVERRIDE_TRANSITION_OPEN = 0;
   public static final int RESULT_CANCELED = 0, RESULT_OK = -1, RESULT_FIRST_USER = 1;
   public static final int DEFAULT_KEYS_DISABLE = 0, DEFAULT_KEYS_DIALER = 1, DEFAULT_KEYS_SHORTCUT = 2, DEFAULT_KEYS_SEARCH_LOCAL = 3, DEFAULT_KEYS_SEARCH_GLOBAL = 4;
   protected static final int[] FOCUSED_STATE_SET = {android.R.attr.state_focused};
@@ -31,7 +33,17 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   int mTitleColor;
   private Thread mUiThread;
 
-  public Activity() { super(null, 0); mUiThread = Thread.currentThread(); }
+  public Activity() { super(null, 0); mUiThread = Thread.currentThread(); synchronized (Activity.class) { sInstances.add(new java.lang.ref.WeakReference<>(this)); } }
+  private static final java.util.ArrayList<java.lang.ref.WeakReference<Activity>> sInstances = new java.util.ArrayList<>();
+  /** (deprecated) the activities of the app not yet destroyed */
+  @Deprecated public static long getInstanceCount() {
+    synchronized (Activity.class) {
+      sInstances.removeIf(w -> w.get() == null || w.get().mDestroyed);
+      return sInstances.size();
+    }
+  }
+  /** (deprecated: persistent activities are system apps') */
+  @Deprecated public void setPersistent(boolean isPersistent) { }
 
   /** web: attach to the application, as ActivityThread.performLaunchActivity does */
   public final void attachWeb(Context base, Application app, Intent intent, int theme) {
@@ -40,20 +52,25 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
     mIntent = intent;
     mComponent = intent.getComponent();
     // the title: the activity's label, else the application's (as ActivityThread sets it)
+    int softInputMode = 0;
     try {
       android.content.pm.PackageManager pm = getPackageManager();
       android.content.pm.ActivityInfo ai = pm.getActivityInfo(mComponent, 0);
       mTitle = ai != null && (ai.nonLocalizedLabel != null || ai.labelRes != 0) ? ai.loadLabel(pm) : getApplicationInfo().loadLabel(pm);
+      if (ai != null) softInputMode = ai.softInputMode;
     } catch (Exception e) { mTitle = null; }
     setTheme(theme);
     mWindow = new PhoneWindow(this);
     mWindow.setCallback(this);
     mWindow.getLayoutInflater().setPrivateFactory(this);
     mWindow.applyTheme();
+    // the manifest's windowSoftInputMode, as Activity.attach sets it
+    if (softInputMode != 0) mWindow.setSoftInputMode(softInputMode);
+    mFragments.attachHost(null /*parent*/);
   }
 
   public Intent getIntent() { return mIntent; }
-  public void setIntent(Intent i) { mIntent = i; }
+  public void setIntent(Intent i) { mIntent = i; mComponentCaller = null; }
   public final Application getApplication() { return mApplication; }
   public final boolean isChild() { return mParent != null; }
   public final Activity getParent() { return mParent; }
@@ -73,7 +90,6 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   /** true while the activity is being destroyed to be made again (recreate) */
   public boolean isChangingConfigurations() { return mChangingConfigurations; }
   public boolean mChangingConfigurations;
-  public Object mLastNonConfigurationInstance;
   public final void runOnUiThread(Runnable r) { if (Thread.currentThread() != mUiThread) mHandler.post(r); else r.run(); }
   public final void setResult(int resultCode) { mResultCode = resultCode; mResultData = null; }
   public final void setResult(int resultCode, Intent data) { mResultCode = resultCode; mResultData = data; }
@@ -83,7 +99,16 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   }
 
   // ---------------------------------------------------------------- lifecycle (overridable)
-  protected void onCreate(Bundle b) { mCalled = true; mFragments.dispatchCreate(); dispatchMain("onCreate", b); }
+  protected void onCreate(Bundle b) {
+    if (mLastNonConfigurationInstances != null) mFragments.restoreLoaderNonConfig(mLastNonConfigurationInstances.loaders);
+    if (b != null) {
+      android.os.Parcelable p = b.getParcelable(FRAGMENTS_TAG);
+      mFragments.restoreAllState(p, mLastNonConfigurationInstances != null ? mLastNonConfigurationInstances.fragments : null);
+    }
+    mFragments.dispatchCreate();
+    mCalled = true;
+    dispatchMain("onCreate", b);
+  }
   protected void onPostCreate(Bundle b) { mCalled = true; }
   protected void onStart() { mCalled = true; dispatchMain("onStart", null); }
   protected void onRestart() { mCalled = true; }
@@ -96,6 +121,8 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   /** the window's view states (and focus), as Android's default */
   protected void onSaveInstanceState(Bundle outState) {
     if (mWindow != null) outState.putBundle("android:viewHierarchyState", mWindow.saveHierarchyState());
+    android.os.Parcelable p = mFragments.saveAllState();
+    if (p != null) outState.putParcelable(FRAGMENTS_TAG, p);
     dispatchMain("onSaveInstanceState", outState);
   }
   protected void onRestoreInstanceState(Bundle savedInstanceState) {
@@ -107,11 +134,11 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   protected void onUserLeaveHint() {}
   public void onUserInteraction() {}
   protected void onActivityResult(int requestCode, int resultCode, Intent data) {}
-  public void onConfigurationChanged(Configuration c) { mCalled = true; }
-  public void onLowMemory() { mCalled = true; }
-  public void onTrimMemory(int level) { mCalled = true; }
+  public void onConfigurationChanged(Configuration c) { mCalled = true; mFragments.dispatchConfigurationChanged(c); }
+  public void onLowMemory() { mCalled = true; mFragments.dispatchLowMemory(); }
+  public void onTrimMemory(int level) { mCalled = true; mFragments.dispatchTrimMemory(level); }
   public Object onRetainNonConfigurationInstance() { return null; }
-  public Object getLastNonConfigurationInstance() { return mLastNonConfigurationInstance; }
+  public Object getLastNonConfigurationInstance() { return mLastNonConfigurationInstances != null ? mLastNonConfigurationInstances.activity : null; }
   protected void onTitleChanged(CharSequence t, int color) {
     if (mWindow != null) { a2w.ActionBarImpl ab = mWindow.peekActionBar(); if (ab != null) ab.titleChanged(t); }
     if (mToolbarActionBar != null) mToolbarActionBar.setWindowTitle(t);
@@ -180,10 +207,24 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   public void finishAfterTransition() { finish(); }
   public void postponeEnterTransition() {}
   public void startPostponedEnterTransition() {}
-  public void reportFullyDrawn() {}
+  public void reportFullyDrawn() { a2w.Processes.fullyDrawn(); }
   public boolean isInMultiWindowMode() { return false; }
   public boolean isInPictureInPictureMode() { return false; }
-  public android.net.Uri getReferrer() { return null; }
+  public android.net.Uri getReferrer() {
+    Intent intent = getIntent();
+    if (intent != null) {
+      try {
+        android.net.Uri referrer = intent.getParcelableExtra(Intent.EXTRA_REFERRER);
+        if (referrer != null) return referrer;
+        String referrerName = intent.getStringExtra(Intent.EXTRA_REFERRER_NAME);
+        if (referrerName != null) return android.net.Uri.parse(referrerName);
+      } catch (RuntimeException e) {
+        android.util.Log.w("Activity", "Cannot read referrer from intent; intent extras contain unknown custom Parcelable objects");
+      }
+    }
+    // the package that started the activity (the app itself; the page is no package)
+    return mLaunchedByApp ? new android.net.Uri.Builder().scheme("android-app").authority(getPackageName()).build() : null;
+  }
   boolean mImmersive;
   public boolean isImmersive() { return mImmersive; }
   public void setImmersive(boolean i) { mImmersive = i; }
@@ -291,11 +332,83 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   }
 
   // ---------------------------------------------------------------- fragments, loaders
-  final FragmentManagerImpl mFragments = new FragmentManagerImpl(this, null);
-  LoaderManager.Impl mLoaderManager;
+  static final String FRAGMENTS_TAG = "android:fragments";
+  /** the activity's fragments (AOSP's FragmentController on the activity's HostCallbacks) */
+  final FragmentController mFragments = FragmentController.createController(new HostCallbacks());
   final java.util.HashMap<Integer, String> mFragmentRequests = new java.util.HashMap<>();
-  public FragmentManager getFragmentManager() { return mFragments; }
-  public LoaderManager getLoaderManager() { if (mLoaderManager == null) mLoaderManager = new LoaderManager.Impl(); return mLoaderManager; }
+  public FragmentManager getFragmentManager() { return mFragments.getFragmentManager(); }
+  public LoaderManager getLoaderManager() { return mFragments.getLoaderManager(); }
+
+  /** what a recreated activity gets from the one it replaces (Activity.NonConfigurationInstances) */
+  static final class NonConfigurationInstances {
+    Object activity;
+    java.util.HashMap<String, Object> children;
+    FragmentManagerNonConfig fragments;
+    android.util.ArrayMap<String, LoaderManager> loaders;
+  }
+  NonConfigurationInstances mLastNonConfigurationInstances;
+  /** Activity.retainNonConfigurationInstances: the object the activity keeps, its fragments and loaders */
+  NonConfigurationInstances retainNonConfigurationInstances() {
+    Object activity = onRetainNonConfigurationInstance();
+    FragmentManagerNonConfig fragments = mFragments.retainNestedNonConfig();
+    // already stopped (or about to be): the loaders are restarted and stopped as retained for the next instance
+    mFragments.doLoaderStart();
+    mFragments.doLoaderStop(true);
+    android.util.ArrayMap<String, LoaderManager> loaders = mFragments.retainLoaderNonConfig();
+    if (activity == null && fragments == null && loaders == null) return null;
+    NonConfigurationInstances nci = new NonConfigurationInstances();
+    nci.activity = activity;
+    nci.fragments = fragments;
+    nci.loaders = loaders;
+    return nci;
+  }
+
+  /** the fragments' host: this activity (Activity.HostCallbacks) */
+  class HostCallbacks extends FragmentHostCallback<Activity> {
+    HostCallbacks() { super(Activity.this); }
+    @Override public void onDump(String prefix, a2w.jdk.FileDescriptor fd, java.io.PrintWriter writer, String[] args) { Activity.this.dump(prefix, fd, writer, args); }
+    @Override public boolean onShouldSaveFragmentState(Fragment fragment) { return !isFinishing(); }
+    @Override public LayoutInflater onGetLayoutInflater() {
+      final LayoutInflater result = Activity.this.getLayoutInflater();
+      if (onUseFragmentManagerInflaterFactory()) return result.cloneInContext(Activity.this);
+      return result;
+    }
+    @Override public boolean onUseFragmentManagerInflaterFactory() { return getApplicationInfo().targetSdkVersion >= android.os.Build.VERSION_CODES.O; }
+    @Override public Activity onGetHost() { return Activity.this; }
+    @Override public void onInvalidateOptionsMenu() { Activity.this.invalidateOptionsMenu(); }
+    @Override public void onStartActivityFromFragment(Fragment fragment, Intent intent, int requestCode, Bundle options) {
+      Activity.this.startActivityFromFragment(fragment, intent, requestCode, options);
+    }
+    @Override public void onStartActivityAsUserFromFragment(Fragment fragment, Intent intent, int requestCode, Bundle options, android.os.UserHandle user) {
+      Activity.this.startActivityFromFragment(fragment, intent, requestCode, options);
+    }
+    @Override public void onStartIntentSenderFromFragment(Fragment fragment, android.content.IntentSender intent, int requestCode, Intent fillInIntent,
+        int flagsMask, int flagsValues, int extraFlags, Bundle options) throws android.content.IntentSender.SendIntentException {
+      if (requestCode >= 0) mFragmentRequests.put(requestCode, fragment.mWho);
+      Activity.this.startIntentSenderForResult(intent, requestCode, fillInIntent, flagsMask, flagsValues, extraFlags, options);
+    }
+    @Override public void onRequestPermissionsFromFragment(Fragment fragment, String[] permissions, int requestCode) {
+      final String[] p = permissions == null ? new String[0] : permissions;
+      final int[] results = new int[p.length];
+      for (int i = 0; i < p.length; i++) results[i] = checkSelfPermission(p[i]);
+      final String who = fragment.mWho;
+      mHandler.post(() -> {
+        Fragment f = mFragments.findFragmentByWho(who);
+        if (f != null) f.onRequestPermissionsResult(requestCode, p, results);
+      });
+    }
+    @Override public boolean onHasWindowAnimations() { return getWindow() != null; }
+    @Override public int onGetWindowAnimations() {
+      final Window w = getWindow();
+      return w == null ? 0 : w.getAttributes().windowAnimations;
+    }
+    @Override public void onAttachFragment(Fragment fragment) { Activity.this.onAttachFragment(fragment); }
+    @SuppressWarnings("unchecked") @Override public <T extends View> T onFindViewById(int id) { return (T) Activity.this.findViewById(id); }
+    @Override public boolean onHasView() {
+      final Window w = getWindow();
+      return w != null && w.peekDecorView() != null;
+    }
+  }
   public void onAttachFragment(Fragment fragment) {}
   public void startActivityFromFragment(Fragment fragment, Intent intent, int requestCode) { startActivityFromFragment(fragment, intent, requestCode, null); }
   public void startActivityFromFragment(Fragment fragment, Intent intent, int requestCode, Bundle options) {
@@ -304,10 +417,16 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   }
   /** a result goes to the fragment that asked for it, else to the activity */
   void dispatchActivityResult(int requestCode, int resultCode, Intent data) {
+    if (a2w.Autofills.onActivityResult(this, requestCode, resultCode, data)) return;   // an autofill authentication's
+    if (a2w.CredentialService.onActivityResult(this, requestCode, resultCode, data)) return;   // a credential provider's entry
     String who = mFragmentRequests.remove(requestCode);
     Fragment f = who == null ? null : mFragments.findFragmentByWho(who);
     if (f != null) f.onActivityResult(requestCode, resultCode, data);
-    else onActivityResult(requestCode, resultCode, data);
+    else {
+      // the result comes from the app itself (the activity it started)
+      mCurrentCaller = new ComponentCaller(mWebToken, APP_CALLER);
+      try { onActivityResult(requestCode, resultCode, data, mCurrentCaller); } finally { mCurrentCaller = null; }
+    }
   }
   public SharedPreferences getPreferences(int mode) { return getSharedPreferences(getLocalClassName(), mode); }
   public void overridePendingTransition(int enter, int exit) {}
@@ -315,13 +434,17 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   public void recreate() { if (mParent == null) a2w.ActivityThread.recreate(this); }
 
   // ---------------------------------------------------------------- activities
-  @Override public void startActivity(Intent intent) { startActivityForResult(intent, -1); }
-  @Override public void startActivity(Intent intent, Bundle options) { startActivity(intent); }
-  public void startActivityForResult(Intent intent, int requestCode) { ActivityThread.startActivity(this, intent, requestCode); }
-  public void startActivityForResult(Intent intent, int requestCode, Bundle options) { startActivityForResult(intent, requestCode); }
+  // (the chain of AOSP's: overrides of any of these see every start)
+  @Override public void startActivity(Intent intent) { this.startActivity(intent, null); }
+  @Override public void startActivity(Intent intent, Bundle options) {
+    if (options != null) startActivityForResult(intent, -1, options);
+    else startActivityForResult(intent, -1);
+  }
+  public void startActivityForResult(Intent intent, int requestCode) { startActivityForResult(intent, requestCode, null); }
+  public void startActivityForResult(Intent intent, int requestCode, Bundle options) { ActivityThread.startActivity(this, intent, requestCode, options); }
   public boolean startActivityIfNeeded(Intent intent, int requestCode) { startActivityForResult(intent, requestCode); return true; }
   public void startActivityFromChild(Activity child, Intent intent, int requestCode) { startActivityForResult(intent, requestCode); }
-  public void finish() { if (mParent != null) mParent.finishFromChild(this); else ActivityThread.finish(this); }
+  public void finish() { a2w.Autofills.activityFinishing(this); if (mParent != null) mParent.finishFromChild(this); else ActivityThread.finish(this); }
   public void finishActivity(int requestCode) { ActivityThread.finishActivity(this, requestCode); }
   public void finishFromChild(Activity child) { finish(); }
   public void finishAffinity() { ActivityThread.finishAll(); }
@@ -366,7 +489,8 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   private a2w.BackDispatcher mBackDispatcher;
   public android.window.OnBackInvokedDispatcher getOnBackInvokedDispatcher() { if (mBackDispatcher == null) mBackDispatcher = new a2w.BackDispatcher(); return mBackDispatcher; }
   public void onBackPressed() {
-    if (mFragments.popBackStackImmediate()) return;
+    FragmentManager fragmentManager = mFragments.getFragmentManager();
+    if (!fragmentManager.isStateSaved() && fragmentManager.popBackStackImmediate()) return;
     if (mParent != null) { mParent.onBackPressed(); return; }
     finish();
   }
@@ -392,7 +516,7 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
     return false;
   }
   public void onPanelClosed(int f, Menu m) {
-    if (f == Window.FEATURE_OPTIONS_PANEL) onOptionsMenuClosed(m);
+    if (f == Window.FEATURE_OPTIONS_PANEL) { mFragments.dispatchOptionsMenuClosed(m); onOptionsMenuClosed(m); }
     else if (f == Window.FEATURE_CONTEXT_MENU) onContextMenuClosed(m);
   }
   public void onWindowAttributesChanged(WindowManager.LayoutParams p) { if (mWindow != null) mWindow.attributesChanged(); }
@@ -460,16 +584,42 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   public void onSaveInstanceState(Bundle outState, android.os.PersistableBundle outPersistentState) { onSaveInstanceState(outState); }
   public void onActivityResult(int requestCode, int resultCode, Intent data, ComponentCaller caller) { onActivityResult(requestCode, resultCode, data); }
   public void onNewIntent(Intent intent, ComponentCaller caller) { onNewIntent(intent); }
-  public void setIntent(Intent newIntent, ComponentCaller newCaller) { setIntent(newIntent); }
-  public ComponentCaller getCaller() { return null; }
-  public ComponentCaller getCurrentCaller() { return null; }
-  public ComponentCaller getInitialCaller() { return null; }
+  public void setIntent(Intent newIntent, ComponentCaller newCaller) { mIntent = newIntent; mComponentCaller = newCaller; }
+  /** the caller of getIntent's intent: the app itself, or the page (the launcher) for the first activity */
+  public ComponentCaller getCaller() { return mComponentCaller; }
+  public ComponentCaller getCurrentCaller() {
+    if (mCurrentCaller == null) {
+      throw new IllegalStateException("The caller is null because #getCurrentCaller should be"
+          + " called within #onNewIntent or #onActivityResult methods");
+    }
+    return mCurrentCaller;
+  }
+  public ComponentCaller getInitialCaller() { return mInitialCaller; }
+  /** web: who launched the activity: the app (APP_CALLER) or the page, like a launcher of another uid (null) */
+  static final android.os.IBinder APP_CALLER = new android.os.Binder();
+  final android.os.IBinder mWebToken = new android.os.Binder();
+  ComponentCaller mInitialCaller, mComponentCaller, mCurrentCaller;
+  boolean mLaunchedByApp;
+  void webLaunchedBy(boolean byApp) {
+    mLaunchedByApp = byApp;
+    mInitialCaller = mComponentCaller = new ComponentCaller(mWebToken, byApp ? APP_CALLER : null);
+  }
+  void webNewIntent(Intent intent) {
+    mCurrentCaller = new ComponentCaller(mWebToken, APP_CALLER);
+    try { onNewIntent(intent, mCurrentCaller); } finally { mCurrentCaller = null; }
+  }
   public final void requestPermissions(String[] permissions, int requestCode, int deviceId) { requestPermissions(permissions, requestCode); }
   public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults, int deviceId) { onRequestPermissionsResult(requestCode, permissions, grantResults); }
   public boolean shouldShowRequestPermissionRationale(String permission, int deviceId) { return shouldShowRequestPermissionRationale(permission); }
-  public void onMultiWindowModeChanged(boolean isInMultiWindowMode, android.content.res.Configuration newConfig) { onMultiWindowModeChanged(isInMultiWindowMode); }
+  public void onMultiWindowModeChanged(boolean isInMultiWindowMode, android.content.res.Configuration newConfig) {
+    mFragments.dispatchMultiWindowModeChanged(isInMultiWindowMode, newConfig);
+    onMultiWindowModeChanged(isInMultiWindowMode);
+  }
   public void onMultiWindowModeChanged(boolean isInMultiWindowMode) {}
-  public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, android.content.res.Configuration newConfig) { onPictureInPictureModeChanged(isInPictureInPictureMode); }
+  public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, android.content.res.Configuration newConfig) {
+    mFragments.dispatchPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+    onPictureInPictureModeChanged(isInPictureInPictureMode);
+  }
   public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode) {}
   public boolean onPictureInPictureRequested() { return false; }
   public void onPictureInPictureUiStateChanged(PictureInPictureUiState pipState) {}
@@ -535,8 +685,9 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   public void startIntentSenderFromChild(Activity child, android.content.IntentSender intent, int requestCode, Intent fillInIntent, int flagsMask, int flagsValues, int extraFlags, Bundle options) throws android.content.IntentSender.SendIntentException {
     startIntentSenderForResult(intent, requestCode, fillInIntent, flagsMask, flagsValues, extraFlags, options);
   }
-  public String getLaunchedFromPackage() { return null; }
-  public int getLaunchedFromUid() { return android.os.Process.INVALID_UID; }
+  /** the app that launched this activity: known when it is the app itself (the same uid), not for the page's launch */
+  public String getLaunchedFromPackage() { return mLaunchedByApp ? getPackageName() : null; }
+  public int getLaunchedFromUid() { return mLaunchedByApp ? android.os.Process.myUid() : android.os.Process.INVALID_UID; }
   public int getChangingConfigurations() { return 0; }
 
   // ---------------------------------------------------------------- window options
@@ -557,8 +708,13 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   public void setAllowCrossUidActivitySwitchFromBelow(boolean allowed) {}
   public void setVrModeEnabled(boolean enabled, android.content.ComponentName requestedComponent) throws android.content.pm.PackageManager.NameNotFoundException {}
   public void setLocusContext(android.content.LocusId locusId, Bundle bundle) {}
-  public void startLockTask() {}
-  public void stopLockTask() {}
+  public void startLockTask() { a2w.ActivityThread.setLockTaskMode(ActivityManager.LOCK_TASK_MODE_PINNED); }
+  public void stopLockTask() { a2w.ActivityThread.setLockTaskMode(ActivityManager.LOCK_TASK_MODE_NONE); }
+  ActivityManager.TaskDescription mTaskDescription;
+  /** what the task shows in recents (here: kept, and given to ActivityManager's task infos) */
+  public void setTaskDescription(ActivityManager.TaskDescription taskDescription) {
+    mTaskDescription = taskDescription == null ? null : new ActivityManager.TaskDescription(taskDescription);
+  }
   public void showLockTaskEscapeMessage() {}
   public boolean releaseInstance() { return false; }
   public boolean requestVisibleBehind(boolean visible) { return false; }
@@ -569,13 +725,31 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   public boolean enterPictureInPictureMode(PictureInPictureParams params) { return false; }
   public void setPictureInPictureParams(PictureInPictureParams params) { mPipParams = params; }
   public int getMaxNumPictureInPictureActions() { return 0; }
-  public VoiceInteractor getVoiceInteractor() { return null; }
-  public boolean isVoiceInteraction() { return false; }
-  public boolean isVoiceInteractionRoot() { return false; }
-  public boolean isLocalVoiceInteractionSupported() { return false; }
-  public void startLocalVoiceInteraction(Bundle privateOptions) {}
-  public void stopLocalVoiceInteraction() {}
-  public boolean showAssist(Bundle args) { return false; }
+  // ---- voice interaction: the interactor of the voice session that started this activity (or a local one)
+  VoiceInteractor mVoiceInteractor;
+  boolean mVoiceRoot;
+  private final android.os.IBinder mAssistToken = new android.os.Binder();
+  public VoiceInteractor getVoiceInteractor() { return mVoiceInteractor; }
+  public boolean isVoiceInteraction() { return mVoiceInteractor != null; }
+  /** started by a voice session (VoiceInteractionSession.startVoiceActivity) as its task's root */
+  public boolean isVoiceInteractionRoot() { return mVoiceInteractor != null && mVoiceRoot; }
+  public boolean isLocalVoiceInteractionSupported() { return a2w.Voice.supportsLocalVoiceInteraction(); }
+  public void startLocalVoiceInteraction(Bundle privateOptions) { a2w.Voice.startLocalVoiceInteraction(this, privateOptions); }
+  public void stopLocalVoiceInteraction() { a2w.Voice.stopLocalVoiceInteraction(this); }
+  /** (hidden) the voice interactor the system gives the activity; null takes it away, cancelling its requests */
+  public void setVoiceInteractor(com.android.internal.app.IVoiceInteractor voiceInteractor) {
+    if (mVoiceInteractor != null) {
+      VoiceInteractor.Request[] requests = mVoiceInteractor.getActiveRequests();
+      if (requests != null) for (VoiceInteractor.Request r : requests) { r.cancel(); r.clear(); }
+    }
+    mVoiceInteractor = voiceInteractor == null ? null : new VoiceInteractor(voiceInteractor, this, this, android.os.Looper.myLooper());
+  }
+  /** (hidden) */
+  public void a2w$setVoiceRoot(boolean root) { mVoiceRoot = root; }
+  /** (hidden) the token that names the activity to the assistant (direct actions) */
+  public android.os.IBinder getAssistToken() { return mAssistToken; }
+  /** the assistant's session with this activity's assist data, when the digital assistant supports assist */
+  public boolean showAssist(Bundle args) { return a2w.Voice.showAssist(this, args); }
   // search
   public void startSearch(String initialQuery, boolean selectInitialQuery, Bundle appSearchData, boolean globalSearch) {
     SearchManager sm = (SearchManager) getSystemService(SEARCH_SERVICE);
@@ -607,7 +781,14 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
   // media and splash screens
   public final void setMediaController(android.media.session.MediaController controller) { getWindow().setMediaController(controller); }
   public final android.media.session.MediaController getMediaController() { return getWindow().getMediaController(); }
-  public final android.window.SplashScreen getSplashScreen() { return null; }
+  private android.window.SplashScreen mSplashScreen;
+  /** the activity's splash screen (its exit animation listener gets the starting window's copy: a2w.Splash) */
+  public final android.window.SplashScreen getSplashScreen() {
+    synchronized (this) {
+      if (mSplashScreen == null) mSplashScreen = new android.window.SplashScreen.SplashScreenImpl(this);
+      return mSplashScreen;
+    }
+  }
   public static final int FULLSCREEN_MODE_REQUEST_EXIT = 0, FULLSCREEN_MODE_REQUEST_ENTER = 1;
   /** full screen on the page (the browser's Fullscreen API) */
   public void requestFullscreenMode(int request, android.os.OutcomeReceiver<Void, Throwable> approvalCallback) {
@@ -624,7 +805,7 @@ public class Activity extends ContextThemeWrapper implements LayoutInflater.Fact
     if (!android.text.TextUtils.isEmpty(title)) event.getText().add(title);
     return true;
   }
-  public void dump(String prefix, java.io.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {
+  public void dump(String prefix, a2w.jdk.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {
     writer.print(prefix); writer.print("Local Activity "); writer.print(Integer.toHexString(System.identityHashCode(this))); writer.println(" State:");
     String inner = prefix + "  ";
     writer.print(inner); writer.print("mResumed="); writer.print(mResumed); writer.print(" mStopped="); writer.print(mStopped); writer.print(" mFinished="); writer.println(isFinishing());

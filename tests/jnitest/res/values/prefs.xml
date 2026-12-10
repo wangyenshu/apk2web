@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pref_colors"><item>Red</item><item>Green</item><item>Blue</item></string-array>
+    <string-array name="pref_color_values"><item>r</item><item>g</item><item>b</item></string-array>
+    <string-array name="pref_days"><item>Monday</item><item>Tuesday</item><item>Wednesday</item></string-array>
+    <string-array name="pref_day_values"><item>mon</item><item>tue</item><item>wed</item></string-array>
+</resources>

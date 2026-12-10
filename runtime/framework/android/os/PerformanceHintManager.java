@@ -1,22 +1,31 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in.
 package android.os;
 
 public final class PerformanceHintManager {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public PerformanceHintManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public android.os.PerformanceHintManager.Session createHintSession(int[] tids, long initialTargetWorkDurationNanos) { a2w.Stubs.hit("android.os.PerformanceHintManager.createHintSession"); return null; }
-  @a2w.NotImplemented public long getPreferredUpdateRateNanos() { a2w.Stubs.hit("android.os.PerformanceHintManager.getPreferredUpdateRateNanos"); return 0L; }
+  public android.os.PerformanceHintManager.Session createHintSession(int[] tids, long initialTargetWorkDurationNanos) { java.util.Objects.requireNonNull(tids, "tids cannot be null");
+    if (tids.length == 0) throw new IllegalArgumentException("thread id list can't be empty.");
+    if (initialTargetWorkDurationNanos <= 0) throw new IllegalArgumentException("the hint target duration should be positive.");
+    Session s = new Session((a2w.Hidden) null);
+    s.mTids = tids.clone();
+    s.mTarget = initialTargetWorkDurationNanos;
+    return s; }
+  public long getPreferredUpdateRateNanos() { return 16_666_667L; }
 
     public static class Session implements java.io.Closeable {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Session(a2w.Hidden hidden) { }
-    @a2w.NotImplemented public void close() { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.close"); }
-    @a2w.NotImplemented protected void finalize() throws java.lang.Throwable { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.finalize"); }
-    @a2w.NotImplemented public void reportActualWorkDuration(long actualDurationNanos) { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.reportActualWorkDuration"); }
-    @a2w.NotImplemented public void reportActualWorkDuration(android.os.WorkDuration workDuration) { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.reportActualWorkDuration"); }
-    @a2w.NotImplemented public void setPreferPowerEfficiency(boolean enabled) { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.setPreferPowerEfficiency"); }
-    @a2w.NotImplemented public void setThreads(int[] tids) { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.setThreads"); }
-    @a2w.NotImplemented public void updateTargetWorkDuration(long targetDurationNanos) { a2w.Stubs.hit("android.os.PerformanceHintManager.Session.updateTargetWorkDuration"); }
+    int[] mTids;
+    long mTarget;
+    boolean mClosed, mPowerEfficient;
+    private void live() { if (mClosed) throw new IllegalStateException("This session is closed"); }
+    public void close() { mClosed = true; }
+    @Override protected void finalize() throws Throwable { try { close(); } finally { super.finalize(); } }
+    public void reportActualWorkDuration(long actualDurationNanos) { if (actualDurationNanos <= 0) throw new IllegalArgumentException("the actual duration should be positive."); live(); }
+    public void reportActualWorkDuration(android.os.WorkDuration workDuration) { java.util.Objects.requireNonNull(workDuration); live(); }
+    public void setPreferPowerEfficiency(boolean enabled) { live(); mPowerEfficient = enabled; }
+    public void setThreads(int[] tids) { live(); if (tids == null || tids.length == 0) throw new IllegalArgumentException("Thread id list must not be empty."); mTids = tids.clone(); }
+    public void updateTargetWorkDuration(long targetDurationNanos) { if (targetDurationNanos <= 0) throw new IllegalArgumentException("the hint target duration should be positive."); live(); mTarget = targetDurationNanos; }
   }
 }

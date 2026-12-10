@@ -98,6 +98,35 @@ public final class Normalizer {
     }
     return compositions;
   }
+  /** (for android.icu's Normalizer2) the primary composite of a and b, or -1 */
+  public static int composePairOf(int a, int b) { return composePair(a, b); }
+  /** (for android.icu's Normalizer2) the full canonical or compatibility decomposition, or null if there is none */
+  public static String fullDecomposition(int cp, boolean compat) {
+    int[] d = new int[32];
+    int k = decomposeOne(cp, compat, d, 0);
+    if (k == 1 && d[0] == cp) return null;
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < k; i++) sb.appendCodePoint(d[i]);
+    return sb.toString();
+  }
+  private static java.util.HashSet<Integer> forward, back;
+  /** (for android.icu's Normalizer2) whether the code point composes with a following or a preceding one */
+  public static synchronized boolean combines(int cp, boolean withFollowing) {
+    if (forward == null) {
+      java.util.HashSet<Integer> f = new java.util.HashSet<>(), b = new java.util.HashSet<>();
+      for (long k : compositions().keySet()) { f.add((int) (k >>> 21)); b.add((int) (k & 0x1FFFFF)); }
+      back = b;
+      forward = f;
+    }
+    if (withFollowing) {
+      if (cp >= L_BASE && cp < L_BASE + L_COUNT) return true;
+      if (cp >= S_BASE && cp < S_BASE + S_COUNT && (cp - S_BASE) % T_COUNT == 0) return true;
+      return forward.contains(cp);
+    }
+    if (cp >= V_BASE && cp < V_BASE + V_COUNT) return true;
+    if (cp > T_BASE && cp < T_BASE + T_COUNT) return true;
+    return back.contains(cp);
+  }
   private static int composePair(int a, int b) {
     if (a >= L_BASE && a < L_BASE + L_COUNT && b >= V_BASE && b < V_BASE + V_COUNT) return S_BASE + ((a - L_BASE) * V_COUNT + (b - V_BASE)) * T_COUNT;
     if (a >= S_BASE && a < S_BASE + S_COUNT && (a - S_BASE) % T_COUNT == 0 && b > T_BASE && b < T_BASE + T_COUNT) return a + (b - T_BASE);

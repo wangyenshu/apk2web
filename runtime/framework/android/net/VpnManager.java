@@ -1,5 +1,5 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in: the platform VPN profile calls of
+// AOSP's VpnManager over a2w.VpnManagerService.
 package android.net;
 
 public class VpnManager {
@@ -24,10 +24,38 @@ public class VpnManager {
   public static final java.lang.String EXTRA_VPN_PROFILE_STATE = "android.net.extra.VPN_PROFILE_STATE";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public VpnManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void deleteProvisionedVpnProfile() { a2w.Stubs.hit("android.net.VpnManager.deleteProvisionedVpnProfile"); }
-  @a2w.NotImplemented public android.net.VpnProfileState getProvisionedVpnProfileState() { a2w.Stubs.hit("android.net.VpnManager.getProvisionedVpnProfileState"); return null; }
-  @a2w.NotImplemented public android.content.Intent provisionVpnProfile(android.net.PlatformVpnProfile profile) { a2w.Stubs.hit("android.net.VpnManager.provisionVpnProfile"); return null; }
-  @a2w.NotImplemented public void startProvisionedVpnProfile() { a2w.Stubs.hit("android.net.VpnManager.startProvisionedVpnProfile"); }
-  @a2w.NotImplemented public java.lang.String startProvisionedVpnProfileSession() { a2w.Stubs.hit("android.net.VpnManager.startProvisionedVpnProfileSession"); return null; }
-  @a2w.NotImplemented public void stopProvisionedVpnProfile() { a2w.Stubs.hit("android.net.VpnManager.stopProvisionedVpnProfile"); }
+  /** @hide */
+  public static final int TYPE_VPN_NONE = -1, TYPE_VPN_SERVICE = 1, TYPE_VPN_PLATFORM = 2, TYPE_VPN_LEGACY = 3, TYPE_VPN_OEM = 4;
+  private static String pkg() { return a2w.ActivityThread.baseContext().getOpPackageName(); }
+  private static IVpnManager service() { return a2w.VpnManagerService.get(); }
+
+  /** Install a VpnProfile configuration keyed on the calling app's package name: the consent intent, or null when the
+   *  user has consented already. */
+  public android.content.Intent provisionVpnProfile(PlatformVpnProfile profile) {
+    java.util.Objects.requireNonNull(profile, "profile");
+    try {
+      if (service().provisionVpnProfile(profile, pkg())) return null;
+    } catch (android.os.RemoteException e) {
+      throw e.rethrowFromSystemServer();
+    }
+    return a2w.VpnManagerService.platformConsentIntent();
+  }
+  /** Delete the VPN profile configuration that was provisioned by the calling app. */
+  public void deleteProvisionedVpnProfile() {
+    try { service().deleteVpnProfile(pkg()); } catch (android.os.RemoteException e) { throw e.rethrowFromSystemServer(); }
+  }
+  /** Request the startup of a previously provisioned VPN. */
+  public void startProvisionedVpnProfile() { startProvisionedVpnProfileSession(); }
+  /** Request the startup of a previously provisioned VPN; the session key identifies this attempt. */
+  public String startProvisionedVpnProfileSession() {
+    try { return service().startVpnProfile(pkg()); } catch (android.os.RemoteException e) { throw e.rethrowFromSystemServer(); }
+  }
+  /** Tear down the VPN provided by the calling app (if any). */
+  public void stopProvisionedVpnProfile() {
+    try { service().stopVpnProfile(pkg()); } catch (android.os.RemoteException e) { throw e.rethrowFromSystemServer(); }
+  }
+  /** The state of the provisioned VPN profile, or null if none is provisioned. */
+  public VpnProfileState getProvisionedVpnProfileState() {
+    try { return service().getProvisionedVpnProfileState(pkg()); } catch (android.os.RemoteException e) { throw e.rethrowFromSystemServer(); }
+  }
 }

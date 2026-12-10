@@ -1,5 +1,5 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service:
+// a single-user device (the system user, an admin, no profiles or restrictions); changing users and restrictions needs MANAGE_USERS;
 package android.os;
 
 public class UserManager {
@@ -89,41 +89,56 @@ public class UserManager {
   public static final java.lang.String USER_TYPE_PROFILE_PRIVATE = "android.os.usertype.profile.PRIVATE";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public UserManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public static android.content.Intent createUserCreationIntent(java.lang.String userName, java.lang.String accountName, java.lang.String accountType, android.os.PersistableBundle accountOptions) { a2w.Stubs.hit("android.os.UserManager.createUserCreationIntent"); return null; }
-  @a2w.NotImplemented public android.os.Bundle getApplicationRestrictions(java.lang.String packageName) { a2w.Stubs.hit("android.os.UserManager.getApplicationRestrictions"); return null; }
-  @a2w.NotImplemented public long getSerialNumberForUser(android.os.UserHandle user) { a2w.Stubs.hit("android.os.UserManager.getSerialNumberForUser"); return 0L; }
-  @a2w.NotImplemented public int getUserCount() { a2w.Stubs.hit("android.os.UserManager.getUserCount"); return 0; }
-  @a2w.NotImplemented public long getUserCreationTime(android.os.UserHandle userHandle) { a2w.Stubs.hit("android.os.UserManager.getUserCreationTime"); return 0L; }
-  @a2w.NotImplemented public android.os.UserHandle getUserForSerialNumber(long serialNumber) { a2w.Stubs.hit("android.os.UserManager.getUserForSerialNumber"); return null; }
-  @a2w.NotImplemented public java.lang.String getUserName() { a2w.Stubs.hit("android.os.UserManager.getUserName"); return null; }
-  @a2w.NotImplemented public java.util.List<android.os.UserHandle> getUserProfiles() { a2w.Stubs.hit("android.os.UserManager.getUserProfiles"); return null; }
-  @a2w.NotImplemented public android.os.Bundle getUserRestrictions() { a2w.Stubs.hit("android.os.UserManager.getUserRestrictions"); return null; }
-  @a2w.NotImplemented public android.os.Bundle getUserRestrictions(android.os.UserHandle userHandle) { a2w.Stubs.hit("android.os.UserManager.getUserRestrictions"); return null; }
-  @a2w.NotImplemented public boolean hasUserRestriction(java.lang.String restrictionKey) { a2w.Stubs.hit("android.os.UserManager.hasUserRestriction"); return false; }
-  @a2w.NotImplemented public boolean isAdminUser() { a2w.Stubs.hit("android.os.UserManager.isAdminUser"); return false; }
-  @a2w.NotImplemented public boolean isDemoUser() { a2w.Stubs.hit("android.os.UserManager.isDemoUser"); return false; }
-  @a2w.NotImplemented public static boolean isHeadlessSystemUserMode() { a2w.Stubs.hit("android.os.UserManager.isHeadlessSystemUserMode"); return false; }
-  @a2w.NotImplemented public boolean isManagedProfile() { a2w.Stubs.hit("android.os.UserManager.isManagedProfile"); return false; }
-  @a2w.NotImplemented public boolean isProfile() { a2w.Stubs.hit("android.os.UserManager.isProfile"); return false; }
-  @a2w.NotImplemented public boolean isQuietModeEnabled(android.os.UserHandle userHandle) { a2w.Stubs.hit("android.os.UserManager.isQuietModeEnabled"); return false; }
-  @a2w.NotImplemented public boolean isSystemUser() { a2w.Stubs.hit("android.os.UserManager.isSystemUser"); return false; }
-  @a2w.NotImplemented public boolean isUserAGoat() { a2w.Stubs.hit("android.os.UserManager.isUserAGoat"); return false; }
-  @a2w.NotImplemented public boolean isUserForeground() { a2w.Stubs.hit("android.os.UserManager.isUserForeground"); return false; }
-  @a2w.NotImplemented public boolean isUserRunning(android.os.UserHandle user) { a2w.Stubs.hit("android.os.UserManager.isUserRunning"); return false; }
-  @a2w.NotImplemented public boolean isUserRunningOrStopping(android.os.UserHandle user) { a2w.Stubs.hit("android.os.UserManager.isUserRunningOrStopping"); return false; }
-  @a2w.NotImplemented public boolean isUserUnlocked() { a2w.Stubs.hit("android.os.UserManager.isUserUnlocked"); return false; }
-  @a2w.NotImplemented public boolean isUserUnlocked(android.os.UserHandle user) { a2w.Stubs.hit("android.os.UserManager.isUserUnlocked"); return false; }
-  @a2w.NotImplemented public boolean requestQuietModeEnabled(boolean enableQuietMode, android.os.UserHandle userHandle) { a2w.Stubs.hit("android.os.UserManager.requestQuietModeEnabled"); return false; }
-  @a2w.NotImplemented public boolean requestQuietModeEnabled(boolean enableQuietMode, android.os.UserHandle userHandle, int flags) { a2w.Stubs.hit("android.os.UserManager.requestQuietModeEnabled"); return false; }
-  @a2w.NotImplemented public boolean setRestrictionsChallenge(java.lang.String newPin) { a2w.Stubs.hit("android.os.UserManager.setRestrictionsChallenge"); return false; }
-  @a2w.NotImplemented public void setUserRestriction(java.lang.String key, boolean value) { a2w.Stubs.hit("android.os.UserManager.setUserRestriction"); }
-  @a2w.NotImplemented public void setUserRestrictions(android.os.Bundle restrictions) { a2w.Stubs.hit("android.os.UserManager.setUserRestrictions"); }
-  @a2w.NotImplemented public void setUserRestrictions(android.os.Bundle restrictions, android.os.UserHandle userHandle) { a2w.Stubs.hit("android.os.UserManager.setUserRestrictions"); }
-  @a2w.NotImplemented public static boolean supportsMultipleUsers() { a2w.Stubs.hit("android.os.UserManager.supportsMultipleUsers"); return false; }
+  public static android.content.Intent createUserCreationIntent(java.lang.String userName, java.lang.String accountName, java.lang.String accountType, android.os.PersistableBundle accountOptions) { android.content.Intent intent = new android.content.Intent("android.os.action.CREATE_USER"); intent.putExtra("android.os.extra.USER_NAME", userName); intent.putExtra("android.os.extra.USER_ACCOUNT_NAME", accountName); intent.putExtra("android.os.extra.USER_ACCOUNT_TYPE", accountType); intent.putExtra("android.os.extra.USER_ACCOUNT_OPTIONS", accountOptions); return intent; }
+  public android.os.Bundle getApplicationRestrictions(java.lang.String packageName) { android.app.Application app = android.app.ActivityThread.currentApplication(); if (app != null && !app.getPackageName().equals(packageName)) throw new SecurityException("get application restrictions for other app " + packageName); return new android.os.Bundle(); }
+  public long getSerialNumberForUser(android.os.UserHandle user) { return user != null && user.getIdentifier() == UserHandle.myUserId() ? 0 : -1; }
+  public int getUserCount() { return 1; }
+  public long getUserCreationTime(android.os.UserHandle userHandle) { if (userHandle == null || userHandle.getIdentifier() != UserHandle.myUserId()) throw new SecurityException("userHandle can only be the calling user or a profile associated with this user"); android.app.Application app = android.app.ActivityThread.currentApplication(); try { return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).firstInstallTime; } catch (Exception e) { return 0; } }
+  public android.os.UserHandle getUserForSerialNumber(long serialNumber) { return serialNumber == 0 ? android.os.Process.myUserHandle() : null; }
+  public java.lang.String getUserName() { return "Owner"; }
+  public java.util.List<android.os.UserHandle> getUserProfiles() { java.util.List<android.os.UserHandle> l = new java.util.ArrayList<>(); l.add(android.os.Process.myUserHandle()); return l; }
+  public android.os.Bundle getUserRestrictions() { return new android.os.Bundle(); }
+  public android.os.Bundle getUserRestrictions(android.os.UserHandle userHandle) { return new android.os.Bundle(); }
+  public boolean hasUserRestriction(java.lang.String restrictionKey) { return false; }
+  /** @hide the restriction for a user (none are set on the page) */
+  public boolean hasUserRestriction(java.lang.String restrictionKey, android.os.UserHandle userHandle) { return false; }
+  /** @hide the users that are not being removed: the page's one */
+  public java.util.List<android.content.pm.UserInfo> getAliveUsers() { java.util.List<android.content.pm.UserInfo> l = new java.util.ArrayList<>(); l.add(android.content.pm.UserInfo.owner()); return l; }
+  /** @hide this process's user */
+  public int getProcessUserId() { return android.os.Process.myUserHandle().getIdentifier(); }
+  public boolean isAdminUser() { return true; }
+  public boolean isDemoUser() { return false; }
+  public static boolean isHeadlessSystemUserMode() { return false; }
+  public boolean isManagedProfile() { return false; }
+  public boolean isProfile() { return false; }
+  public boolean isQuietModeEnabled(android.os.UserHandle userHandle) { return false; }
+  public boolean isSystemUser() { return UserHandle.myUserId() == 0; }
+  public boolean isUserAGoat() { return false; }
+  public boolean isUserForeground() { return true; }
+  public boolean isUserRunning(android.os.UserHandle user) { return user != null && user.getIdentifier() == UserHandle.myUserId(); }
+  public boolean isUserRunningOrStopping(android.os.UserHandle user) { return user != null && user.getIdentifier() == UserHandle.myUserId(); }
+  public boolean isUserUnlocked() { return true; }
+  public boolean isUserUnlocked(android.os.UserHandle user) { return user != null && user.getIdentifier() == UserHandle.myUserId(); }
+  public boolean requestQuietModeEnabled(boolean enableQuietMode, android.os.UserHandle userHandle) { return requestQuietModeEnabled(enableQuietMode, userHandle, 0); }
+  public boolean requestQuietModeEnabled(boolean enableQuietMode, android.os.UserHandle userHandle, int flags) { throw new SecurityException("Can't modify quiet mode, caller is neither foreground default launcher nor has MANAGE_USERS/MODIFY_QUIET_MODE permission"); }
+  public boolean setRestrictionsChallenge(java.lang.String newPin) { return false; }
+  public void setUserRestriction(java.lang.String key, boolean value) { throw new SecurityException("You need MANAGE_USERS permission to: set user restriction"); }
+  public void setUserRestrictions(android.os.Bundle restrictions) { throw new UnsupportedOperationException("This method is no longer supported"); }
+  public void setUserRestrictions(android.os.Bundle restrictions, android.os.UserHandle userHandle) { throw new UnsupportedOperationException("This method is no longer supported"); }
+  public static boolean supportsMultipleUsers() { return false; }
 
     public static class UserOperationException extends java.lang.RuntimeException {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public UserOperationException(a2w.Hidden hidden) { super(); }
-    @a2w.NotImplemented public int getUserOperationResult() { a2w.Stubs.hit("android.os.UserManager.UserOperationException.getUserOperationResult"); return 0; }
+    private int a2w$result;
+    /** @hide */
+    public UserOperationException(String message, int userOperationResult) { super(message); a2w$result = userOperationResult; }
+    public int getUserOperationResult() { return a2w$result; }
   }
+  /** @hide */
+  public static UserManager get(android.content.Context context) { return context.getSystemService(UserManager.class); }
+  /** @hide the profile's parent: the device's one user has none */
+  public android.content.pm.UserInfo getProfileParent(int userId) { return null; }
+  /** @hide */
+  public android.content.pm.UserInfo getUserInfo(int userId) { return userId == 0 ? android.content.pm.UserInfo.owner() : null; }
 }

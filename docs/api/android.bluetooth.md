@@ -395,33 +395,33 @@
 ## BluetoothHealth — declaration; API 14+, deprecated in 29 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-+ connectChannelToSource(BluetoothDevice, BluetoothHealthAppConfiguration): boolean  [API 14+]
-+ disconnectChannel(BluetoothDevice, BluetoothHealthAppConfiguration, int): boolean  [API 14+]
++ connectChannelToSource(BluetoothDevice, BluetoothHealthAppConfiguration): boolean  [API 14+, deprecated in 29]
++ disconnectChannel(BluetoothDevice, BluetoothHealthAppConfiguration, int): boolean  [API 14+, deprecated in 29]
 + getConnectedDevices(): List  [API 14+]
 + getConnectionState(BluetoothDevice): int  [API 14+]
 + getDevicesMatchingConnectionStates(int[]): List  [API 14+]
-+ getMainChannelFd(BluetoothDevice, BluetoothHealthAppConfiguration): ParcelFileDescriptor  [API 14+]
-+ registerSinkAppConfiguration(String, int, BluetoothHealthCallback): boolean  [API 14+]
-+ unregisterAppConfiguration(BluetoothHealthAppConfiguration): boolean  [API 14+]
++ getMainChannelFd(BluetoothDevice, BluetoothHealthAppConfiguration): ParcelFileDescriptor  [API 14+, deprecated in 29]
++ registerSinkAppConfiguration(String, int, BluetoothHealthCallback): boolean  [API 14+, deprecated in 29]
++ unregisterAppConfiguration(BluetoothHealthAppConfiguration): boolean  [API 14+, deprecated in 29]
 ```
 
 ## BluetoothHealthAppConfiguration — declaration; API 14+, deprecated in 29 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 14+]
+- CREATOR [field]  [API 14+, deprecated in 29]
 + describeContents(): int  [API 14+]
-+ getDataType(): int  [API 14+]
-+ getName(): String  [API 14+]
-+ getRole(): int  [API 14+]
++ getDataType(): int  [API 14+, deprecated in 29]
++ getName(): String  [API 14+, deprecated in 29]
++ getRole(): int  [API 14+, deprecated in 29]
 + writeToParcel(Parcel, int): void  [API 14+]
 ```
 
 ## BluetoothHealthCallback — declaration; API 14+, deprecated in 29 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ BluetoothHealthCallback()  [API 14+]
-+ onHealthAppConfigurationStatusChange(BluetoothHealthAppConfiguration, int): void  [API 14+]
-+ onHealthChannelStateChange(BluetoothHealthAppConfiguration, BluetoothDevice, int, int, ParcelFileDescriptor, int): void  [API 14+]
++ BluetoothHealthCallback()  [API 14+, deprecated in 29]
++ onHealthAppConfigurationStatusChange(BluetoothHealthAppConfiguration, int): void  [API 14+, deprecated in 29]
++ onHealthChannelStateChange(BluetoothHealthAppConfiguration, BluetoothDevice, int, int, ParcelFileDescriptor, int): void  [API 14+, deprecated in 29]
 ```
 
 ## BluetoothHearingAid — declaration; API 29+ (3 +, 0 *, 0 ~, 0 -)

@@ -14,11 +14,11 @@ public final class BluetoothCodecType implements android.os.Parcelable {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BluetoothCodecType(a2w.Hidden hidden) { }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Absent public long getCodecId() { return 0L; }
   @a2w.Absent public java.lang.String getCodecName() { return null; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean isMandatoryCodec() { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

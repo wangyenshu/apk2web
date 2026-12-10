@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 /** A list in a popup anchored to a view (drop-downs, overflow menus, auto-complete suggestions). */
-public class ListPopupWindow {
+public class ListPopupWindow implements com.android.internal.view.menu.ShowableListMenu {
   public static final int POSITION_PROMPT_ABOVE = 0, POSITION_PROMPT_BELOW = 1, MATCH_PARENT = -1, WRAP_CONTENT = -2,
       INPUT_METHOD_FROM_FOCUSABLE = 0, INPUT_METHOD_NEEDED = 1, INPUT_METHOD_NOT_NEEDED = 2;
   private final Context mContext;
@@ -57,7 +57,30 @@ public class ListPopupWindow {
   public void setHorizontalOffset(int offset) { mHorizontalOffset = offset; }
   public int getVerticalOffset() { return mVerticalOffsetSet ? mVerticalOffset : 0; }
   public void setVerticalOffset(int offset) { mVerticalOffset = offset; mVerticalOffsetSet = true; }
-  public void setEpicenterBounds(android.graphics.Rect bounds) {}
+  private android.graphics.Rect mEpicenterBounds;
+  public void setEpicenterBounds(android.graphics.Rect bounds) { mEpicenterBounds = bounds == null ? null : new android.graphics.Rect(bounds); }
+  public android.graphics.Rect getEpicenterBounds() { return mEpicenterBounds == null ? null : new android.graphics.Rect(mEpicenterBounds); }
+  /** keys while the list shows: up and down move in the list, enter clicks the selection */
+  public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
+    if (!isShowing() || getListView() == null) return false;
+    if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP || keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+        || keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || keyCode == android.view.KeyEvent.KEYCODE_ENTER) return getListView().onKeyDown(keyCode, event);
+    return false;
+  }
+  public boolean onKeyUp(int keyCode, android.view.KeyEvent event) {
+    if (!isShowing() || getListView() == null || getListView().getSelectedItemPosition() < 0) return false;
+    boolean consumed = getListView().onKeyUp(keyCode, event);
+    if (consumed && (keyCode == android.view.KeyEvent.KEYCODE_ENTER || keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER)) dismiss();
+    return consumed;
+  }
+  /** back dismisses the list before the input method sees it */
+  public boolean onKeyPreIme(int keyCode, android.view.KeyEvent event) {
+    if (keyCode == android.view.KeyEvent.KEYCODE_BACK && isShowing()) {
+      if (event.getAction() == android.view.KeyEvent.ACTION_UP && !event.isCanceled()) dismiss();
+      return true;
+    }
+    return false;
+  }
   public void setDropDownGravity(int gravity) { mGravity = gravity; }
   public int getWidth() { return mWidth; }
   public void setWidth(int width) { mWidth = width; }

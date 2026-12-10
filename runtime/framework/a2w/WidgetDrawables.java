@@ -91,6 +91,45 @@ public final class WidgetDrawables {
     }
   }
 
+  /**
+   * the media route ("cast") indicator, 24dp: a screen with waves from its corner; checked (connecting) draws the
+   * screen half filled, activated (connected) filled
+   */
+  public static final class MediaRoute extends Base {
+    final int size = Math.round(dp(24));
+    @Override public int getIntrinsicWidth() { return size; }
+    @Override public int getIntrinsicHeight() { return size; }
+    @Override public void draw(Canvas c) {
+      int[] s = getState();
+      boolean connected = has(s, android.R.attr.state_activated), connecting = has(s, android.R.attr.state_checked);
+      Rect b = getBounds();
+      float u = Math.min(b.width(), b.height()) / 24f, x0 = b.exactCenterX() - 12 * u, y0 = b.exactCenterY() - 12 * u;
+      paint(enabled(s) ? 0x8a000000 : 0x42000000);
+      p.setStyle(Paint.Style.STROKE);
+      p.setStrokeWidth(2 * u);
+      p.setStrokeCap(Paint.Cap.ROUND);
+      // the screen: open at the bottom left, where the waves are
+      Path screen = new Path();
+      screen.moveTo(x0 + 2 * u, y0 + 8 * u);
+      screen.lineTo(x0 + 2 * u, y0 + 4 * u);
+      screen.lineTo(x0 + 22 * u, y0 + 4 * u);
+      screen.lineTo(x0 + 22 * u, y0 + 20 * u);
+      screen.lineTo(x0 + 14 * u, y0 + 20 * u);
+      c.drawPath(screen, p);
+      if (connected || connecting) {
+        p.setStyle(Paint.Style.FILL);
+        c.drawRect(x0 + 6 * u, y0 + 8 * u, x0 + (connected ? 18 : 12) * u, y0 + 16 * u, p);
+        p.setStyle(Paint.Style.STROKE);
+      }
+      for (int i = 1; i <= 2; i++) {
+        float r = i * 5 * u;
+        c.drawArc(new RectF(x0 + 2 * u - r, y0 + 20 * u - r, x0 + 2 * u + r, y0 + 20 * u + r), -90, 90, false, p);
+      }
+      p.setStyle(Paint.Style.FILL);
+      c.drawCircle(x0 + 3 * u, y0 + 19 * u, 1.2f * u, p);
+    }
+  }
+
   /** the light bar at the bottom of a ToggleButton: green when checked */
   public static final class ToggleBar extends Base {
     @Override public void draw(Canvas c) {

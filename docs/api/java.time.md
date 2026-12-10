@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## Clock — TeaVM class library; API 26+ (15 +, 0 *, 0 ~, 1 -)
+## Clock — TeaVM class library; API 26+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
 + Clock()  [API 26+]
@@ -17,7 +17,7 @@
 + systemDefaultZone(): Clock [static]  [API 26+]
 + systemUTC(): Clock [static]  [API 26+]
 + tick(Clock, Duration): Clock [static]  [API 26+]
-- tickMillis(ZoneId): Clock [static]  [API 34+]
++ tickMillis(ZoneId): Clock [static]  [API 34+]
 + tickMinutes(ZoneId): Clock [static]  [API 26+]
 + tickSeconds(ZoneId): Clock [static]  [API 26+]
 + withZone(ZoneId): Clock  [API 26+]
@@ -168,19 +168,19 @@
 + with(TemporalField, long): Instant  [API 26+]
 ```
 
-## InstantSource — declaration; API 34+ (1 +, 0 *, 0 ~, 6 -)
+## InstantSource — framework (a2w.jdk.time.InstantSource); API 34+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- fixed(Instant): InstantSource [static]  [API 34+]
++ fixed(Instant): InstantSource [static]  [API 34+]
 + instant(): Instant  [API 34+]
-- millis(): long  [API 34+]
-- offset(InstantSource, Duration): InstantSource [static]  [API 34+]
-- system(): InstantSource [static]  [API 34+]
-- tick(InstantSource, Duration): InstantSource [static]  [API 34+]
-- withZone(ZoneId): Clock  [API 34+]
++ millis(): long  [API 34+]
++ offset(InstantSource, Duration): InstantSource [static]  [API 34+]
++ system(): InstantSource [static]  [API 34+]
++ tick(InstantSource, Duration): InstantSource [static]  [API 34+]
++ withZone(ZoneId): Clock  [API 34+]
 ```
 
-## LocalDate — TeaVM class library; API 26+ (64 +, 0 *, 0 ~, 4 -)
+## LocalDate — TeaVM class library; API 26+ (68 +, 0 *, 0 ~, 0 -)
 
 ```
 + EPOCH [field]  [API 34+]
@@ -195,8 +195,8 @@
 + atTime(int, int, int): LocalDateTime  [API 26+]
 + atTime(int, int, int, int): LocalDateTime  [API 26+]
 + compareTo(ChronoLocalDate): int  [API 26+]
-- datesUntil(LocalDate): Stream  [API 34+]
-- datesUntil(LocalDate, Period): Stream  [API 34+]
++ datesUntil(LocalDate): Stream  [API 34+]
++ datesUntil(LocalDate, Period): Stream  [API 34+]
 + equals(Object): boolean  [API 26+]
 + format(DateTimeFormatter): String  [API 26+]
 + from(TemporalAccessor): LocalDate [static]  [API 26+]
@@ -231,7 +231,7 @@
 + of(int, Month, int): LocalDate [static]  [API 26+]
 + of(int, int, int): LocalDate [static]  [API 26+]
 + ofEpochDay(long): LocalDate [static]  [API 26+]
-- ofInstant(Instant, ZoneId): LocalDate [static]  [API 34+]
++ ofInstant(Instant, ZoneId): LocalDate [static]  [API 34+]
 + ofYearDay(int, int): LocalDate [static]  [API 26+]
 + parse(CharSequence): LocalDate [static]  [API 26+]
 + parse(CharSequence, DateTimeFormatter): LocalDate [static]  [API 26+]
@@ -244,7 +244,7 @@
 + query(TemporalQuery): Object  [API 26+]
 + range(TemporalField): ValueRange  [API 26+]
 + toEpochDay(): long  [API 26+]
-- toEpochSecond(LocalTime, ZoneOffset): long  [API 34+]
++ toEpochSecond(LocalTime, ZoneOffset): long  [API 34+]
 + toString(): String  [API 26+]
 + until(ChronoLocalDate): Period  [API 26+]
 + until(Temporal, TemporalUnit): long  [API 26+]
@@ -339,7 +339,7 @@
 + withYear(int): LocalDateTime  [API 26+]
 ```
 
-## LocalTime — TeaVM class library; API 26+ (53 +, 0 *, 0 ~, 2 -)
+## LocalTime — TeaVM class library; API 26+ (55 +, 0 *, 0 ~, 0 -)
 
 ```
 + MAX [field]  [API 26+]
@@ -376,7 +376,7 @@
 + of(int, int): LocalTime [static]  [API 26+]
 + of(int, int, int): LocalTime [static]  [API 26+]
 + of(int, int, int, int): LocalTime [static]  [API 26+]
-- ofInstant(Instant, ZoneId): LocalTime [static]  [API 31+]
++ ofInstant(Instant, ZoneId): LocalTime [static]  [API 31+]
 + ofNanoOfDay(long): LocalTime [static]  [API 26+]
 + ofSecondOfDay(long): LocalTime [static]  [API 26+]
 + parse(CharSequence): LocalTime [static]  [API 26+]
@@ -389,7 +389,7 @@
 + plusSeconds(long): LocalTime  [API 26+]
 + query(TemporalQuery): Object  [API 26+]
 + range(TemporalField): ValueRange  [API 26+]
-- toEpochSecond(LocalDate, ZoneOffset): long  [API 31+]
++ toEpochSecond(LocalDate, ZoneOffset): long  [API 31+]
 + toNanoOfDay(): long  [API 26+]
 + toSecondOfDay(): int  [API 26+]
 + toString(): String  [API 26+]
@@ -560,7 +560,7 @@
 + withYear(int): OffsetDateTime  [API 26+]
 ```
 
-## OffsetTime — TeaVM class library; API 26+ (53 +, 0 *, 0 ~, 1 -)
+## OffsetTime — TeaVM class library; API 26+ (54 +, 0 *, 0 ~, 0 -)
 
 ```
 + MAX [field]  [API 26+]
@@ -606,7 +606,7 @@
 + plusSeconds(long): OffsetTime  [API 26+]
 + query(TemporalQuery): Object  [API 26+]
 + range(TemporalField): ValueRange  [API 26+]
-- toEpochSecond(LocalDate): long  [API 34+]
++ toEpochSecond(LocalDate): long  [API 34+]
 + toLocalTime(): LocalTime  [API 26+]
 + toString(): String  [API 26+]
 + truncatedTo(TemporalUnit): OffsetTime  [API 26+]
@@ -621,7 +621,7 @@
 + withSecond(int): OffsetTime  [API 26+]
 ```
 
-## Period — TeaVM class library; API 26+ (35 +, 0 *, 0 ~, 1 -)
+## Period — TeaVM class library; API 26+ (36 +, 0 *, 0 ~, 0 -)
 
 ```
 + ZERO [field]  [API 26+]
@@ -630,7 +630,7 @@
 + equals(Object): boolean  [API 26+]
 + from(TemporalAmount): Period [static]  [API 26+]
 + get(TemporalUnit): long  [API 26+]
-- getChronology(): IsoChronology  [API 26+]
++ getChronology(): IsoChronology  [API 26+]
 + getDays(): int  [API 26+]
 + getMonths(): int  [API 26+]
 + getUnits(): List  [API 26+]

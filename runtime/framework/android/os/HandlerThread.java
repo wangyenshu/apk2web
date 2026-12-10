@@ -8,6 +8,7 @@ public class HandlerThread extends Thread {
   protected void onLooperPrepared() {}
   @Override public void run() {
     try {
+      mTid = Process.myTid();
       Looper.prepare();
       synchronized (this) { looper = Looper.myLooper(); notifyAll(); }
       onLooperPrepared();
@@ -23,4 +24,14 @@ public class HandlerThread extends Thread {
     return looper;
   }
   public boolean quit() { Looper l = getLooper(); if (l != null) { l.quit(); return true; } return false; }
+  public boolean quitSafely() { Looper l = getLooper(); if (l != null) { l.quitSafely(); return true; } return false; }
+  private Handler mHandler;
+  /** @hide a handler on this thread's looper */
+  public Handler getThreadHandler() {
+    if (mHandler == null) mHandler = new Handler(getLooper());
+    return mHandler;
+  }
+  private int mTid = -1;
+  /** the thread's id (-1 until it runs) */
+  public int getThreadId() { return mTid; }
 }

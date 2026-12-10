@@ -57,7 +57,7 @@ public final class Parcel {
   public boolean hasFileDescriptors() { return hasFileDescriptors(0, size); }
   public boolean hasFileDescriptors(int offset, int length) {
     for (Map.Entry<Integer, Object> e : objects.entrySet())
-      if (e.getKey() >= offset && e.getKey() < offset + length && (e.getValue() instanceof java.io.FileDescriptor || e.getValue() instanceof ParcelFileDescriptor)) return true;
+      if (e.getKey() >= offset && e.getKey() < offset + length && (e.getValue() instanceof a2w.jdk.FileDescriptor || e.getValue() instanceof ParcelFileDescriptor)) return true;
     return false;
   }
   public void setPropagateAllowBlocking() {}
@@ -154,12 +154,12 @@ public final class Parcel {
     pos += padded;
     return new String(cs);
   }
-  void writeCharSequence(CharSequence cs) {
+  public void writeCharSequence(CharSequence cs) {
     // styled text keeps its spans: written as an object
     if (cs == null || cs instanceof String) { put32(0); writeString((String) cs); }
     else { put32(1); putObject(cs); }
   }
-  CharSequence readCharSequence() { return get32() == 0 ? readString() : (CharSequence) getObject(); }
+  public CharSequence readCharSequence() { return get32() == 0 ? readString() : (CharSequence) getObject(); }
 
   // ---------------------------------------------------------------- arrays
   public void writeByteArray(byte[] b) { writeByteArray(b, 0, b == null ? 0 : b.length); }
@@ -213,6 +213,9 @@ public final class Parcel {
   short[] createShortArray() { int n = get32(); if (n < 0) return null; short[] a = new short[n]; for (int i = 0; i < n; i++) a[i] = (short) get32(); return a; }
   public void writeStringArray(String[] a) { if (a == null) { put32(-1); return; } put32(a.length); for (String v : a) writeString(v); }
   public String[] createStringArray() { int n = get32(); if (n < 0) return null; String[] a = new String[n]; for (int i = 0; i < n; i++) a[i] = readString(); return a; }
+  /** @hide */ public String[] readStringArray() { return createStringArray(); }
+  /** @hide */ public String[] createString8Array() { return createStringArray(); }
+  /** @hide */ public void writeString8Array(String[] a) { writeStringArray(a); }
   public void readStringArray(String[] val) { String[] a = createStringArray(); check(val, a == null ? -1 : a.length); System.arraycopy(a, 0, val, 0, a.length); }
   public void writeStringList(List<String> val) { if (val == null) { put32(-1); return; } put32(val.size()); for (String s : val) writeString(s); }
   public ArrayList<String> createStringArrayList() { int n = get32(); if (n < 0) return null; ArrayList<String> l = new ArrayList<>(n); for (int i = 0; i < n; i++) l.add(readString()); return l; }
@@ -249,11 +252,16 @@ public final class Parcel {
   public <T extends IInterface> void readInterfaceList(List<T> list, Function<IBinder, T> asInterface) {
     ArrayList<T> l = createInterfaceArrayList(asInterface); list.clear(); if (l != null) list.addAll(l);
   }
-  public void writeFileDescriptor(java.io.FileDescriptor val) { putObject(val); }
+  public void writeFileDescriptor(a2w.jdk.FileDescriptor val) { putObject(val); }
+  /** @hide ParcelFileDescriptor.writeToParcel: the reader's own descriptor */
+  void writeParcelFileDescriptor(ParcelFileDescriptor pfd) { putObject(pfd); }
   public ParcelFileDescriptor readFileDescriptor() {
     Object o = getObject();
     if (o instanceof ParcelFileDescriptor p) return p;
-    return null;   // a bare FileDescriptor: no ParcelFileDescriptor wraps it here
+    if (o instanceof a2w.jdk.FileDescriptor fd) {   // the reader's own descriptor, as the binder driver gives it
+      try { return ParcelFileDescriptor.dup(fd); } catch (java.io.IOException e) { return null; }
+    }
+    return null;
   }
   public void writeInterfaceToken(String interfaceName) { writeString(interfaceName); }
   public void enforceInterface(String interfaceName) {
@@ -268,6 +276,8 @@ public final class Parcel {
 
   // ---------------------------------------------------------------- exceptions
   public void writeNoException() { put32(0); }
+  /** (hidden) the code of the exception written next (0: none), without reading the rest */
+  public final int readExceptionCode() { return get32(); }
   public void writeException(Exception e) {
     int code = e instanceof SecurityException ? EX_SECURITY : e instanceof BadParcelableException ? EX_BAD_PARCELABLE
         : e instanceof IllegalArgumentException ? EX_ILLEGAL_ARGUMENT : e instanceof NullPointerException ? EX_NULL_POINTER
@@ -495,7 +505,46 @@ public final class Parcel {
     for (int i = 0; i < n; i++) { int k = get32(); a.put(k, get32() != 0); }
     return a;
   }
-  public void writeSparseArray(android.util.SparseArray<Object> val) {
+  /** (hidden) */
+  public final void writeSparseIntArray(android.util.SparseIntArray val) {
+    if (val == null) { put32(-1); return; }
+    put32(val.size());
+    for (int i = 0; i < val.size(); i++) { put32(val.keyAt(i)); put32(val.valueAt(i)); }
+  }
+  /** (hidden) */
+  public final android.util.SparseIntArray readSparseIntArray() {
+    int n = get32(); if (n < 0) return null;
+    android.util.SparseIntArray a = new android.util.SparseIntArray(n);
+    for (int i = 0; i < n; i++) { int k = get32(); a.put(k, get32()); }
+    return a;
+  }
+  /** (hidden) */
+  public final void writeCharSequenceList(java.util.ArrayList<CharSequence> val) {
+    if (val == null) { put32(-1); return; }
+    put32(val.size());
+    for (CharSequence c : val) writeCharSequence(c);
+  }
+  /** (hidden) */
+  public final java.util.ArrayList<CharSequence> readCharSequenceList() {
+    int n = get32(); if (n < 0) return null;
+    java.util.ArrayList<CharSequence> l = new java.util.ArrayList<>(n);
+    for (int i = 0; i < n; i++) l.add(readCharSequence());
+    return l;
+  }
+  /** (hidden) */
+  public final void writeCharSequenceArray(CharSequence[] val) {
+    if (val == null) { put32(-1); return; }
+    put32(val.length);
+    for (CharSequence c : val) writeCharSequence(c);
+  }
+  /** (hidden) */
+  public final CharSequence[] readCharSequenceArray() {
+    int n = get32(); if (n < 0) return null;
+    CharSequence[] a = new CharSequence[n];
+    for (int i = 0; i < n; i++) a[i] = readCharSequence();
+    return a;
+  }
+  public <T> void writeSparseArray(android.util.SparseArray<T> val) {
     if (val == null) { put32(-1); return; }
     put32(val.size());
     for (int i = 0; i < val.size(); i++) { put32(val.keyAt(i)); writeValue(val.valueAt(i)); }
@@ -533,6 +582,16 @@ public final class Parcel {
   public <T> void readList(List<? super T> outVal, ClassLoader loader, Class<T> clazz) { readList((List) outVal, loader); }
   @SuppressWarnings("rawtypes") public ArrayList readArrayList(ClassLoader loader) { int n = get32(); if (n < 0) return null; ArrayList<Object> l = new ArrayList<>(n); for (int i = 0; i < n; i++) l.add(readValue(loader)); return l; }
   @SuppressWarnings("unchecked") public <T> ArrayList<T> readArrayList(ClassLoader loader, Class<? extends T> clazz) { return readArrayList(loader); }
+  /** (hidden API) a string-keyed array map: its size, then each key and value */
+  public void writeArrayMap(android.util.ArrayMap<String, Object> val) {
+    int n = val != null ? val.size() : -1;
+    writeInt(n);
+    for (int i = 0; i < n; i++) { writeString(val.keyAt(i)); writeValue(val.valueAt(i)); }
+  }
+  public void readArrayMap(android.util.ArrayMap<String, Object> outVal, ClassLoader loader) {
+    int n = readInt();
+    for (int i = 0; i < n; i++) { String k = readString(); outVal.put(k, readValue(loader)); }
+  }
   @SuppressWarnings("rawtypes") public void writeMap(Map val) {
     if (val == null) { put32(-1); return; }
     put32(val.size());
@@ -552,6 +611,20 @@ public final class Parcel {
   }
 
   @SuppressWarnings("unchecked")
+  /** @hide an ArraySet: its size, then its values */
+  public void writeArraySet(android.util.ArraySet<? extends Object> val) {
+    final int size = (val != null) ? val.size() : -1;
+    writeInt(size);
+    for (int i = 0; i < size; i++) writeValue(val.valueAt(i));
+  }
+  /** @hide */
+  public android.util.ArraySet<? extends Object> readArraySet(ClassLoader loader) {
+    final int size = readInt();
+    if (size < 0) return null;
+    android.util.ArraySet<Object> result = new android.util.ArraySet<>(size);
+    for (int i = 0; i < size; i++) result.append(readValue(loader));
+    return result;
+  }
   public void writeValue(Object v) {
     if (v == null) put32(VAL_NULL);
     else if (v instanceof String s) { put32(VAL_STRING); writeString(s); }

@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## EGL14 — framework; API 17+ (27 +, 0 *, 3 ~, 4 -)
+## EGL14 — framework; API 17+ (29 +, 0 *, 5 ~, 0 -)
 
 ```
 + EGL14()  [API 17+]
@@ -10,11 +10,11 @@
 + EGL_NO_DISPLAY [field]  [API 17+]
 + EGL_NO_SURFACE [field]  [API 17+]
 + eglBindAPI(int): boolean [static]  [API 17+]
-- eglBindTexImage(EGLDisplay, EGLSurface, int): boolean [static]  [API 17+]
++ eglBindTexImage(EGLDisplay, EGLSurface, int): boolean [static]  [API 17+]
 + eglChooseConfig(EGLDisplay, int[], int, EGLConfig[], int, int, int[], int): boolean [static]  [API 17+]
-- eglCopyBuffers(EGLDisplay, EGLSurface, int): boolean [static]  [API 17+]
+~ eglCopyBuffers(EGLDisplay, EGLSurface, int): boolean [static]  [API 17+]
 + eglCreateContext(EGLDisplay, EGLConfig, EGLContext, int[], int): EGLContext [static]  [API 17+]
-- eglCreatePbufferFromClientBuffer(EGLDisplay, int, int, EGLConfig, int[], int): EGLSurface [static]  [API 17+]
+~ eglCreatePbufferFromClientBuffer(EGLDisplay, int, int, EGLConfig, int[], int): EGLSurface [static]  [API 17+]
 + eglCreatePbufferSurface(EGLDisplay, EGLConfig, int[], int): EGLSurface [static]  [API 17+]
 ~ eglCreatePixmapSurface(EGLDisplay, EGLConfig, int, int[], int): EGLSurface [static]  [API 17+, deprecated in 26]
 + eglCreateWindowSurface(EGLDisplay, EGLConfig, Object, int[], int): EGLSurface [static]  [API 17+]
@@ -33,7 +33,7 @@
 + eglQueryContext(EGLDisplay, EGLContext, int, int[], int): boolean [static]  [API 17+]
 + eglQueryString(EGLDisplay, int): String [static]  [API 17+]
 + eglQuerySurface(EGLDisplay, EGLSurface, int, int[], int): boolean [static]  [API 17+]
-- eglReleaseTexImage(EGLDisplay, EGLSurface, int): boolean [static]  [API 17+]
++ eglReleaseTexImage(EGLDisplay, EGLSurface, int): boolean [static]  [API 17+]
 ~ eglReleaseThread(): boolean [static]  [API 17+]
 + eglSurfaceAttrib(EGLDisplay, EGLSurface, int, int): boolean [static]  [API 17+]
 + eglSwapBuffers(EGLDisplay, EGLSurface): boolean [static]  [API 17+]
@@ -44,24 +44,24 @@
 + eglWaitNative(int): boolean [static]  [API 17+]
 ```
 
-## EGL15 — declaration; API 29+ (0 +, 0 *, 0 ~, 10 -)
+## EGL15 — framework; API 29+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- EGL_NO_CONTEXT [field]  [API 29+]
-- EGL_NO_DISPLAY [field]  [API 29+]
-- EGL_NO_IMAGE [field]  [API 29+]
-- EGL_NO_SURFACE [field]  [API 29+]
-- EGL_NO_SYNC [field]  [API 29+]
-- eglClientWaitSync(EGLDisplay, EGLSync, int, long): int [static]  [API 29+]
-- eglCreateImage(EGLDisplay, EGLContext, int, long, long[], int): EGLImage [static]  [API 29+]
-- eglCreatePlatformPixmapSurface(EGLDisplay, EGLConfig, Buffer, long[], int): EGLSurface [static]  [API 29+]
-- eglCreatePlatformWindowSurface(EGLDisplay, EGLConfig, Buffer, long[], int): EGLSurface [static]  [API 29+]
-- eglCreateSync(EGLDisplay, int, long[], int): EGLSync [static]  [API 29+]
-- eglDestroyImage(EGLDisplay, EGLImage): boolean [static]  [API 29+]
-- eglDestroySync(EGLDisplay, EGLSync): boolean [static]  [API 29+]
-- eglGetPlatformDisplay(int, long, long[], int): EGLDisplay [static]  [API 29+]
-- eglGetSyncAttrib(EGLDisplay, EGLSync, int, long[], int): boolean [static]  [API 29+]
-- eglWaitSync(EGLDisplay, EGLSync, int): boolean [static]  [API 29+]
++ EGL_NO_CONTEXT [field]  [API 29+]
++ EGL_NO_DISPLAY [field]  [API 29+]
++ EGL_NO_IMAGE [field]  [API 29+]
++ EGL_NO_SURFACE [field]  [API 29+]
++ EGL_NO_SYNC [field]  [API 29+]
++ eglClientWaitSync(EGLDisplay, EGLSync, int, long): int [static]  [API 29+]
++ eglCreateImage(EGLDisplay, EGLContext, int, long, long[], int): EGLImage [static]  [API 29+]
+~ eglCreatePlatformPixmapSurface(EGLDisplay, EGLConfig, Buffer, long[], int): EGLSurface [static]  [API 29+]
++ eglCreatePlatformWindowSurface(EGLDisplay, EGLConfig, Buffer, long[], int): EGLSurface [static]  [API 29+]
++ eglCreateSync(EGLDisplay, int, long[], int): EGLSync [static]  [API 29+]
++ eglDestroyImage(EGLDisplay, EGLImage): boolean [static]  [API 29+]
++ eglDestroySync(EGLDisplay, EGLSync): boolean [static]  [API 29+]
++ eglGetPlatformDisplay(int, long, long[], int): EGLDisplay [static]  [API 29+]
++ eglGetSyncAttrib(EGLDisplay, EGLSync, int, long[], int): boolean [static]  [API 29+]
++ eglWaitSync(EGLDisplay, EGLSync, int): boolean [static]  [API 29+]
 ```
 
 ## EGLConfig — framework; API 17+ (1 +, 0 *, 0 ~, 0 -)
@@ -82,12 +82,12 @@
 + equals(Object): boolean  [API 17+]
 ```
 
-## EGLExt — declaration; API 18+ (0 +, 0 *, 0 ~, 3 -)
+## EGLExt — framework; API 18+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- EGLExt()  [API 18+]
-- eglDupNativeFenceFDANDROID(EGLDisplay, EGLSync): SyncFence [static]  [API 33+]
-- eglPresentationTimeANDROID(EGLDisplay, EGLSurface, long): boolean [static]  [API 18+]
++ EGLExt()  [API 18+]
++ eglDupNativeFenceFDANDROID(EGLDisplay, EGLSync): SyncFence [static]  [API 33+]
++ eglPresentationTimeANDROID(EGLDisplay, EGLSurface, long): boolean [static]  [API 18+]
 ```
 
 ## EGLImage — framework; API 29+ (1 +, 0 *, 0 ~, 0 -)
@@ -118,48 +118,48 @@
 + equals(Object): boolean  [API 29+]
 ```
 
-## ETC1 — declaration; API 8+ (0 +, 0 *, 0 ~, 10 -)
+## ETC1 — framework; API 8+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- ETC1()  [API 8+]
-- decodeBlock(Buffer, Buffer): void [static]  [API 8+]
-- decodeImage(Buffer, Buffer, int, int, int, int): void [static]  [API 8+]
-- encodeBlock(Buffer, int, Buffer): void [static]  [API 8+]
-- encodeImage(Buffer, int, int, int, int, Buffer): void [static]  [API 8+]
-- formatHeader(Buffer, int, int): void [static]  [API 8+]
-- getEncodedDataSize(int, int): int [static]  [API 8+]
-- getHeight(Buffer): int [static]  [API 8+]
-- getWidth(Buffer): int [static]  [API 8+]
-- isValid(Buffer): boolean [static]  [API 8+]
++ ETC1()  [API 8+]
++ decodeBlock(Buffer, Buffer): void [static]  [API 8+]
++ decodeImage(Buffer, Buffer, int, int, int, int): void [static]  [API 8+]
++ encodeBlock(Buffer, int, Buffer): void [static]  [API 8+]
++ encodeImage(Buffer, int, int, int, int, Buffer): void [static]  [API 8+]
++ formatHeader(Buffer, int, int): void [static]  [API 8+]
++ getEncodedDataSize(int, int): int [static]  [API 8+]
++ getHeight(Buffer): int [static]  [API 8+]
++ getWidth(Buffer): int [static]  [API 8+]
++ isValid(Buffer): boolean [static]  [API 8+]
 ```
 
-## ETC1Util — declaration; API 8+ (0 +, 0 *, 0 ~, 7 -)
+## ETC1Util — framework; API 8+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- ETC1Util()  [API 8+]
-- compressTexture(Buffer, int, int, int, int): ETC1Util.ETC1Texture [static]  [API 8+]
-- createTexture(InputStream): ETC1Util.ETC1Texture [static]  [API 8+]
-- isETC1Supported(): boolean [static]  [API 8+]
-- loadTexture(int, int, int, int, int, ETC1Util.ETC1Texture): void [static]  [API 8+]
-- loadTexture(int, int, int, int, int, InputStream): void [static]  [API 8+]
-- writeTexture(ETC1Util.ETC1Texture, OutputStream): void [static]  [API 8+]
++ ETC1Util()  [API 8+]
++ compressTexture(Buffer, int, int, int, int): ETC1Util.ETC1Texture [static]  [API 8+]
++ createTexture(InputStream): ETC1Util.ETC1Texture [static]  [API 8+]
++ isETC1Supported(): boolean [static]  [API 8+]
++ loadTexture(int, int, int, int, int, ETC1Util.ETC1Texture): void [static]  [API 8+]
++ loadTexture(int, int, int, int, int, InputStream): void [static]  [API 8+]
++ writeTexture(ETC1Util.ETC1Texture, OutputStream): void [static]  [API 8+]
 ```
 
-## ETC1Util.ETC1Texture — declaration; API 8+ (0 +, 4 *, 0 ~, 0 -)
+## ETC1Util.ETC1Texture — framework; API 8+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* ETC1Texture(int, int, ByteBuffer)  [API 8+]
-* getData(): ByteBuffer  [API 8+]
-* getHeight(): int  [API 8+]
-* getWidth(): int  [API 8+]
++ ETC1Texture(int, int, ByteBuffer)  [API 8+]
++ getData(): ByteBuffer  [API 8+]
++ getHeight(): int  [API 8+]
++ getWidth(): int  [API 8+]
 ```
 
-## GLDebugHelper — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## GLDebugHelper — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- GLDebugHelper()  [API 1+]
-- wrap(EGL, int, Writer): EGL [static]  [API 1+]
-- wrap(GL, int, Writer): GL [static]  [API 1+]
++ GLDebugHelper()  [API 1+]
++ wrap(EGL, int, Writer): EGL [static]  [API 1+]
++ wrap(GL, int, Writer): GL [static]  [API 1+]
 ```
 
 ## GLES10 — framework; API 4+ (124 +, 0 *, 0 ~, 0 -)
@@ -972,7 +972,7 @@
 + glVertexBindingDivisor(int, int): void [static]  [API 21+]
 ```
 
-## GLES31Ext — framework; API 21+ (47 +, 0 *, 0 ~, 1 -)
+## GLES31Ext — framework; API 21+ (48 +, 0 *, 0 ~, 0 -)
 
 ```
 + glBlendBarrierKHR(): void [static]  [API 21+]
@@ -989,7 +989,7 @@
 + glDisableiEXT(int, int): void [static]  [API 21+]
 + glEnableiEXT(int, int): void [static]  [API 21+]
 + glFramebufferTextureEXT(int, int, int, int): void [static]  [API 21+]
-- glGetDebugMessageCallbackKHR(): GLES31Ext.DebugProcKHR [static]  [API 21+]
++ glGetDebugMessageCallbackKHR(): GLES31Ext.DebugProcKHR [static]  [API 21+]
 + glGetDebugMessageLogKHR(int, IntBuffer, IntBuffer, IntBuffer, IntBuffer): String[] [static]  [API 21+]
 + glGetDebugMessageLogKHR(int, IntBuffer, IntBuffer, IntBuffer, IntBuffer, IntBuffer, ByteBuffer): int [static]  [API 21+]
 + glGetDebugMessageLogKHR(int, int, int[], int, int[], int, int[], int, int[], int, int[], int, byte[], int): int [static]  [API 21+]
@@ -1102,20 +1102,20 @@
 + onMessage(int, int, int, int, String): void  [API 24+]
 ```
 
-## GLException — declaration; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## GLException — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- GLException(int)  [API 1+]
-- GLException(int, String)  [API 1+]
++ GLException(int)  [API 1+]
++ GLException(int, String)  [API 1+]
 ```
 
-## GLSurfaceView — framework; API 3+ (13 +, 0 *, 13 ~, 2 -)
+## GLSurfaceView — framework; API 3+ (23 +, 0 *, 5 ~, 0 -)
 
 ```
 + GLSurfaceView(Context)  [API 3+]
 + GLSurfaceView(Context, AttributeSet)  [API 3+]
 + finalize(): void  [API 3+]
-~ getDebugFlags(): int  [API 3+]
++ getDebugFlags(): int  [API 3+]
 ~ getPreserveEGLContextOnPause(): boolean  [API 11+]
 + getRenderMode(): int  [API 3+]
 + onAttachedToWindow(): void  [API 3+]
@@ -1124,22 +1124,22 @@
 + onResume(): void  [API 3+]
 + queueEvent(Runnable): void  [API 3+]
 + requestRender(): void  [API 3+]
-~ setDebugFlags(int): void  [API 3+]
-~ setEGLConfigChooser(GLSurfaceView.EGLConfigChooser): void  [API 3+]
-~ setEGLConfigChooser(boolean): void  [API 3+]
-~ setEGLConfigChooser(int, int, int, int, int, int): void  [API 3+]
++ setDebugFlags(int): void  [API 3+]
++ setEGLConfigChooser(GLSurfaceView.EGLConfigChooser): void  [API 3+]
++ setEGLConfigChooser(boolean): void  [API 3+]
++ setEGLConfigChooser(int, int, int, int, int, int): void  [API 3+]
 + setEGLContextClientVersion(int): void  [API 8+]
-~ setEGLContextFactory(GLSurfaceView.EGLContextFactory): void  [API 5+]
-~ setEGLWindowSurfaceFactory(GLSurfaceView.EGLWindowSurfaceFactory): void  [API 5+]
-~ setGLWrapper(GLSurfaceView.GLWrapper): void  [API 3+]
++ setEGLContextFactory(GLSurfaceView.EGLContextFactory): void  [API 5+]
++ setEGLWindowSurfaceFactory(GLSurfaceView.EGLWindowSurfaceFactory): void  [API 5+]
++ setGLWrapper(GLSurfaceView.GLWrapper): void  [API 3+]
 ~ setPreserveEGLContextOnPause(boolean): void  [API 11+]
 + setRenderMode(int): void  [API 3+]
 + setRenderer(GLSurfaceView.Renderer): void  [API 3+]
 ~ surfaceChanged(SurfaceHolder, int, int, int): void  [API 3+]
 ~ surfaceCreated(SurfaceHolder): void  [API 3+]
 ~ surfaceDestroyed(SurfaceHolder): void  [API 3+]
-- surfaceRedrawNeeded(SurfaceHolder): void  [API 3+]
-- surfaceRedrawNeededAsync(SurfaceHolder, Runnable): void  [API 3+]
++ surfaceRedrawNeeded(SurfaceHolder): void  [API 3+]
++ surfaceRedrawNeededAsync(SurfaceHolder, Runnable): void  [API 3+]
 ```
 
 ## GLSurfaceView.EGLConfigChooser — framework; API 3+ (1 +, 0 *, 0 ~, 0 -)
@@ -1148,18 +1148,18 @@
 + chooseConfig(EGL10, EGLDisplay): EGLConfig  [API 3+]
 ```
 
-## GLSurfaceView.EGLContextFactory — framework; API 5+ (0 +, 0 *, 0 ~, 2 -)
+## GLSurfaceView.EGLContextFactory — framework; API 5+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- createContext(EGL10, EGLDisplay, EGLConfig): EGLContext  [API 5+]
-- destroyContext(EGL10, EGLDisplay, EGLContext): void  [API 5+]
++ createContext(EGL10, EGLDisplay, EGLConfig): EGLContext  [API 5+]
++ destroyContext(EGL10, EGLDisplay, EGLContext): void  [API 5+]
 ```
 
-## GLSurfaceView.EGLWindowSurfaceFactory — framework; API 5+ (0 +, 0 *, 0 ~, 2 -)
+## GLSurfaceView.EGLWindowSurfaceFactory — framework; API 5+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- createWindowSurface(EGL10, EGLDisplay, EGLConfig, Object): EGLSurface  [API 5+]
-- destroySurface(EGL10, EGLDisplay, EGLSurface): void  [API 5+]
++ createWindowSurface(EGL10, EGLDisplay, EGLConfig, Object): EGLSurface  [API 5+]
++ destroySurface(EGL10, EGLDisplay, EGLSurface): void  [API 5+]
 ```
 
 ## GLSurfaceView.GLWrapper — framework; API 3+ (1 +, 0 *, 0 ~, 0 -)
@@ -1201,7 +1201,7 @@
 + texSubImage2D(int, int, int, int, Bitmap, int, int): void [static]  [API 1+]
 ```
 
-## Matrix — framework; API 1+ (19 +, 0 *, 0 ~, 1 -)
+## Matrix — framework; API 1+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + Matrix()  [API 1+, deprecated in 19]
@@ -1219,19 +1219,19 @@
 + setIdentityM(float[], int): void [static]  [API 1+]
 + setLookAtM(float[], int, float, float, float, float, float, float, float, float, float): void [static]  [API 8+]
 + setRotateEulerM(float[], int, float, float, float): void [static]  [API 1+, deprecated in 34]
-- setRotateEulerM2(float[], int, float, float, float): void [static]  [API 34+]
++ setRotateEulerM2(float[], int, float, float, float): void [static]  [API 34+]
 + setRotateM(float[], int, float, float, float, float): void [static]  [API 1+]
 + translateM(float[], int, float, float, float): void [static]  [API 1+]
 + translateM(float[], int, float[], int, float, float, float): void [static]  [API 1+]
 + transposeM(float[], int, float[], int): void [static]  [API 1+]
 ```
 
-## Visibility — declaration; API 3+ (0 +, 0 *, 0 ~, 4 -)
+## Visibility — framework; API 3+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- Visibility()  [API 3+]
-- computeBoundingSphere(float[], int, int, float[], int): void [static]  [API 3+]
-- frustumCullSpheres(float[], int, float[], int, int, int[], int, int): int [static]  [API 3+]
-- visibilityTest(float[], int, float[], int, char[], int, int): int [static]  [API 3+]
++ Visibility()  [API 3+]
++ computeBoundingSphere(float[], int, int, float[], int): void [static]  [API 3+]
++ frustumCullSpheres(float[], int, float[], int, int, int[], int, int): int [static]  [API 3+]
++ visibilityTest(float[], int, float[], int, char[], int, int): int [static]  [API 3+]
 ```
 

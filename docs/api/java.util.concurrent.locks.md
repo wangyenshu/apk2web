@@ -137,7 +137,7 @@
 + unlock(): void  [API 1+]
 ```
 
-## LockSupport — framework (a2w.jdk.util.concurrent.locks.LockSupport); API 1+ (8 +, 0 *, 0 ~, 1 -)
+## LockSupport — framework (a2w.jdk.util.concurrent.locks.LockSupport); API 1+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
 + getBlocker(Thread): Object [static]  [API 9+]
@@ -147,7 +147,7 @@
 + parkNanos(long): void [static]  [API 1+]
 + parkUntil(Object, long): void [static]  [API 9+]
 + parkUntil(long): void [static]  [API 1+]
-- setCurrentBlocker(Object): void [static]  [API 34+]
++ setCurrentBlocker(Object): void [static]  [API 34+]
 + unpark(Thread): void [static]  [API 1+]
 ```
 

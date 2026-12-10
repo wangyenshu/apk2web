@@ -36,4 +36,33 @@ public class Executors {
   public static ThreadFactory privilegedThreadFactory() { return defaultThreadFactory(); }
   public static <T> Callable<T> callable(Runnable r, T result) { if (r == null) throw new NullPointerException(); return () -> { r.run(); return result; }; }
   public static Callable<Object> callable(Runnable r) { return callable(r, null); }
+  public static Callable<Object> callable(java.security.PrivilegedAction<?> action) {
+    if (action == null) throw new NullPointerException();
+    return action::run;
+  }
+  public static Callable<Object> callable(java.security.PrivilegedExceptionAction<?> action) {
+    if (action == null) throw new NullPointerException();
+    return action::run;
+  }
+  /** (there is no access control: the callable as it is, wrapped) */
+  public static <T> Callable<T> privilegedCallable(Callable<T> callable) {
+    if (callable == null) throw new NullPointerException();
+    return callable::call;
+  }
+  /** runs the callable with this thread's context class loader as the calling thread's */
+  public static <T> Callable<T> privilegedCallableUsingCurrentClassLoader(Callable<T> callable) {
+    if (callable == null) throw new NullPointerException();
+    final ClassLoader cl = Thread.currentThread().getContextClassLoader();
+    return () -> {
+      Thread t = Thread.currentThread();
+      ClassLoader saved = t.getContextClassLoader();
+      if (saved == cl) return callable.call();
+      t.setContextClassLoader(cl);
+      try {
+        return callable.call();
+      } finally {
+        t.setContextClassLoader(saved);
+      }
+    };
+  }
 }

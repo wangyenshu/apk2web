@@ -68,11 +68,11 @@
 * writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## ImsRegistrationAttributes — declaration; API 31+ (9 +, 0 *, 0 ~, 0 -)
+## ImsRegistrationAttributes — framework; API 31+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 31+]
-+ describeContents(): int  [API 31+]
++ CREATOR [field]  [API 31+]
+~ describeContents(): int  [API 31+]
 + equals(Object): boolean  [API 31+]
 + getAttributeFlags(): int  [API 31+]
 + getFeatureTags(): Set  [API 31+]
@@ -140,11 +140,11 @@
 + onUnregistered(ImsReasonInfo): void  [API 30+]
 ```
 
-## SipDetails — declaration; API 34+ (12 +, 0 *, 0 ~, 0 -)
+## SipDetails — framework; API 34+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-+ describeContents(): int  [API 34+]
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
 + equals(Object): boolean  [API 34+]
 + getCSeq(): int  [API 34+]
 + getCallId(): String  [API 34+]

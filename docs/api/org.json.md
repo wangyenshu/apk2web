@@ -52,15 +52,15 @@
 + toString(int): String  [API 1+]
 ```
 
-## JSONException — bundled library; API 1+ (1 +, 0 *, 0 ~, 2 -)
+## JSONException — bundled library; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + JSONException(String)  [API 1+]
-- JSONException(String, Throwable)  [API 27+]
-- JSONException(Throwable)  [API 27+]
++ JSONException(String, Throwable)  [API 27+]
++ JSONException(Throwable)  [API 27+]
 ```
 
-## JSONObject — bundled library; API 1+ (45 +, 0 *, 0 ~, 1 -)
+## JSONObject — bundled library; API 1+ (46 +, 0 *, 0 ~, 0 -)
 
 ```
 + JSONObject()  [API 1+]
@@ -70,7 +70,7 @@
 + JSONObject(String)  [API 1+]
 + NULL [field]  [API 1+]
 + accumulate(String, Object): JSONObject  [API 1+]
-- append(String, Object): JSONObject  [API 33+]
++ append(String, Object): JSONObject  [API 33+]
 + get(String): Object  [API 1+]
 + getBoolean(String): boolean  [API 1+]
 + getDouble(String): double  [API 1+]

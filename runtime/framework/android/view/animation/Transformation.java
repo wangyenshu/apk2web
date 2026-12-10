@@ -17,5 +17,6 @@ public class Transformation {
   public Matrix getMatrix() { return mMatrix; }
   public void setAlpha(float a) { mAlpha = a; }
   public float getAlpha() { return mAlpha; }
-  public String toString() { return "Transformation{alpha=" + mAlpha + " matrix=" + mMatrix.toShortString() + "}"; }
+  public String toString() { return "Transformation" + toShortString(); }
+  public String toShortString() { return "{alpha=" + mAlpha + " matrix=" + mMatrix.toShortString() + "}"; }
 }

@@ -46,9 +46,46 @@ public final class MenuItemImpl implements MenuItem {
   public CharSequence getTitle() { return mTitle; }
   public MenuItem setTitleCondensed(CharSequence title) { mTitleCondensed = title; mMenu.changed(); return this; }
   public CharSequence getTitleCondensed() { return mTitleCondensed != null ? mTitleCondensed : mTitle; }
-  public MenuItem setIcon(Drawable icon) { mIcon = icon; mIconRes = 0; mMenu.changed(); return this; }
-  public MenuItem setIcon(int iconRes) { mIcon = null; mIconRes = iconRes; mMenu.changed(); return this; }
-  public Drawable getIcon() { if (mIcon == null && mIconRes != 0) { try { mIcon = mMenu.getContext().getResources().getDrawable(mIconRes); } catch (RuntimeException e) {} } return mIcon; }
+  public MenuItem setIcon(Drawable icon) { mIcon = icon; mIconRes = 0; mIconTinted = false; mMenu.changed(); return this; }
+  public MenuItem setIcon(int iconRes) { mIcon = null; mIconRes = iconRes; mIconTinted = false; mMenu.changed(); return this; }
+  public Drawable getIcon() {
+    if (mIcon == null && mIconRes != 0) { try { mIcon = mMenu.getContext().getResources().getDrawable(mIconRes); } catch (RuntimeException e) {} }
+    if (mIcon != null && (mIconTintList != null || mIconTintMode != null) && !mIconTinted) {
+      mIcon = mIcon.mutate();
+      if (mIconTintList != null) mIcon.setTintList(mIconTintList);
+      if (mIconTintMode != null) mIcon.setTintMode(mIconTintMode);
+      mIconTinted = true;
+    }
+    return mIcon;
+  }
+  // the icon's tint, applied to the icon when it is next asked for
+  android.content.res.ColorStateList mIconTintList;
+  android.graphics.PorterDuff.Mode mIconTintMode;
+  boolean mIconTinted;
+  public MenuItem setIconTintList(android.content.res.ColorStateList tint) { mIconTintList = tint; mIconTinted = false; mMenu.changed(); return this; }
+  public android.content.res.ColorStateList getIconTintList() { return mIconTintList; }
+  public MenuItem setIconTintMode(android.graphics.PorterDuff.Mode tintMode) { mIconTintMode = tintMode; mIconTinted = false; mMenu.changed(); return this; }
+  public android.graphics.PorterDuff.Mode getIconTintMode() { return mIconTintMode; }
+  // shortcut modifiers (Ctrl unless set)
+  int mNumericModifiers = android.view.KeyEvent.META_CTRL_ON, mAlphabeticModifiers = android.view.KeyEvent.META_CTRL_ON;
+  public MenuItem setShortcut(char numericChar, char alphaChar, int numericModifiers, int alphaModifiers) {
+    setShortcut(numericChar, alphaChar);
+    mNumericModifiers = numericModifiers & android.view.Menu.SUPPORTED_MODIFIERS_MASK;
+    mAlphabeticModifiers = alphaModifiers & android.view.Menu.SUPPORTED_MODIFIERS_MASK;
+    return this;
+  }
+  public MenuItem setNumericShortcut(char numericChar, int numericModifiers) {
+    setNumericShortcut(numericChar);
+    mNumericModifiers = numericModifiers & android.view.Menu.SUPPORTED_MODIFIERS_MASK;
+    return this;
+  }
+  public MenuItem setAlphabeticShortcut(char alphaChar, int alphaModifiers) {
+    setAlphabeticShortcut(alphaChar);
+    mAlphabeticModifiers = alphaModifiers & android.view.Menu.SUPPORTED_MODIFIERS_MASK;
+    return this;
+  }
+  public int getNumericModifiers() { return mNumericModifiers; }
+  public int getAlphabeticModifiers() { return mAlphabeticModifiers; }
   public MenuItem setIntent(Intent intent) { mIntent = intent; return this; }
   public Intent getIntent() { return mIntent; }
   public MenuItem setShortcut(char numericChar, char alphaChar) { mShortcutNumericChar = numericChar; mShortcutAlphabeticChar = Character.toLowerCase(alphaChar); return this; }

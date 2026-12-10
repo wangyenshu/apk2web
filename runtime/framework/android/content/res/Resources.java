@@ -12,9 +12,11 @@ import java.util.HashMap;
 import org.teavm.jso.JSObject;
 
 public class Resources {
+  public static final int ID_NULL = 0;
   public static class NotFoundException extends RuntimeException {
     public NotFoundException() {}
     public NotFoundException(String m) { super(m); }
+    public NotFoundException(String name, Exception cause) { super(name, cause); }
   }
 
   private static Resources system;
@@ -210,6 +212,19 @@ public class Resources {
       return d;
     } finally { Drawables.theme = was; }
   }
+  /** a value for a density: the page's resources have one per id (what getValue gives) */
+  public void getValueForDensity(int id, int density, TypedValue outValue, boolean resolveRefs) throws NotFoundException {
+    getValue(id, outValue, resolveRefs);
+    if (density > 0 && outValue.density != TypedValue.DENSITY_NONE) outValue.density = density;
+  }
+  /** the resource an attribute set was read from (its parser's XML resource), or 0 */
+  public static int getAttributeSetSourceResId(android.util.AttributeSet set) {
+    return set instanceof a2w.XmlResParser ? ((a2w.XmlResParser) set).a2w$sourceResId() : 0;
+  }
+  /** (shared libraries' paths: the page's app has its resources only) */
+  public static void registerResourcePaths(String uniqueId, android.content.pm.ApplicationInfo appInfo) {
+    if (uniqueId == null || appInfo == null) throw new NullPointerException();
+  }
   public Drawable getDrawableForDensity(int id, int density) { return getDrawable(id); }
   public Drawable getDrawableForDensity(int id, int density, Theme t) { return getDrawable(id, t); }
   public int getColor(int id, Theme t) throws NotFoundException {
@@ -311,7 +326,7 @@ public class Resources {
   /** (any XML resource, as on Android: a support-library menu inflater reads menus with getLayout) */
   public XmlResourceParser getLayout(int id) throws NotFoundException {
     XmlNode n = XmlNode.of(Res.layout(id));
-    return n != null ? new a2w.XmlResParser(n) : getXml(id);
+    return n != null ? new a2w.XmlResParser(n).a2w$withSource(id) : getXml(id);
   }
   public XmlResourceParser getXml(int id) throws NotFoundException {
     XmlNode n = XmlNode.of(Res.xml(id));
@@ -323,12 +338,12 @@ public class Resources {
     }
     if (n == null) n = XmlNode.of(Res.colorList(id));
     if (n == null) throw new NotFoundException("Resource ID #0x" + Integer.toHexString(id) + " is not an XML file");
-    return new a2w.XmlResParser(n);
+    return new a2w.XmlResParser(n).a2w$withSource(id);
   }
   public XmlResourceParser getAnimation(int id) throws NotFoundException {
     XmlNode n = animNode(id);
     if (n == null) throw new NotFoundException("Resource ID #0x" + Integer.toHexString(id) + " is not an animation");
-    return new a2w.XmlResParser(n);
+    return new a2w.XmlResParser(n).a2w$withSource(id);
   }
 
   /** web: compiled XML for layouts/anims */
@@ -349,6 +364,8 @@ public class Resources {
     int style;
     String[] items = new String[0];
     private final java.util.ArrayList<Integer> applied = new java.util.ArrayList<>();
+    /** whether each style applied was forced (with applied, AOSP's ThemeKey) */
+    private final java.util.ArrayList<Boolean> appliedForce = new java.util.ArrayList<>();
     public void applyStyle(int resid, boolean force) {
       if (resid == 0) return;
       String[] add = a2w.Styles.items(resid);
@@ -358,8 +375,21 @@ public class Resources {
       items = m;
       style = resid;
       applied.add(resid);
+      appliedForce.add(force);
     }
-    public void setTo(Theme o) { style = o.style; items = o.items; applied.clear(); applied.addAll(o.applied); }
+    public void setTo(Theme o) { style = o.style; items = o.items; applied.clear(); applied.addAll(o.applied); appliedForce.clear(); appliedForce.addAll(o.appliedForce); }
+    /** themes are equal when the same styles were applied to them, in order and forced alike (AOSP's ThemeKey) */
+    @Override public boolean equals(Object o) {
+      if (this == o) return true;
+      if (o == null || getClass() != o.getClass() || hashCode() != o.hashCode()) return false;
+      Theme other = (Theme) o;
+      return applied.equals(other.applied) && appliedForce.equals(other.appliedForce);
+    }
+    @Override public int hashCode() {
+      int h = 0;
+      for (int i = 0; i < applied.size(); i++) h = 31 * (31 * h + applied.get(i)) + (appliedForce.get(i) ? 1 : 0);
+      return h;
+    }
     public void rebase() {}
     public Resources getResources() { return Resources.this; }
     public int getChangingConfigurations() { return 0; }

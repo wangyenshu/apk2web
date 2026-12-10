@@ -14,7 +14,7 @@ import java.util.Locale;
  */
 public class Html {
   public interface ImageGetter { Drawable getDrawable(String source); }
-  public interface TagHandler { void handleTag(boolean opening, String tag, Editable output, org.xml.sax.XMLReader xmlReader); }
+  public interface TagHandler { void handleTag(boolean opening, String tag, Editable output, a2w.xml.sax.XMLReader xmlReader); }
 
   public static final int FROM_HTML_SEPARATOR_LINE_BREAK_PARAGRAPH = 1, FROM_HTML_SEPARATOR_LINE_BREAK_HEADING = 2,
       FROM_HTML_SEPARATOR_LINE_BREAK_LIST_ITEM = 4, FROM_HTML_SEPARATOR_LINE_BREAK_LIST = 8, FROM_HTML_SEPARATOR_LINE_BREAK_DIV = 16,

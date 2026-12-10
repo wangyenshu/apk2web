@@ -33,13 +33,13 @@ public final class DisconnectCause implements android.os.Parcelable {
   @a2w.NotImplemented public DisconnectCause(int code, java.lang.CharSequence label, java.lang.CharSequence description, java.lang.String reason, int toneToPlay) { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.DisconnectCause.<init>"); }
   @a2w.Derived public DisconnectCause(int code, java.lang.String reason) { this((a2w.Hidden) null); this.a2w$code = code; this.a2w$reason = reason; }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Derived public int getCode() { return this.a2w$code; }
   @a2w.Derived public java.lang.CharSequence getDescription() { return this.a2w$description; }
   @a2w.Derived public java.lang.CharSequence getLabel() { return this.a2w$label; }
   @a2w.Derived public java.lang.String getReason() { return this.a2w$reason; }
   @a2w.Absent public int getTone() { return 0; }
-  @a2w.Absent public int hashCode() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public int hashCode() { return System.identityHashCode(this); }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel destination, int flags) {  }
 }

@@ -107,6 +107,32 @@ public final class Res {
   public static native String resolveIntent(String kind, String action, String cats, String scheme, String host, String type);
   @JSBody(params = {"kind"}, script = "var c = HW.res.components && HW.res.components[kind] || []; var o = []; for (var i = 0; i < c.length; i++) { if (c[i].enabled !== false) o.push(c[i].name, c[i].authorities || ''); } return o.join('\\u0001');")
   public static native String componentsJoined(String kind);
+  /** a manifest attribute of a component (kind: activities, services, receivers or providers), as written; null when absent */
+  @JSBody(params = {"kind", "name", "attr"}, script = "var l = kind == 'activities' ? HW.res.activities : (HW.res.components && HW.res.components[kind]) || [];"
+      + " for (var i = 0; i < (l || []).length; i++) { if (l[i].name == name) { var a = l[i].attrs; return a && a[attr] != null ? String(a[attr]) : null; } }"
+      + " return null;")
+  public static native String componentAttr(String kind, String name, String attr);
+  /** a component has intent filters */
+  @JSBody(params = {"kind", "name"}, script = "var l = kind == 'activities' ? HW.res.activities : (HW.res.components && HW.res.components[kind]) || [];"
+      + " for (var i = 0; i < (l || []).length; i++) { if (l[i].name == name) return !!(l[i].filters && l[i].filters.length); } return false;")
+  public static native boolean componentHasFilters(String kind, String name);
+  /** a manifest attribute of the &lt;application&gt;, as written; null when absent */
+  @JSBody(params = {"attr"}, script = "var a = HW.res.appAttrs; return a && a[attr] != null ? String(a[attr]) : null;")
+  public static native String appAttr(String attr);
+  /** the manifest's uses-library names */
+  @JSBody(script = "return (HW.res.libraries || []).join('\\u0001');")
+  public static native String librariesJoined();
+  public static String[] libraries() { String s = librariesJoined(); return s.isEmpty() ? new String[0] : split(s); }
+  /** the manifest's uses-permission names */
+  @JSBody(script = "return (HW.res.permissions || []).join('\\u0001');")
+  public static native String permissionsJoined();
+  public static String[] permissions() { String s = permissionsJoined(); return s.isEmpty() ? new String[0] : split(s); }
+  /** the web hosts of the activities' link filters, each with whether a filter asks to verify it (autoVerify) */
+  @JSBody(script = "return HW.webHosts ? HW.webHosts() : '';")
+  public static native String webHostsJoined();
+  /** the page's own host (what serves the app; its links are the app's verified domain) */
+  @JSBody(script = "return typeof location !== 'undefined' && location.hostname ? location.hostname : '';")
+  public static native String pageHost();
   @JSBody(params = {"kind", "name"}, script = "return HW.componentClass(kind, name);")
   public static native String componentClass(String kind, String name);
 

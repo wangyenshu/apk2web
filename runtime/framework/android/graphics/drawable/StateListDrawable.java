@@ -33,4 +33,6 @@ public class StateListDrawable extends DrawableContainer {
   public Drawable getStateDrawable(int i) { return children.get(i); }
   public int getStateDrawableIndex(int[] s) { return indexOf(s); }
   public int findStateDrawableIndex(int[] stateSet) { return indexOf(stateSet); }
+  /** takes a container state's children (DrawableContainer.setConstantState) */
+  @Override protected void setConstantState(DrawableContainer.DrawableContainerState state) { super.setConstantState(state); }
 }

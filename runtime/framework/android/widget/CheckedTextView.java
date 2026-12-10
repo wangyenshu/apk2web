@@ -115,4 +115,6 @@ public class CheckedTextView extends TextView implements Checkable {
   @Override protected boolean verifyDrawable(Drawable who) { return who == mCheckMarkDrawable || super.verifyDrawable(who); }
   @Override public void jumpDrawablesToCurrentState() { super.jumpDrawablesToCurrentState(); if (mCheckMarkDrawable != null) mCheckMarkDrawable.jumpToCurrentState(); }
   @Override public CharSequence getAccessibilityClassName() { return CheckedTextView.class.getName(); }
+  /** the check mark keeps its place: nothing to redo here */
+  public void onPaddingChanged(int layoutDirection) { requestLayout(); }
 }

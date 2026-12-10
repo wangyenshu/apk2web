@@ -174,13 +174,13 @@
 + write(int): void  [API 8+]
 ```
 
-## CloseGuard — declaration; API 30+ (0 +, 0 *, 0 ~, 4 -)
+## CloseGuard — framework; API 30+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- CloseGuard()  [API 30+]
-- close(): void  [API 30+]
-- open(String): void  [API 30+]
-- warnIfOpen(): void  [API 30+]
++ CloseGuard()  [API 30+]
++ close(): void  [API 30+]
++ open(String): void  [API 30+]
++ warnIfOpen(): void  [API 30+]
 ```
 
 ## Config — declaration; API 1+, deprecated in 14 (1 +, 0 *, 0 ~, 0 -)
@@ -196,14 +196,14 @@
 + isObjectSelected(Object): boolean [static]  [API 1+]
 ```
 
-## DisplayMetrics — framework; API 1+ (6 +, 0 *, 0 ~, 1 -)
+## DisplayMetrics — framework; API 1+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- DENSITY_DEVICE_STABLE [field]  [API 24+]
++ DENSITY_DEVICE_STABLE [field]  [API 24+]
 + DisplayMetrics()  [API 1+]
 + density [field]  [API 1+]
 + densityDpi [field]  [API 4+]
-- equals(DisplayMetrics): boolean  [API 17+]
++ equals(DisplayMetrics): boolean  [API 17+]
 + equals(Object): boolean  [API 1+]
 + hashCode(): int  [API 1+]
 + heightPixels [field]  [API 1+]
@@ -216,11 +216,11 @@
 + ydpi [field]  [API 1+]
 ```
 
-## Dumpable — declaration; API 33+ (1 +, 0 *, 0 ~, 1 -)
+## Dumpable — framework; API 33+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + dump(PrintWriter, String[]): void  [API 33+]
-- getDumpableName(): String  [API 33+]
++ getDumpableName(): String  [API 33+]
 ```
 
 ## DumpableContainer — declaration; API 33+ (2 +, 0 *, 0 ~, 0 -)
@@ -230,46 +230,46 @@
 + removeDumpable(Dumpable): boolean  [API 33+]
 ```
 
-## EventLog — declaration; API 8+ (0 +, 0 *, 0 ~, 9 -)
+## EventLog — framework; API 8+ (7 +, 0 *, 2 ~, 0 -)
 
 ```
-- EventLog()  [API 8-11, removed in 12]
-- getTagCode(String): int [static]  [API 8+]
-- getTagName(int): String [static]  [API 8+]
-- readEvents(int[], Collection): void [static]  [API 8+]
-- writeEvent(int, Object[]): int [static]  [API 8+]
-- writeEvent(int, String): int [static]  [API 8+]
-- writeEvent(int, float): int [static]  [API 23+]
-- writeEvent(int, int): int [static]  [API 8+]
-- writeEvent(int, long): int [static]  [API 8+]
++ EventLog()  [API 8-11, removed in 12]
+~ getTagCode(String): int [static]  [API 8+]
+~ getTagName(int): String [static]  [API 8+]
++ readEvents(int[], Collection): void [static]  [API 8+]
++ writeEvent(int, Object[]): int [static]  [API 8+]
++ writeEvent(int, String): int [static]  [API 8+]
++ writeEvent(int, float): int [static]  [API 23+]
++ writeEvent(int, int): int [static]  [API 8+]
++ writeEvent(int, long): int [static]  [API 8+]
 ```
 
-## EventLog.Event — declaration; API 8+ (0 +, 0 *, 0 ~, 7 -)
+## EventLog.Event — framework; API 8+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- equals(Object): boolean  [API 8+]
-- getData(): Object  [API 8+]
-- getProcessId(): int  [API 8+]
-- getTag(): int  [API 8+]
-- getThreadId(): int  [API 8+]
-- getTimeNanos(): long  [API 8+]
-- hashCode(): int  [API 8+]
++ equals(Object): boolean  [API 8+]
++ getData(): Object  [API 8+]
++ getProcessId(): int  [API 8+]
++ getTag(): int  [API 8+]
++ getThreadId(): int  [API 8+]
++ getTimeNanos(): long  [API 8+]
++ hashCode(): int  [API 8+]
 ```
 
-## EventLogTags — declaration; API 1+, deprecated in 9 (0 +, 0 *, 0 ~, 4 -)
+## EventLogTags — framework; API 1+, deprecated in 9 (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- EventLogTags()  [API 1+]
-- EventLogTags(BufferedReader)  [API 1+]
-- get(String): EventLogTags.Description  [API 1+]
-- get(int): EventLogTags.Description  [API 1+]
++ EventLogTags()  [API 1+, deprecated in 29]
++ EventLogTags(BufferedReader)  [API 1+, deprecated in 29]
++ get(String): EventLogTags.Description  [API 1+, deprecated in 29]
++ get(int): EventLogTags.Description  [API 1+, deprecated in 29]
 ```
 
-## EventLogTags.Description — declaration; API 1+, deprecated in 29 (0 +, 0 *, 0 ~, 0 -)
+## EventLogTags.Description — framework; API 1+, deprecated in 29 (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- mName [field]  [API 1+]
-- mTag [field]  [API 1+]
++ mName [field]  [API 1+, deprecated in 29]
++ mTag [field]  [API 1+, deprecated in 29]
 ```
 
 ## FloatMath — framework; API 1+, deprecated in 22 (8 +, 0 *, 0 ~, 0 -)
@@ -525,57 +525,57 @@
 ## MutableBoolean — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableBoolean(boolean)  [API 21+]
-+ value [field]  [API 21+]
+* MutableBoolean(boolean)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableByte — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableByte(byte)  [API 21+]
-+ value [field]  [API 21+]
+* MutableByte(byte)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableChar — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableChar(char)  [API 21+]
-+ value [field]  [API 21+]
+* MutableChar(char)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableDouble — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableDouble(double)  [API 21+]
-+ value [field]  [API 21+]
+* MutableDouble(double)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableFloat — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableFloat(float)  [API 21+]
-+ value [field]  [API 21+]
+* MutableFloat(float)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableInt — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableInt(int)  [API 21+]
-+ value [field]  [API 21+]
+* MutableInt(int)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableLong — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableLong(long)  [API 21+]
-+ value [field]  [API 21+]
+* MutableLong(long)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## MutableShort — declaration; API 21+, deprecated in 28 (0 +, 1 *, 0 ~, 0 -)
 
 ```
-* MutableShort(short)  [API 21+]
-+ value [field]  [API 21+]
+* MutableShort(short)  [API 21+, deprecated in 29]
++ value [field]  [API 21+, deprecated in 29]
 ```
 
 ## NoSuchPropertyException — framework; API 14+ (1 +, 0 *, 0 ~, 0 -)
@@ -822,13 +822,13 @@
 + trimStateSet(int[], int): int[] [static]  [API 1+]
 ```
 
-## StatsLog — declaration; API 28+ (0 +, 0 *, 0 ~, 4 -)
+## StatsLog — framework; API 28+ (0 +, 0 *, 4 ~, 0 -)
 
 ```
-- logBinaryPushStateChanged(String, long, int, int, long[]): boolean [static]  [API 29+]
-- logEvent(int): boolean [static]  [API 28+]
-- logStart(int): boolean [static]  [API 28+]
-- logStop(int): boolean [static]  [API 28+]
+~ logBinaryPushStateChanged(String, long, int, int, long[]): boolean [static]  [API 29+]
+~ logEvent(int): boolean [static]  [API 28+]
+~ logStart(int): boolean [static]  [API 28+]
+~ logStop(int): boolean [static]  [API 28+]
 ```
 
 ## StringBuilderPrinter — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -840,24 +840,24 @@
 
 ## TimeFormatException — framework; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## TimeUtils — declaration; API 1+ (0 +, 0 *, 0 ~, 5 -)
+## TimeUtils — framework; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- TimeUtils()  [API 1-11, removed in 12]
-- getTimeZone(int, boolean, long, String): TimeZone [static]  [API 1+]
-- getTimeZoneDatabaseVersion(): String [static]  [API 3+]
-- getTimeZoneIdsForCountryCode(String): List [static]  [API 29+]
-- isTimeBetween(LocalTime, LocalTime, LocalTime): boolean [static]  [API 30+]
++ TimeUtils()  [API 1-11, removed in 12]
++ getTimeZone(int, boolean, long, String): TimeZone [static]  [API 1+]
++ getTimeZoneDatabaseVersion(): String [static]  [API 3+]
++ getTimeZoneIdsForCountryCode(String): List [static]  [API 29+]
++ isTimeBetween(LocalTime, LocalTime, LocalTime): boolean [static]  [API 30+]
 ```
 
 ## TimingLogger — framework; API 1+, deprecated in 30 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-+ TimingLogger(String, String)  [API 1+]
-+ addSplit(String): void  [API 1+]
-+ dumpToLog(): void  [API 1+]
-+ reset(): void  [API 1+]
-+ reset(String, String): void  [API 1+]
++ TimingLogger(String, String)  [API 1+, deprecated in 30]
++ addSplit(String): void  [API 1+, deprecated in 30]
++ dumpToLog(): void  [API 1+, deprecated in 30]
++ reset(): void  [API 1+, deprecated in 30]
++ reset(String, String): void  [API 1+, deprecated in 30]
 ```
 
 ## TypedValue — framework; API 1+ (20 +, 0 *, 0 ~, 0 -)

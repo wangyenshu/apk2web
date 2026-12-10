@@ -19,25 +19,25 @@
 + setXPathVariableResolver(XPathVariableResolver): void  [API 8+]
 ```
 
-## XPathConstants — declaration; API 8+ (0 +, 0 *, 0 ~, 0 -)
+## XPathConstants — framework (a2w.xml.xpath.XPathConstants); API 8+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- BOOLEAN [field]  [API 8+]
-- NODE [field]  [API 8+]
-- NODESET [field]  [API 8+]
-- NUMBER [field]  [API 8+]
-- STRING [field]  [API 8+]
++ BOOLEAN [field]  [API 8+]
++ NODE [field]  [API 8+]
++ NODESET [field]  [API 8+]
++ NUMBER [field]  [API 8+]
++ STRING [field]  [API 8+]
 ```
 
-## XPathException — declaration; API 8+ (2 +, 0 *, 0 ~, 4 -)
+## XPathException — framework (a2w.xml.xpath.XPathException); API 8+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + XPathException(String)  [API 8+]
 + XPathException(Throwable)  [API 8+]
-- getCause(): Throwable  [API 8+]
-- printStackTrace(): void  [API 8+]
-- printStackTrace(PrintStream): void  [API 8+]
-- printStackTrace(PrintWriter): void  [API 8+]
++ getCause(): Throwable  [API 8+]
++ printStackTrace(): void  [API 8+]
++ printStackTrace(PrintStream): void  [API 8+]
++ printStackTrace(PrintWriter): void  [API 8+]
 ```
 
 ## XPathExpression — declaration; API 8+ (4 +, 0 *, 0 ~, 0 -)
@@ -56,15 +56,15 @@
 + XPathExpressionException(Throwable)  [API 8+]
 ```
 
-## XPathFactory — declaration; API 8+ (6 +, 0 *, 0 ~, 4 -)
+## XPathFactory — framework (a2w.xml.xpath.XPathFactory); API 8+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- XPathFactory()  [API 8+]
++ XPathFactory()  [API 8+]
 + getFeature(String): boolean  [API 8+]
 + isObjectModelSupported(String): boolean  [API 8+]
-- newInstance(): XPathFactory [static]  [API 8+]
-- newInstance(String): XPathFactory [static]  [API 8+]
-- newInstance(String, String, ClassLoader): XPathFactory [static]  [API 8+]
++ newInstance(): XPathFactory [static]  [API 8+]
++ newInstance(String): XPathFactory [static]  [API 8+]
++ newInstance(String, String, ClassLoader): XPathFactory [static]  [API 8+]
 + newXPath(): XPath  [API 8+]
 + setFeature(String, boolean): void  [API 8+]
 + setXPathFunctionResolver(XPathFunctionResolver): void  [API 8+]

@@ -120,4 +120,12 @@ public abstract class CursorAdapter extends BaseAdapter implements Filterable {
     @Override public void onChanged() { mDataValid = true; notifyDataSetChanged(); }
     @Override public void onInvalidated() { mDataValid = false; notifyDataSetInvalidated(); }
   }
+  Context mDropDownContext;
+  /** the theme drop-down views are made in (null: the adapter's context's) */
+  public void setDropDownViewTheme(android.content.res.Resources.Theme theme) {
+    if (theme == null) mDropDownContext = null;
+    else if (theme == mContext.getTheme()) mDropDownContext = mContext;
+    else mDropDownContext = new android.view.ContextThemeWrapper(mContext, theme);
+  }
+  public android.content.res.Resources.Theme getDropDownViewTheme() { return mDropDownContext == null ? null : mDropDownContext.getTheme(); }
 }

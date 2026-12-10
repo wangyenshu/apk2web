@@ -5,6 +5,6 @@ package android.media;
 @a2w.Generated
 public interface AudioRecordingMonitor {
   android.media.AudioRecordingConfiguration getActiveRecordingConfiguration();
-  void registerAudioRecordingCallback(java.util.concurrent.Executor p0, android.media.AudioManager$AudioRecordingCallback p1);
-  void unregisterAudioRecordingCallback(android.media.AudioManager$AudioRecordingCallback p0);
+  void registerAudioRecordingCallback(java.util.concurrent.Executor p0, android.media.AudioManager.AudioRecordingCallback p1);
+  void unregisterAudioRecordingCallback(android.media.AudioManager.AudioRecordingCallback p0);
 }

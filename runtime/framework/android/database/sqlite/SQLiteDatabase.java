@@ -15,6 +15,16 @@ import java.util.Map;
 
 /** A SQLite database file, run by SQLite compiled to WebAssembly; the file lives with the app's other files. */
 public final class SQLiteDatabase extends SQLiteClosable {
+  public static final String JOURNAL_MODE_DELETE = "DELETE";
+  public static final String JOURNAL_MODE_MEMORY = "MEMORY";
+  public static final String JOURNAL_MODE_OFF = "OFF";
+  public static final String JOURNAL_MODE_PERSIST = "PERSIST";
+  public static final String JOURNAL_MODE_TRUNCATE = "TRUNCATE";
+  public static final String JOURNAL_MODE_WAL = "WAL";
+  public static final String SYNC_MODE_EXTRA = "EXTRA";
+  public static final String SYNC_MODE_FULL = "FULL";
+  public static final String SYNC_MODE_NORMAL = "NORMAL";
+  public static final String SYNC_MODE_OFF = "OFF";
   private static final String TAG = "SQLiteDatabase";
   public interface CursorFactory { Cursor newCursor(SQLiteDatabase db, SQLiteCursorDriver masterQuery, String editTable, SQLiteQuery query); }
   public interface CustomFunction { void callback(String[] args); }
@@ -59,7 +69,15 @@ public final class SQLiteDatabase extends SQLiteClosable {
     return db;
   }
   public static SQLiteDatabase openDatabase(File path, OpenParams params) {
-    return openDatabase(path.getPath(), params.mCursorFactory, params.mOpenFlags, params.mErrorHandler);
+    SQLiteDatabase db = openDatabase(path.getPath(), params.mCursorFactory, params.mOpenFlags, params.mErrorHandler);
+    // the journal and synchronous modes the parameters ask for (an in-memory or browser-kept file may keep its own)
+    try {
+      if (params.mSyncMode != null) db.execSQL("PRAGMA synchronous=" + params.mSyncMode);
+      if (params.mJournalMode != null) db.rawQuery("PRAGMA journal_mode=" + params.mJournalMode, null).close();
+    } catch (RuntimeException e) {
+      android.util.Log.w("SQLiteDatabase", "Unable to apply " + params.mJournalMode + "/" + params.mSyncMode + " to " + path, e);
+    }
+    return db;
   }
   public static SQLiteDatabase openOrCreateDatabase(File file, CursorFactory factory) { return openOrCreateDatabase(file.getPath(), factory); }
   public static SQLiteDatabase openOrCreateDatabase(String path, CursorFactory factory) { return openDatabase(path, factory, CREATE_IF_NECESSARY, null); }
@@ -105,7 +123,12 @@ public final class SQLiteDatabase extends SQLiteClosable {
   }
   public void execPerConnectionSQL(String sql, Object[] bindArgs) { run(sql, bindArgs, false); }
   public SQLiteStatement compileStatement(String sql) throws android.database.SQLException { return new SQLiteStatement(this, sql, null); }
-  public void validateSql(String sql, android.os.CancellationSignal cancellationSignal) {}
+  /** compiles the statement and drops it: a statement SQLite can't compile throws */
+  public void validateSql(String sql, android.os.CancellationSignal cancellationSignal) {
+    if (cancellationSignal != null) cancellationSignal.throwIfCanceled();
+    throwIfNotOpen();
+    Sql.stmtFree(Sql.prepare(mHandle, sql));
+  }
 
   public Cursor rawQuery(String sql, String[] selectionArgs) { return rawQueryWithFactory(null, sql, selectionArgs, null); }
   public Cursor rawQuery(String sql, String[] selectionArgs, android.os.CancellationSignal cancellationSignal) { return rawQueryWithFactory(null, sql, selectionArgs, null); }
@@ -213,9 +236,71 @@ public final class SQLiteDatabase extends SQLiteClosable {
     }
   }
   public void setTransactionSuccessful() {
-    if (mTx == null) throw new IllegalStateException("Cannot perform this operation because there is no current transaction.");
-    if (mTx.successful) throw new IllegalStateException("Cannot perform this operation because the transaction has already been marked successful.  The only thing you can do now is call endTransaction().");
+    throwIfNoTransaction();
+    throwIfTransactionMarkedSuccessful();
     mTx.successful = true;
+    closeOpenDependents();   // the transaction is to end next: its raw statements close
+  }
+  void throwIfNoTransaction() {
+    if (mTx == null) throw new IllegalStateException("Cannot perform this operation because there is no current transaction.");
+  }
+  void throwIfTransactionMarkedSuccessful() {
+    if (mTx != null && mTx.successful) throw new IllegalStateException("Cannot perform this operation because the transaction has already been marked successful.  The only thing you can do now is call endTransaction().");
+  }
+
+  // ---------------------------------------------------------------- raw statements (API 35)
+  private final java.util.ArrayDeque<SQLiteRawStatement> mOpenDependents = new java.util.ArrayDeque<>();
+  /** a statement the app steps itself; it must be made in a transaction and closes when the transaction ends */
+  public SQLiteRawStatement createRawStatement(String sql) {
+    java.util.Objects.requireNonNull(sql);
+    return new SQLiteRawStatement(this, sql);
+  }
+  int prepareRaw(String sql, SQLiteRawStatement dependent) {
+    throwIfNotOpen();
+    int id = Sql.prepare(mHandle, sql);
+    mOpenDependents.addFirst(dependent);
+    return id;
+  }
+  void releaseRaw(int id, SQLiteRawStatement dependent) {
+    Sql.stmtFree(id);
+    mOpenDependents.remove(dependent);
+  }
+  private void closeOpenDependents() {
+    while (!mOpenDependents.isEmpty()) mOpenDependents.pollFirst().closeFromDatabase();
+  }
+  private void throwIfNotOpen() {
+    if (mHandle == 0) throw new IllegalStateException("The database '" + mPath + "' is not open.");
+  }
+  /** the rowid of the last insert on this connection (in a transaction) */
+  public long getLastInsertRowId() {
+    throwIfNoTransaction();
+    return Sql.counter(mHandle, 1, false);
+  }
+  /** the rows the last statement changed (in a transaction) */
+  public long getLastChangedRowCount() {
+    throwIfNoTransaction();
+    return Sql.counter(mHandle, 0, false);
+  }
+  /** the rows changed since the database opened (in a transaction) */
+  public long getTotalChangedRowCount() {
+    throwIfNoTransaction();
+    return Sql.counter(mHandle, 2, false);
+  }
+
+  // ---------------------------------------------------------------- functions SQL can call (API 34)
+  /** a scalar function: its first argument as text (or null) to the operator; the operator's result (null: NULL) */
+  public void setCustomScalarFunction(String functionName, java.util.function.UnaryOperator<String> scalarFunction) throws SQLiteException {
+    java.util.Objects.requireNonNull(functionName);
+    java.util.Objects.requireNonNull(scalarFunction);
+    throwIfNotOpen();
+    Sql.function(mHandle, functionName, false, (a, b) -> scalarFunction.apply(a));
+  }
+  /** an aggregate function: the values reduced by the operator, as Stream.reduce does (NULL with no rows) */
+  public void setCustomAggregateFunction(String functionName, java.util.function.BinaryOperator<String> aggregateFunction) throws SQLiteException {
+    java.util.Objects.requireNonNull(functionName);
+    java.util.Objects.requireNonNull(aggregateFunction);
+    throwIfNotOpen();
+    Sql.function(mHandle, functionName, true, (a, b) -> aggregateFunction.apply(a, b));
   }
   public void endTransaction() {
     if (mTx == null) throw new IllegalStateException("Cannot perform this operation because there is no current transaction.");
@@ -233,6 +318,7 @@ public final class SQLiteDatabase extends SQLiteClosable {
     mTxDepth--;
     if (mTx != null) { if (!ok) mTx.childFailed = true; }
     else {
+      closeOpenDependents();
       try { Sql.run(mHandle, ok ? "COMMIT;" : "ROLLBACK;", null, false); }
       finally { Sql.setTx(mHandle, 0); }
     }
@@ -295,24 +381,61 @@ public final class SQLiteDatabase extends SQLiteClosable {
 
   public static final class OpenParams {
     final int mOpenFlags; final CursorFactory mCursorFactory; final DatabaseErrorHandler mErrorHandler;
-    OpenParams(int flags, CursorFactory f, DatabaseErrorHandler eh) { mOpenFlags = flags; mCursorFactory = f; mErrorHandler = eh; }
+    final int mLookasideSlotSize, mLookasideSlotCount;
+    final long mIdleConnectionTimeout;
+    final String mJournalMode, mSyncMode;
+    OpenParams(int flags, CursorFactory f, DatabaseErrorHandler eh) { this(flags, f, eh, -1, -1, -1, null, null); }
+    OpenParams(int flags, CursorFactory f, DatabaseErrorHandler eh, int lookasideSlotSize, int lookasideSlotCount, long idleConnectionTimeout,
+        String journalMode, String syncMode) {
+      mOpenFlags = flags; mCursorFactory = f; mErrorHandler = eh;
+      mLookasideSlotSize = lookasideSlotSize; mLookasideSlotCount = lookasideSlotCount;
+      mIdleConnectionTimeout = idleConnectionTimeout; mJournalMode = journalMode; mSyncMode = syncMode;
+    }
     public int getOpenFlags() { return mOpenFlags; }
     public CursorFactory getCursorFactory() { return mCursorFactory; }
     public DatabaseErrorHandler getErrorHandler() { return mErrorHandler; }
+    /** -1 when not set */
+    public int getLookasideSlotSize() { return mLookasideSlotSize; }
+    public int getLookasideSlotCount() { return mLookasideSlotCount; }
+    public long getIdleConnectionTimeout() { return mIdleConnectionTimeout; }
+    /** null when not set */
+    public String getJournalMode() { return mJournalMode; }
+    public String getSynchronousMode() { return mSyncMode; }
+    public Builder toBuilder() { return new Builder(this); }
     public static final class Builder {
       int flags; CursorFactory f; DatabaseErrorHandler eh;
+      int lookasideSlotSize = -1, lookasideSlotCount = -1;
+      long idleConnectionTimeout = -1;
+      String journalMode, syncMode;
       public Builder() {}
-      public Builder(OpenParams p) { flags = p.mOpenFlags; f = p.mCursorFactory; eh = p.mErrorHandler; }
+      public Builder(OpenParams p) {
+        flags = p.mOpenFlags; f = p.mCursorFactory; eh = p.mErrorHandler;
+        lookasideSlotSize = p.mLookasideSlotSize; lookasideSlotCount = p.mLookasideSlotCount;
+        idleConnectionTimeout = p.mIdleConnectionTimeout; journalMode = p.mJournalMode; syncMode = p.mSyncMode;
+      }
       public Builder setOpenFlags(int fl) { flags = fl; return this; }
       public Builder addOpenFlags(int fl) { flags |= fl; return this; }
       public Builder removeOpenFlags(int fl) { flags &= ~fl; return this; }
       public Builder setCursorFactory(CursorFactory c) { f = c; return this; }
       public Builder setErrorHandler(DatabaseErrorHandler e) { eh = e; return this; }
-      public Builder setLookasideConfig(int a, int b) { return this; }
-      public Builder setJournalMode(String m) { return this; }
-      public Builder setSynchronousMode(String m) { return this; }
-      public Builder setIdleConnectionTimeout(long t) { return this; }
-      public OpenParams build() { return new OpenParams(flags, f, eh); }
+      public Builder setLookasideConfig(int slotSize, int slotCount) {
+        if (slotSize < 0) throw new IllegalArgumentException("lookasideSlotCount cannot be negative");
+        if (slotCount < 0) throw new IllegalArgumentException("lookasideSlotSize cannot be negative");
+        if (!(slotSize > 0 && slotCount > 0 || slotCount == 0 && slotSize == 0)) {
+          throw new IllegalArgumentException("Invalid configuration: " + slotSize + ", " + slotCount);
+        }
+        lookasideSlotSize = slotSize;
+        lookasideSlotCount = slotCount;
+        return this;
+      }
+      public Builder setJournalMode(String m) { journalMode = java.util.Objects.requireNonNull(m); return this; }
+      public Builder setSynchronousMode(String m) { syncMode = java.util.Objects.requireNonNull(m); return this; }
+      public Builder setIdleConnectionTimeout(long t) {
+        if (t < 0) throw new IllegalArgumentException("idle connection timeout cannot be negative");
+        idleConnectionTimeout = t;
+        return this;
+      }
+      public OpenParams build() { return new OpenParams(flags, f, eh, lookasideSlotSize, lookasideSlotCount, idleConnectionTimeout, journalMode, syncMode); }
     }
   }
 }

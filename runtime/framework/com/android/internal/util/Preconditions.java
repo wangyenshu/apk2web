@@ -7,9 +7,26 @@ import java.util.Objects;
 public final class Preconditions {
   private Preconditions() {}
   public static void checkArgument(boolean expression) { if (!expression) throw new IllegalArgumentException(); }
+  /** the value, if it is one of the supported ones */
+  public static String checkArgumentIsSupported(String[] supportedValues, String value) {
+    checkNotNull(value);
+    checkNotNull(supportedValues);
+    if (!java.util.Arrays.asList(supportedValues).contains(value)) throw new IllegalArgumentException(value + "is not supported");
+    return value;
+  }
+  /** the array, if it has bytes */
+  public static byte[] checkByteArrayNotEmpty(byte[] value, String valueName) {
+    if (value == null) throw new NullPointerException(valueName + " must not be null");
+    if (value.length == 0) throw new IllegalArgumentException(valueName + " is empty");
+    return value;
+  }
   public static void checkArgument(boolean expression, Object errorMessage) { if (!expression) throw new IllegalArgumentException(String.valueOf(errorMessage)); }
   public static void checkArgument(boolean expression, String messageTemplate, Object... args) { if (!expression) throw new IllegalArgumentException(String.format(messageTemplate, args)); }
   public static <T extends CharSequence> T checkStringNotEmpty(T s) { if (s == null || s.length() == 0) throw new IllegalArgumentException(); return s; }
+  public static <T extends CharSequence> T checkStringNotEmpty(T s, String messageTemplate, Object... messageArgs) {
+    if (s == null || s.length() == 0) throw new IllegalArgumentException(String.format(messageTemplate, messageArgs));
+    return s;
+  }
   public static <T extends CharSequence> T checkStringNotEmpty(T s, Object errorMessage) { if (s == null || s.length() == 0) throw new IllegalArgumentException(String.valueOf(errorMessage)); return s; }
   public static <T> T checkNotNull(T reference) { if (reference == null) throw new NullPointerException(); return reference; }
   public static <T> T checkNotNull(T reference, Object errorMessage) { if (reference == null) throw new NullPointerException(String.valueOf(errorMessage)); return reference; }
@@ -26,6 +43,7 @@ public final class Preconditions {
   public static long checkArgumentNonnegative(long value) { if (value < 0) throw new IllegalArgumentException(); return value; }
   public static long checkArgumentNonnegative(long value, String errorMessage) { if (value < 0) throw new IllegalArgumentException(errorMessage); return value; }
   public static int checkArgumentPositive(int value, String errorMessage) { if (value <= 0) throw new IllegalArgumentException(errorMessage); return value; }
+  public static float checkArgumentPositive(float value, String errorMessage) { if (value <= 0) throw new IllegalArgumentException(errorMessage); return value; }
   public static long checkArgumentPositive(long value, String errorMessage) { if (value <= 0) throw new IllegalArgumentException(errorMessage); return value; }
   public static float checkArgumentFinite(float value, String valueName) {
     if (Float.isNaN(value)) throw new IllegalArgumentException(valueName + " must not be NaN");

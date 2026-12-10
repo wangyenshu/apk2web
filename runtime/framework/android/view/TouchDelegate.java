@@ -36,4 +36,26 @@ public class TouchDelegate {
     }
     return handled;
   }
+  private android.view.accessibility.AccessibilityNodeInfo.TouchDelegateInfo mTouchDelegateInfo;
+  /** the delegate's touch area, for accessibility */
+  public android.view.accessibility.AccessibilityNodeInfo.TouchDelegateInfo getTouchDelegateInfo() {
+    if (mTouchDelegateInfo == null) {
+      android.util.ArrayMap<android.graphics.Region, View> targetMap = new android.util.ArrayMap<>(1);
+      targetMap.put(new android.graphics.Region(mBounds != null ? mBounds : new Rect()), mDelegateView);
+      mTouchDelegateInfo = new android.view.accessibility.AccessibilityNodeInfo.TouchDelegateInfo(targetMap);
+    }
+    return mTouchDelegateInfo;
+  }
+  /** a hover in the bounds (touch exploration) goes to the delegate, at its center */
+  public boolean onTouchExplorationHoverEvent(MotionEvent event) {
+    if (mBounds == null) return false;
+    int x = (int) event.getX(), y = (int) event.getY();
+    boolean inBounds = mBounds.contains(x, y);
+    if (!inBounds) return false;
+    MotionEvent e = MotionEvent.obtain(event);
+    e.setLocation(mDelegateView.getWidth() / 2f, mDelegateView.getHeight() / 2f);
+    boolean handled = mDelegateView.dispatchHoverEvent(e);
+    e.recycle();
+    return handled;
+  }
 }

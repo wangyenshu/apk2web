@@ -14,6 +14,7 @@ public final class ViewStub extends View {
   public ViewStub(Context c) { this(c, 0); }
   public ViewStub(Context c, int layoutResource) { super(c); mLayoutResource = layoutResource; init(); }
   public ViewStub(Context c, AttributeSet a) { this(c, a, 0); }
+  public ViewStub(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public ViewStub(Context c, AttributeSet a, int d) {
     super(c, a);
     String ns = "http://schemas.android.com/apk/res/android";

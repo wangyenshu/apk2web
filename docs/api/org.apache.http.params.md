@@ -52,37 +52,37 @@
 ## HttpConnectionParams — bundled library; API 1+, deprecated in 22 (12 +, 0 *, 0 ~, 0 -)
 
 ```
-+ getConnectionTimeout(HttpParams): int [static]  [API 1+]
-+ getLinger(HttpParams): int [static]  [API 1+]
-+ getSoTimeout(HttpParams): int [static]  [API 1+]
-+ getSocketBufferSize(HttpParams): int [static]  [API 1+]
-+ getTcpNoDelay(HttpParams): boolean [static]  [API 1+]
-+ isStaleCheckingEnabled(HttpParams): boolean [static]  [API 1+]
-+ setConnectionTimeout(HttpParams, int): void [static]  [API 1+]
-+ setLinger(HttpParams, int): void [static]  [API 1+]
-+ setSoTimeout(HttpParams, int): void [static]  [API 1+]
-+ setSocketBufferSize(HttpParams, int): void [static]  [API 1+]
-+ setStaleCheckingEnabled(HttpParams, boolean): void [static]  [API 1+]
-+ setTcpNoDelay(HttpParams, boolean): void [static]  [API 1+]
++ getConnectionTimeout(HttpParams): int [static]  [API 1+, deprecated in 29]
++ getLinger(HttpParams): int [static]  [API 1+, deprecated in 29]
++ getSoTimeout(HttpParams): int [static]  [API 1+, deprecated in 29]
++ getSocketBufferSize(HttpParams): int [static]  [API 1+, deprecated in 29]
++ getTcpNoDelay(HttpParams): boolean [static]  [API 1+, deprecated in 29]
++ isStaleCheckingEnabled(HttpParams): boolean [static]  [API 1+, deprecated in 29]
++ setConnectionTimeout(HttpParams, int): void [static]  [API 1+, deprecated in 29]
++ setLinger(HttpParams, int): void [static]  [API 1+, deprecated in 29]
++ setSoTimeout(HttpParams, int): void [static]  [API 1+, deprecated in 29]
++ setSocketBufferSize(HttpParams, int): void [static]  [API 1+, deprecated in 29]
++ setStaleCheckingEnabled(HttpParams, boolean): void [static]  [API 1+, deprecated in 29]
++ setTcpNoDelay(HttpParams, boolean): void [static]  [API 1+, deprecated in 29]
 ```
 
 ## HttpParams — bundled library; API 1+, deprecated in 22 (14 +, 0 *, 0 ~, 0 -)
 
 ```
-+ copy(): HttpParams  [API 1+]
-+ getBooleanParameter(String, boolean): boolean  [API 1+]
-+ getDoubleParameter(String, double): double  [API 1+]
-+ getIntParameter(String, int): int  [API 1+]
-+ getLongParameter(String, long): long  [API 1+]
-+ getParameter(String): Object  [API 1+]
-+ isParameterFalse(String): boolean  [API 1+]
-+ isParameterTrue(String): boolean  [API 1+]
-+ removeParameter(String): boolean  [API 1+]
-+ setBooleanParameter(String, boolean): HttpParams  [API 1+]
-+ setDoubleParameter(String, double): HttpParams  [API 1+]
-+ setIntParameter(String, int): HttpParams  [API 1+]
-+ setLongParameter(String, long): HttpParams  [API 1+]
-+ setParameter(String, Object): HttpParams  [API 1+]
++ copy(): HttpParams  [API 1+, deprecated in 29]
++ getBooleanParameter(String, boolean): boolean  [API 1+, deprecated in 29]
++ getDoubleParameter(String, double): double  [API 1+, deprecated in 29]
++ getIntParameter(String, int): int  [API 1+, deprecated in 29]
++ getLongParameter(String, long): long  [API 1+, deprecated in 29]
++ getParameter(String): Object  [API 1+, deprecated in 29]
++ isParameterFalse(String): boolean  [API 1+, deprecated in 29]
++ isParameterTrue(String): boolean  [API 1+, deprecated in 29]
++ removeParameter(String): boolean  [API 1+, deprecated in 29]
++ setBooleanParameter(String, boolean): HttpParams  [API 1+, deprecated in 29]
++ setDoubleParameter(String, double): HttpParams  [API 1+, deprecated in 29]
++ setIntParameter(String, int): HttpParams  [API 1+, deprecated in 29]
++ setLongParameter(String, long): HttpParams  [API 1+, deprecated in 29]
++ setParameter(String, Object): HttpParams  [API 1+, deprecated in 29]
 ```
 
 ## HttpProtocolParamBean — bundled library; API 1-22, removed in 23, deprecated in 22 (6 +, 0 *, 0 ~, 0 -)

@@ -8,13 +8,17 @@ import android.util.AttributeSet;
 public class EditText extends TextView {
   public EditText(Context c) { this(c, null); }
   public EditText(Context c, AttributeSet a) { this(c, a, 0); }
+  public EditText(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public EditText(Context c, AttributeSet a, int d) {
     super(c, mark(a), d, "Widget.EditText");
     mEditable = true;
+    if (getMovementMethod() == null) setMovementMethod(getDefaultMovementMethod());
     if (!(getText() instanceof Editable)) setText(getText(), BufferType.EDITABLE);
     if ((mInputType & 0x20000) == 0 && mMaxMode == LINES && mMaximum == Integer.MAX_VALUE && !mSingleLine) {}
   }
   static AttributeSet mark(AttributeSet a) { return a; }
+  @Override protected boolean getDefaultEditable() { return true; }
+  @Override protected android.text.method.MovementMethod getDefaultMovementMethod() { return android.text.method.ArrowKeyMovementMethod.getInstance(); }
   /** an editable text keeps its text in its saved state */
   @Override public boolean getFreezesText() { return true; }
   @Override public Editable getText() {
@@ -41,4 +45,7 @@ public class EditText extends TextView {
     if (e == TextUtils.TruncateAt.MARQUEE) throw new IllegalArgumentException("EditText cannot use the ellipsize mode TextUtils.TruncateAt.MARQUEE");
     super.setEllipsize(e);
   }
+  private boolean mStyleShortcutsEnabled;
+  public void setStyleShortcutsEnabled(boolean enabled) { mStyleShortcutsEnabled = enabled; }
+  public boolean isStyleShortcutEnabled() { return mStyleShortcutsEnabled; }
 }

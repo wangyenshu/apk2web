@@ -31,18 +31,18 @@
 + end(String): void  [API 1+]
 ```
 
-## RootElement — framework; API 1+ (2 +, 0 *, 0 ~, 1 -)
+## RootElement — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + RootElement(String)  [API 1+]
 + RootElement(String, String)  [API 1+]
-- getContentHandler(): ContentHandler  [API 1+]
++ getContentHandler(): ContentHandler  [API 1+]
 ```
 
-## StartElementListener — framework; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## StartElementListener — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- start(Attributes): void  [API 1+]
++ start(Attributes): void  [API 1+]
 ```
 
 ## TextElementListener — framework; API 1+ (0 +, 0 *, 0 ~, 0 -)

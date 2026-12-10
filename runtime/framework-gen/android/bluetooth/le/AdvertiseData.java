@@ -13,7 +13,7 @@ public final class AdvertiseData implements android.os.Parcelable {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public AdvertiseData(a2w.Hidden hidden) { }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Derived public boolean getIncludeDeviceName() { return this.a2w$includeDeviceName; }
   @a2w.Derived public boolean getIncludeTxPowerLevel() { return this.a2w$includeTxPowerLevel; }
   @a2w.Absent public android.util.SparseArray<byte[]> getManufacturerSpecificData() { return null; }
@@ -21,8 +21,8 @@ public final class AdvertiseData implements android.os.Parcelable {
   @a2w.Derived public java.util.List<android.os.ParcelUuid> getServiceSolicitationUuids() { return this.a2w$serviceSolicitationUuids; }
   @a2w.Derived public java.util.List<android.os.ParcelUuid> getServiceUuids() { return this.a2w$serviceUuids; }
   @a2w.Derived public java.util.List<android.bluetooth.le.TransportDiscoveryData> getTransportDiscoveryData() { return this.a2w$transportDiscoveryData; }
-  @a2w.Absent public int hashCode() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public int hashCode() { return System.identityHashCode(this); }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 
   @a2w.Generated

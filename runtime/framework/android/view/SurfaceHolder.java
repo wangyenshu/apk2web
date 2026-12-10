@@ -10,6 +10,12 @@ public interface SurfaceHolder {
     void surfaceChanged(SurfaceHolder holder, int format, int width, int height);
     void surfaceDestroyed(SurfaceHolder holder);
   }
+  interface Callback2 extends Callback {
+    void surfaceRedrawNeeded(SurfaceHolder holder);
+    /** the redraw is done synchronously: drawingFinished runs once it is */
+    default void surfaceRedrawNeededAsync(SurfaceHolder holder, Runnable drawingFinished) { surfaceRedrawNeeded(holder); drawingFinished.run(); }
+  }
+
   void addCallback(Callback c);
   void removeCallback(Callback c);
   boolean isCreating();
@@ -19,6 +25,8 @@ public interface SurfaceHolder {
   void setFormat(int f);
   void setKeepScreenOn(boolean k);
   Canvas lockCanvas();
+  /** (the page's canvas is the same either way) */
+  default Canvas lockHardwareCanvas() { return lockCanvas(); }
   Canvas lockCanvas(Rect dirty);
   void unlockCanvasAndPost(Canvas c);
   Rect getSurfaceFrame();

@@ -11,10 +11,10 @@
 + createLSSerializer(): LSSerializer  [API 8+]
 ```
 
-## LSException — declaration; API 8+ (0 +, 0 *, 0 ~, 1 -)
+## LSException — framework (a2w.xml.dom.ls.LSException); API 8+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- LSException(short, String)  [API 8+]
++ LSException(short, String)  [API 8+]
 + code [field]  [API 8+]
 ```
 

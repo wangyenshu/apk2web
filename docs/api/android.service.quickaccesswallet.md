@@ -9,15 +9,15 @@
 + onSuccess(GetWalletCardsResponse): void  [API 30+]
 ```
 
-## GetWalletCardsError — declaration; API 30+ (0 +, 0 *, 0 ~, 5 -)
+## GetWalletCardsError — framework; API 30+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- GetWalletCardsError(Icon, CharSequence)  [API 30+]
-- describeContents(): int  [API 30+]
-- getIcon(): Icon  [API 30+]
-- getMessage(): CharSequence  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
++ GetWalletCardsError(Icon, CharSequence)  [API 30+]
+~ describeContents(): int  [API 30+]
++ getIcon(): Icon  [API 30+]
++ getMessage(): CharSequence  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
 ## GetWalletCardsRequest — declaration; API 30+ (0 +, 7 *, 0 ~, 0 -)
@@ -44,16 +44,16 @@
 * writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## QuickAccessWalletService — declaration; API 30+ (3 +, 0 *, 0 ~, 4 -)
+## QuickAccessWalletService — framework; API 30+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- QuickAccessWalletService()  [API 30+]
-- getTargetActivityPendingIntent(): PendingIntent  [API 33+]
-- onBind(Intent): IBinder  [API 30+]
++ QuickAccessWalletService()  [API 30+]
+~ getTargetActivityPendingIntent(): PendingIntent  [API 33+]
++ onBind(Intent): IBinder  [API 30+]
 + onWalletCardSelected(SelectWalletCardRequest): void  [API 30+]
 + onWalletCardsRequested(GetWalletCardsRequest, GetWalletCardsCallback): void  [API 30+]
 + onWalletDismissed(): void  [API 30+]
-- sendWalletServiceEvent(WalletServiceEvent): void  [API 30+]
++ sendWalletServiceEvent(WalletServiceEvent): void  [API 30+]
 ```
 
 ## SelectWalletCardRequest — declaration; API 30+ (0 +, 4 *, 0 ~, 0 -)

@@ -1,6 +1,7 @@
 package android.view.animation;
 public class BounceInterpolator implements Interpolator {
   public BounceInterpolator() {}
+  public BounceInterpolator(android.content.Context context, android.util.AttributeSet attrs) {}
   private static float b(float t) { return t * t * 8.0f; }
   public float getInterpolation(float t) {
     t *= 1.1226f;

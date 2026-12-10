@@ -46,5 +46,5 @@ public class Loader<D> {
   public void onContentChanged() { if (mStarted) forceLoad(); else mContentChanged = true; }
   public String dataToString(D data) { return String.valueOf(data); }
   @Override public String toString() { return getClass().getSimpleName() + "{" + Integer.toHexString(System.identityHashCode(this)) + " id=" + mId + "}"; }
-  public void dump(String prefix, java.io.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {}
+  public void dump(String prefix, a2w.jdk.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {}
 }

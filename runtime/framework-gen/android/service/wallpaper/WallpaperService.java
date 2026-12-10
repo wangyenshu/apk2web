@@ -9,7 +9,7 @@ public abstract class WallpaperService extends android.app.Service {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public WallpaperService(a2w.Hidden hidden) { super(); }
   @a2w.NotImplemented public WallpaperService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.service.wallpaper.WallpaperService.<init>"); }
-  @a2w.NotImplemented protected void dump(a2w.jdk.FileDescriptor fd, java.io.PrintWriter out, java.lang.String[] args) { a2w.Stubs.hit("android.service.wallpaper.WallpaperService.dump"); }
+  @a2w.NotImplemented protected void dump(a2w.jdk.FileDescriptor fd, java.io.PrintWriter out, java.lang.String[] args) { a2w.Stubs.hit("android.service.wallpaper.WallpaperService.dump"); super.dump(fd, out, args); }
   @a2w.NotImplemented public final android.os.IBinder onBind(android.content.Intent intent) { a2w.Stubs.hit("android.service.wallpaper.WallpaperService.onBind"); return null; }
   public void onCreate() { super.onCreate(); }
   public abstract android.service.wallpaper.WallpaperService.Engine onCreateEngine();

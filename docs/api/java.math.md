@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## BigDecimal — TeaVM class library; API 1+ (76 +, 0 *, 0 ~, 1 -)
+## BigDecimal — TeaVM class library; API 1+ (77 +, 0 *, 0 ~, 0 -)
 
 ```
 + BigDecimal(BigInteger)  [API 1+]
@@ -71,7 +71,7 @@
 + setScale(int, int): BigDecimal  [API 1+, deprecated in 33]
 + shortValueExact(): short  [API 1+]
 + signum(): int  [API 1+]
-- sqrt(MathContext): BigDecimal  [API 33+]
++ sqrt(MathContext): BigDecimal  [API 33+]
 + stripTrailingZeros(): BigDecimal  [API 1+]
 + subtract(BigDecimal): BigDecimal  [API 1+]
 + subtract(BigDecimal, MathContext): BigDecimal  [API 1+]
@@ -87,16 +87,16 @@
 + valueOf(long, int): BigDecimal [static]  [API 1+]
 ```
 
-## BigInteger — TeaVM class library; API 1+ (55 +, 0 *, 0 ~, 3 -)
+## BigInteger — TeaVM class library; API 1+ (58 +, 0 *, 0 ~, 0 -)
 
 ```
 + BigInteger(String)  [API 1+]
 + BigInteger(String, int)  [API 1+]
 + BigInteger(byte[])  [API 1+]
-- BigInteger(byte[], int, int)  [API 33+]
++ BigInteger(byte[], int, int)  [API 33+]
 + BigInteger(int, Random)  [API 1+]
 + BigInteger(int, byte[])  [API 1+]
-- BigInteger(int, byte[], int, int)  [API 33+]
++ BigInteger(int, byte[], int, int)  [API 33+]
 + BigInteger(int, int, Random)  [API 1+]
 + ONE [field]  [API 1+]
 + TEN [field]  [API 1+]
@@ -144,7 +144,7 @@
 + shortValueExact(): short  [API 31+]
 + signum(): int  [API 1+]
 + sqrt(): BigInteger  [API 33+]
-- sqrtAndRemainder(): BigInteger[]  [API 33+]
++ sqrtAndRemainder(): BigInteger[]  [API 33+]
 + subtract(BigInteger): BigInteger  [API 1+]
 + testBit(int): boolean  [API 1+]
 + toByteArray(): byte[]  [API 1+]

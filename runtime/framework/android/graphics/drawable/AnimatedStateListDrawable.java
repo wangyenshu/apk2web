@@ -6,7 +6,7 @@ import java.util.ArrayList;
 /**
  * android.graphics.drawable.AnimatedStateListDrawable (API 21): a state list whose keyframes (states with ids) can
  * be joined by animated transitions (AnimationDrawable, AnimatedVectorDrawable), played when the state moves from
- * one keyframe to the other. Reversed transitions jump to the target.
+ * one keyframe to the other (reversible animated vector transitions also backwards).
  */
 public class AnimatedStateListDrawable extends StateListDrawable {
   private final ArrayList<Integer> ids = new ArrayList<>();
@@ -35,13 +35,16 @@ public class AnimatedStateListDrawable extends StateListDrawable {
     int from = idAt(curIndex), to = idAt(target);
     if (target != curIndex && from != 0 && to != 0 && isVisible()) {
       for (Transition t : transitions) {
-        if (t.from == from && t.to == to) {
+        boolean forward = t.from == from && t.to == to;
+        boolean backward = !forward && t.reversible && t.from == to && t.to == from && t.d instanceof AnimatedVectorDrawable
+            && ((AnimatedVectorDrawable) t.d).canReverse();
+        if (forward || backward) {
           stopRunning();
           running = t.d;
           running.setVisible(true, true);
           running.setBounds(getBounds());
           running.setState(state);
-          ((Animatable) running).start();
+          if (backward) ((AnimatedVectorDrawable) running).reverse(); else ((Animatable) running).start();
           break;
         }
       }
@@ -69,4 +72,6 @@ public class AnimatedStateListDrawable extends StateListDrawable {
   @Override public void inflate(android.content.res.Resources r, org.xmlpull.v1.XmlPullParser parser, android.util.AttributeSet attrs, android.content.res.Resources.Theme theme) {}
   @Override public Drawable mutate() { return this; }
   @Override public void invalidateDrawable(Drawable who) { if (who == running || who == current) invalidateSelf(); }
+  /** takes a container state's children (DrawableContainer.setConstantState) */
+  @Override protected void setConstantState(DrawableContainer.DrawableContainerState state) { super.setConstantState(state); }
 }

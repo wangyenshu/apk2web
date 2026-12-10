@@ -1,6 +1,6 @@
 package android.icu.lang;
 
-/** android.icu.lang.UCharacter: the properties java.lang.Character and a2w.UnicodeData have; the rest are stubs. */
+/** android.icu.lang.UCharacter: the properties java.lang.Character and a2w.UnicodeData have, names from a2w.CharNames. */
 public final class UCharacter implements android.icu.lang.UCharacterEnums.ECharacterCategory, android.icu.lang.UCharacterEnums.ECharacterDirection {
   public static final int FOLD_CASE_DEFAULT = 0;
   public static final int FOLD_CASE_EXCLUDE_SPECIAL_I = 1;
@@ -45,39 +45,348 @@ public final class UCharacter implements android.icu.lang.UCharacterEnums.EChara
   public static java.lang.String foldCase(java.lang.String str, int options) { return a2w.CaseFolding.full(str, options == FOLD_CASE_EXCLUDE_SPECIAL_I); }
   public static java.lang.String foldCase(java.lang.String str, boolean defaultmapping) { return foldCase(str, defaultmapping ? FOLD_CASE_DEFAULT : FOLD_CASE_EXCLUDE_SPECIAL_I); }
   public static char forDigit(int digit, int radix) { return Character.forDigit(digit, radix); }
-  @a2w.NotImplemented public static android.icu.util.VersionInfo getAge(int ch) { a2w.Stubs.hit("android.icu.lang.UCharacter.getAge"); return null; }
+  private static int[] ageStarts, ageEnds;
+  private static String[] ageVersions;
+  /** the Unicode version that assigned the code point (a2w.PropertyAliases, from ICU's ppucd.txt); 0.0 if unassigned */
+  public static android.icu.util.VersionInfo getAge(int ch) {
+    if (ch < MIN_VALUE || ch > MAX_VALUE) throw new IllegalArgumentException("Codepoint out of bounds");
+    synchronized (UCharacter.class) {
+      if (ageStarts == null) {
+        String[] e = a2w.PropertyAliases.AGES.split(";");
+        int[] st = new int[e.length], en = new int[e.length];
+        String[] v = new String[e.length];
+        for (int i = 0; i < e.length; i++) {
+          int dash = e[i].indexOf('-'), eq = e[i].indexOf('=');
+          st[i] = Integer.parseInt(e[i].substring(0, dash), 16);
+          en[i] = Integer.parseInt(e[i].substring(dash + 1, eq), 16);
+          v[i] = e[i].substring(eq + 1);
+        }
+        ageEnds = en;
+        ageVersions = v;
+        ageStarts = st;
+      }
+    }
+    int lo = 0, hi = ageStarts.length - 1;
+    while (lo <= hi) {
+      int mid = (lo + hi) >>> 1;
+      if (ch < ageStarts[mid]) hi = mid - 1;
+      else if (ch > ageEnds[mid]) lo = mid + 1;
+      else return android.icu.util.VersionInfo.getInstance(ageVersions[mid]);
+    }
+    return android.icu.util.VersionInfo.getInstance(0, 0, 0, 0);
+  }
   public static int getBidiPairedBracket(int c) { return a2w.UcdData.pairedBracket(c); }
-  @a2w.NotImplemented public static int getCharFromExtendedName(java.lang.String name) { a2w.Stubs.hit("android.icu.lang.UCharacter.getCharFromExtendedName"); return 0; }
-  @a2w.NotImplemented public static int getCharFromName(java.lang.String name) { a2w.Stubs.hit("android.icu.lang.UCharacter.getCharFromName"); return 0; }
-  @a2w.NotImplemented public static int getCharFromNameAlias(java.lang.String name) { a2w.Stubs.hit("android.icu.lang.UCharacter.getCharFromNameAlias"); return 0; }
+  public static int getCharFromExtendedName(java.lang.String name) { return a2w.CharNames.fromExtendedName(name); }
+  public static int getCharFromName(java.lang.String name) { return a2w.CharNames.fromName(name); }
+  public static int getCharFromNameAlias(java.lang.String name) { return a2w.CharNames.fromAlias(name); }
   public static int getCodePoint(char char16) { if (Character.isSurrogate(char16)) throw new IllegalArgumentException("Illegal codepoint"); return char16; }
   public static int getCodePoint(char lead, char trail) { if (Character.isSurrogatePair(lead, trail)) return Character.toCodePoint(lead, trail); throw new IllegalArgumentException("Illegal surrogate characters"); }
   public static int getCodePoint(int lead, int trail) { if (lead >= 0 && lead <= 0xFFFF && trail >= 0 && trail <= 0xFFFF && Character.isSurrogatePair((char) lead, (char) trail)) return Character.toCodePoint((char) lead, (char) trail); throw new IllegalArgumentException("Not a valid surrogate pair"); }
   public static int getCombiningClass(int ch) { if (ch < MIN_VALUE || ch > MAX_VALUE) throw new IllegalArgumentException("Codepoint out of bounds"); return a2w.UcdData.combiningClass(ch); }
   public static int getDirection(int ch) { return DIRECTION[a2w.jdk.Compat.Character_getDirectionality(ch) + 1]; }
   public static byte getDirectionality(int cp) { return a2w.jdk.Compat.Character_getDirectionality(cp); }
-  @a2w.NotImplemented public static java.lang.String getExtendedName(int ch) { a2w.Stubs.hit("android.icu.lang.UCharacter.getExtendedName"); return null; }
-  @a2w.NotImplemented public static android.icu.util.ValueIterator getExtendedNameIterator() { a2w.Stubs.hit("android.icu.lang.UCharacter.getExtendedNameIterator"); return null; }
-  @a2w.NotImplemented public static int getHanNumericValue(int ch) { a2w.Stubs.hit("android.icu.lang.UCharacter.getHanNumericValue"); return 0; }
-  @a2w.NotImplemented public static int getIntPropertyMaxValue(int type) { a2w.Stubs.hit("android.icu.lang.UCharacter.getIntPropertyMaxValue"); return 0; }
-  @a2w.NotImplemented public static int getIntPropertyMinValue(int type) { a2w.Stubs.hit("android.icu.lang.UCharacter.getIntPropertyMinValue"); return 0; }
-  @a2w.NotImplemented public static int getIntPropertyValue(int ch, int type) { a2w.Stubs.hit("android.icu.lang.UCharacter.getIntPropertyValue"); return 0; }
+  public static java.lang.String getExtendedName(int ch) { return a2w.CharNames.extendedName(ch); }
+  public static android.icu.util.ValueIterator getExtendedNameIterator() { return new a2w.CharNames.Iterator(true); }
+  /** the value of a Han numeral, plain or financial (ICU's table, ten thousand included as U+824C), else -1 */
+  public static int getHanNumericValue(int ch) {
+    switch (ch) {
+      case 0x3007: case 0x96f6: return 0;
+      case 0x4e00: case 0x58f9: return 1;
+      case 0x4e8c: case 0x8cb3: return 2;
+      case 0x4e09: case 0x53c3: return 3;
+      case 0x56db: case 0x8086: return 4;
+      case 0x4e94: case 0x4f0d: return 5;
+      case 0x516d: case 0x9678: return 6;
+      case 0x4e03: case 0x67d2: return 7;
+      case 0x516b: case 0x634c: return 8;
+      case 0x4e5d: case 0x7396: return 9;
+      case 0x5341: case 0x62fe: return 10;
+      case 0x767e: case 0x4f70: return 100;
+      case 0x5343: case 0x4edf: return 1000;
+      case 0x824c: return 10000;
+      case 0x5104: return 100000000;
+      default: return -1;
+    }
+  }
+  /** the largest value of an enumerated property (1 for binary properties; -1 for unknown ones) */
+  public static int getIntPropertyMaxValue(int type) {
+    if (type >= UProperty.BINARY_START && type <= 71) return 1;
+    switch (type) {
+      case UProperty.BIDI_CLASS: return 22;
+      case UProperty.BLOCK: return 328;
+      case UProperty.CANONICAL_COMBINING_CLASS: case UProperty.LEAD_CANONICAL_COMBINING_CLASS: case UProperty.TRAIL_CANONICAL_COMBINING_CLASS: return 254;
+      case UProperty.DECOMPOSITION_TYPE: return 17;
+      case UProperty.EAST_ASIAN_WIDTH: return 5;
+      case UProperty.GENERAL_CATEGORY: return 29;
+      case UProperty.NUMERIC_TYPE: return 3;
+      case UProperty.SCRIPT: return 199;
+      case UProperty.HANGUL_SYLLABLE_TYPE: return 5;
+      case UProperty.BIDI_PAIRED_BRACKET_TYPE: return 2;
+      case UProperty.JOINING_GROUP: return 104;
+      case UProperty.JOINING_TYPE: return 5;
+      case UProperty.LINE_BREAK: return 48;
+      case UProperty.NFD_QUICK_CHECK: case UProperty.NFKD_QUICK_CHECK: return 1;
+      case UProperty.NFC_QUICK_CHECK: case UProperty.NFKC_QUICK_CHECK: return 2;
+      case UProperty.GRAPHEME_CLUSTER_BREAK: return 17;
+      case UProperty.SENTENCE_BREAK: return 14;
+      case UProperty.WORD_BREAK: return 22;
+      case UProperty.INDIC_POSITIONAL_CATEGORY: return 15;
+      case UProperty.INDIC_SYLLABIC_CATEGORY: return 35;
+      case UProperty.VERTICAL_ORIENTATION: return 3;
+      default: return -1;
+    }
+  }
+  public static int getIntPropertyMinValue(int type) { return 0; }
+  /** ICU script codes by java.lang.Character.UnicodeScript ordinal */
+  private static final int[] SCRIPT_CODE = {0, 25, 14, 8, 3, 19, 2, 34, 37, 10, 4, 16, 15, 31, 35, 36, 21, 26, 33, 38, 24, 39, 28, 12, 18, 11, 6, 40, 29, 32, 23, 27, 20, 22, 5, 17, 41, 30, 13, 9, 1, 42, 43, 44, 45, 48, 52, 49, 53, 51, 50, 47, 46, 55, 7, 59, 56, 60, 58, 61, 57, 62, 101, 91, 90, 87, 113, 63, 82, 109, 99, 111, 79, 110, 107, 104, 108, 66, 106, 127, 117, 71, 126, 84, 131, 130, 78, 115, 116, 133, 125, 122, 88, 65, 120, 86, 141, 152, 118, 151, 153, 92, 159, 134, 135, 136, 137, 75, 157, 83, 160, 121, 140, 163, 149, 142, 143, 144, 165, 89, 123, 166, 145, 158, 146, 161, 156, 162, 164, 76, 112, 167, 168, 169, 170, 171, 154, 175, 150, 176, 177, 182, 184, 183, 178, 179, 180, 181, 185, 187, 186, 188, 192, 189, 190, 191, 197, 194, 193, 195, 196, 198, 199, 103};
+  /**
+   * The value of an enumerated or binary property, from the Unicode data the runtime carries (a2w.UnicodeData,
+   * a2w.UcdData): bidi class, block, combining classes, decomposition type (canonical or compatibility), East Asian
+   * width, general category (and its mask), numeric type, script, Hangul syllable type and paired bracket type; from
+   * a2w.PropertyAliases (ICU's ppucd.txt): the break properties, joining type and group, Indic categories and vertical
+   * orientation. Other enumerated properties answer their default value (0).
+   */
+  public static int getIntPropertyValue(int ch, int type) {
+    if (ch < MIN_VALUE || ch > MAX_VALUE) return 0;
+    if (type >= UProperty.BINARY_START && type <= 71) return hasBinaryProperty(ch, type) ? 1 : 0;
+    switch (type) {
+      case UProperty.BIDI_CLASS: return getDirection(ch);
+      case UProperty.BLOCK: return UnicodeBlock.of(ch).getID();
+      case UProperty.CANONICAL_COMBINING_CLASS: return a2w.UcdData.combiningClass(ch);
+      case UProperty.LEAD_CANONICAL_COMBINING_CLASS: {
+        String d = a2w.UcdData.decomposition(ch, false);
+        return d == null ? a2w.UcdData.combiningClass(ch) : a2w.UcdData.combiningClass(d.codePointAt(0));
+      }
+      case UProperty.TRAIL_CANONICAL_COMBINING_CLASS: {
+        String d = a2w.UcdData.decomposition(ch, false);
+        return d == null ? a2w.UcdData.combiningClass(ch) : a2w.UcdData.combiningClass(d.codePointBefore(d.length()));
+      }
+      case UProperty.DECOMPOSITION_TYPE: {
+        if (ch >= 0xAC00 && ch <= 0xD7A3) return 1;
+        if (a2w.UcdData.decomposition(ch, false) != null) return 1;   // CANONICAL
+        return a2w.UcdData.decomposition(ch, true) != null ? 2 : 0;   // COMPAT
+      }
+      case UProperty.EAST_ASIAN_WIDTH: return a2w.UcdData.eastAsianWidth(ch);
+      case UProperty.GENERAL_CATEGORY: return getType(ch);
+      case UProperty.GENERAL_CATEGORY_MASK: return 1 << getType(ch);
+      case UProperty.NUMERIC_TYPE: {
+        double v = a2w.UcdData.numericValue(ch);
+        if (Double.isNaN(v)) return 0;
+        if (getType(ch) == DECIMAL_DIGIT_NUMBER) return 1;
+        return v >= 0 && v <= 9 && v == Math.floor(v) && getType(ch) == OTHER_NUMBER ? 2 : 3;
+      }
+      case UProperty.SCRIPT: {
+        int o = a2w.UnicodeData.script(ch);
+        return o >= 0 && o < SCRIPT_CODE.length ? SCRIPT_CODE[o] : 103;
+      }
+      case UProperty.HANGUL_SYLLABLE_TYPE:
+        if ((ch >= 0x1100 && ch <= 0x115F) || (ch >= 0xA960 && ch <= 0xA97C)) return 1;
+        if ((ch >= 0x1160 && ch <= 0x11A7) || (ch >= 0xD7B0 && ch <= 0xD7C6)) return 2;
+        if ((ch >= 0x11A8 && ch <= 0x11FF) || (ch >= 0xD7CB && ch <= 0xD7FB)) return 3;
+        if (ch >= 0xAC00 && ch <= 0xD7A3) return (ch - 0xAC00) % 28 == 0 ? 4 : 5;
+        return 0;
+      case UProperty.BIDI_PAIRED_BRACKET_TYPE: return a2w.UcdData.pairedBracketType(ch);
+      case UProperty.GRAPHEME_CLUSTER_BREAK: case UProperty.WORD_BREAK: case UProperty.SENTENCE_BREAK: case UProperty.LINE_BREAK:
+      case UProperty.JOINING_TYPE: case UProperty.JOINING_GROUP: case UProperty.INDIC_POSITIONAL_CATEGORY:
+      case UProperty.INDIC_SYLLABIC_CATEGORY: case UProperty.VERTICAL_ORIENTATION:
+        return rangeValue(type, ch);
+      default: return 0;
+    }
+  }
+  /** the properties of a2w.PropertyAliases.RANGES: each property's change points and values */
+  /** (a holder: TeaVM's wasm-gc casts of generic values to int[][] fail) */
+  private static final class Ranges { int[] starts, values; }
+  private static java.util.Map<Integer, Ranges> ranges;
+  private static int rangeValue(int property, int ch) {
+    synchronized (UCharacter.class) {
+      if (ranges == null) {
+        java.util.Map<Integer, Ranges> m = new java.util.HashMap<>();
+        for (String p : a2w.PropertyAliases.RANGES) {
+          int eq = p.indexOf('=');
+          String[] e = p.substring(eq + 1).split(",");
+          int[] starts = new int[e.length], values = new int[e.length];
+          for (int i = 0; i < e.length; i++) {
+            int colon = e[i].indexOf(':');
+            starts[i] = Integer.parseInt(e[i].substring(0, colon), 36);
+            values[i] = Integer.parseInt(e[i].substring(colon + 1), 36);
+          }
+          Ranges r = new Ranges();
+          r.starts = starts;
+          r.values = values;
+          m.put(Integer.parseInt(p.substring(0, eq)), r);
+        }
+        ranges = m;
+      }
+    }
+    Ranges r = ranges.get(property);
+    if (r == null) return 0;
+    int i = java.util.Arrays.binarySearch(r.starts, ch);
+    if (i < 0) i = -i - 2;
+    return i < 0 ? 0 : r.values[i];
+  }
   public static int getMirror(int ch) { return a2w.UcdData.mirror(ch); }
-  @a2w.NotImplemented public static java.lang.String getName(int ch) { a2w.Stubs.hit("android.icu.lang.UCharacter.getName"); return null; }
-  @a2w.NotImplemented public static java.lang.String getName(java.lang.String s, java.lang.String separator) { a2w.Stubs.hit("android.icu.lang.UCharacter.getName"); return null; }
-  @a2w.NotImplemented public static java.lang.String getNameAlias(int ch) { a2w.Stubs.hit("android.icu.lang.UCharacter.getNameAlias"); return null; }
-  @a2w.NotImplemented public static android.icu.util.ValueIterator getNameIterator() { a2w.Stubs.hit("android.icu.lang.UCharacter.getNameIterator"); return null; }
+  public static java.lang.String getName(int ch) { return a2w.CharNames.name(ch); }
+  /** each code point's name (null ones as "null"), separated by separator */
+  public static java.lang.String getName(java.lang.String s, java.lang.String separator) {
+    if (s.length() == 1) return getName(s.charAt(0));
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0, cp; i < s.length(); i += Character.charCount(cp)) {
+      cp = s.codePointAt(i);
+      if (i != 0) sb.append(separator);
+      sb.append(getName(cp));
+    }
+    return sb.toString();
+  }
+  public static java.lang.String getNameAlias(int ch) { return a2w.CharNames.alias(ch); }
+  public static android.icu.util.ValueIterator getNameIterator() { return new a2w.CharNames.Iterator(false); }
   public static int getNumericValue(int ch) { return Character.getNumericValue(ch); }
-  @a2w.NotImplemented public static int getPropertyEnum(java.lang.CharSequence propertyAlias) { a2w.Stubs.hit("android.icu.lang.UCharacter.getPropertyEnum"); return 0; }
-  @a2w.NotImplemented public static java.lang.String getPropertyName(int property, int nameChoice) { a2w.Stubs.hit("android.icu.lang.UCharacter.getPropertyName"); return null; }
-  @a2w.NotImplemented public static int getPropertyValueEnum(int property, java.lang.CharSequence valueAlias) { a2w.Stubs.hit("android.icu.lang.UCharacter.getPropertyValueEnum"); return 0; }
-  @a2w.NotImplemented public static java.lang.String getPropertyValueName(int property, int value, int nameChoice) { a2w.Stubs.hit("android.icu.lang.UCharacter.getPropertyValueName"); return null; }
+  /** the property named propertyAlias (loosely: case, spaces, '-' and '_' ignored) */
+  public static int getPropertyEnum(java.lang.CharSequence propertyAlias) {
+    int propEnum = android.icu.impl.UPropertyAliases.INSTANCE.getPropertyEnum(propertyAlias);
+    if (propEnum == UProperty.UNDEFINED) throw new IllegalArgumentException("Invalid name: " + propertyAlias);
+    return propEnum;
+  }
+  public static java.lang.String getPropertyName(int property, int nameChoice) {
+    return android.icu.impl.UPropertyAliases.INSTANCE.getPropertyName(property, nameChoice);
+  }
+  public static int getPropertyValueEnum(int property, java.lang.CharSequence valueAlias) {
+    int v = android.icu.impl.UPropertyAliases.INSTANCE.getPropertyValueEnum(property, valueAlias);
+    if (v == UProperty.UNDEFINED) throw new IllegalArgumentException("Invalid name: " + valueAlias);
+    return v;
+  }
+  /** (hidden in ICU) the value named valueAlias, or UProperty.UNDEFINED */
+  public static int getPropertyValueEnumNoThrow(int property, java.lang.CharSequence valueAlias) {
+    return android.icu.impl.UPropertyAliases.INSTANCE.getPropertyValueEnumNoThrow(property, valueAlias);
+  }
+  public static java.lang.String getPropertyValueName(int property, int value, int nameChoice) {
+    if ((property == UProperty.CANONICAL_COMBINING_CLASS || property == UProperty.LEAD_CANONICAL_COMBINING_CLASS
+        || property == UProperty.TRAIL_CANONICAL_COMBINING_CLASS) && value >= 0 && value <= 254 && nameChoice >= 0 && nameChoice < 2) {
+      // combining classes without names answer null
+      try {
+        return android.icu.impl.UPropertyAliases.INSTANCE.getPropertyValueName(property, value, nameChoice);
+      } catch (IllegalArgumentException e) {
+        return null;
+      }
+    }
+    return android.icu.impl.UPropertyAliases.INSTANCE.getPropertyValueName(property, value, nameChoice);
+  }
   public static int getType(int ch) { int t = Character.getType(ch); return t >= 18 ? t - 1 : t; }
-  @a2w.NotImplemented public static android.icu.util.RangeValueIterator getTypeIterator() { a2w.Stubs.hit("android.icu.lang.UCharacter.getTypeIterator"); return null; }
+  /** the runs of code points with one general category */
+  public static android.icu.util.RangeValueIterator getTypeIterator() {
+    return new android.icu.util.RangeValueIterator() {
+      private int next;
+      @Override public boolean next(android.icu.util.RangeValueIterator.Element e) {
+        if (next > MAX_VALUE) return false;
+        int t = getType(next), cp = next + 1;
+        while (cp <= MAX_VALUE && getType(cp) == t) cp++;
+        e.start = next;
+        e.limit = cp;
+        e.value = t;
+        next = cp;
+        return true;
+      }
+      @Override public void reset() { next = 0; }
+    };
+  }
   public static double getUnicodeNumericValue(int ch) { double v = a2w.UcdData.numericValue(ch); return Double.isNaN(v) ? NO_NUMERIC_VALUE : v; }
-  @a2w.NotImplemented public static android.icu.util.VersionInfo getUnicodeVersion() { a2w.Stubs.hit("android.icu.lang.UCharacter.getUnicodeVersion"); return null; }
-  @a2w.NotImplemented public static boolean hasBinaryProperty(int ch, int property) { a2w.Stubs.hit("android.icu.lang.UCharacter.hasBinaryProperty"); return false; }
-  @a2w.NotImplemented public static boolean hasBinaryProperty(java.lang.CharSequence s, int property) { a2w.Stubs.hit("android.icu.lang.UCharacter.hasBinaryProperty"); return false; }
+  public static android.icu.util.VersionInfo getUnicodeVersion() { return android.icu.util.VersionInfo.UNICODE_15_1; }
+  /**
+   * The binary properties the runtime's Unicode data answers (case, letters and identifiers, digits, bidi, emoji,
+   * ideographs, pattern syntax, white space, noncharacters, variation selectors and the POSIX classes); others are
+   * false.
+   */
+  public static boolean hasBinaryProperty(int ch, int property) {
+    if (ch < MIN_VALUE || ch > MAX_VALUE) return false;
+    switch (property) {
+      case UProperty.ALPHABETIC: return Character.isAlphabetic(ch);
+      case UProperty.ASCII_HEX_DIGIT: return (ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F') || (ch >= 'a' && ch <= 'f');
+      case UProperty.HEX_DIGIT: return hasBinaryProperty(ch, UProperty.ASCII_HEX_DIGIT) || (ch >= 0xFF10 && ch <= 0xFF19) || (ch >= 0xFF21 && ch <= 0xFF26) || (ch >= 0xFF41 && ch <= 0xFF46);
+      case UProperty.BIDI_CONTROL: return ch == 0x061C || ch == 0x200E || ch == 0x200F || (ch >= 0x202A && ch <= 0x202E) || (ch >= 0x2066 && ch <= 0x2069);
+      case UProperty.BIDI_MIRRORED: return isMirrored(ch);
+      case UProperty.JOIN_CONTROL: return ch == 0x200C || ch == 0x200D;
+      case UProperty.DASH: return ch == '-' || ch == 0x058A || ch == 0x05BE || ch == 0x1400 || ch == 0x1806 || (ch >= 0x2010 && ch <= 0x2015) || ch == 0x2053
+          || ch == 0x207B || ch == 0x208B || ch == 0x2212 || ch == 0x2E17 || ch == 0x2E1A || (ch >= 0x2E3A && ch <= 0x2E3B) || ch == 0x2E40 || ch == 0x2E5D
+          || ch == 0x301C || ch == 0x3030 || ch == 0x30A0 || (ch >= 0xFE31 && ch <= 0xFE32) || ch == 0xFE58 || ch == 0xFE63 || ch == 0xFF0D || ch == 0x10EAD;
+      case UProperty.HYPHEN: return ch == '-' || ch == 0xAD || ch == 0x058A || ch == 0x1806 || ch == 0x2010 || ch == 0x2011 || ch == 0x2E17 || ch == 0x30FB
+          || ch == 0xFE63 || ch == 0xFF0D || ch == 0xFF65;
+      case UProperty.QUOTATION_MARK: return ch == '"' || ch == '\'' || ch == 0xAB || ch == 0xBB || (ch >= 0x2018 && ch <= 0x201F) || ch == 0x2039 || ch == 0x203A
+          || ch == 0x2E42 || (ch >= 0x300C && ch <= 0x300F) || (ch >= 0x301D && ch <= 0x301F) || (ch >= 0xFE41 && ch <= 0xFE44) || ch == 0xFF02 || ch == 0xFF07
+          || ch == 0xFF62 || ch == 0xFF63;
+      case UProperty.DEPRECATED: return ch == 0x0149 || ch == 0x0673 || ch == 0x0F77 || ch == 0x0F79 || ch == 0x17A3 || ch == 0x17A4 || (ch >= 0x206A && ch <= 0x206F)
+          || ch == 0x2329 || ch == 0x232A || ch == 0xE0001;
+      case UProperty.ID_START: case UProperty.XID_START: return Character.isUnicodeIdentifierStart(ch) && !Character.isIdentifierIgnorable(ch);
+      case UProperty.ID_CONTINUE: case UProperty.XID_CONTINUE: return Character.isUnicodeIdentifierPart(ch) && !Character.isIdentifierIgnorable(ch);
+      case UProperty.IDEOGRAPHIC: return Character.isIdeographic(ch);
+      case UProperty.UNIFIED_IDEOGRAPH: return Character.isIdeographic(ch) && getType(ch) == OTHER_LETTER && (ch < 0xF900 || ch > 0xFAFF || isUnifiedCompat(ch))
+          && !(ch >= 0x2F800 && ch <= 0x2FA1F) && !(ch >= 0x3006 && ch <= 0x3007) && !(ch >= 0x3021 && ch <= 0x303A);
+      case UProperty.LOWERCASE: return Character.isLowerCase(ch);
+      case UProperty.UPPERCASE: return Character.isUpperCase(ch);
+      case UProperty.CASED: return Character.isLowerCase(ch) || Character.isUpperCase(ch) || getType(ch) == TITLECASE_LETTER;
+      case UProperty.CHANGES_WHEN_LOWERCASED: return !toLowerCase(new String(Character.toChars(ch))).equals(new String(Character.toChars(ch)));
+      case UProperty.CHANGES_WHEN_UPPERCASED: return !toUpperCase(new String(Character.toChars(ch))).equals(new String(Character.toChars(ch)));
+      case UProperty.CHANGES_WHEN_TITLECASED: return toTitleCase(ch) != ch || !toUpperCase(new String(Character.toChars(ch))).equals(new String(Character.toChars(ch)));
+      case UProperty.CHANGES_WHEN_CASEFOLDED: return !foldCase(new String(Character.toChars(ch)), FOLD_CASE_DEFAULT).equals(new String(Character.toChars(ch)));
+      case UProperty.CHANGES_WHEN_CASEMAPPED: return hasBinaryProperty(ch, UProperty.CHANGES_WHEN_LOWERCASED) || hasBinaryProperty(ch, UProperty.CHANGES_WHEN_UPPERCASED)
+          || hasBinaryProperty(ch, UProperty.CHANGES_WHEN_TITLECASED);
+      case UProperty.MATH: return getType(ch) == MATH_SYMBOL;
+      case UProperty.NONCHARACTER_CODE_POINT: return (ch >= 0xFDD0 && ch <= 0xFDEF) || (ch & 0xFFFE) == 0xFFFE;
+      case UProperty.WHITE_SPACE: return (ch >= 0x09 && ch <= 0x0D) || ch == 0x20 || ch == 0x85 || ch == 0xA0 || ch == 0x1680 || (ch >= 0x2000 && ch <= 0x200A)
+          || ch == 0x2028 || ch == 0x2029 || ch == 0x202F || ch == 0x205F || ch == 0x3000;
+      case UProperty.PATTERN_SYNTAX: return android.icu.impl.PatternProps.isSyntax(ch);
+      case UProperty.PATTERN_WHITE_SPACE: return android.icu.impl.PatternProps.isWhiteSpace(ch);
+      case UProperty.VARIATION_SELECTOR: return (ch >= 0x180B && ch <= 0x180D) || ch == 0x180F || (ch >= 0xFE00 && ch <= 0xFE0F) || (ch >= 0xE0100 && ch <= 0xE01EF);
+      case UProperty.REGIONAL_INDICATOR: return ch >= 0x1F1E6 && ch <= 0x1F1FF;
+      case UProperty.EMOJI: return a2w.UnicodeData.lookup(a2w.UnicodeData.EMOJI, ch) != 0;
+      case UProperty.EMOJI_PRESENTATION: return a2w.UnicodeData.lookup(a2w.UnicodeData.EMOJI_PRESENTATION, ch) != 0;
+      case UProperty.EMOJI_MODIFIER: return a2w.UnicodeData.lookup(a2w.UnicodeData.EMOJI_MODIFIER, ch) != 0;
+      case UProperty.EMOJI_MODIFIER_BASE: return a2w.UnicodeData.lookup(a2w.UnicodeData.EMOJI_MODIFIER_BASE, ch) != 0;
+      case UProperty.EMOJI_COMPONENT: return a2w.UnicodeData.lookup(a2w.UnicodeData.EMOJI_COMPONENT, ch) != 0;
+      case UProperty.EXTENDED_PICTOGRAPHIC: return a2w.UnicodeData.lookup(a2w.UnicodeData.EXTENDED_PICTOGRAPHIC, ch) != 0;
+      case UProperty.FULL_COMPOSITION_EXCLUSION: return a2w.UcdData.compositionExcluded(ch);
+      case UProperty.GRAPHEME_EXTEND: {
+        int t = getType(ch);
+        return t == NON_SPACING_MARK || t == ENCLOSING_MARK || ch == 0x200C || (ch >= 0xFF9E && ch <= 0xFF9F) || (ch >= 0xE0020 && ch <= 0xE007F);
+      }
+      case UProperty.GRAPHEME_BASE: {
+        int t = getType(ch);
+        return !(t == CONTROL || t == FORMAT || t == SURROGATE || t == PRIVATE_USE || t == UNASSIGNED || t == LINE_SEPARATOR
+            || t == PARAGRAPH_SEPARATOR || hasBinaryProperty(ch, UProperty.GRAPHEME_EXTEND));
+      }
+      case UProperty.DEFAULT_IGNORABLE_CODE_POINT: return ch == 0xAD || ch == 0x034F || ch == 0x061C || (ch >= 0x115F && ch <= 0x1160) || (ch >= 0x17B4 && ch <= 0x17B5)
+          || (ch >= 0x180B && ch <= 0x180F) || (ch >= 0x200B && ch <= 0x200F) || (ch >= 0x202A && ch <= 0x202E) || (ch >= 0x2060 && ch <= 0x206F) || ch == 0x3164
+          || (ch >= 0xFE00 && ch <= 0xFE0F) || ch == 0xFEFF || ch == 0xFFA0 || (ch >= 0xFFF0 && ch <= 0xFFF8) || (ch >= 0x1BCA0 && ch <= 0x1BCA3)
+          || (ch >= 0x1D173 && ch <= 0x1D17A) || (ch >= 0xE0000 && ch <= 0xE0FFF);
+      case UProperty.CASE_IGNORABLE: {
+        // gc Mn, Me, Cf, Lm or Sk, or Word_Break MidLetter, MidNumLet or Single_Quote
+        int t = getType(ch);
+        if (t == NON_SPACING_MARK || t == ENCLOSING_MARK || t == FORMAT || t == MODIFIER_LETTER || t == MODIFIER_SYMBOL) return true;
+        int wb = getIntPropertyValue(ch, UProperty.WORD_BREAK);
+        return wb == WordBreak.MIDLETTER || wb == WordBreak.MIDNUMLET || wb == WordBreak.SINGLE_QUOTE;
+      }
+      case UProperty.POSIX_ALNUM: return Character.isAlphabetic(ch) || getType(ch) == DECIMAL_DIGIT_NUMBER;
+      case UProperty.POSIX_BLANK: return getType(ch) == SPACE_SEPARATOR || ch == '\t';
+      case UProperty.POSIX_GRAPH: {
+        int t = getType(ch);
+        return !(hasBinaryProperty(ch, UProperty.WHITE_SPACE) || t == CONTROL || t == SURROGATE || t == UNASSIGNED);
+      }
+      case UProperty.POSIX_PRINT: return (hasBinaryProperty(ch, UProperty.POSIX_GRAPH) || getType(ch) == SPACE_SEPARATOR) && getType(ch) != CONTROL;
+      case UProperty.POSIX_XDIGIT: return getType(ch) == DECIMAL_DIGIT_NUMBER || hasBinaryProperty(ch, UProperty.HEX_DIGIT);
+      default: return false;
+    }
+  }
+  private static boolean isUnifiedCompat(int ch) {
+    switch (ch) {
+      case 0xFA0E: case 0xFA0F: case 0xFA11: case 0xFA13: case 0xFA14: case 0xFA1F: case 0xFA21: case 0xFA23: case 0xFA24: case 0xFA27: case 0xFA28: case 0xFA29: return true;
+      default: return false;
+    }
+  }
+  /** a string has a binary property of code points when it is one code point that has it */
+  public static boolean hasBinaryProperty(java.lang.CharSequence s, int property) {
+    int length = s.length();
+    if (length == 1) return hasBinaryProperty(s.charAt(0), property);
+    if (length == 2 && Character.isSurrogatePair(s.charAt(0), s.charAt(1))) return hasBinaryProperty(Character.codePointAt(s, 0), property);
+    return false;
+  }
   public static boolean isBMP(int ch) { return ch >= 0 && ch <= 0xFFFF; }
   public static boolean isBaseForm(int ch) { int t = getType(ch); return t == DECIMAL_DIGIT_NUMBER || t == OTHER_NUMBER || t == LETTER_NUMBER || t == UPPERCASE_LETTER || t == LOWERCASE_LETTER || t == TITLECASE_LETTER || t == MODIFIER_LETTER || t == OTHER_LETTER || t == NON_SPACING_MARK || t == ENCLOSING_MARK || t == COMBINING_SPACING_MARK; }
   public static boolean isDefined(int ch) { return Character.isDefined(ch); }
@@ -119,18 +428,86 @@ public final class UCharacter implements android.icu.lang.UCharacterEnums.EChara
   public static int toCodePoint(char high, char low) { return Character.toCodePoint(high, low); }
   public static int toCodePoint(int high, int low) { return Character.toCodePoint((char) high, (char) low); }
   public static int toLowerCase(int ch) { return Character.toLowerCase(ch); }
-  @a2w.NotImplemented public static java.lang.String toLowerCase(android.icu.util.ULocale locale, java.lang.String str) { a2w.Stubs.hit("android.icu.lang.UCharacter.toLowerCase"); return null; }
+  public static java.lang.String toLowerCase(android.icu.util.ULocale locale, java.lang.String str) { return toLowerCase(locale == null ? null : locale.toLocale(), str); }
   public static java.lang.String toLowerCase(java.lang.String str) { return str.toLowerCase(java.util.Locale.getDefault()); }
   public static java.lang.String toLowerCase(java.util.Locale locale, java.lang.String str) { return str.toLowerCase(locale == null ? java.util.Locale.getDefault() : locale); }
   public static java.lang.String toString(int ch) { if (ch < MIN_VALUE || ch > MAX_VALUE) return null; return new String(Character.toChars(ch)); }
   public static int toTitleCase(int ch) { return Character.toTitleCase(ch); }
-  @a2w.NotImplemented public static java.lang.String toTitleCase(android.icu.util.ULocale locale, java.lang.String str, android.icu.text.BreakIterator titleIter) { a2w.Stubs.hit("android.icu.lang.UCharacter.toTitleCase"); return null; }
-  @a2w.NotImplemented public static java.lang.String toTitleCase(android.icu.util.ULocale locale, java.lang.String str, android.icu.text.BreakIterator titleIter, int options) { a2w.Stubs.hit("android.icu.lang.UCharacter.toTitleCase"); return null; }
-  @a2w.NotImplemented public static java.lang.String toTitleCase(java.lang.String str, android.icu.text.BreakIterator breakiter) { a2w.Stubs.hit("android.icu.lang.UCharacter.toTitleCase"); return null; }
-  @a2w.NotImplemented public static java.lang.String toTitleCase(java.util.Locale locale, java.lang.String str, android.icu.text.BreakIterator breakiter) { a2w.Stubs.hit("android.icu.lang.UCharacter.toTitleCase"); return null; }
-  @a2w.NotImplemented public static java.lang.String toTitleCase(java.util.Locale locale, java.lang.String str, android.icu.text.BreakIterator titleIter, int options) { a2w.Stubs.hit("android.icu.lang.UCharacter.toTitleCase"); return null; }
+  public static java.lang.String toTitleCase(android.icu.util.ULocale locale, java.lang.String str, android.icu.text.BreakIterator titleIter) { return toTitleCase(locale, str, titleIter, 0); }
+  public static java.lang.String toTitleCase(android.icu.util.ULocale locale, java.lang.String str, android.icu.text.BreakIterator titleIter, int options) {
+    return toTitleCase(locale == null ? null : locale.toLocale(), str, titleIter, options);
+  }
+  public static java.lang.String toTitleCase(java.lang.String str, android.icu.text.BreakIterator breakiter) { return toTitleCase((java.util.Locale) null, str, breakiter, 0); }
+  public static java.lang.String toTitleCase(java.util.Locale locale, java.lang.String str, android.icu.text.BreakIterator breakiter) { return toTitleCase(locale, str, breakiter, 0); }
+  /**
+   * Each word titlecased at its first cased letter (or at its start, with TITLECASE_NO_BREAK_ADJUSTMENT) and the rest
+   * lowercased (unless TITLECASE_NO_LOWERCASE); Dutch "ij" titlecases as a pair. Words: the iterator's, or runs of
+   * letters, digits and marks (with apostrophes and periods inside them).
+   */
+  public static java.lang.String toTitleCase(java.util.Locale locale, java.lang.String str, android.icu.text.BreakIterator titleIter, int options) {
+    if (str == null) return null;
+    java.util.Locale loc = locale == null ? java.util.Locale.getDefault() : locale;
+    boolean dutch = "nl".equals(loc.getLanguage());
+    java.util.ArrayList<Integer> bounds = wordBounds(str, titleIter);
+    StringBuilder out = new StringBuilder(str.length());
+    for (int b = 0; b + 1 < bounds.size(); b++) {
+      int start = bounds.get(b), end = bounds.get(b + 1), i = start;
+      if ((options & 0x200) == 0) {   // adjust to the first cased letter
+        while (i < end) {
+          int cp = str.codePointAt(i);
+          if (Character.isLetter(cp) && (Character.isUpperCase(cp) || Character.isLowerCase(cp) || Character.isTitleCase(cp)) || Character.isDigit(cp)) break;
+          i += Character.charCount(cp);
+        }
+      }
+      out.append(str, start, i);
+      if (i >= end) continue;
+      int cp = str.codePointAt(i), n = Character.charCount(cp);
+      if (dutch && (cp == 'i' || cp == 'I') && i + 1 < end && (str.charAt(i + 1) == 'j' || str.charAt(i + 1) == 'J')) {
+        out.append("IJ");
+        n = 2;
+      } else {
+        out.appendCodePoint(Character.toTitleCase(cp));
+      }
+      String rest = str.substring(i + n, end);
+      out.append((options & 0x100) != 0 ? rest : rest.toLowerCase(loc));
+    }
+    return out.toString();
+  }
+  private static java.util.ArrayList<Integer> wordBounds(String str, android.icu.text.BreakIterator it) {
+    java.util.ArrayList<Integer> b = new java.util.ArrayList<>();
+    if (it != null) {
+      try {
+        it.setText(str);
+        int p = it.first();
+        if (p == 0) {
+          b.add(0);
+          for (int q = it.next(); q != android.icu.text.BreakIterator.DONE && q > b.get(b.size() - 1) && q <= str.length(); q = it.next()) b.add(q);
+          if (b.get(b.size() - 1) == str.length() && b.size() > 1) return b;
+        }
+      } catch (RuntimeException e) { }
+      b.clear();
+    }
+    b.add(0);
+    int i = 0, len = str.length();
+    while (i < len) {
+      int cp = str.codePointAt(i);
+      boolean word = Character.isLetterOrDigit(cp) || Character.getType(cp) == Character.NON_SPACING_MARK;
+      int j = i + Character.charCount(cp);
+      if (word) {
+        while (j < len) {
+          int c = str.codePointAt(j);
+          boolean inner = (c == '\'' || c == '\u2019' || c == '.') && j + 1 < len && Character.isLetter(str.codePointAt(j + 1));
+          if (!(Character.isLetterOrDigit(c) || Character.getType(c) == Character.NON_SPACING_MARK || inner)) break;
+          j += Character.charCount(c);
+        }
+      }
+      b.add(j);
+      i = j;
+    }
+    return b;
+  }
   public static int toUpperCase(int ch) { return Character.toUpperCase(ch); }
-  @a2w.NotImplemented public static java.lang.String toUpperCase(android.icu.util.ULocale locale, java.lang.String str) { a2w.Stubs.hit("android.icu.lang.UCharacter.toUpperCase"); return null; }
+  public static java.lang.String toUpperCase(android.icu.util.ULocale locale, java.lang.String str) { return toUpperCase(locale == null ? null : locale.toLocale(), str); }
   public static java.lang.String toUpperCase(java.lang.String str) { return str.toUpperCase(java.util.Locale.getDefault()); }
   public static java.lang.String toUpperCase(java.util.Locale locale, java.lang.String str) { return str.toUpperCase(locale == null ? java.util.Locale.getDefault() : locale); }
 

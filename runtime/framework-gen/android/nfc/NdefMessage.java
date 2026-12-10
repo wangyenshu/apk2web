@@ -12,11 +12,11 @@ public final class NdefMessage implements android.os.Parcelable {
   @a2w.NotImplemented public NdefMessage(byte[] data) throws android.nfc.FormatException { this((a2w.Hidden) null); a2w.Stubs.hit("android.nfc.NdefMessage.<init>"); }
   @a2w.Derived public NdefMessage(android.nfc.NdefRecord[] records) { this((a2w.Hidden) null); this.a2w$records = records; }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Absent public int getByteArrayLength() { return 0; }
   @a2w.Derived public android.nfc.NdefRecord[] getRecords() { return this.a2w$records; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public byte[] toByteArray() { return new byte[0]; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

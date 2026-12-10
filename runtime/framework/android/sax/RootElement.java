@@ -17,11 +17,11 @@
 
 package android.sax;
 
-import org.xml.sax.helpers.DefaultHandler;
-import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
-import org.xml.sax.ContentHandler;
-import org.xml.sax.Locator;
+import a2w.xml.sax.helpers.DefaultHandler;
+import a2w.xml.sax.Attributes;
+import a2w.xml.sax.SAXException;
+import a2w.xml.sax.ContentHandler;
+import a2w.xml.sax.Locator;
 
 /**
  * The root XML element. The entry point for this API. Not safe for concurrent

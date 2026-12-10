@@ -84,13 +84,13 @@
 + valueOf(boolean): Boolean [static]  [API 1+]
 ```
 
-## BootstrapMethodError — declaration; API 26+ (3 +, 0 *, 0 ~, 1 -)
+## BootstrapMethodError — framework (a2w.jdk.lang.BootstrapMethodError); API 26+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + BootstrapMethodError()  [API 26+]
 + BootstrapMethodError(String)  [API 26+]
 + BootstrapMethodError(String, Throwable)  [API 26+]
-- BootstrapMethodError(Throwable)  [API 26+]
++ BootstrapMethodError(Throwable)  [API 26+]
 ```
 
 ## Byte — TeaVM class library; API 1+ (24 +, 0 *, 0 ~, 0 -)
@@ -136,7 +136,7 @@
 + toString(): String  [API 1+]
 ```
 
-## Character — TeaVM class library; API 1+ (93 +, 0 *, 0 ~, 2 -)
+## Character — TeaVM class library; API 1+ (89 +, 0 *, 0 ~, 0 -)
 
 ```
 + Character(char)  [API 1+, deprecated in 34]
@@ -151,7 +151,7 @@
 + codePointBefore(char[], int, int): int [static]  [API 1+]
 + codePointCount(CharSequence, int, int): int [static]  [API 1+]
 + codePointCount(char[], int, int): int [static]  [API 1+]
-- codePointOf(String): int [static]  [API 35+]
++ codePointOf(String): int [static]  [API 35+]
 + compare(char, char): int [static]  [API 19+]
 + compareTo(Character): int  [API 1+]
 + digit(char, int): int [static]  [API 1+]
@@ -160,7 +160,7 @@
 + forDigit(int, int): char [static]  [API 1+]
 + getDirectionality(char): byte [static]  [API 1+]
 + getDirectionality(int): byte [static]  [API 1+]
-- getName(int): String [static]  [API 19+]
++ getName(int): String [static]  [API 19+]
 + getNumericValue(char): int [static]  [API 1+]
 + getNumericValue(int): int [static]  [API 1+]
 + getType(char): int [static]  [API 1+]
@@ -174,12 +174,6 @@
 + isDefined(int): boolean [static]  [API 1+]
 + isDigit(char): boolean [static]  [API 1+]
 + isDigit(int): boolean [static]  [API 1+]
-+ isEmoji(int): boolean  [API 36+]
-+ isEmojiComponent(int): boolean  [API 36+]
-+ isEmojiModifier(int): boolean  [API 36+]
-+ isEmojiModifierBase(int): boolean  [API 36+]
-+ isEmojiPresentation(int): boolean  [API 36+]
-+ isExtendedPictographic(int): boolean  [API 36+]
 + isHighSurrogate(char): boolean [static]  [API 1+]
 + isISOControl(char): boolean [static]  [API 1+]
 + isISOControl(int): boolean [static]  [API 1+]
@@ -729,7 +723,7 @@
 + values(): Character.UnicodeScript[] [static]  [API 24+]
 ```
 
-## Class — TeaVM class library; API 1+ (62 +, 0 *, 0 ~, 11 -)
+## Class — TeaVM class library; API 1+ (73 +, 0 *, 0 ~, 0 -)
 
 ```
 + arrayType(): Class  [API 34+]
@@ -761,8 +755,8 @@
 + getDeclaredMethods(): Method[]  [API 1+]
 + getDeclaringClass(): Class  [API 1+]
 + getEnclosingClass(): Class  [API 1+]
-- getEnclosingConstructor(): Constructor  [API 1+]
-- getEnclosingMethod(): Method  [API 1+]
++ getEnclosingConstructor(): Constructor  [API 1+]
++ getEnclosingMethod(): Method  [API 1+]
 + getEnumConstants(): Object[]  [API 1+]
 + getField(String): Field  [API 1+]
 + getFields(): Field[]  [API 1+]
@@ -773,16 +767,16 @@
 + getMethods(): Method[]  [API 1+]
 + getModifiers(): int  [API 1+]
 + getName(): String  [API 1+]
-- getNestHost(): Class  [API 34+]
-- getNestMembers(): Class[]  [API 34+]
++ getNestHost(): Class  [API 34+]
++ getNestMembers(): Class[]  [API 34+]
 + getPackage(): Package  [API 1+]
 + getPackageName(): String  [API 31+]
-- getPermittedSubclasses(): Class[]  [API 34+]
-- getProtectionDomain(): ProtectionDomain  [API 1+]
-- getRecordComponents(): RecordComponent[]  [API 34+]
++ getPermittedSubclasses(): Class[]  [API 34+]
++ getProtectionDomain(): ProtectionDomain  [API 1+]
++ getRecordComponents(): RecordComponent[]  [API 34+]
 + getResource(String): URL  [API 1+]
 + getResourceAsStream(String): InputStream  [API 1+]
-- getSigners(): Object[]  [API 1+]
++ getSigners(): Object[]  [API 1+]
 + getSimpleName(): String  [API 1+]
 + getSuperclass(): Class  [API 1+]
 + getTypeName(): String  [API 26+]
@@ -797,11 +791,11 @@
 + isInterface(): boolean  [API 1+]
 + isLocalClass(): boolean  [API 1+]
 + isMemberClass(): boolean  [API 1+]
-- isNestmateOf(Class): boolean  [API 34+]
++ isNestmateOf(Class): boolean  [API 34+]
 + isPrimitive(): boolean  [API 1+]
 + isRecord(): boolean  [API 34+]
-- isSealed(): boolean  [API 34+]
-- isSynthetic(): boolean  [API 1+]
++ isSealed(): boolean  [API 34+]
++ isSynthetic(): boolean  [API 1+]
 + newInstance(): Object  [API 1+, deprecated in 34]
 + toGenericString(): String  [API 26+]
 + toString(): String  [API 1+]
@@ -828,41 +822,41 @@
 + ClassFormatError(String)  [API 1+]
 ```
 
-## ClassLoader — TeaVM class library; API 1+ (8 +, 0 *, 0 ~, 24 -)
+## ClassLoader — TeaVM class library; API 1+ (32 +, 0 *, 0 ~, 0 -)
 
 ```
 + ClassLoader()  [API 1+]
 + ClassLoader(ClassLoader)  [API 1+]
-- clearAssertionStatus(): void  [API 1+]
-- defineClass(String, ByteBuffer, ProtectionDomain): Class  [API 1+]
-- defineClass(String, byte[], int, int): Class  [API 1+]
-- defineClass(String, byte[], int, int, ProtectionDomain): Class  [API 1+]
-- defineClass(byte[], int, int): Class  [API 1+, deprecated in 15]
-- definePackage(String, String, String, String, String, String, String, URL): Package  [API 1+]
-- findClass(String): Class  [API 1+]
-- findLibrary(String): String  [API 1+]
-- findLoadedClass(String): Class  [API 1+]
-- findResource(String): URL  [API 1+]
-- findResources(String): Enumeration  [API 1+]
-- findSystemClass(String): Class  [API 1+]
-- getPackage(String): Package  [API 1+, deprecated in 35]
-- getPackages(): Package[]  [API 1+]
++ clearAssertionStatus(): void  [API 1+]
++ defineClass(String, ByteBuffer, ProtectionDomain): Class  [API 1+]
++ defineClass(String, byte[], int, int): Class  [API 1+]
++ defineClass(String, byte[], int, int, ProtectionDomain): Class  [API 1+]
++ defineClass(byte[], int, int): Class  [API 1+, deprecated in 15]
++ definePackage(String, String, String, String, String, String, String, URL): Package  [API 1+]
++ findClass(String): Class  [API 1+]
++ findLibrary(String): String  [API 1+]
++ findLoadedClass(String): Class  [API 1+]
++ findResource(String): URL  [API 1+]
++ findResources(String): Enumeration  [API 1+]
++ findSystemClass(String): Class  [API 1+]
++ getPackage(String): Package  [API 1+, deprecated in 35]
++ getPackages(): Package[]  [API 1+]
 + getParent(): ClassLoader  [API 1+]
-- getResource(String): URL  [API 1+]
++ getResource(String): URL  [API 1+]
 + getResourceAsStream(String): InputStream  [API 1+]
 + getResources(String): Enumeration  [API 1+]
 + getSystemClassLoader(): ClassLoader [static]  [API 1+]
-- getSystemResource(String): URL [static]  [API 1+]
++ getSystemResource(String): URL [static]  [API 1+]
 + getSystemResourceAsStream(String): InputStream [static]  [API 1+]
-- getSystemResources(String): Enumeration [static]  [API 1+]
++ getSystemResources(String): Enumeration [static]  [API 1+]
 + loadClass(String): Class  [API 1+]
-- loadClass(String, boolean): Class  [API 1+]
-- registerAsParallelCapable(): boolean [static]  [API 24+]
-- resolveClass(Class): void  [API 1+]
-- setClassAssertionStatus(String, boolean): void  [API 1+]
-- setDefaultAssertionStatus(boolean): void  [API 1+]
-- setPackageAssertionStatus(String, boolean): void  [API 1+]
-- setSigners(Class, Object[]): void  [API 1+]
++ loadClass(String, boolean): Class  [API 1+]
++ registerAsParallelCapable(): boolean [static]  [API 24+]
++ resolveClass(Class): void  [API 1+]
++ setClassAssertionStatus(String, boolean): void  [API 1+]
++ setDefaultAssertionStatus(boolean): void  [API 1+]
++ setPackageAssertionStatus(String, boolean): void  [API 1+]
++ setSigners(Class, Object[]): void  [API 1+]
 ```
 
 ## ClassNotFoundException — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 0 -)
@@ -898,21 +892,21 @@
 + compareTo(Object): int  [API 1+]
 ```
 
-## Compiler — declaration; API 1+ (0 +, 0 *, 0 ~, 5 -)
+## Compiler — framework (a2w.jdk.lang.Compiler); API 1+ (0 +, 0 *, 5 ~, 0 -)
 
 ```
-- command(Object): Object [static]  [API 1+]
-- compileClass(Class): boolean [static]  [API 1+]
-- compileClasses(String): boolean [static]  [API 1+]
-- disable(): void [static]  [API 1+]
-- enable(): void [static]  [API 1+]
+~ command(Object): Object [static]  [API 1+]
+~ compileClass(Class): boolean [static]  [API 1+]
+~ compileClasses(String): boolean [static]  [API 1+]
+~ disable(): void [static]  [API 1+]
+~ enable(): void [static]  [API 1+]
 ```
 
-## Deprecated — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## Deprecated — framework (a2w.jdk.lang.Deprecated); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- forRemoval(): boolean  [API 31+]
-- since(): String  [API 31+]
++ forRemoval(): boolean  [API 31+]
++ since(): String  [API 31+]
 ```
 
 ## Double — TeaVM class library; API 1+ (30 +, 0 *, 0 ~, 0 -)
@@ -967,44 +961,44 @@
 + valueOf(Class, String): Enum [static]  [API 1+]
 ```
 
-## EnumConstantNotPresentException — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## EnumConstantNotPresentException — framework (a2w.jdk.lang.EnumConstantNotPresentException); API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- EnumConstantNotPresentException(Class, String)  [API 1+]
-- constantName(): String  [API 1+]
-- enumType(): Class  [API 1+]
++ EnumConstantNotPresentException(Class, String)  [API 1+]
++ constantName(): String  [API 1+]
++ enumType(): Class  [API 1+]
 ```
 
-## Error — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 1 -)
+## Error — TeaVM class library; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + Error()  [API 1+]
 + Error(String)  [API 1+]
 + Error(String, Throwable)  [API 1+]
-- Error(String, Throwable, boolean, boolean)  [API 24+]
++ Error(String, Throwable, boolean, boolean)  [API 24+]
 + Error(Throwable)  [API 1+]
 ```
 
-## Exception — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 1 -)
+## Exception — TeaVM class library; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + Exception()  [API 1+]
 + Exception(String)  [API 1+]
 + Exception(String, Throwable)  [API 1+]
-- Exception(String, Throwable, boolean, boolean)  [API 24+]
++ Exception(String, Throwable, boolean, boolean)  [API 24+]
 + Exception(Throwable)  [API 1+]
 ```
 
-## ExceptionInInitializerError — declaration; API 1+ (2 +, 0 *, 0 ~, 2 -)
+## ExceptionInInitializerError — framework (a2w.jdk.lang.ExceptionInInitializerError); API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + ExceptionInInitializerError()  [API 1+]
 + ExceptionInInitializerError(String)  [API 1+]
-- ExceptionInInitializerError(Throwable)  [API 1+]
-- getException(): Throwable  [API 1+]
++ ExceptionInInitializerError(Throwable)  [API 1+]
++ getException(): Throwable  [API 1+]
 ```
 
-## Float — TeaVM class library; API 1+ (31 +, 0 *, 0 ~, 2 -)
+## Float — TeaVM class library; API 1+ (31 +, 0 *, 0 ~, 0 -)
 
 ```
 + Float(String)  [API 1+, deprecated in 33]
@@ -1016,8 +1010,6 @@
 + compareTo(Float): int  [API 1+]
 + doubleValue(): double  [API 1+]
 + equals(Object): boolean  [API 1+]
-- float16ToFloat(short): float  [API 36+]
-- floatToFloat16(float): short  [API 36+]
 + floatToIntBits(float): int [static]  [API 1+]
 + floatToRawIntBits(float): int [static]  [API 1+]
 + floatValue(): float  [API 1+]
@@ -1098,13 +1090,13 @@
 + IncompatibleClassChangeError(String)  [API 1+]
 ```
 
-## IndexOutOfBoundsException — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 1 -)
+## IndexOutOfBoundsException — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + IndexOutOfBoundsException()  [API 1+]
 + IndexOutOfBoundsException(String)  [API 1+]
 + IndexOutOfBoundsException(int)  [API 33+]
-- IndexOutOfBoundsException(long)  [API 34+]
++ IndexOutOfBoundsException(long)  [API 34+]
 ```
 
 ## InheritableThreadLocal — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -1128,7 +1120,7 @@
 + InstantiationException(String)  [API 1+]
 ```
 
-## Integer — TeaVM class library; API 1+ (53 +, 0 *, 0 ~, 0 -)
+## Integer — TeaVM class library; API 1+ (51 +, 0 *, 0 ~, 0 -)
 
 ```
 + Integer(String)  [API 1+, deprecated in 33]
@@ -1139,12 +1131,10 @@
 + compare(int, int): int [static]  [API 19+]
 + compareTo(Integer): int  [API 1+]
 + compareUnsigned(int, int): int [static]  [API 26+]
-+ compress(int, int): int  [API 36+]
 + decode(String): Integer [static]  [API 1+]
 + divideUnsigned(int, int): int [static]  [API 26+]
 + doubleValue(): double  [API 1+]
 + equals(Object): boolean  [API 1+]
-+ expand(int, int): int  [API 36+]
 + floatValue(): float  [API 1+]
 + getInteger(String): Integer [static]  [API 1+]
 + getInteger(String, Integer): Integer [static]  [API 1+]
@@ -1196,11 +1186,11 @@
 + InternalError(Throwable)  [API 24+]
 ```
 
-## InterruptedException — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## InterruptedException — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + InterruptedException()  [API 1+]
-- InterruptedException(String)  [API 1+]
++ InterruptedException(String)  [API 1+]
 ```
 
 ## Iterable — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 0 -)
@@ -1219,7 +1209,7 @@
 + LinkageError(String, Throwable)  [API 19+]
 ```
 
-## Long — TeaVM class library; API 1+ (52 +, 0 *, 0 ~, 0 -)
+## Long — TeaVM class library; API 1+ (50 +, 0 *, 0 ~, 0 -)
 
 ```
 + Long(String)  [API 1+, deprecated in 33]
@@ -1230,12 +1220,10 @@
 + compare(long, long): int [static]  [API 19+]
 + compareTo(Long): int  [API 1+]
 + compareUnsigned(long, long): int [static]  [API 26+]
-+ compress(long, long): long  [API 36+]
 + decode(String): Long [static]  [API 1+]
 + divideUnsigned(long, long): long [static]  [API 26+]
 + doubleValue(): double  [API 1+]
 + equals(Object): boolean  [API 1+]
-+ expand(long, long): long  [API 36+]
 + floatValue(): float  [API 1+]
 + getLong(String): Long [static]  [API 1+]
 + getLong(String, Long): Long [static]  [API 1+]
@@ -1275,12 +1263,6 @@
 + valueOf(String): Long [static]  [API 1+]
 + valueOf(String, int): Long [static]  [API 1+]
 + valueOf(long): Long [static]  [API 1+]
-```
-
-## MatchException — TeaVM class library; API 36+ (1 +, 0 *, 0 ~, 0 -)
-
-```
-+ MatchException(String, Throwable)  [API 36+]
 ```
 
 ## Math — TeaVM class library; API 1+ (99 +, 0 *, 0 ~, 0 -)
@@ -1481,7 +1463,7 @@
 
 ## Override — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## Package — TeaVM class library; API 1+ (11 +, 0 *, 0 ~, 10 -)
+## Package — TeaVM class library; API 1+ (21 +, 0 *, 0 ~, 0 -)
 
 ```
 + getAnnotation(Class): Annotation  [API 1+]
@@ -1490,79 +1472,79 @@
 + getDeclaredAnnotation(Class): Annotation  [API 1+]
 + getDeclaredAnnotations(): Annotation[]  [API 1+]
 + getDeclaredAnnotationsByType(Class): Annotation[]  [API 1+]
-- getImplementationTitle(): String  [API 1+]
-- getImplementationVendor(): String  [API 1+]
-- getImplementationVersion(): String  [API 1+]
++ getImplementationTitle(): String  [API 1+]
++ getImplementationVendor(): String  [API 1+]
++ getImplementationVersion(): String  [API 1+]
 + getName(): String  [API 1+]
 + getPackage(String): Package [static]  [API 1+]
-- getPackages(): Package[] [static]  [API 1+]
-- getSpecificationTitle(): String  [API 1+]
-- getSpecificationVendor(): String  [API 1+]
-- getSpecificationVersion(): String  [API 1+]
++ getPackages(): Package[] [static]  [API 1+]
++ getSpecificationTitle(): String  [API 1+]
++ getSpecificationVendor(): String  [API 1+]
++ getSpecificationVersion(): String  [API 1+]
 + hashCode(): int  [API 1+]
 + isAnnotationPresent(Class): boolean  [API 1+]
-- isCompatibleWith(String): boolean  [API 1+]
-- isSealed(): boolean  [API 1+]
-- isSealed(URL): boolean  [API 1+]
++ isCompatibleWith(String): boolean  [API 1+]
++ isSealed(): boolean  [API 1+]
++ isSealed(URL): boolean  [API 1+]
 + toString(): String  [API 1+]
 ```
 
-## Process — declaration; API 1+ (6 +, 0 *, 0 ~, 4 -)
+## Process — framework (a2w.jdk.lang.Process); API 1+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- Process()  [API 1+]
++ Process()  [API 1+]
 + destroy(): void  [API 1+]
-- destroyForcibly(): Process  [API 26+]
++ destroyForcibly(): Process  [API 26+]
 + exitValue(): int  [API 1+]
 + getErrorStream(): InputStream  [API 1+]
 + getInputStream(): InputStream  [API 1+]
 + getOutputStream(): OutputStream  [API 1+]
-- isAlive(): boolean  [API 26+]
++ isAlive(): boolean  [API 26+]
 + waitFor(): int  [API 1+]
-- waitFor(long, TimeUnit): boolean  [API 26+]
++ waitFor(long, TimeUnit): boolean  [API 26+]
 ```
 
-## ProcessBuilder — declaration; API 1+ (0 +, 0 *, 0 ~, 21 -)
+## ProcessBuilder — framework (a2w.jdk.lang.ProcessBuilder); API 1+ (21 +, 0 *, 0 ~, 0 -)
 
 ```
-- ProcessBuilder(List)  [API 1+]
-- ProcessBuilder(String[])  [API 1+]
-- command(): List  [API 1+]
-- command(List): ProcessBuilder  [API 1+]
-- command(String[]): ProcessBuilder  [API 1+]
-- directory(): File  [API 1+]
-- directory(File): ProcessBuilder  [API 1+]
-- environment(): Map  [API 1+]
-- inheritIO(): ProcessBuilder  [API 26+]
-- redirectError(): ProcessBuilder.Redirect  [API 26+]
-- redirectError(File): ProcessBuilder  [API 26+]
-- redirectError(ProcessBuilder.Redirect): ProcessBuilder  [API 26+]
-- redirectErrorStream(): boolean  [API 1+]
-- redirectErrorStream(boolean): ProcessBuilder  [API 1+]
-- redirectInput(): ProcessBuilder.Redirect  [API 26+]
-- redirectInput(File): ProcessBuilder  [API 26+]
-- redirectInput(ProcessBuilder.Redirect): ProcessBuilder  [API 26+]
-- redirectOutput(): ProcessBuilder.Redirect  [API 26+]
-- redirectOutput(File): ProcessBuilder  [API 26+]
-- redirectOutput(ProcessBuilder.Redirect): ProcessBuilder  [API 26+]
-- start(): Process  [API 1+]
++ ProcessBuilder(List)  [API 1+]
++ ProcessBuilder(String[])  [API 1+]
++ command(): List  [API 1+]
++ command(List): ProcessBuilder  [API 1+]
++ command(String[]): ProcessBuilder  [API 1+]
++ directory(): File  [API 1+]
++ directory(File): ProcessBuilder  [API 1+]
++ environment(): Map  [API 1+]
++ inheritIO(): ProcessBuilder  [API 26+]
++ redirectError(): ProcessBuilder.Redirect  [API 26+]
++ redirectError(File): ProcessBuilder  [API 26+]
++ redirectError(ProcessBuilder.Redirect): ProcessBuilder  [API 26+]
++ redirectErrorStream(): boolean  [API 1+]
++ redirectErrorStream(boolean): ProcessBuilder  [API 1+]
++ redirectInput(): ProcessBuilder.Redirect  [API 26+]
++ redirectInput(File): ProcessBuilder  [API 26+]
++ redirectInput(ProcessBuilder.Redirect): ProcessBuilder  [API 26+]
++ redirectOutput(): ProcessBuilder.Redirect  [API 26+]
++ redirectOutput(File): ProcessBuilder  [API 26+]
++ redirectOutput(ProcessBuilder.Redirect): ProcessBuilder  [API 26+]
++ start(): Process  [API 1+]
 ```
 
-## ProcessBuilder.Redirect — declaration; API 26+ (1 +, 0 *, 0 ~, 6 -)
+## ProcessBuilder.Redirect — framework (a2w.jdk.lang.ProcessBuilder$Redirect); API 26+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- INHERIT [field]  [API 26+]
-- PIPE [field]  [API 26+]
-- appendTo(File): ProcessBuilder.Redirect [static]  [API 26+]
-- equals(Object): boolean  [API 26+]
-- file(): File  [API 26+]
-- from(File): ProcessBuilder.Redirect [static]  [API 26+]
-- hashCode(): int  [API 26+]
-- to(File): ProcessBuilder.Redirect [static]  [API 26+]
++ INHERIT [field]  [API 26+]
++ PIPE [field]  [API 26+]
++ appendTo(File): ProcessBuilder.Redirect [static]  [API 26+]
++ equals(Object): boolean  [API 26+]
+~ file(): File  [API 26+]
++ from(File): ProcessBuilder.Redirect [static]  [API 26+]
++ hashCode(): int  [API 26+]
++ to(File): ProcessBuilder.Redirect [static]  [API 26+]
 + type(): ProcessBuilder.Redirect.Type  [API 26+]
 ```
 
-## ProcessBuilder.Redirect.Type — declaration; API 26+ (2 +, 0 *, 0 ~, 0 -)
+## ProcessBuilder.Redirect.Type — framework (a2w.jdk.lang.ProcessBuilder$Redirect$Type); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + APPEND [field]  [API 26+]
@@ -1604,17 +1586,17 @@
 + run(): void  [API 1+]
 ```
 
-## Runtime — TeaVM class library; API 1+ (16 +, 0 *, 0 ~, 8 -)
+## Runtime — TeaVM class library; API 1+ (24 +, 0 *, 0 ~, 0 -)
 
 ```
 + addShutdownHook(Thread): void  [API 1+]
 + availableProcessors(): int  [API 1+]
-- exec(String): Process  [API 1+]
-- exec(String, String[]): Process  [API 1+]
-- exec(String, String[], File): Process  [API 1+]
-- exec(String[]): Process  [API 1+]
-- exec(String[], String[]): Process  [API 1+]
-- exec(String[], String[], File): Process  [API 1+]
++ exec(String): Process  [API 1+]
++ exec(String, String[]): Process  [API 1+]
++ exec(String, String[], File): Process  [API 1+]
++ exec(String[]): Process  [API 1+]
++ exec(String[], String[]): Process  [API 1+]
++ exec(String[], String[], File): Process  [API 1+]
 + exit(int): void  [API 1+]
 + freeMemory(): long  [API 1+]
 + gc(): void  [API 1+]
@@ -1622,32 +1604,32 @@
 + getLocalizedOutputStream(OutputStream): OutputStream  [API 1-33, removed in 34, deprecated in 15]
 + getRuntime(): Runtime [static]  [API 1+]
 + halt(int): void  [API 1+]
-- load(String): void  [API 1+]
++ load(String): void  [API 1+]
 + loadLibrary(String): void  [API 1+]
 + maxMemory(): long  [API 1+]
 + removeShutdownHook(Thread): boolean  [API 1+]
 + runFinalization(): void  [API 1+]
-- runFinalizersOnExit(boolean): void [static]  [API 1+, deprecated in 15]
++ runFinalizersOnExit(boolean): void [static]  [API 1+, deprecated in 15]
 + totalMemory(): long  [API 1+]
 + traceInstructions(boolean): void  [API 1+, deprecated in 34]
 + traceMethodCalls(boolean): void  [API 1+, deprecated in 34]
 ```
 
-## RuntimeException — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 1 -)
+## RuntimeException — TeaVM class library; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + RuntimeException()  [API 1+]
 + RuntimeException(String)  [API 1+]
 + RuntimeException(String, Throwable)  [API 1+]
-- RuntimeException(String, Throwable, boolean, boolean)  [API 24+]
++ RuntimeException(String, Throwable, boolean, boolean)  [API 24+]
 + RuntimeException(Throwable)  [API 1+]
 ```
 
-## RuntimePermission — declaration; API 1+ (0 +, 0 *, 0 ~, 2 -)
+## RuntimePermission — framework (a2w.jdk.lang.RuntimePermission); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- RuntimePermission(String)  [API 1+]
-- RuntimePermission(String, String)  [API 1+]
++ RuntimePermission(String)  [API 1+]
++ RuntimePermission(String, String)  [API 1+]
 ```
 
 ## SafeVarargs — TeaVM class library; API 19+ (0 +, 0 *, 0 ~, 0 -)
@@ -1661,52 +1643,52 @@
 + SecurityException(Throwable)  [API 1+]
 ```
 
-## SecurityManager — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 41 -)
+## SecurityManager — framework (a2w.jdk.lang.SecurityManager); API 1+ (3 +, 0 *, 39 ~, 0 -)
 
 ```
 + SecurityManager()  [API 1+]
-- checkAccept(String, int): void  [API 1+]
-- checkAccess(Thread): void  [API 1+]
-- checkAccess(ThreadGroup): void  [API 1+]
-- checkAwtEventQueueAccess(): void  [API 1+]
-- checkConnect(String, int): void  [API 1+]
-- checkConnect(String, int, Object): void  [API 1+]
-- checkCreateClassLoader(): void  [API 1+]
-- checkDelete(String): void  [API 1+]
-- checkExec(String): void  [API 1+]
-- checkExit(int): void  [API 1+]
-- checkLink(String): void  [API 1+]
-- checkListen(int): void  [API 1+]
-- checkMemberAccess(Class, int): void  [API 1+, deprecated in 33]
-- checkMulticast(InetAddress): void  [API 1+]
-- checkMulticast(InetAddress, byte): void  [API 1+, deprecated in 15]
-- checkPackageAccess(String): void  [API 1+]
-- checkPackageDefinition(String): void  [API 1+]
-- checkPermission(Permission): void  [API 1+]
-- checkPermission(Permission, Object): void  [API 1+]
-- checkPrintJobAccess(): void  [API 1+]
-- checkPropertiesAccess(): void  [API 1+]
-- checkPropertyAccess(String): void  [API 1+]
-- checkRead(FileDescriptor): void  [API 1+]
-- checkRead(String): void  [API 1+]
-- checkRead(String, Object): void  [API 1+]
-- checkSecurityAccess(String): void  [API 1+]
-- checkSetFactory(): void  [API 1+]
-- checkSystemClipboardAccess(): void  [API 1+]
-- checkTopLevelWindow(Object): boolean  [API 1+, deprecated in 33]
-- checkWrite(FileDescriptor): void  [API 1+]
-- checkWrite(String): void  [API 1+]
-- classDepth(String): int  [API 1+, deprecated in 15]
-- classLoaderDepth(): int  [API 1+, deprecated in 15]
-- currentClassLoader(): ClassLoader  [API 1+, deprecated in 15]
-- currentLoadedClass(): Class  [API 1+, deprecated in 15]
-- getClassContext(): Class[]  [API 1+]
-- getInCheck(): boolean  [API 1+, deprecated in 15]
-- getSecurityContext(): Object  [API 1+]
-- getThreadGroup(): ThreadGroup  [API 1+]
+~ checkAccept(String, int): void  [API 1+]
+~ checkAccess(Thread): void  [API 1+]
+~ checkAccess(ThreadGroup): void  [API 1+]
+~ checkAwtEventQueueAccess(): void  [API 1+]
+~ checkConnect(String, int): void  [API 1+]
+~ checkConnect(String, int, Object): void  [API 1+]
+~ checkCreateClassLoader(): void  [API 1+]
+~ checkDelete(String): void  [API 1+]
+~ checkExec(String): void  [API 1+]
+~ checkExit(int): void  [API 1+]
+~ checkLink(String): void  [API 1+]
+~ checkListen(int): void  [API 1+]
+~ checkMemberAccess(Class, int): void  [API 1+, deprecated in 33]
+~ checkMulticast(InetAddress): void  [API 1+]
+~ checkMulticast(InetAddress, byte): void  [API 1+, deprecated in 15]
+~ checkPackageAccess(String): void  [API 1+]
+~ checkPackageDefinition(String): void  [API 1+]
+~ checkPermission(Permission): void  [API 1+]
+~ checkPermission(Permission, Object): void  [API 1+]
+~ checkPrintJobAccess(): void  [API 1+]
+~ checkPropertiesAccess(): void  [API 1+]
+~ checkPropertyAccess(String): void  [API 1+]
+~ checkRead(FileDescriptor): void  [API 1+]
+~ checkRead(String): void  [API 1+]
+~ checkRead(String, Object): void  [API 1+]
+~ checkSecurityAccess(String): void  [API 1+]
+~ checkSetFactory(): void  [API 1+]
+~ checkSystemClipboardAccess(): void  [API 1+]
+~ checkTopLevelWindow(Object): boolean  [API 1+, deprecated in 33]
+~ checkWrite(FileDescriptor): void  [API 1+]
+~ checkWrite(String): void  [API 1+]
+~ classDepth(String): int  [API 1+, deprecated in 15]
+~ classLoaderDepth(): int  [API 1+, deprecated in 15]
+~ currentClassLoader(): ClassLoader  [API 1+, deprecated in 15]
+~ currentLoadedClass(): Class  [API 1+, deprecated in 15]
+~ getClassContext(): Class[]  [API 1+]
++ getInCheck(): boolean  [API 1+, deprecated in 15]
+~ getSecurityContext(): Object  [API 1+]
++ getThreadGroup(): ThreadGroup  [API 1+]
 + inCheck [field]  [API 1+, deprecated in 15]
-- inClass(String): boolean  [API 1+, deprecated in 15]
-- inClassLoader(): boolean  [API 1+, deprecated in 15]
+~ inClass(String): boolean  [API 1+, deprecated in 15]
+~ inClassLoader(): boolean  [API 1+, deprecated in 15]
 ```
 
 ## Short — TeaVM class library; API 1+ (25 +, 0 *, 0 ~, 0 -)
@@ -1761,19 +1743,19 @@
 + toString(): String  [API 1+]
 ```
 
-## StackWalker — declaration; API 34+ (0 +, 0 *, 0 ~, 7 -)
+## StackWalker — framework (a2w.jdk.lang.StackWalker); API 34+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- forEach(Consumer): void  [API 34+]
-- getCallerClass(): Class  [API 34+]
-- getInstance(): StackWalker [static]  [API 34+]
-- getInstance(Set): StackWalker [static]  [API 34+]
-- getInstance(Set, int): StackWalker [static]  [API 34+]
-- getInstance(StackWalker.Option): StackWalker [static]  [API 34+]
-- walk(Function): Object  [API 34+]
++ forEach(Consumer): void  [API 34+]
++ getCallerClass(): Class  [API 34+]
++ getInstance(): StackWalker [static]  [API 34+]
++ getInstance(Set): StackWalker [static]  [API 34+]
++ getInstance(Set, int): StackWalker [static]  [API 34+]
++ getInstance(StackWalker.Option): StackWalker [static]  [API 34+]
++ walk(Function): Object  [API 34+]
 ```
 
-## StackWalker.Option — declaration; API 34+ (2 +, 0 *, 0 ~, 0 -)
+## StackWalker.Option — framework (a2w.jdk.lang.StackWalker$Option); API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + RETAIN_CLASS_REFERENCE [field]  [API 34+]
@@ -1783,17 +1765,17 @@
 + values(): StackWalker.Option[] [static]  [API 34+]
 ```
 
-## StackWalker.StackFrame — declaration; API 34+ (8 +, 0 *, 0 ~, 2 -)
+## StackWalker.StackFrame — framework (a2w.jdk.lang.StackWalker$StackFrame); API 34+ (8 +, 0 *, 2 ~, 0 -)
 
 ```
 + getByteCodeIndex(): int  [API 34+]
 + getClassName(): String  [API 34+]
 + getDeclaringClass(): Class  [API 34+]
-- getDescriptor(): String  [API 34+]
+~ getDescriptor(): String  [API 34+]
 + getFileName(): String  [API 34+]
 + getLineNumber(): int  [API 34+]
 + getMethodName(): String  [API 34+]
-- getMethodType(): MethodType  [API 34+]
+~ getMethodType(): MethodType  [API 34+]
 + isNativeMethod(): boolean  [API 34+]
 + toStackTraceElement(): StackTraceElement  [API 34+]
 ```
@@ -1902,7 +1884,7 @@
 + unsignedMultiplyHigh(long, long): long [static]  [API 35+]
 ```
 
-## String — TeaVM class library; API 1+ (93 +, 0 *, 0 ~, 2 -)
+## String — TeaVM class library; API 1+ (95 +, 0 *, 0 ~, 0 -)
 
 ```
 + CASE_INSENSITIVE_ORDER [field]  [API 1+]
@@ -1913,11 +1895,11 @@
 + String(byte[])  [API 1+]
 + String(byte[], Charset)  [API 9+]
 + String(byte[], String)  [API 1+]
-- String(byte[], int)  [API 1+, deprecated in 15]
++ String(byte[], int)  [API 1+, deprecated in 15]
 + String(byte[], int, int)  [API 1+]
 + String(byte[], int, int, Charset)  [API 9+]
 + String(byte[], int, int, String)  [API 1+]
-- String(byte[], int, int, int)  [API 1+, deprecated in 15]
++ String(byte[], int, int, int)  [API 1+, deprecated in 15]
 + String(char[])  [API 1+]
 + String(char[], int, int)  [API 1+]
 + String(int[], int, int)  [API 1+]
@@ -2135,13 +2117,13 @@
 + StringIndexOutOfBoundsException(int)  [API 1+]
 ```
 
-## SuppressWarnings — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## SuppressWarnings — framework (a2w.jdk.lang.SuppressWarnings); API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- value(): String[]  [API 1+]
++ value(): String[]  [API 1+]
 ```
 
-## System — TeaVM class library; API 1+ (23 +, 0 *, 0 ~, 4 -)
+## System — TeaVM class library; API 1+ (27 +, 0 *, 0 ~, 0 -)
 
 ```
 + arraycopy(Object, int, Object, int, int): void [static]  [API 1+]
@@ -2159,7 +2141,7 @@
 + getenv(String): String [static]  [API 1+]
 + identityHashCode(Object): int [static]  [API 1+]
 + in [field]  [API 1+]
-- inheritedChannel(): Channel [static]  [API 1+]
++ inheritedChannel(): Channel [static]  [API 1+]
 + lineSeparator(): String [static]  [API 19+]
 + load(String): void [static]  [API 1+]
 + loadLibrary(String): void [static]  [API 1+]
@@ -2167,43 +2149,43 @@
 + nanoTime(): long [static]  [API 1+]
 + out [field]  [API 1+]
 + runFinalization(): void [static]  [API 1+]
-- runFinalizersOnExit(boolean): void [static]  [API 1+, deprecated in 15]
++ runFinalizersOnExit(boolean): void [static]  [API 1+, deprecated in 15]
 + setErr(PrintStream): void [static]  [API 1+]
-- setIn(InputStream): void [static]  [API 1+]
++ setIn(InputStream): void [static]  [API 1+]
 + setOut(PrintStream): void [static]  [API 1+]
 + setProperties(Properties): void [static]  [API 1+]
 + setProperty(String, String): String [static]  [API 1+]
-- setSecurityManager(SecurityManager): void [static]  [API 1+]
++ setSecurityManager(SecurityManager): void [static]  [API 1+]
 ```
 
-## Thread — TeaVM class library; API 1+ (46 +, 0 *, 0 ~, 9 -)
+## Thread — TeaVM class library; API 1+ (53 +, 0 *, 0 ~, 0 -)
 
 ```
 + Thread()  [API 1+]
 + Thread(Runnable)  [API 1+]
 + Thread(Runnable, String)  [API 1+]
 + Thread(String)  [API 1+]
-- Thread(ThreadGroup, Runnable)  [API 1+]
-- Thread(ThreadGroup, Runnable, String)  [API 1+]
-- Thread(ThreadGroup, Runnable, String, long)  [API 1+]
-- Thread(ThreadGroup, Runnable, String, long, boolean)  [API 33+]
-- Thread(ThreadGroup, String)  [API 1+]
++ Thread(ThreadGroup, Runnable)  [API 1+]
++ Thread(ThreadGroup, Runnable, String)  [API 1+]
++ Thread(ThreadGroup, Runnable, String, long)  [API 1+]
++ Thread(ThreadGroup, Runnable, String, long, boolean)  [API 33+]
++ Thread(ThreadGroup, String)  [API 1+]
 + activeCount(): int [static]  [API 1+]
-+ checkAccess(): void  [API 1+, deprecated in 36]
++ checkAccess(): void  [API 1+]
 + clone(): Object  [API 1+]
-+ countStackFrames(): int  [API 1-35, removed in 36, deprecated in 15]
++ countStackFrames(): int  [API 1+, deprecated in 15]
 + currentThread(): Thread [static]  [API 1+]
-+ destroy(): void  [API 1-35, removed in 36, deprecated in 15]
++ destroy(): void  [API 1+, deprecated in 15]
 + dumpStack(): void [static]  [API 1+]
-- enumerate(Thread[]): int [static]  [API 1+]
-- getAllStackTraces(): Map [static]  [API 1+]
++ enumerate(Thread[]): int [static]  [API 1+]
++ getAllStackTraces(): Map [static]  [API 1+]
 + getContextClassLoader(): ClassLoader  [API 1+]
 + getDefaultUncaughtExceptionHandler(): Thread.UncaughtExceptionHandler [static]  [API 1+]
-+ getId(): long  [API 1+, deprecated in 36]
++ getId(): long  [API 1+]
 + getName(): String  [API 1+]
 + getPriority(): int  [API 1+]
 + getStackTrace(): StackTraceElement[]  [API 1+]
-- getState(): Thread.State  [API 1+]
++ getState(): Thread.State  [API 1+]
 + getThreadGroup(): ThreadGroup  [API 1+]
 + getUncaughtExceptionHandler(): Thread.UncaughtExceptionHandler  [API 1+]
 + holdsLock(Object): boolean [static]  [API 1+]
@@ -2212,14 +2194,13 @@
 + isAlive(): boolean  [API 1+]
 + isDaemon(): boolean  [API 1+]
 + isInterrupted(): boolean  [API 1+]
-+ isVirtual(): boolean  [API 36+]
 + join(): void  [API 1+]
 + join(long): void  [API 1+]
 + join(long, int): void  [API 1+]
 + onSpinWait(): void [static]  [API 33+]
-+ resume(): void  [API 1-35, removed in 36, deprecated in 15]
++ resume(): void  [API 1+, deprecated in 15]
 + run(): void  [API 1+]
-- setContextClassLoader(ClassLoader): void  [API 1+]
++ setContextClassLoader(ClassLoader): void  [API 1+]
 + setDaemon(boolean): void  [API 1+]
 + setDefaultUncaughtExceptionHandler(Thread.UncaughtExceptionHandler): void [static]  [API 1+]
 + setName(String): void  [API 1+]
@@ -2229,9 +2210,8 @@
 + sleep(long, int): void [static]  [API 1+]
 + start(): void  [API 1+]
 + stop(): void  [API 1+, deprecated in 15]
-+ stop(Throwable): void  [API 1-35, removed in 36, deprecated in 15]
-+ suspend(): void  [API 1-35, removed in 36, deprecated in 15]
-+ threadId(): long  [API 36+]
++ stop(Throwable): void  [API 1+, deprecated in 15]
++ suspend(): void  [API 1+, deprecated in 15]
 + toString(): String  [API 1+]
 + yield(): void [static]  [API 1+]
 ```
@@ -2261,35 +2241,35 @@
 + ThreadDeath()  [API 1+]
 ```
 
-## ThreadGroup — declaration; API 1+ (0 +, 8 *, 0 ~, 18 -)
+## ThreadGroup — framework (a2w.jdk.lang.ThreadGroup); API 1+ (21 +, 0 *, 5 ~, 0 -)
 
 ```
-* ThreadGroup(String)  [API 1+]
-* ThreadGroup(ThreadGroup, String)  [API 1+]
-- activeCount(): int  [API 1+]
-- activeGroupCount(): int  [API 1+]
-- allowThreadSuspension(boolean): boolean  [API 1+, deprecated in 15]
-- checkAccess(): void  [API 1+]
-- destroy(): void  [API 1+]
-- enumerate(ThreadGroup[]): int  [API 1+]
-- enumerate(ThreadGroup[], boolean): int  [API 1+]
-- enumerate(Thread[]): int  [API 1+]
-- enumerate(Thread[], boolean): int  [API 1+]
-* getMaxPriority(): int  [API 1+]
-* getName(): String  [API 1+]
-* getParent(): ThreadGroup  [API 1+]
-- interrupt(): void  [API 1+]
-* isDaemon(): boolean  [API 1+]
-- isDestroyed(): boolean  [API 1+]
-- list(): void  [API 1+]
-- parentOf(ThreadGroup): boolean  [API 1+]
-- resume(): void  [API 1+, deprecated in 15]
-* setDaemon(boolean): void  [API 1+]
-* setMaxPriority(int): void  [API 1+]
-- stop(): void  [API 1+, deprecated in 15]
-- suspend(): void  [API 1+, deprecated in 15]
-- toString(): String  [API 1+]
-- uncaughtException(Thread, Throwable): void  [API 1+]
++ ThreadGroup(String)  [API 1+]
++ ThreadGroup(ThreadGroup, String)  [API 1+]
++ activeCount(): int  [API 1+]
++ activeGroupCount(): int  [API 1+]
+~ allowThreadSuspension(boolean): boolean  [API 1+, deprecated in 15]
+~ checkAccess(): void  [API 1+]
++ destroy(): void  [API 1+]
++ enumerate(ThreadGroup[]): int  [API 1+]
++ enumerate(ThreadGroup[], boolean): int  [API 1+]
++ enumerate(Thread[]): int  [API 1+]
++ enumerate(Thread[], boolean): int  [API 1+]
++ getMaxPriority(): int  [API 1+]
++ getName(): String  [API 1+]
++ getParent(): ThreadGroup  [API 1+]
++ interrupt(): void  [API 1+]
++ isDaemon(): boolean  [API 1+]
++ isDestroyed(): boolean  [API 1+]
++ list(): void  [API 1+]
++ parentOf(ThreadGroup): boolean  [API 1+]
+~ resume(): void  [API 1+, deprecated in 15]
++ setDaemon(boolean): void  [API 1+]
++ setMaxPriority(int): void  [API 1+]
+~ stop(): void  [API 1+, deprecated in 15]
+~ suspend(): void  [API 1+, deprecated in 15]
++ toString(): String  [API 1+]
++ uncaughtException(Thread, Throwable): void  [API 1+]
 ```
 
 ## ThreadLocal — TeaVM class library; API 1+ (6 +, 0 *, 0 ~, 0 -)
@@ -2326,11 +2306,11 @@
 + toString(): String  [API 1+]
 ```
 
-## TypeNotPresentException — declaration; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## TypeNotPresentException — framework (a2w.jdk.lang.TypeNotPresentException); API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + TypeNotPresentException(String, Throwable)  [API 1+]
-- typeName(): String  [API 1+]
++ typeName(): String  [API 1+]
 ```
 
 ## UnknownError — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)

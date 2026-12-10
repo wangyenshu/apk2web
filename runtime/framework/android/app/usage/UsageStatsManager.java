@@ -1,7 +1,6 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
 package android.app.usage;
 
+/** android.app.usage.UsageStatsManager: the app's own activity events; no usage access to other apps' */
 public final class UsageStatsManager {
   public static final java.lang.String EXTRA_EVENT_ACTION = "android.app.usage.extra.EVENT_ACTION";
   public static final java.lang.String EXTRA_EVENT_CATEGORY = "android.app.usage.extra.EVENT_CATEGORY";
@@ -17,13 +16,28 @@ public final class UsageStatsManager {
   public static final int STANDBY_BUCKET_WORKING_SET = 20;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public UsageStatsManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public int getAppStandbyBucket() { a2w.Stubs.hit("android.app.usage.UsageStatsManager.getAppStandbyBucket"); return 0; }
-  @a2w.NotImplemented public boolean isAppInactive(java.lang.String packageName) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.isAppInactive"); return false; }
-  @a2w.NotImplemented public java.util.Map<java.lang.String, android.app.usage.UsageStats> queryAndAggregateUsageStats(long beginTime, long endTime) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryAndAggregateUsageStats"); return null; }
-  @a2w.NotImplemented public java.util.List<android.app.usage.ConfigurationStats> queryConfigurations(int intervalType, long beginTime, long endTime) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryConfigurations"); return null; }
-  @a2w.NotImplemented public java.util.List<android.app.usage.EventStats> queryEventStats(int intervalType, long beginTime, long endTime) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryEventStats"); return null; }
-  @a2w.NotImplemented public android.app.usage.UsageEvents queryEvents(long beginTime, long endTime) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryEvents"); return null; }
-  @a2w.NotImplemented public android.app.usage.UsageEvents queryEvents(android.app.usage.UsageEventsQuery query) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryEvents"); return null; }
-  @a2w.NotImplemented public android.app.usage.UsageEvents queryEventsForSelf(long beginTime, long endTime) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryEventsForSelf"); return null; }
-  @a2w.NotImplemented public java.util.List<android.app.usage.UsageStats> queryUsageStats(int intervalType, long beginTime, long endTime) { a2w.Stubs.hit("android.app.usage.UsageStatsManager.queryUsageStats"); return null; }
+
+  /** the app is in use */
+  public int getAppStandbyBucket() { return STANDBY_BUCKET_ACTIVE; }
+
+  public boolean isAppInactive(String packageName) { return false; }
+
+  // Without the usage access the user grants in settings, the device-wide queries answer nothing, as on Android.
+  public java.util.Map<String, UsageStats> queryAndAggregateUsageStats(long beginTime, long endTime) { return new android.util.ArrayMap<>(); }
+
+  public java.util.List<ConfigurationStats> queryConfigurations(int intervalType, long beginTime, long endTime) { return java.util.Collections.emptyList(); }
+
+  public java.util.List<EventStats> queryEventStats(int intervalType, long beginTime, long endTime) { return java.util.Collections.emptyList(); }
+
+  public UsageEvents queryEvents(long beginTime, long endTime) { return new UsageEvents(); }
+
+  public UsageEvents queryEvents(UsageEventsQuery query) {
+    java.util.Objects.requireNonNull(query, "query cannot be null");
+    return new UsageEvents();
+  }
+
+  public java.util.List<UsageStats> queryUsageStats(int intervalType, long beginTime, long endTime) { return java.util.Collections.emptyList(); }
+
+  /** the app's own activity events */
+  public UsageEvents queryEventsForSelf(long beginTime, long endTime) { return new UsageEvents(a2w.UsageLog.between(beginTime, endTime)); }
 }

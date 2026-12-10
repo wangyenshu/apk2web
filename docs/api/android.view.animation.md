@@ -19,17 +19,17 @@
 + getInterpolation(float): float  [API 1+]
 ```
 
-## AlphaAnimation — framework; API 1+ (2 +, 0 *, 2 ~, 1 -)
+## AlphaAnimation — framework; API 1+ (3 +, 0 *, 2 ~, 0 -)
 
 ```
-- AlphaAnimation(Context, AttributeSet)  [API 1+]
++ AlphaAnimation(Context, AttributeSet)  [API 1+]
 + AlphaAnimation(float, float)  [API 1+]
 + applyTransformation(float, Transformation): void  [API 1+]
 ~ willChangeBounds(): boolean  [API 1+]
 ~ willChangeTransformationMatrix(): boolean  [API 1+]
 ```
 
-## Animation — framework; API 1+ (42 +, 0 *, 7 ~, 4 -)
+## Animation — framework; API 1+ (46 +, 0 *, 7 ~, 0 -)
 
 ```
 + Animation()  [API 1+]
@@ -40,7 +40,7 @@
 + computeDurationHint(): long  [API 3+]
 + ensureInterpolator(): void  [API 1+]
 + finalize(): void  [API 1+]
-- getBackdropColor(): int  [API 33+]
++ getBackdropColor(): int  [API 33+]
 ~ getBackgroundColor(): int  [API 12+, deprecated in 30]
 ~ getDetachWallpaper(): boolean  [API 5+, deprecated in 29]
 + getDuration(): long  [API 1+]
@@ -50,7 +50,7 @@
 + getRepeatCount(): int  [API 1+]
 + getRepeatMode(): int  [API 1+]
 + getScaleFactor(): float  [API 11+]
-- getShowBackdrop(): boolean  [API 33+]
++ getShowBackdrop(): boolean  [API 33+]
 + getStartOffset(): long  [API 1+]
 + getStartTime(): long  [API 1+]
 + getTransformation(long, Transformation): boolean  [API 1+]
@@ -66,7 +66,7 @@
 + restrictDuration(long): void  [API 1+]
 + scaleCurrentDuration(float): void  [API 1+]
 + setAnimationListener(Animation.AnimationListener): void  [API 1+]
-- setBackdropColor(int): void  [API 33+]
++ setBackdropColor(int): void  [API 33+]
 ~ setBackgroundColor(int): void  [API 12+, deprecated in 30]
 ~ setDetachWallpaper(boolean): void  [API 5+, deprecated in 29]
 + setDuration(long): void  [API 1+]
@@ -77,7 +77,7 @@
 + setInterpolator(Interpolator): void  [API 1+]
 + setRepeatCount(int): void  [API 1+]
 + setRepeatMode(int): void  [API 1+]
-- setShowBackdrop(boolean): void  [API 33+]
++ setShowBackdrop(boolean): void  [API 33+]
 + setStartOffset(long): void  [API 1+]
 + setStartTime(long): void  [API 1+]
 + setZAdjustment(int): void  [API 1+]
@@ -103,10 +103,10 @@
 + value [field]  [API 1+]
 ```
 
-## AnimationSet — framework; API 1+ (18 +, 0 *, 2 ~, 1 -)
+## AnimationSet — framework; API 1+ (19 +, 0 *, 2 ~, 0 -)
 
 ```
-- AnimationSet(Context, AttributeSet)  [API 1+]
++ AnimationSet(Context, AttributeSet)  [API 1+]
 + AnimationSet(boolean)  [API 1+]
 + addAnimation(Animation): void  [API 1+]
 + clone(): AnimationSet  [API 3+]
@@ -142,11 +142,11 @@
 + makeOutAnimation(Context, boolean): Animation [static]  [API 1+]
 ```
 
-## AnticipateInterpolator — framework; API 4+ (3 +, 0 *, 0 ~, 1 -)
+## AnticipateInterpolator — framework; API 4+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + AnticipateInterpolator()  [API 4+]
-- AnticipateInterpolator(Context, AttributeSet)  [API 4+]
++ AnticipateInterpolator(Context, AttributeSet)  [API 4+]
 + AnticipateInterpolator(float)  [API 4+]
 + getInterpolation(float): float  [API 4+]
 ```
@@ -167,18 +167,18 @@
 + BaseInterpolator()  [API 22+]
 ```
 
-## BounceInterpolator — framework; API 4+ (2 +, 0 *, 0 ~, 1 -)
+## BounceInterpolator — framework; API 4+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + BounceInterpolator()  [API 4+]
-- BounceInterpolator(Context, AttributeSet)  [API 4+]
++ BounceInterpolator(Context, AttributeSet)  [API 4+]
 + getInterpolation(float): float  [API 4+]
 ```
 
-## CycleInterpolator — framework; API 1+ (2 +, 0 *, 0 ~, 1 -)
+## CycleInterpolator — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- CycleInterpolator(Context, AttributeSet)  [API 1+]
++ CycleInterpolator(Context, AttributeSet)  [API 1+]
 + CycleInterpolator(float)  [API 1+]
 + getInterpolation(float): float  [API 1+]
 ```
@@ -288,10 +288,10 @@
 + getInterpolation(float): float  [API 21+]
 ```
 
-## RotateAnimation — framework; API 1+ (5 +, 0 *, 0 ~, 1 -)
+## RotateAnimation — framework; API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- RotateAnimation(Context, AttributeSet)  [API 1+]
++ RotateAnimation(Context, AttributeSet)  [API 1+]
 + RotateAnimation(float, float)  [API 1+]
 + RotateAnimation(float, float, float, float)  [API 1+]
 + RotateAnimation(float, float, int, float, int, float)  [API 1+]
@@ -299,10 +299,10 @@
 + initialize(int, int, int, int): void  [API 1+]
 ```
 
-## ScaleAnimation — framework; API 1+ (5 +, 0 *, 0 ~, 1 -)
+## ScaleAnimation — framework; API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- ScaleAnimation(Context, AttributeSet)  [API 1+]
++ ScaleAnimation(Context, AttributeSet)  [API 1+]
 + ScaleAnimation(float, float, float, float)  [API 1+]
 + ScaleAnimation(float, float, float, float, float, float)  [API 1+]
 + ScaleAnimation(float, float, float, float, int, float, int, float)  [API 1+]
@@ -310,7 +310,7 @@
 + initialize(int, int, int, int): void  [API 1+]
 ```
 
-## Transformation — framework; API 1+ (10 +, 0 *, 0 ~, 1 -)
+## Transformation — framework; API 1+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
 + Transformation()  [API 1+]
@@ -325,14 +325,14 @@
 + set(Transformation): void  [API 1+]
 + setAlpha(float): void  [API 1+]
 + setTransformationType(int): void  [API 1+]
-- toShortString(): String  [API 3+]
++ toShortString(): String  [API 3+]
 + toString(): String  [API 1+]
 ```
 
-## TranslateAnimation — framework; API 1+ (4 +, 0 *, 0 ~, 1 -)
+## TranslateAnimation — framework; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- TranslateAnimation(Context, AttributeSet)  [API 1+]
++ TranslateAnimation(Context, AttributeSet)  [API 1+]
 + TranslateAnimation(float, float, float, float)  [API 1+]
 + TranslateAnimation(int, float, int, float, int, float, int, float)  [API 1+]
 + applyTransformation(float, Transformation): void  [API 1+]

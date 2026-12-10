@@ -5,12 +5,12 @@
 ## AttributeList — framework (a2w.xml.sax.AttributeList); API 1+, deprecated in 9 (6 +, 0 *, 0 ~, 0 -)
 
 ```
-+ getLength(): int  [API 1+]
-+ getName(int): String  [API 1+]
-+ getType(String): String  [API 1+]
-+ getType(int): String  [API 1+]
-+ getValue(String): String  [API 1+]
-+ getValue(int): String  [API 1+]
++ getLength(): int  [API 1+, deprecated in 29]
++ getName(int): String  [API 1+, deprecated in 29]
++ getType(String): String  [API 1+, deprecated in 29]
++ getType(int): String  [API 1+, deprecated in 29]
++ getValue(String): String  [API 1+, deprecated in 29]
++ getValue(int): String  [API 1+, deprecated in 29]
 ```
 
 ## Attributes — framework (a2w.xml.sax.Attributes); API 1+ (12 +, 0 *, 0 ~, 0 -)
@@ -56,14 +56,14 @@
 ## DocumentHandler — declaration; API 1+, deprecated in 9 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-+ characters(char[], int, int): void  [API 1+]
-+ endDocument(): void  [API 1+]
-+ endElement(String): void  [API 1+]
-+ ignorableWhitespace(char[], int, int): void  [API 1+]
-+ processingInstruction(String, String): void  [API 1+]
-+ setDocumentLocator(Locator): void  [API 1+]
-+ startDocument(): void  [API 1+]
-+ startElement(String, AttributeList): void  [API 1+]
++ characters(char[], int, int): void  [API 1+, deprecated in 29]
++ endDocument(): void  [API 1+, deprecated in 29]
++ endElement(String): void  [API 1+, deprecated in 29]
++ ignorableWhitespace(char[], int, int): void  [API 1+, deprecated in 29]
++ processingInstruction(String, String): void  [API 1+, deprecated in 29]
++ setDocumentLocator(Locator): void  [API 1+, deprecated in 29]
++ startDocument(): void  [API 1+, deprecated in 29]
++ startElement(String, AttributeList): void  [API 1+, deprecated in 29]
 ```
 
 ## EntityResolver — framework (a2w.xml.sax.EntityResolver); API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -80,24 +80,24 @@
 + warning(SAXParseException): void  [API 1+]
 ```
 
-## HandlerBase — declaration; API 1+, deprecated in 9 (0 +, 0 *, 0 ~, 15 -)
+## HandlerBase — framework (a2w.xml.sax.HandlerBase); API 1+, deprecated in 9 (1 +, 0 *, 14 ~, 0 -)
 
 ```
-- HandlerBase()  [API 1+]
-- characters(char[], int, int): void  [API 1+]
-- endDocument(): void  [API 1+]
-- endElement(String): void  [API 1+]
-- error(SAXParseException): void  [API 1+]
-- fatalError(SAXParseException): void  [API 1+]
-- ignorableWhitespace(char[], int, int): void  [API 1+]
-- notationDecl(String, String, String): void  [API 1+]
-- processingInstruction(String, String): void  [API 1+]
-- resolveEntity(String, String): InputSource  [API 1+]
-- setDocumentLocator(Locator): void  [API 1+]
-- startDocument(): void  [API 1+]
-- startElement(String, AttributeList): void  [API 1+]
-- unparsedEntityDecl(String, String, String, String): void  [API 1+]
-- warning(SAXParseException): void  [API 1+]
++ HandlerBase()  [API 1+, deprecated in 29]
+~ characters(char[], int, int): void  [API 1+]
+~ endDocument(): void  [API 1+]
+~ endElement(String): void  [API 1+]
+~ error(SAXParseException): void  [API 1+]
+~ fatalError(SAXParseException): void  [API 1+]
+~ ignorableWhitespace(char[], int, int): void  [API 1+]
+~ notationDecl(String, String, String): void  [API 1+]
+~ processingInstruction(String, String): void  [API 1+]
+~ resolveEntity(String, String): InputSource  [API 1+]
+~ setDocumentLocator(Locator): void  [API 1+]
+~ startDocument(): void  [API 1+]
+~ startElement(String, AttributeList): void  [API 1+]
+~ unparsedEntityDecl(String, String, String, String): void  [API 1+]
+~ warning(SAXParseException): void  [API 1+]
 ```
 
 ## InputSource — framework (a2w.xml.sax.InputSource); API 1+ (14 +, 0 *, 0 ~, 0 -)
@@ -131,13 +131,13 @@
 ## Parser — declaration; API 1+, deprecated in 9 (7 +, 0 *, 0 ~, 0 -)
 
 ```
-+ parse(InputSource): void  [API 1+]
-+ parse(String): void  [API 1+]
-+ setDTDHandler(DTDHandler): void  [API 1+]
-+ setDocumentHandler(DocumentHandler): void  [API 1+]
-+ setEntityResolver(EntityResolver): void  [API 1+]
-+ setErrorHandler(ErrorHandler): void  [API 1+]
-+ setLocale(Locale): void  [API 1+]
++ parse(InputSource): void  [API 1+, deprecated in 29]
++ parse(String): void  [API 1+, deprecated in 29]
++ setDTDHandler(DTDHandler): void  [API 1+, deprecated in 29]
++ setDocumentHandler(DocumentHandler): void  [API 1+, deprecated in 29]
++ setEntityResolver(EntityResolver): void  [API 1+, deprecated in 29]
++ setErrorHandler(ErrorHandler): void  [API 1+, deprecated in 29]
++ setLocale(Locale): void  [API 1+, deprecated in 29]
 ```
 
 ## SAXException — framework (a2w.xml.sax.SAXException); API 1+ (7 +, 0 *, 0 ~, 0 -)

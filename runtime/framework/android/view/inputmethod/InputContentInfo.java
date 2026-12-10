@@ -12,7 +12,7 @@ public final class InputContentInfo implements android.os.Parcelable {
       throw new InvalidParameterExceptionWrapper("linkUri must have either http or https scheme");
     mContentUri = contentUri; mDescription = description; mLinkUri = linkUri;
   }
-  static final class InvalidParameterExceptionWrapper extends java.security.InvalidParameterException { InvalidParameterExceptionWrapper(String m) { super(m); } }
+  static final class InvalidParameterExceptionWrapper extends a2w.jdk.security.InvalidParameterException { InvalidParameterExceptionWrapper(String m) { super(m); } }
   public android.net.Uri getContentUri() { return mContentUri; }
   public android.content.ClipDescription getDescription() { return mDescription; }
   public android.net.Uri getLinkUri() { return mLinkUri; }

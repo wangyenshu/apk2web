@@ -6,6 +6,8 @@ import android.graphics.Rect;
 /** A paragraph's characters measured by style run: each character's advance (from the run's paint), and the runs' metrics. */
 public class MeasuredText {
   final char[] mText;
+  /** (runtime) the measured characters */
+  public char[] a2w$chars() { return mText; }
   final float[] mWidths;
   final int[] mRunEnds;
   final Paint[] mRunPaints;

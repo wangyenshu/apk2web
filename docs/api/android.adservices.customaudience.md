@@ -25,7 +25,7 @@
 * setTrustedBiddingSignals(AdSelectionSignals): AddCustomAudienceOverrideRequest.Builder  [API 34+]
 ```
 
-## CustomAudience — declaration; API 34+ (0 +, 16 *, 0 ~, 0 -)
+## CustomAudience — declaration; API 34+ (0 +, 15 *, 0 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 34+]
@@ -39,7 +39,6 @@
 * getDailyUpdateUri(): Uri  [API 34+]
 * getExpirationTime(): Instant  [API 34+]
 * getName(): String  [API 34+]
-* getPriority(): double  [API 36+]
 * getTrustedBiddingData(): TrustedBiddingData  [API 34+]
 * getUserBiddingSignals(): AdSelectionSignals  [API 34+]
 * hashCode(): int  [API 34+]
@@ -47,7 +46,7 @@
 * writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## CustomAudience.Builder — declaration; API 34+ (0 +, 13 *, 0 ~, 0 -)
+## CustomAudience.Builder — declaration; API 34+ (0 +, 12 *, 0 ~, 0 -)
 
 ```
 * Builder()  [API 34+]
@@ -60,7 +59,6 @@
 * setDailyUpdateUri(Uri): CustomAudience.Builder  [API 34+]
 * setExpirationTime(Instant): CustomAudience.Builder  [API 34+]
 * setName(String): CustomAudience.Builder  [API 34+]
-* setPriority(double): CustomAudience.Builder  [API 36+]
 * setTrustedBiddingData(TrustedBiddingData): CustomAudience.Builder  [API 34+]
 * setUserBiddingSignals(AdSelectionSignals): CustomAudience.Builder  [API 34+]
 ```
@@ -73,7 +71,7 @@
 - getTestCustomAudienceManager(): TestCustomAudienceManager  [API 34+]
 - joinCustomAudience(JoinCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 34+]
 - leaveCustomAudience(LeaveCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 34+]
-- scheduleCustomAudienceUpdate(ScheduleCustomAudienceUpdateRequest, Executor, AdServicesOutcomeReceiver): void  [API 36+]
+- scheduleCustomAudienceUpdate(ScheduleCustomAudienceUpdateRequest, Executor, AdServicesOutcomeReceiver): void  [API 34+]
 ```
 
 ## FetchAndJoinCustomAudienceRequest — declaration; API 35+ (0 +, 8 *, 0 ~, 0 -)
@@ -135,29 +133,29 @@
 * setName(String): LeaveCustomAudienceRequest.Builder  [API 34+]
 ```
 
-## PartialCustomAudience — declaration; API 36+ (0 +, 9 *, 0 ~, 0 -)
+## PartialCustomAudience — declaration; API 1+ (0 +, 9 *, 0 ~, 0 -)
 
 ```
-+ CREATOR [field]  [API 36+]
-* describeContents(): int  [API 36+]
-* equals(Object): boolean  [API 36+]
-* getActivationTime(): Instant  [API 36+]
-* getExpirationTime(): Instant  [API 36+]
-* getName(): String  [API 36+]
-* getUserBiddingSignals(): AdSelectionSignals  [API 36+]
-* hashCode(): int  [API 36+]
-* toString(): String  [API 36+]
-* writeToParcel(Parcel, int): void  [API 36+]
++ CREATOR [field]  [API 1+]
+* describeContents(): int  [API 1+]
+* equals(Object): boolean  [API 1+]
+* getActivationTime(): Instant  [API 1+]
+* getExpirationTime(): Instant  [API 1+]
+* getName(): String  [API 1+]
+* getUserBiddingSignals(): AdSelectionSignals  [API 1+]
+* hashCode(): int  [API 1+]
+* toString(): String  [API 1+]
+* writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## PartialCustomAudience.Builder — declaration; API 36+ (0 +, 5 *, 0 ~, 0 -)
+## PartialCustomAudience.Builder — declaration; API 1+ (0 +, 5 *, 0 ~, 0 -)
 
 ```
-* Builder(String)  [API 36+]
-* build(): PartialCustomAudience  [API 36+]
-* setActivationTime(Instant): PartialCustomAudience.Builder  [API 36+]
-* setExpirationTime(Instant): PartialCustomAudience.Builder  [API 36+]
-* setUserBiddingSignals(AdSelectionSignals): PartialCustomAudience.Builder  [API 36+]
+* Builder(String)  [API 1+]
+* build(): PartialCustomAudience  [API 1+]
+* setActivationTime(Instant): PartialCustomAudience.Builder  [API 1+]
+* setExpirationTime(Instant): PartialCustomAudience.Builder  [API 1+]
+* setUserBiddingSignals(AdSelectionSignals): PartialCustomAudience.Builder  [API 1+]
 ```
 
 ## RemoveCustomAudienceOverrideRequest — declaration; API 34+ (0 +, 3 *, 0 ~, 0 -)
@@ -177,27 +175,25 @@
 * setName(String): RemoveCustomAudienceOverrideRequest.Builder  [API 34+]
 ```
 
-## ScheduleCustomAudienceUpdateRequest — declaration; API 36+ (0 +, 6 *, 0 ~, 1 -)
+## ScheduleCustomAudienceUpdateRequest — declaration; API 1+ (0 +, 6 *, 0 ~, 0 -)
 
 ```
-* equals(Object): boolean  [API 36+]
-* getMinDelay(): Duration  [API 36+]
-* getPartialCustomAudienceList(): List  [API 36+]
-* getUpdateUri(): Uri  [API 36+]
-* hashCode(): int  [API 36+]
-- shouldReplacePendingUpdates(): boolean  [API 36+]
-* toString(): String  [API 36+]
+* equals(Object): boolean  [API 1+]
+* getMinDelay(): Duration  [API 1+]
+* getPartialCustomAudienceList(): List  [API 1+]
+* getUpdateUri(): Uri  [API 1+]
+* hashCode(): int  [API 1+]
+* toString(): String  [API 1+]
 ```
 
-## ScheduleCustomAudienceUpdateRequest.Builder — declaration; API 36+ (0 +, 5 *, 0 ~, 1 -)
+## ScheduleCustomAudienceUpdateRequest.Builder — declaration; API 1+ (0 +, 5 *, 0 ~, 0 -)
 
 ```
-* Builder(Uri, Duration, List)  [API 36+]
-* build(): ScheduleCustomAudienceUpdateRequest  [API 36+]
-* setMinDelay(Duration): ScheduleCustomAudienceUpdateRequest.Builder  [API 36+]
-* setPartialCustomAudienceList(List): ScheduleCustomAudienceUpdateRequest.Builder  [API 36+]
-- setShouldReplacePendingUpdates(boolean): ScheduleCustomAudienceUpdateRequest.Builder  [API 36+]
-* setUpdateUri(Uri): ScheduleCustomAudienceUpdateRequest.Builder  [API 36+]
+* Builder(Uri, Duration, List)  [API 1+]
+* build(): ScheduleCustomAudienceUpdateRequest  [API 1+]
+* setMinDelay(Duration): ScheduleCustomAudienceUpdateRequest.Builder  [API 1+]
+* setPartialCustomAudienceList(List): ScheduleCustomAudienceUpdateRequest.Builder  [API 1+]
+* setUpdateUri(Uri): ScheduleCustomAudienceUpdateRequest.Builder  [API 1+]
 ```
 
 ## TestCustomAudienceManager — declaration; API 34+ (0 +, 0 *, 0 ~, 3 -)

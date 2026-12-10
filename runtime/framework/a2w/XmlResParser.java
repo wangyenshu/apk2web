@@ -16,6 +16,10 @@ public final class XmlResParser implements XmlResourceParser {
   private final ArrayList<XmlNode> stack = new ArrayList<>();
   private Attrs attrs;
 
+  private int sourceResId;
+  /** the XML resource the parser reads (Resources.getAttributeSetSourceResId) */
+  public int a2w$sourceResId() { return sourceResId; }
+  public XmlResParser a2w$withSource(int id) { sourceResId = id; return this; }
   public XmlResParser(XmlNode root) {
     events.add(new Object[] {START_DOCUMENT, null, null});
     if (root != null) flatten(root);
@@ -119,7 +123,7 @@ public final class XmlResParser implements XmlResourceParser {
   public String getAttributeValue(int i) { return raw(i * 3 + 2); }
   public String getAttributeValue(String namespace, String name) { Attrs a = at(); return a == null ? null : a.getAttributeValue(namespace, name); }
   public String getPositionDescription() { return "Binary XML file line #-1 " + (node() != null ? "<" + getName() + ">" : TYPES[getEventType()]); }
-  public int getAttributeNameResource(int i) { return 0; }
+  public int getAttributeNameResource(int i) { Attrs x = at(); return x == null ? 0 : x.getAttributeNameResource(i); }
   public int getAttributeListValue(String ns, String a, String[] o, int d) { Attrs x = at(); return x == null ? d : x.getAttributeListValue(ns, a, o, d); }
   public boolean getAttributeBooleanValue(String ns, String a, boolean d) { Attrs x = at(); return x == null ? d : x.getAttributeBooleanValue(ns, a, d); }
   public int getAttributeResourceValue(String ns, String a, int d) { Attrs x = at(); return x == null ? d : x.getAttributeResourceValue(ns, a, d); }

@@ -2,6 +2,12 @@
 // members marked @a2w.NotImplemented are stubs.
 package android.telephony;
 
+import java.util.Collections;
+
+import java.util.HashSet;
+
+import java.util.Set;
+
 public class SubscriptionManager {
   public static final java.lang.String ACTION_DEFAULT_SMS_SUBSCRIPTION_CHANGED = "android.telephony.action.DEFAULT_SMS_SUBSCRIPTION_CHANGED";
   public static final java.lang.String ACTION_DEFAULT_SUBSCRIPTION_CHANGED = "android.telephony.action.DEFAULT_SUBSCRIPTION_CHANGED";
@@ -95,5 +101,79 @@ public class SubscriptionManager {
     public OnSubscriptionsChangedListener(a2w.Hidden hidden) { }
     public OnSubscriptionsChangedListener() { this((a2w.Hidden) null); }
     public void onSubscriptionsChanged() { }
+  }
+
+  // ---- (from AOSP telephony/java/android/telephony/SubscriptionManager.java, Apache License 2.0) hidden helpers and
+  // constants the telephony data classes use
+  /** @hide */
+  public static final int NAME_SOURCE_UNKNOWN = -1;
+  /** @hide (Telephony.SimInfo's) */
+  public static final int NAME_SOURCE_CARRIER_ID = 0;
+  /** @hide */
+  public static final int NAME_SOURCE_SIM_SPN = 1;
+  /** @hide */
+  public static final int NAME_SOURCE_USER_INPUT = 2;
+  /** @hide */
+  public static final int NAME_SOURCE_CARRIER = 3;
+  /** @hide */
+  public static final int NAME_SOURCE_SIM_PNN = 4;
+  /** @hide */
+  public static final int PROFILE_CLASS_UNSET = -1;
+  /** @hide */
+  public static final int SERVICE_CAPABILITY_MAX = SERVICE_CAPABILITY_DATA;
+  /** @hide */
+  public static final int SERVICE_CAPABILITY_VOICE_BITMASK = 1 << (SERVICE_CAPABILITY_VOICE - 1);
+  /** @hide */
+  public static final int SERVICE_CAPABILITY_SMS_BITMASK = 1 << (SERVICE_CAPABILITY_SMS - 1);
+  /** @hide */
+  public static final int SERVICE_CAPABILITY_DATA_BITMASK = 1 << (SERVICE_CAPABILITY_DATA - 1);
+
+  public static String displayNameSourceToString(
+      int source) {
+      switch (source) {
+      case SubscriptionManager.NAME_SOURCE_UNKNOWN: return "UNKNOWN";
+      case SubscriptionManager.NAME_SOURCE_CARRIER_ID: return "CARRIER_ID";
+      case SubscriptionManager.NAME_SOURCE_SIM_SPN: return "SIM_SPN";
+      case SubscriptionManager.NAME_SOURCE_USER_INPUT: return "USER_INPUT";
+      case SubscriptionManager.NAME_SOURCE_CARRIER: return "CARRIER";
+      case SubscriptionManager.NAME_SOURCE_SIM_PNN: return "SIM_PNN";
+      default:
+          return "UNKNOWN(" + source + ")";
+      }
+  }
+
+  public static String subscriptionTypeToString(int type) {
+      switch (type) {
+      case SubscriptionManager.SUBSCRIPTION_TYPE_LOCAL_SIM: return "LOCAL_SIM";
+      case SubscriptionManager.SUBSCRIPTION_TYPE_REMOTE_SIM: return "REMOTE_SIM";
+      default:
+          return "UNKNOWN(" + type + ")";
+      }
+  }
+
+  public static String usageSettingToString(int usageSetting) {
+      switch (usageSetting) {
+      case SubscriptionManager.USAGE_SETTING_UNKNOWN: return "UNKNOWN";
+      case SubscriptionManager.USAGE_SETTING_DEFAULT: return "DEFAULT";
+      case SubscriptionManager.USAGE_SETTING_VOICE_CENTRIC: return "VOICE_CENTRIC";
+      case SubscriptionManager.USAGE_SETTING_DATA_CENTRIC: return "DATA_CENTRIC";
+      default:
+          return "UNKNOWN(" + usageSetting + ")";
+      }
+  }
+
+  public static Set<Integer> getServiceCapabilitiesSet(int combinedServiceCapabilities) {
+      Set<Integer> capabilities = new HashSet<>();
+      for (int i = SERVICE_CAPABILITY_VOICE; i <= SERVICE_CAPABILITY_MAX; i++) {
+      final int capabilityBitmask = serviceCapabilityToBitmask(i);
+      if ((combinedServiceCapabilities & capabilityBitmask) == capabilityBitmask) {
+          capabilities.add(i);
+      }
+      }
+      return Collections.unmodifiableSet(capabilities);
+  }
+
+  public static int serviceCapabilityToBitmask(int capability) {
+      return 1 << (capability - 1);
   }
 }

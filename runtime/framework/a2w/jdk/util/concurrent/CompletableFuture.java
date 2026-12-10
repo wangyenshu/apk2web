@@ -2,7 +2,6 @@ package a2w.jdk.util.concurrent;
 
 import java.util.ArrayList;
 import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;

@@ -1,5 +1,5 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in: the app's side of autofill, the
+// system's being a2w.Autofills.
 package android.view.autofill;
 
 public final class AutofillManager {
@@ -8,39 +8,66 @@ public final class AutofillManager {
   public static final java.lang.String EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET = "android.view.autofill.extra.AUTHENTICATION_RESULT_EPHEMERAL_DATASET";
   public static final java.lang.String EXTRA_CLIENT_STATE = "android.view.autofill.extra.CLIENT_STATE";
   public static final java.lang.String EXTRA_INLINE_SUGGESTIONS_REQUEST = "android.view.autofill.extra.INLINE_SUGGESTIONS_REQUEST";
+  /** (hidden) a field's any-hint key (UserData) */
+  public static final String ANY_HINT = "any";
+  /** (hidden) no authentication's dataset id */
+  public static final int AUTHENTICATION_ID_DATASET_ID_UNDEFINED = 0xFFFF;
+  /** (hidden) no session */
+  public static final int NO_SESSION = Integer.MAX_VALUE;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public AutofillManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void cancel() { a2w.Stubs.hit("android.view.autofill.AutofillManager.cancel"); }
-  @a2w.NotImplemented public void commit() { a2w.Stubs.hit("android.view.autofill.AutofillManager.commit"); }
-  @a2w.NotImplemented public void disableAutofillServices() { a2w.Stubs.hit("android.view.autofill.AutofillManager.disableAutofillServices"); }
-  @a2w.NotImplemented public android.content.ComponentName getAutofillServiceComponentName() { a2w.Stubs.hit("android.view.autofill.AutofillManager.getAutofillServiceComponentName"); return null; }
-  @a2w.NotImplemented public java.util.List<java.lang.String> getAvailableFieldClassificationAlgorithms() { a2w.Stubs.hit("android.view.autofill.AutofillManager.getAvailableFieldClassificationAlgorithms"); return null; }
-  @a2w.NotImplemented public java.lang.String getDefaultFieldClassificationAlgorithm() { a2w.Stubs.hit("android.view.autofill.AutofillManager.getDefaultFieldClassificationAlgorithm"); return null; }
-  @a2w.NotImplemented public android.view.autofill.AutofillId getNextAutofillId() { a2w.Stubs.hit("android.view.autofill.AutofillManager.getNextAutofillId"); return null; }
-  @a2w.NotImplemented public android.service.autofill.UserData getUserData() { a2w.Stubs.hit("android.view.autofill.AutofillManager.getUserData"); return null; }
-  @a2w.NotImplemented public java.lang.String getUserDataId() { a2w.Stubs.hit("android.view.autofill.AutofillManager.getUserDataId"); return null; }
-  @a2w.NotImplemented public boolean hasEnabledAutofillServices() { a2w.Stubs.hit("android.view.autofill.AutofillManager.hasEnabledAutofillServices"); return false; }
-  @a2w.NotImplemented public boolean isAutofillSupported() { a2w.Stubs.hit("android.view.autofill.AutofillManager.isAutofillSupported"); return false; }
-  @a2w.NotImplemented public boolean isEnabled() { a2w.Stubs.hit("android.view.autofill.AutofillManager.isEnabled"); return false; }
-  @a2w.NotImplemented public boolean isFieldClassificationEnabled() { a2w.Stubs.hit("android.view.autofill.AutofillManager.isFieldClassificationEnabled"); return false; }
-  @a2w.NotImplemented public void notifyValueChanged(android.view.View view) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyValueChanged"); }
-  @a2w.NotImplemented public void notifyValueChanged(android.view.View view, int virtualId, android.view.autofill.AutofillValue value) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyValueChanged"); }
-  @a2w.NotImplemented public void notifyViewClicked(android.view.View view) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewClicked"); }
-  @a2w.NotImplemented public void notifyViewClicked(android.view.View view, int virtualId) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewClicked"); }
-  @a2w.NotImplemented public void notifyViewEntered(android.view.View view) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewEntered"); }
-  @a2w.NotImplemented public void notifyViewEntered(android.view.View view, int virtualId, android.graphics.Rect absBounds) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewEntered"); }
-  @a2w.NotImplemented public void notifyViewExited(android.view.View view) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewExited"); }
-  @a2w.NotImplemented public void notifyViewExited(android.view.View view, int virtualId) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewExited"); }
-  @a2w.NotImplemented public void notifyViewVisibilityChanged(android.view.View view, int virtualId, boolean isVisible) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewVisibilityChanged"); }
-  @a2w.NotImplemented public void notifyViewVisibilityChanged(android.view.View view, boolean isVisible) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyViewVisibilityChanged"); }
-  @a2w.NotImplemented public void notifyVirtualViewsReady(android.view.View view, android.util.SparseArray<android.view.autofill.VirtualViewFillInfo> infos) { a2w.Stubs.hit("android.view.autofill.AutofillManager.notifyVirtualViewsReady"); }
-  @a2w.NotImplemented public void registerCallback(android.view.autofill.AutofillManager.AutofillCallback callback) { a2w.Stubs.hit("android.view.autofill.AutofillManager.registerCallback"); }
-  @a2w.NotImplemented public void requestAutofill(android.view.View view) { a2w.Stubs.hit("android.view.autofill.AutofillManager.requestAutofill"); }
-  @a2w.NotImplemented public void requestAutofill(android.view.View view, int virtualId, android.graphics.Rect absBounds) { a2w.Stubs.hit("android.view.autofill.AutofillManager.requestAutofill"); }
-  @a2w.NotImplemented public void setUserData(android.service.autofill.UserData userData) { a2w.Stubs.hit("android.view.autofill.AutofillManager.setUserData"); }
-  @a2w.NotImplemented public boolean showAutofillDialog(android.view.View view) { a2w.Stubs.hit("android.view.autofill.AutofillManager.showAutofillDialog"); return false; }
-  @a2w.NotImplemented public boolean showAutofillDialog(android.view.View view, int virtualId) { a2w.Stubs.hit("android.view.autofill.AutofillManager.showAutofillDialog"); return false; }
-  @a2w.NotImplemented public void unregisterCallback(android.view.autofill.AutofillManager.AutofillCallback callback) { a2w.Stubs.hit("android.view.autofill.AutofillManager.unregisterCallback"); }
+  /** Cancels the current autofill context: the sessions end without saving. */
+  public void cancel() { a2w.Autofills.cancel(null); }
+  /** Called to indicate the current autofill context should be commited: the save UI when there is something to save. */
+  public void commit() { a2w.Autofills.commit((android.content.Context) null); }
+  /** Disables autofill for the app: only the app that owns the autofill service may (here, the app's own). */
+  public void disableAutofillServices() { a2w.Autofills.disable(); }
+  public android.content.ComponentName getAutofillServiceComponentName() { return a2w.Autofills.serviceComponent(); }
+  /** the field classification algorithms (AOSP's ExtServices ones: edit distance, exact match) */
+  public java.util.List<java.lang.String> getAvailableFieldClassificationAlgorithms() { return java.util.Arrays.asList("EDIT_DISTANCE", "EXACT_MATCH"); }
+  public java.lang.String getDefaultFieldClassificationAlgorithm() { return "EDIT_DISTANCE"; }
+  /** an autofill id for a view the app makes outside a view hierarchy */
+  public android.view.autofill.AutofillId getNextAutofillId() { return new AutofillId(android.view.View.a2w$nextAutofillViewId()); }
+  public android.service.autofill.UserData getUserData() { return a2w.Autofills.userData; }
+  public java.lang.String getUserDataId() { return a2w.Autofills.userData == null ? null : a2w.Autofills.userData.getId(); }
+  /** the app's own service is the one the user set */
+  public boolean hasEnabledAutofillServices() { return a2w.Autofills.enabled(); }
+  public boolean isAutofillSupported() { return true; }
+  public boolean isEnabled() { return a2w.Autofills.enabled(); }
+  public boolean isFieldClassificationEnabled() {
+    android.content.Context c = a2w.ActivityThread.baseContext();
+    return c != null && android.provider.Settings.Secure.getInt(c.getContentResolver(), android.provider.Settings.Secure.AUTOFILL_FEATURE_FIELD_CLASSIFICATION, 1) != 0;
+  }
+  public void notifyValueChanged(android.view.View view) { if (view != null) a2w.Autofills.valueChanged(view); }
+  public void notifyValueChanged(android.view.View view, int virtualId, android.view.autofill.AutofillValue value) { if (view != null) a2w.Autofills.valueChanged(view); }
+  public void notifyViewClicked(android.view.View view) { if (view != null) a2w.Autofills.viewClicked(view); }
+  public void notifyViewClicked(android.view.View view, int virtualId) { notifyViewClicked(view); }
+  public void notifyViewEntered(android.view.View view) { if (view != null) a2w.Autofills.viewEntered(view, false); }
+  public void notifyViewEntered(android.view.View view, int virtualId, android.graphics.Rect absBounds) { notifyViewEntered(view); }
+  public void notifyViewExited(android.view.View view) { if (view != null) a2w.Autofills.viewExited(view); }
+  public void notifyViewExited(android.view.View view, int virtualId) { notifyViewExited(view); }
+  public void notifyViewVisibilityChanged(android.view.View view, int virtualId, boolean isVisible) { notifyViewVisibilityChanged(view, isVisible); }
+  public void notifyViewVisibilityChanged(android.view.View view, boolean isVisible) { if (view != null) a2w.Autofills.visibilityChanged(view, isVisible); }
+  /** the virtual views' infos (their autofill hints) are part of the host view's structure already */
+  public void notifyVirtualViewsReady(android.view.View view, android.util.SparseArray<android.view.autofill.VirtualViewFillInfo> infos) {
+    java.util.Objects.requireNonNull(infos);
+    if (infos.size() == 0) throw new IllegalArgumentException("infos must not be empty");
+  }
+  public void registerCallback(android.view.autofill.AutofillManager.AutofillCallback callback) {
+    if (callback == null) return;
+    synchronized (a2w.Autofills.callbacks) { if (!a2w.Autofills.callbacks.contains(callback)) a2w.Autofills.callbacks.add(callback); }
+  }
+  public void unregisterCallback(android.view.autofill.AutofillManager.AutofillCallback callback) {
+    if (callback == null) return;
+    synchronized (a2w.Autofills.callbacks) { a2w.Autofills.callbacks.remove(callback); }
+  }
+  /** an explicit request: a new fill request for the view (FillRequest.FLAG_MANUAL_REQUEST) */
+  public void requestAutofill(android.view.View view) { if (view != null) a2w.Autofills.viewEntered(view, true); }
+  public void requestAutofill(android.view.View view, int virtualId, android.graphics.Rect absBounds) { requestAutofill(view); }
+  public void setUserData(android.service.autofill.UserData userData) { a2w.Autofills.userData = userData; }
+  /** the response's fill dialog for a trigger field: its datasets in a dialog */
+  public boolean showAutofillDialog(android.view.View view) { return view != null && a2w.Autofills.showFillDialog(view); }
+  public boolean showAutofillDialog(android.view.View view, int virtualId) { return showAutofillDialog(view); }
 
     public static abstract class AutofillCallback {
     public static final int EVENT_INPUT_HIDDEN = 2;

@@ -140,4 +140,9 @@ public class AutoCompleteTextView extends EditText implements Filter.FilterListe
     super.onFocusChanged(focused, direction, previouslyFocusedRect);
     if (!focused) { performValidation(); dismissDropDown(); }
   }
+  public AutoCompleteTextView(Context c, AttributeSet a, int d, int r, android.content.res.Resources.Theme popupTheme) { this(c, a, d, r); }
+  public int getInputMethodMode() { return mPopup.getInputMethodMode(); }
+  public void setInputMethodMode(int mode) { mPopup.setInputMethodMode(mode); }
+  public AdapterView.OnItemClickListener getItemClickListener() { return mItemClick; }
+  public AdapterView.OnItemSelectedListener getItemSelectedListener() { return mItemSelected; }
 }

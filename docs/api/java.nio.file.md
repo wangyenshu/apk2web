@@ -77,12 +77,12 @@
 + FileAlreadyExistsException(String, String, String)  [API 26+]
 ```
 
-## FileStore — declaration; API 26+ (10 +, 0 *, 0 ~, 2 -)
+## FileStore — framework (a2w.jdk.nio.file.FileStore); API 26+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
-- FileStore()  [API 26+]
++ FileStore()  [API 26+]
 + getAttribute(String): Object  [API 26+]
-- getBlockSize(): long  [API 33+]
+~ getBlockSize(): long  [API 33+]
 + getFileStoreAttributeView(Class): FileStoreAttributeView  [API 26+]
 + getTotalSpace(): long  [API 26+]
 + getUnallocatedSpace(): long  [API 26+]
@@ -94,20 +94,20 @@
 + type(): String  [API 26+]
 ```
 
-## FileSystem — TeaVM class library; API 26+ (9 +, 0 *, 0 ~, 4 -)
+## FileSystem — TeaVM class library; API 26+ (13 +, 0 *, 0 ~, 0 -)
 
 ```
 + FileSystem()  [API 26+]
 + close(): void  [API 26+]
-- getFileStores(): Iterable  [API 26+]
++ getFileStores(): Iterable  [API 26+]
 + getPath(String, String[]): Path  [API 26+]
-- getPathMatcher(String): PathMatcher  [API 26+]
++ getPathMatcher(String): PathMatcher  [API 26+]
 + getRootDirectories(): Iterable  [API 26+]
 + getSeparator(): String  [API 26+]
-- getUserPrincipalLookupService(): UserPrincipalLookupService  [API 26+]
++ getUserPrincipalLookupService(): UserPrincipalLookupService  [API 26+]
 + isOpen(): boolean  [API 26+]
 + isReadOnly(): boolean  [API 26+]
-- newWatchService(): WatchService  [API 26+]
++ newWatchService(): WatchService  [API 26+]
 + provider(): FileSystemProvider  [API 26+]
 + supportedFileAttributeViews(): Set  [API 26+]
 ```
@@ -181,7 +181,7 @@
 + visitFileFailed(Object, IOException): FileVisitResult  [API 26+]
 ```
 
-## Files — TeaVM class library; API 26+ (49 +, 0 *, 0 ~, 16 -)
+## Files — TeaVM class library; API 26+ (65 +, 0 *, 0 ~, 0 -)
 
 ```
 + copy(InputStream, Path, CopyOption[]): long [static]  [API 26+]
@@ -190,8 +190,8 @@
 + createDirectories(Path, FileAttribute[]): Path [static]  [API 26+]
 + createDirectory(Path, FileAttribute[]): Path [static]  [API 26+]
 + createFile(Path, FileAttribute[]): Path [static]  [API 26+]
-- createLink(Path, Path): Path [static]  [API 26+]
-- createSymbolicLink(Path, Path, FileAttribute[]): Path [static]  [API 26+]
++ createLink(Path, Path): Path [static]  [API 26+]
++ createSymbolicLink(Path, Path, FileAttribute[]): Path [static]  [API 26+]
 + createTempDirectory(Path, String, FileAttribute[]): Path [static]  [API 26+]
 + createTempDirectory(String, FileAttribute[]): Path [static]  [API 26+]
 + createTempFile(Path, String, String, FileAttribute[]): Path [static]  [API 26+]
@@ -200,12 +200,12 @@
 + deleteIfExists(Path): boolean [static]  [API 26+]
 + exists(Path, LinkOption[]): boolean [static]  [API 26+]
 + find(Path, int, BiPredicate, FileVisitOption[]): Stream [static]  [API 26+]
-- getAttribute(Path, String, LinkOption[]): Object [static]  [API 26+]
-- getFileAttributeView(Path, Class, LinkOption[]): FileAttributeView [static]  [API 26+]
-- getFileStore(Path): FileStore [static]  [API 26+]
++ getAttribute(Path, String, LinkOption[]): Object [static]  [API 26+]
++ getFileAttributeView(Path, Class, LinkOption[]): FileAttributeView [static]  [API 26+]
++ getFileStore(Path): FileStore [static]  [API 26+]
 + getLastModifiedTime(Path, LinkOption[]): FileTime [static]  [API 26+]
-- getOwner(Path, LinkOption[]): UserPrincipal [static]  [API 26+]
-- getPosixFilePermissions(Path, LinkOption[]): Set [static]  [API 26+]
++ getOwner(Path, LinkOption[]): UserPrincipal [static]  [API 26+]
++ getPosixFilePermissions(Path, LinkOption[]): Set [static]  [API 26+]
 + isDirectory(Path, LinkOption[]): boolean [static]  [API 26+]
 + isExecutable(Path): boolean [static]  [API 26+]
 + isHidden(Path): boolean [static]  [API 26+]
@@ -222,25 +222,25 @@
 + newBufferedReader(Path, Charset): BufferedReader [static]  [API 26+]
 + newBufferedWriter(Path, Charset, OpenOption[]): BufferedWriter [static]  [API 26+]
 + newBufferedWriter(Path, OpenOption[]): BufferedWriter [static]  [API 26+]
-- newByteChannel(Path, OpenOption[]): SeekableByteChannel [static]  [API 26+]
-- newByteChannel(Path, Set, FileAttribute[]): SeekableByteChannel [static]  [API 26+]
++ newByteChannel(Path, OpenOption[]): SeekableByteChannel [static]  [API 26+]
++ newByteChannel(Path, Set, FileAttribute[]): SeekableByteChannel [static]  [API 26+]
 + newDirectoryStream(Path): DirectoryStream [static]  [API 26+]
 + newDirectoryStream(Path, DirectoryStream.Filter): DirectoryStream [static]  [API 26+]
-- newDirectoryStream(Path, String): DirectoryStream [static]  [API 26+]
++ newDirectoryStream(Path, String): DirectoryStream [static]  [API 26+]
 + newInputStream(Path, OpenOption[]): InputStream [static]  [API 26+]
 + newOutputStream(Path, OpenOption[]): OutputStream [static]  [API 26+]
 + notExists(Path, LinkOption[]): boolean [static]  [API 26+]
-- probeContentType(Path): String [static]  [API 26+]
++ probeContentType(Path): String [static]  [API 26+]
 + readAllBytes(Path): byte[] [static]  [API 26+]
 + readAllLines(Path): List [static]  [API 26+]
 + readAllLines(Path, Charset): List [static]  [API 26+]
 + readAttributes(Path, Class, LinkOption[]): BasicFileAttributes [static]  [API 26+]
-- readAttributes(Path, String, LinkOption[]): Map [static]  [API 26+]
++ readAttributes(Path, String, LinkOption[]): Map [static]  [API 26+]
 + readSymbolicLink(Path): Path [static]  [API 26+]
-- setAttribute(Path, String, Object, LinkOption[]): Path [static]  [API 26+]
-- setLastModifiedTime(Path, FileTime): Path [static]  [API 26+]
-- setOwner(Path, UserPrincipal): Path [static]  [API 26+]
-- setPosixFilePermissions(Path, Set): Path [static]  [API 26+]
++ setAttribute(Path, String, Object, LinkOption[]): Path [static]  [API 26+]
++ setLastModifiedTime(Path, FileTime): Path [static]  [API 26+]
++ setOwner(Path, UserPrincipal): Path [static]  [API 26+]
++ setPosixFilePermissions(Path, Set): Path [static]  [API 26+]
 + size(Path): long [static]  [API 26+]
 + walk(Path, FileVisitOption[]): Stream [static]  [API 26+]
 + walk(Path, int, FileVisitOption[]): Stream [static]  [API 26+]
@@ -270,11 +270,11 @@
 + values(): LinkOption[] [static]  [API 26+]
 ```
 
-## LinkPermission — declaration; API 26+ (0 +, 0 *, 0 ~, 2 -)
+## LinkPermission — framework (a2w.jdk.nio.file.LinkPermission); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- LinkPermission(String)  [API 26+]
-- LinkPermission(String, String)  [API 26+]
++ LinkPermission(String)  [API 26+]
++ LinkPermission(String, String)  [API 26+]
 ```
 
 ## NoSuchFileException — TeaVM class library; API 26+ (2 +, 0 *, 0 ~, 0 -)
@@ -299,7 +299,7 @@
 
 ## OpenOption — TeaVM class library; API 26+ (0 +, 0 *, 0 ~, 0 -)
 
-## Path — TeaVM class library; API 26+ (29 +, 0 *, 0 ~, 2 -)
+## Path — TeaVM class library; API 26+ (31 +, 0 *, 0 ~, 0 -)
 
 ```
 + compareTo(Path): int  [API 26+]
@@ -318,8 +318,8 @@
 + normalize(): Path  [API 26+]
 + of(String, String[]): Path [static]  [API 34+]
 + of(URI): Path [static]  [API 34+]
-- register(WatchService, WatchEvent.Kind[]): WatchKey  [API 26+]
-- register(WatchService, WatchEvent.Kind[], WatchEvent.Modifier[]): WatchKey  [API 26+]
++ register(WatchService, WatchEvent.Kind[]): WatchKey  [API 26+]
++ register(WatchService, WatchEvent.Kind[], WatchEvent.Modifier[]): WatchKey  [API 26+]
 + relativize(Path): Path  [API 26+]
 + resolve(Path): Path  [API 26+]
 + resolve(String): Path  [API 26+]
@@ -417,13 +417,13 @@
 + values(): StandardOpenOption[] [static]  [API 26+]
 ```
 
-## StandardWatchEventKinds — declaration; API 26+ (0 +, 0 *, 0 ~, 0 -)
+## StandardWatchEventKinds — framework (a2w.jdk.nio.file.StandardWatchEventKinds); API 26+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- ENTRY_CREATE [field]  [API 26+]
-- ENTRY_DELETE [field]  [API 26+]
-- ENTRY_MODIFY [field]  [API 26+]
-- OVERFLOW [field]  [API 26+]
++ ENTRY_CREATE [field]  [API 26+]
++ ENTRY_DELETE [field]  [API 26+]
++ ENTRY_MODIFY [field]  [API 26+]
++ OVERFLOW [field]  [API 26+]
 ```
 
 ## WatchEvent — declaration; API 26+ (3 +, 0 *, 0 ~, 0 -)

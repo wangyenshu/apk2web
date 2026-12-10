@@ -12,6 +12,7 @@ public class RatingBar extends AbsSeekBar {
   private OnRatingBarChangeListener listener;
   public RatingBar(Context c) { this(c, null); }
   public RatingBar(Context c, AttributeSet a) { this(c, a, 0); }
+  public RatingBar(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public RatingBar(Context c, AttributeSet a, int d) {
     super(c, a, d);
     if (a != null) {

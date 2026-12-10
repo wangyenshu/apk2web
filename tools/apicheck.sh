@@ -1,5 +1,6 @@
 #!/bin/bash
-# Compiles the framework and lists its methods whose return types differ from android.jar's (see ApiCheck.java).
+# Compiles the framework and lists its methods whose return types differ from android.jar's, and its references to JDK
+# classes the linker renames in app code or that TeaVM lacks (see ApiCheck.java).
 #   tools/apicheck.sh path/to/android.jar
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,8 +18,10 @@ print(':'.join([d['classlib']] + d['jso'] + d['platform'] + d['bundled']))
 PY
 )
 CP=$(printf '%s\n' "$CP" | tail -1)   # (the last line: Maven may have logged before it)
-ASM=$(tr ':' '\n' < tools/jarproc/target/cp.txt | grep '/asm-9' | head -1)
-find runtime/framework runtime/gen-placeholder -name '*.java' > "$T/src.txt"
+ASM=$(tr ':' '\n' < tools/jarproc/target/cp.txt | grep '/asm-9\|/asm-commons-9\|/asm-tree-9' | paste -sd:)
+find runtime/framework runtime/framework-gen runtime/gen-placeholder -name '*.java' > "$T/src.txt"
 javac -nowarn -encoding UTF-8 --release 17 -cp "$CP" -d "$T/fw" @"$T/src.txt"
 javac -cp "$ASM" -d "$T/tool" tools/apicheck/ApiCheck.java
-java -cp "$T/tool:$ASM" ApiCheck "$AJ" "$T/fw" | grep -v 'Ljava/io/File\(InputStream\|Descriptor\);' || true
+CLASSLIB=${CP%%:*}
+java -cp "$T/tool:$ASM" ApiCheck "$AJ" "$T/fw" "$CLASSLIB" runtime/framework tools/jarproc/src/main/java/jp/Link.java \
+  | grep -v 'Ljava/io/File\(InputStream\|Descriptor\);' | grep -v '^java/io/FileInputStream -> ' || true

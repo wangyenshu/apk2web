@@ -54,8 +54,8 @@
 ## ConnectTimeoutException — bundled library; API 1+, deprecated in 22 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ ConnectTimeoutException()  [API 1+]
-+ ConnectTimeoutException(String)  [API 1+]
++ ConnectTimeoutException()  [API 1+, deprecated in 29]
++ ConnectTimeoutException(String)  [API 1+, deprecated in 29]
 ```
 
 ## ConnectionKeepAliveStrategy — bundled library; API 1-22, removed in 23, deprecated in 22 (1 +, 0 *, 0 ~, 0 -)

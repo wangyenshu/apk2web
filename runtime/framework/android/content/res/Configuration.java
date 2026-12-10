@@ -64,7 +64,7 @@ public final class Configuration implements android.os.Parcelable, Comparable<Co
     c.touchscreen = TOUCHSCREEN_FINGER; c.keyboard = KEYBOARD_NOKEYS; c.keyboardHidden = KEYBOARDHIDDEN_YES; c.hardKeyboardHidden = HARDKEYBOARDHIDDEN_YES;
     c.navigation = NAVIGATION_NONAV; c.navigationHidden = NAVIGATIONHIDDEN_YES;
     c.orientation = land ? ORIENTATION_LANDSCAPE : ORIENTATION_PORTRAIT;
-    c.uiMode = UI_MODE_TYPE_NORMAL | UI_MODE_NIGHT_NO;
+    c.uiMode = UI_MODE_TYPE_NORMAL | a2w.AppSettings.nightBits(a2w.AppSettings.appNightMode());   // the app's night mode (UiModeManager)
     c.densityDpi = a2w.Screen.DPI;
     c.fontWeightAdjustment = 0;
     return c;
@@ -102,6 +102,8 @@ public final class Configuration implements android.os.Parcelable, Comparable<Co
     screenLayout = (screenLayout & ~SCREENLAYOUT_LAYOUTDIR_MASK) | (layoutDirection << SCREENLAYOUT_LAYOUTDIR_SHIFT);
   }
   public int getGrammaticalGender() { return mGrammaticalGender; }
+  /** @hide */
+  public void setGrammaticalGender(int grammaticalGender) { mGrammaticalGender = grammaticalGender; }
   public boolean isLayoutSizeAtLeast(int size) {
     int cur = screenLayout & SCREENLAYOUT_SIZE_MASK;
     return cur != SCREENLAYOUT_SIZE_UNDEFINED && cur >= size;

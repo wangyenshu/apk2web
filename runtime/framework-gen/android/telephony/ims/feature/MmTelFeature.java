@@ -17,9 +17,9 @@ public class MmTelFeature {
     public static final int CAPABILITY_TYPE_VOICE = 1;
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public MmTelCapabilities(a2w.Hidden hidden) { }
-    @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
-    @a2w.Absent public int hashCode() { return 0; }
+    public boolean equals(java.lang.Object o) { return this == o; }
+    public int hashCode() { return System.identityHashCode(this); }
     @a2w.Absent public final boolean isCapable(int capabilities) { return false; }
-    @a2w.Absent public java.lang.String toString() { return null; }
+    public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   }
 }

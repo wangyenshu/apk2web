@@ -50,6 +50,54 @@ public final class ContextImpl extends Context {
       return p;
     }
   }
+  /** (backup) the preferences as the platform's file, shared_prefs/NAME.xml */
+  public File getSharedPreferencesPath(String name) { return new File(new File(dataDir(), "shared_prefs"), name + ".xml"); }
+  /** (backup) writes the named preferences out to their file */
+  public static void exportPrefs(android.content.Context c, String name) {
+    SharedPreferencesImpl p = (SharedPreferencesImpl) c.getSharedPreferences(name, 0);
+    java.util.Map<String, ?> all;
+    synchronized (p) { all = new java.util.HashMap<>(p.map); }
+    try {
+      PrefsXml.write(c.getSharedPreferencesPath(name), all);
+    } catch (java.io.IOException e) {
+      Host.log(5, "W/SharedPreferences: unable to write " + name + ": " + e);
+    }
+  }
+  /** (backup) writes every preferences store out to its file (before a full backup) */
+  public static void exportAllPrefs(android.content.Context c) {
+    String[] names = new File(DATA + c.getPackageName(), "shared_prefs").list();
+    if (names == null) return;
+    for (String n : names) {
+      if (n.endsWith(".json") && !n.startsWith("a2w.")) exportPrefs(c, n.substring(0, n.length() - 5));   // not the runtime's own stores
+    }
+  }
+  /** (backup) removes the files exportPrefs wrote, once the backup has them (the page's store stays the truth) */
+  public static void dropExportedPrefs(android.content.Context c) {
+    File[] files = new File(DATA + c.getPackageName(), "shared_prefs").listFiles();
+    if (files == null) return;
+    for (File f : files) if (f.getName().endsWith(".xml")) f.delete();
+  }
+  /** (backup) reads back the preferences files a restore wrote (each removed once read) */
+  public void reloadSharedPreferences() {
+    File[] files = new File(dataDir(), "shared_prefs").listFiles();
+    if (files == null) return;
+    for (File f : files) {
+      String n = f.getName();
+      if (!n.endsWith(".xml")) continue;
+      try {
+        java.util.Map<String, Object> m = PrefsXml.read(f);
+        SharedPreferencesImpl p = (SharedPreferencesImpl) getSharedPreferences(n.substring(0, n.length() - 4), 0);
+        synchronized (p) {
+          p.map.clear();
+          p.map.putAll(m);
+          p.save();
+        }
+        f.delete();
+      } catch (java.io.IOException e) {
+        Host.log(5, "W/SharedPreferences: unable to read " + f + ": " + e);
+      }
+    }
+  }
   File dataDir() { File d = new File(DATA + getPackageName()); if (!d.isDirectory()) d.mkdirs(); return d; }
   public FileInputStream openFileInput(String name) throws java.io.FileNotFoundException { return new FileInputStream(new File(getFilesDir(), name)); }
   public FileOutputStream openFileOutput(String name, int mode) throws java.io.FileNotFoundException { return new FileOutputStream(new File(getFilesDir(), name), (mode & MODE_APPEND) != 0); }
@@ -76,6 +124,7 @@ public final class ContextImpl extends Context {
   public boolean deleteDatabase(String name) { return android.database.sqlite.SQLiteDatabase.deleteDatabase(getDatabasePath(name)); }
   public String[] databaseList() { String[] l = new File(dataDir(), "databases").list(); return l == null ? new String[0] : l; }
   public void startActivity(Intent intent) { ActivityThread.startActivity(null, intent, -1); }
+  @Override public void startActivity(Intent intent, android.os.Bundle options) { ActivityThread.startActivity(null, intent, -1, options); }
   public void sendBroadcast(Intent intent) { ActivityThread.broadcast(this, intent); }
   public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { return Broadcasts.register(this, r, f, null); }
   public void unregisterReceiver(BroadcastReceiver r) { Broadcasts.unregister(r); }
@@ -87,7 +136,10 @@ public final class ContextImpl extends Context {
     if (LAYOUT_INFLATER_SERVICE.equals(name)) { if (inflater == null) inflater = LayoutInflater.create(app != null ? app : this); return inflater; }
     return SystemServices.get(this, name);
   }
-  public int checkPermission(String p, int pid, int uid) { return PackageManager.PERMISSION_GRANTED; }
+  /** granted, unless the shell revoked it (UiAutomation, pm revoke) */
+  public int checkPermission(String p, int pid, int uid) {
+    return android.app.UiAutomation.a2w$revoked(p) ? PackageManager.PERMISSION_DENIED : PackageManager.PERMISSION_GRANTED;
+  }
   public int checkCallingOrSelfPermission(String p) { return PackageManager.PERMISSION_GRANTED; }
   public Context createPackageContext(String pkg, int flags) throws PackageManager.NameNotFoundException {
     if (getPackageName().equals(pkg)) return this;

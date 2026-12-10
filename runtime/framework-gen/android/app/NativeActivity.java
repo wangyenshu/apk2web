@@ -3,7 +3,7 @@
 package android.app;
 
 @a2w.Generated
-public class NativeActivity extends android.app.Activity implements android.view.InputQueue.Callback, android.view.SurfaceHolder$Callback2, android.view.ViewTreeObserver.OnGlobalLayoutListener {
+public class NativeActivity extends android.app.Activity implements android.view.InputQueue.Callback, android.view.SurfaceHolder.Callback2, android.view.ViewTreeObserver.OnGlobalLayoutListener {
   public static final java.lang.String META_DATA_FUNC_NAME = "android.app.func_name";
   public static final java.lang.String META_DATA_LIB_NAME = "android.app.lib_name";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */

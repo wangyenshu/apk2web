@@ -1,4 +1,4 @@
-// Ported from AOSP platform/frameworks/base@cc8bb19595c6 core/java/android/util/DebugUtils.java (Apache License 2.0); annotations removed.
+// Ported from AOSP platform/frameworks/base@cc8bb19595c6 core/java/android/util/DebugUtils.java (Apache License 2.0); annotations removed; reflection through a2w.jdk.reflect (the runtime's reflection tables).
 /*
  * Copyright (C) 2007 The Android Open Source Project
  *
@@ -20,9 +20,9 @@ package android.util;
 import android.os.Build;
 
 import java.io.PrintWriter;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import a2w.jdk.reflect.Field;
+import a2w.jdk.reflect.InvocationTargetException;
+import a2w.jdk.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Collections;
@@ -89,7 +89,7 @@ public class DebugUtils {
                         Method declaredMethod = null;
                         Class<?> parent = klass;
                         do {
-                            declaredMethod = parent.getDeclaredMethod("get" +
+                            declaredMethod = a2w.jdk.Compat.Class_getDeclaredMethod(parent, "get" +
                                     pair[0].substring(0, 1).toUpperCase(Locale.ROOT) +
                                     pair[0].substring(1),
                                     (Class[]) null);
@@ -222,7 +222,7 @@ public class DebugUtils {
      * @hide
      */
     public static String valueToString(Class<?> clazz, String prefix, int value) {
-        for (Field field : clazz.getDeclaredFields()) {
+        for (Field field : a2w.jdk.Compat.Class_getDeclaredFields(clazz)) {
             final int modifiers = field.getModifiers();
             if (Modifier.isStatic(modifiers) && Modifier.isFinal(modifiers)
                     && field.getType().equals(int.class) && field.getName().startsWith(prefix)) {
@@ -247,7 +247,7 @@ public class DebugUtils {
         final StringBuilder res = new StringBuilder();
         boolean flagsWasZero = flags == 0;
 
-        for (Field field : clazz.getDeclaredFields()) {
+        for (Field field : a2w.jdk.Compat.Class_getDeclaredFields(clazz)) {
             final int modifiers = field.getModifiers();
             if (Modifier.isStatic(modifiers) && Modifier.isFinal(modifiers)
                     && (field.getType().equals(int.class) || field.getType().equals(long.class))
@@ -292,7 +292,7 @@ public class DebugUtils {
      * @hide
      */
     public static String constantToString(Class<?> clazz, String prefix, int value) {
-        for (Field field : clazz.getDeclaredFields()) {
+        for (Field field : a2w.jdk.Compat.Class_getDeclaredFields(clazz)) {
             final int modifiers = field.getModifiers();
             try {
                 if (Modifier.isStatic(modifiers) && Modifier.isFinal(modifiers)

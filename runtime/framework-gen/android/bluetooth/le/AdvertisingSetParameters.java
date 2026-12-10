@@ -37,7 +37,7 @@ public final class AdvertisingSetParameters implements android.os.Parcelable {
   @a2w.Derived public boolean isDiscoverable() { return this.a2w$discoverable; }
   @a2w.Absent public boolean isLegacy() { return false; }
   @a2w.Derived public boolean isScannable() { return this.a2w$scannable; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 
   @a2w.Generated

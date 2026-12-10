@@ -11,7 +11,7 @@ AJ=${1:?pass android.jar}
 shift
 pinned() {   # pinned() file sha256 path-in-prebuilts/sdk
   if [ ! -f "$1" ]; then
-    mkdir -p .cache
+    mkdir -p "$(dirname "$1")"
     curl -fsS "https://android.googlesource.com/platform/prebuilts/sdk/+/3af7c93524be6f51e092b87b17f009f13ee98b43/$3?format=TEXT" \
       | base64 -d > "$1.tmp"
     echo "$2  $1.tmp" | sha256sum -c --quiet

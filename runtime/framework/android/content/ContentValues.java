@@ -23,6 +23,17 @@ public final class ContentValues implements android.os.Parcelable {
   public void put(String key, byte[] value) { values.put(key, value); }
   public void putNull(String key) { values.put(key, null); }
   public void putObject(String key, Object value) { values.put(key, value); }
+  /** (hidden API) whether a value is one a row can hold */
+  public static boolean isSupportedValue(Object value) {
+    return value == null || value instanceof String || value instanceof Byte || value instanceof Short || value instanceof Integer
+        || value instanceof Long || value instanceof Float || value instanceof Double || value instanceof Boolean || value instanceof byte[];
+  }
+  /** (hidden API) the values as a map (a copy) */
+  public android.util.ArrayMap<String, Object> getValues() {
+    android.util.ArrayMap<String, Object> m = new android.util.ArrayMap<>();
+    for (java.util.Map.Entry<String, Object> e : values.entrySet()) m.put(e.getKey(), e.getValue());
+    return m;
+  }
   public int size() { return values.size(); }
   public boolean isEmpty() { return values.isEmpty(); }
   public void remove(String key) { values.remove(key); }
@@ -73,7 +84,19 @@ public final class ContentValues implements android.os.Parcelable {
   public Set<Map.Entry<String, Object>> valueSet() { return values.entrySet(); }
   public Set<String> keySet() { return values.keySet(); }
   public int describeContents() { return 0; }
-  public void writeToParcel(android.os.Parcel p, int f) {}
+  public void writeToParcel(android.os.Parcel p, int f) {
+    p.writeInt(values.size());
+    for (java.util.Map.Entry<String, Object> e : values.entrySet()) { p.writeString(e.getKey()); p.writeValue(e.getValue()); }
+  }
+  public static final android.os.Parcelable.Creator<ContentValues> CREATOR = new android.os.Parcelable.Creator<ContentValues>() {
+    public ContentValues createFromParcel(android.os.Parcel in) {
+      int n = in.readInt();
+      ContentValues v = new ContentValues(Math.max(n, 1));
+      for (int i = 0; i < n; i++) { String k = in.readString(); v.values.put(k, in.readValue(null)); }
+      return v;
+    }
+    public ContentValues[] newArray(int size) { return new ContentValues[size]; }
+  };
   @Override public String toString() {
     StringBuilder sb = new StringBuilder();
     for (String name : values.keySet()) { String value = getAsString(name); if (sb.length() > 0) sb.append(" "); sb.append(name).append("=").append(value); }

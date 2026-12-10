@@ -39,6 +39,19 @@ public final class Icon implements android.os.Parcelable {
     if (bits == null) throw new IllegalArgumentException("Bitmap must not be null.");
     Icon i = new Icon(TYPE_ADAPTIVE_BITMAP); i.mBitmap = bits; return i;
   }
+  /** (hidden in the SDK) a TYPE_DATA icon's bytes, their offset and length */
+  public byte[] getDataBytes() {
+    if (mType != TYPE_DATA) throw new IllegalStateException("called getDataBytes() on " + this);
+    return mData;
+  }
+  public int getDataOffset() {
+    if (mType != TYPE_DATA) throw new IllegalStateException("called getDataOffset() on " + this);
+    return mInt1;
+  }
+  public int getDataLength() {
+    if (mType != TYPE_DATA) throw new IllegalStateException("called getDataLength() on " + this);
+    return mInt2;
+  }
   public static Icon createWithData(byte[] data, int offset, int length) {
     if (data == null) throw new IllegalArgumentException("Data must not be null.");
     Icon i = new Icon(TYPE_DATA); i.mData = data; i.mInt1 = offset; i.mInt2 = length; return i;
@@ -65,6 +78,22 @@ public final class Icon implements android.os.Parcelable {
   }
 
   public int getType() { return mType; }
+  /** the bitmap of a bitmap icon (hidden on the platform; not part of the API) */
+  public Bitmap getBitmap() { need(TYPE_BITMAP, TYPE_ADAPTIVE_BITMAP); return mBitmap; }
+  /** (hidden) a bitmap icon scaled down to fit the size, keeping its aspect ratio (AOSP's) */
+  public void scaleDownIfNecessary(int maxWidth, int maxHeight) {
+    if (mType != TYPE_BITMAP && mType != TYPE_ADAPTIVE_BITMAP) return;
+    mBitmap = scaleDownIfNecessary(mBitmap, maxWidth, maxHeight);
+  }
+  /** (hidden) */
+  public static Bitmap scaleDownIfNecessary(Bitmap bitmap, int maxWidth, int maxHeight) {
+    int w = bitmap.getWidth(), h = bitmap.getHeight();
+    if (w > maxWidth || h > maxHeight) {
+      float scale = Math.min((float) maxWidth / w, (float) maxHeight / h);
+      bitmap = Bitmap.createScaledBitmap(bitmap, Math.max(1, (int) (scale * w)), Math.max(1, (int) (scale * h)), true);
+    }
+    return bitmap;
+  }
   private void need(int... types) {
     for (int t : types) if (mType == t) return;
     throw new IllegalStateException("called on the wrong kind of Icon (type " + mType + ")");
@@ -82,6 +111,8 @@ public final class Icon implements android.os.Parcelable {
     return this;
   }
   public Icon setTintBlendMode(BlendMode mode) { mBlendMode = mode; return this; }
+  /** @hide */
+  public boolean hasTint() { return mTintList != null || mBlendMode != BlendMode.SRC_IN; }
 
   /** the drawable this icon describes, tinted; null when it cannot be loaded */
   public Drawable loadDrawable(Context context) {

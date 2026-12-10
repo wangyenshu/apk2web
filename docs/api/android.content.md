@@ -2,18 +2,18 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AbstractThreadedSyncAdapter — declaration; API 5+ (4 +, 0 *, 0 ~, 5 -)
+## AbstractThreadedSyncAdapter — framework; API 5+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- AbstractThreadedSyncAdapter(Context, boolean)  [API 5+]
-- AbstractThreadedSyncAdapter(Context, boolean, boolean)  [API 11+]
-- getContext(): Context  [API 5+]
-- getSyncAdapterBinder(): IBinder  [API 5+]
++ AbstractThreadedSyncAdapter(Context, boolean)  [API 5+]
++ AbstractThreadedSyncAdapter(Context, boolean, boolean)  [API 11+]
++ getContext(): Context  [API 5+]
++ getSyncAdapterBinder(): IBinder  [API 5+]
 + onPerformSync(Account, Bundle, String, ContentProviderClient, SyncResult): void  [API 5+]
 + onSecurityException(Account, Bundle, String, SyncResult): void  [API 23+]
 + onSyncCanceled(): void  [API 8+]
 + onSyncCanceled(Thread): void  [API 11+]
-- onUnsyncableAccount(): boolean  [API 28+]
++ onUnsyncableAccount(): boolean  [API 28+]
 ```
 
 ## ActivityNotFoundException — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -62,29 +62,29 @@
 + handleMessage(Message): void  [API 1+]
 ```
 
-## AsyncTaskLoader — framework; API 11+, deprecated in 28 (9 +, 0 *, 1 ~, 1 -)
+## AsyncTaskLoader — framework; API 11+, deprecated in 28 (9 +, 0 *, 2 ~, 0 -)
 
 ```
-+ AsyncTaskLoader(Context)  [API 11+]
++ AsyncTaskLoader(Context)  [API 11+, deprecated in 29]
 + cancelLoad(): boolean  [API 11-15, removed in 16]
-~ cancelLoadInBackground(): void  [API 16+]
-- dump(String, FileDescriptor, PrintWriter, String[]): void  [API 11+]
-+ isLoadInBackgroundCanceled(): boolean  [API 16+]
-+ loadInBackground(): Object  [API 11+]
+~ cancelLoadInBackground(): void  [API 16+, deprecated in 29]
+~ dump(String, FileDescriptor, PrintWriter, String[]): void  [API 11+]
++ isLoadInBackgroundCanceled(): boolean  [API 16+, deprecated in 29]
++ loadInBackground(): Object  [API 11+, deprecated in 29]
 + onCancelLoad(): boolean  [API 11+]
-+ onCanceled(Object): void  [API 11+]
++ onCanceled(Object): void  [API 11+, deprecated in 29]
 + onForceLoad(): void  [API 11+]
-+ onLoadInBackground(): Object  [API 11+]
-+ setUpdateThrottle(long): void  [API 11+]
++ onLoadInBackground(): Object  [API 11+, deprecated in 29]
++ setUpdateThrottle(long): void  [API 11+, deprecated in 29]
 ```
 
-## AttributionSource — declaration; API 31+ (0 +, 11 *, 0 ~, 4 -)
+## AttributionSource — framework; API 31+ (4 +, 11 *, 0 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 31+]
-- checkCallingUid(): boolean  [API 31+]
++ checkCallingUid(): boolean  [API 31+]
 * describeContents(): int  [API 31+]
-- enforceCallingUid(): void  [API 31+]
++ enforceCallingUid(): void  [API 31+]
 * equals(Object): boolean  [API 31+]
 * getAttributionTag(): String  [API 31+]
 * getDeviceId(): int  [API 35+]
@@ -93,13 +93,13 @@
 * getPid(): int  [API 34+]
 * getUid(): int  [API 31+]
 * hashCode(): int  [API 31+]
-- isTrusted(Context): boolean  [API 31+]
-- myAttributionSource(): AttributionSource [static]  [API 33+]
++ isTrusted(Context): boolean  [API 31+]
++ myAttributionSource(): AttributionSource [static]  [API 33+]
 * toString(): String  [API 31+]
 * writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## AttributionSource.Builder — declaration; API 31+ (0 +, 8 *, 0 ~, 0 -)
+## AttributionSource.Builder — framework; API 31+ (0 +, 8 *, 0 ~, 0 -)
 
 ```
 * Builder(AttributionSource)  [API 33+]
@@ -294,7 +294,7 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## ContentProvider — framework; API 1+ (34 +, 0 *, 8 ~, 10 -)
+## ContentProvider — framework; API 1+ (44 +, 0 *, 8 ~, 0 -)
 
 ```
 + ContentProvider()  [API 1+]
@@ -305,25 +305,25 @@
 ~ call(String, String, Bundle): Bundle  [API 11+]
 + call(String, String, String, Bundle): Bundle  [API 29+]
 ~ canonicalize(Uri): Uri  [API 19+]
-- clearCallingIdentity(): ContentProvider.CallingIdentity  [API 29+]
++ clearCallingIdentity(): ContentProvider.CallingIdentity  [API 29+]
 + delete(Uri, Bundle): int  [API 30+]
 + delete(Uri, String, String[]): int  [API 1+]
-- dump(FileDescriptor, PrintWriter, String[]): void  [API 18+]
-- getCallingAttributionSource(): AttributionSource  [API 31+]
+~ dump(FileDescriptor, PrintWriter, String[]): void  [API 18+]
++ getCallingAttributionSource(): AttributionSource  [API 31+]
 ~ getCallingAttributionTag(): String  [API 30+]
 + getCallingPackage(): String  [API 19+]
-- getCallingPackageUnchecked(): String  [API 30+]
++ getCallingPackageUnchecked(): String  [API 30+]
 + getContext(): Context  [API 1+]
-- getPathPermissions(): PathPermission[]  [API 4+]
++ getPathPermissions(): PathPermission[]  [API 4+]
 + getReadPermission(): String  [API 1+]
 ~ getStreamTypes(Uri, String): String[]  [API 11+]
 + getType(Uri): String  [API 1+]
-- getTypeAnonymous(Uri): String  [API 34+]
++ getTypeAnonymous(Uri): String  [API 34+]
 + getWritePermission(): String  [API 1+]
 + insert(Uri, ContentValues): Uri  [API 1+]
 + insert(Uri, ContentValues, Bundle): Uri  [API 30+]
 ~ isTemporary(): boolean  [API 1+]
-- onCallingPackageChanged(): void  [API 30+]
++ onCallingPackageChanged(): void  [API 30+]
 + onConfigurationChanged(Configuration): void  [API 1+]
 + onCreate(): boolean  [API 1+]
 + onLowMemory(): void  [API 1+]
@@ -333,16 +333,16 @@
 + openFile(Uri, String): ParcelFileDescriptor  [API 1+]
 + openFile(Uri, String, CancellationSignal): ParcelFileDescriptor  [API 19+]
 + openFileHelper(Uri, String): ParcelFileDescriptor  [API 1+]
-- openPipeHelper(Uri, String, Bundle, Object, ContentProvider.PipeDataWriter): ParcelFileDescriptor  [API 11+]
++ openPipeHelper(Uri, String, Bundle, Object, ContentProvider.PipeDataWriter): ParcelFileDescriptor  [API 11+]
 + openTypedAssetFile(Uri, String, Bundle): AssetFileDescriptor  [API 11+]
-- openTypedAssetFile(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 19+]
++ openTypedAssetFile(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 19+]
 + query(Uri, String[], Bundle, CancellationSignal): Cursor  [API 26+]
 + query(Uri, String[], String, String[], String): Cursor  [API 1+]
 + query(Uri, String[], String, String[], String, CancellationSignal): Cursor  [API 16+]
 ~ refresh(Uri, Bundle, CancellationSignal): boolean  [API 26+]
 + requireContext(): Context  [API 30+]
-- restoreCallingIdentity(ContentProvider.CallingIdentity): void  [API 29+]
-~ setPathPermissions(PathPermission[]): void  [API 4+]
++ restoreCallingIdentity(ContentProvider.CallingIdentity): void  [API 29+]
++ setPathPermissions(PathPermission[]): void  [API 4+]
 + setReadPermission(String): void  [API 1+]
 + setWritePermission(String): void  [API 1+]
 ~ shutdown(): void  [API 11+]
@@ -351,104 +351,104 @@
 + update(Uri, ContentValues, String, String[]): int  [API 1+]
 ```
 
-## ContentProvider.CallingIdentity — declaration; API 29+ (0 +, 0 *, 0 ~, 0 -)
+## ContentProvider.CallingIdentity — framework; API 29+ (0 +, 0 *, 0 ~, 0 -)
 
-## ContentProvider.PipeDataWriter — declaration; API 11+ (1 +, 0 *, 0 ~, 0 -)
+## ContentProvider.PipeDataWriter — framework; API 11+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + writeDataToPipe(ParcelFileDescriptor, Uri, String, Bundle, Object): void  [API 11+]
 ```
 
-## ContentProviderClient — framework; API 5+ (13 +, 0 *, 2 ~, 15 -)
+## ContentProviderClient — framework; API 5+ (30 +, 0 *, 0 ~, 0 -)
 
 ```
 + applyBatch(ArrayList): ContentProviderResult[]  [API 5+]
-- applyBatch(String, ArrayList): ContentProviderResult[]  [API 29+]
++ applyBatch(String, ArrayList): ContentProviderResult[]  [API 29+]
 + bulkInsert(Uri, ContentValues[]): int  [API 5+]
 + call(String, String, Bundle): Bundle  [API 17+]
-- call(String, String, String, Bundle): Bundle  [API 29+]
-- canonicalize(Uri): Uri  [API 19+]
-~ close(): void  [API 5+]
-- delete(Uri, Bundle): int  [API 30+]
++ call(String, String, String, Bundle): Bundle  [API 29+]
++ canonicalize(Uri): Uri  [API 19+]
++ close(): void  [API 5+]
++ delete(Uri, Bundle): int  [API 30+]
 + delete(Uri, String, String[]): int  [API 5+]
 + finalize(): void  [API 5+]
 + getLocalContentProvider(): ContentProvider  [API 5+]
-- getStreamTypes(Uri, String): String[]  [API 11+]
++ getStreamTypes(Uri, String): String[]  [API 11+]
 + getType(Uri): String  [API 5+]
 + insert(Uri, ContentValues): Uri  [API 5+]
-- insert(Uri, ContentValues, Bundle): Uri  [API 30+]
++ insert(Uri, ContentValues, Bundle): Uri  [API 30+]
 + openAssetFile(Uri, String): AssetFileDescriptor  [API 5+]
-- openAssetFile(Uri, String, CancellationSignal): AssetFileDescriptor  [API 19+]
++ openAssetFile(Uri, String, CancellationSignal): AssetFileDescriptor  [API 19+]
 + openFile(Uri, String): ParcelFileDescriptor  [API 5+]
-- openFile(Uri, String, CancellationSignal): ParcelFileDescriptor  [API 19+]
-- openTypedAssetFile(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 29+]
-- openTypedAssetFileDescriptor(Uri, String, Bundle): AssetFileDescriptor  [API 11+]
-- openTypedAssetFileDescriptor(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 19+]
-- query(Uri, String[], Bundle, CancellationSignal): Cursor  [API 26+]
++ openFile(Uri, String, CancellationSignal): ParcelFileDescriptor  [API 19+]
++ openTypedAssetFile(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 29+]
++ openTypedAssetFileDescriptor(Uri, String, Bundle): AssetFileDescriptor  [API 11+]
++ openTypedAssetFileDescriptor(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 19+]
++ query(Uri, String[], Bundle, CancellationSignal): Cursor  [API 26+]
 + query(Uri, String[], String, String[], String): Cursor  [API 5+]
 + query(Uri, String[], String, String[], String, CancellationSignal): Cursor  [API 16+]
-- refresh(Uri, Bundle, CancellationSignal): boolean  [API 26+]
-~ release(): boolean  [API 5+, deprecated in 24]
-- uncanonicalize(Uri): Uri  [API 19+]
-- update(Uri, ContentValues, Bundle): int  [API 30+]
++ refresh(Uri, Bundle, CancellationSignal): boolean  [API 26+]
++ release(): boolean  [API 5+, deprecated in 24]
++ uncanonicalize(Uri): Uri  [API 19+]
++ update(Uri, ContentValues, Bundle): int  [API 30+]
 + update(Uri, ContentValues, String, String[]): int  [API 5+]
 ```
 
-## ContentProviderOperation — framework; API 5+ (16 +, 0 *, 2 ~, 4 -)
+## ContentProviderOperation — framework; API 5+ (21 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 5+]
++ CREATOR [field]  [API 5+]
 + apply(ContentProvider, ContentProviderResult[], int): ContentProviderResult  [API 5+]
 ~ describeContents(): int  [API 5+]
 + getUri(): Uri  [API 5+]
 + isAssertQuery(): boolean  [API 23+]
-- isCall(): boolean  [API 30+]
++ isCall(): boolean  [API 30+]
 + isDelete(): boolean  [API 23+]
-- isExceptionAllowed(): boolean  [API 30+]
++ isExceptionAllowed(): boolean  [API 30+]
 + isInsert(): boolean  [API 23+]
 + isReadOperation(): boolean  [API 5+]
 + isUpdate(): boolean  [API 23+]
 + isWriteOperation(): boolean  [API 5+]
 + isYieldAllowed(): boolean  [API 5+]
 + newAssertQuery(Uri): ContentProviderOperation.Builder [static]  [API 5+]
-- newCall(Uri, String, String): ContentProviderOperation.Builder [static]  [API 30+]
++ newCall(Uri, String, String): ContentProviderOperation.Builder [static]  [API 30+]
 + newDelete(Uri): ContentProviderOperation.Builder [static]  [API 5+]
 + newInsert(Uri): ContentProviderOperation.Builder [static]  [API 5+]
 + newUpdate(Uri): ContentProviderOperation.Builder [static]  [API 5+]
-- resolveExtrasBackReferences(ContentProviderResult[], int): Bundle  [API 30+]
++ resolveExtrasBackReferences(ContentProviderResult[], int): Bundle  [API 30+]
 + resolveSelectionArgsBackReferences(ContentProviderResult[], int): String[]  [API 5+]
 + resolveValueBackReferences(ContentProviderResult[], int): ContentValues  [API 5+]
 + toString(): String  [API 5+]
-~ writeToParcel(Parcel, int): void  [API 5+]
++ writeToParcel(Parcel, int): void  [API 5+]
 ```
 
-## ContentProviderOperation.Builder — framework; API 5+ (9 +, 0 *, 0 ~, 7 -)
+## ContentProviderOperation.Builder — framework; API 5+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
 + build(): ContentProviderOperation  [API 5+]
-- withExceptionAllowed(boolean): ContentProviderOperation.Builder  [API 30+]
++ withExceptionAllowed(boolean): ContentProviderOperation.Builder  [API 30+]
 + withExpectedCount(int): ContentProviderOperation.Builder  [API 5+]
-- withExtra(String, Object): ContentProviderOperation.Builder  [API 30+]
-- withExtraBackReference(String, int): ContentProviderOperation.Builder  [API 30+]
-- withExtraBackReference(String, int, String): ContentProviderOperation.Builder  [API 30+]
-- withExtras(Bundle): ContentProviderOperation.Builder  [API 30+]
++ withExtra(String, Object): ContentProviderOperation.Builder  [API 30+]
++ withExtraBackReference(String, int): ContentProviderOperation.Builder  [API 30+]
++ withExtraBackReference(String, int, String): ContentProviderOperation.Builder  [API 30+]
++ withExtras(Bundle): ContentProviderOperation.Builder  [API 30+]
 + withSelection(String, String[]): ContentProviderOperation.Builder  [API 5+]
 + withSelectionBackReference(int, int): ContentProviderOperation.Builder  [API 5+]
-- withSelectionBackReference(int, int, String): ContentProviderOperation.Builder  [API 30+]
++ withSelectionBackReference(int, int, String): ContentProviderOperation.Builder  [API 30+]
 + withValue(String, Object): ContentProviderOperation.Builder  [API 5+]
 + withValueBackReference(String, int): ContentProviderOperation.Builder  [API 5+]
-- withValueBackReference(String, int, String): ContentProviderOperation.Builder  [API 30+]
++ withValueBackReference(String, int, String): ContentProviderOperation.Builder  [API 30+]
 + withValueBackReferences(ContentValues): ContentProviderOperation.Builder  [API 5+]
 + withValues(ContentValues): ContentProviderOperation.Builder  [API 5+]
 + withYieldAllowed(boolean): ContentProviderOperation.Builder  [API 5+]
 ```
 
-## ContentProviderResult — framework; API 5+ (5 +, 0 *, 2 ~, 1 -)
+## ContentProviderResult — framework; API 5+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 5+]
++ CREATOR [field]  [API 5+]
 + ContentProviderResult(Bundle)  [API 30+]
-- ContentProviderResult(Parcel)  [API 5+]
++ ContentProviderResult(Parcel)  [API 5+]
 + ContentProviderResult(Throwable)  [API 30+]
 + ContentProviderResult(Uri)  [API 5+]
 + ContentProviderResult(int)  [API 5+]
@@ -458,7 +458,7 @@
 + extras [field]  [API 30+]
 + toString(): String  [API 5+]
 + uri [field]  [API 5+]
-~ writeToParcel(Parcel, int): void  [API 5+]
++ writeToParcel(Parcel, int): void  [API 5+]
 ```
 
 ## ContentQueryMap — framework; API 1+ (7 +, 0 *, 0 ~, 0 -)
@@ -473,7 +473,7 @@
 + setKeepUpdated(boolean): void  [API 1+]
 ```
 
-## ContentResolver — framework; API 1+ (39 +, 0 *, 17 ~, 16 -)
+## ContentResolver — framework; API 1+ (70 +, 0 *, 2 ~, 0 -)
 
 ```
 + ContentResolver(Context)  [API 1+]
@@ -481,81 +481,81 @@
 + acquireContentProviderClient(Uri): ContentProviderClient  [API 5+]
 + acquireUnstableContentProviderClient(String): ContentProviderClient  [API 16+]
 + acquireUnstableContentProviderClient(Uri): ContentProviderClient  [API 16+]
-~ addPeriodicSync(Account, String, Bundle, long): void [static]  [API 8+]
++ addPeriodicSync(Account, String, Bundle, long): void [static]  [API 8+]
 + addStatusChangeListener(int, SyncStatusObserver): Object [static]  [API 5+]
 + applyBatch(String, ArrayList): ContentProviderResult[]  [API 5+]
 + bulkInsert(Uri, ContentValues[]): int  [API 1+]
 + call(String, String, String, Bundle): Bundle  [API 29+]
 + call(Uri, String, String, Bundle): Bundle  [API 11+]
-~ cancelSync(Account, String): void [static]  [API 5+]
-- cancelSync(SyncRequest): void [static]  [API 21+]
-~ cancelSync(Uri): void  [API 1+, deprecated in 15]
++ cancelSync(Account, String): void [static]  [API 5+]
++ cancelSync(SyncRequest): void [static]  [API 21+]
++ cancelSync(Uri): void  [API 1+, deprecated in 15]
 + canonicalize(Uri): Uri  [API 19+]
 + delete(Uri, Bundle): int  [API 30+]
 + delete(Uri, String, String[]): int  [API 1+]
-- getCurrentSync(): SyncInfo [static]  [API 8+, deprecated in 15]
-- getCurrentSyncs(): List [static]  [API 11+]
-~ getIsSyncable(Account, String): int [static]  [API 5+]
-~ getMasterSyncAutomatically(): boolean [static]  [API 5+]
-- getOutgoingPersistedUriPermissions(): List  [API 19+]
-- getPeriodicSyncs(Account, String): List [static]  [API 8+]
++ getCurrentSync(): SyncInfo [static]  [API 8+, deprecated in 15]
++ getCurrentSyncs(): List [static]  [API 11+]
++ getIsSyncable(Account, String): int [static]  [API 5+]
++ getMasterSyncAutomatically(): boolean [static]  [API 5+]
++ getOutgoingPersistedUriPermissions(): List  [API 19+]
++ getPeriodicSyncs(Account, String): List [static]  [API 8+]
 + getPersistedUriPermissions(): List  [API 19+]
 + getStreamTypes(Uri, String): String[]  [API 11+]
-- getSyncAdapterTypes(): SyncAdapterType[] [static]  [API 5+]
-~ getSyncAutomatically(Account, String): boolean [static]  [API 5+]
++ getSyncAdapterTypes(): SyncAdapterType[] [static]  [API 5+]
++ getSyncAutomatically(Account, String): boolean [static]  [API 5+]
 + getType(Uri): String  [API 1+]
-- getTypeInfo(String): ContentResolver.MimeTypeInfo  [API 29+]
++ getTypeInfo(String): ContentResolver.MimeTypeInfo  [API 29+]
 + insert(Uri, ContentValues): Uri  [API 1+]
 + insert(Uri, ContentValues, Bundle): Uri  [API 30+]
-~ isSyncActive(Account, String): boolean [static]  [API 5+]
-~ isSyncPending(Account, String): boolean [static]  [API 5+]
-- loadThumbnail(Uri, Size, CancellationSignal): Bitmap  [API 29+]
++ isSyncActive(Account, String): boolean [static]  [API 5+]
++ isSyncPending(Account, String): boolean [static]  [API 5+]
++ loadThumbnail(Uri, Size, CancellationSignal): Bitmap  [API 29+]
 + notifyChange(Collection, ContentObserver, int): void  [API 30+]
 + notifyChange(Uri, ContentObserver): void  [API 1+]
 + notifyChange(Uri, ContentObserver, boolean): void  [API 1+, deprecated in 30]
 + notifyChange(Uri, ContentObserver, int): void  [API 24+]
-- openAssetFile(Uri, String, CancellationSignal): AssetFileDescriptor  [API 29+]
++ openAssetFile(Uri, String, CancellationSignal): AssetFileDescriptor  [API 29+]
 + openAssetFileDescriptor(Uri, String): AssetFileDescriptor  [API 3+]
 + openAssetFileDescriptor(Uri, String, CancellationSignal): AssetFileDescriptor  [API 19+]
-- openFile(Uri, String, CancellationSignal): ParcelFileDescriptor  [API 29+]
++ openFile(Uri, String, CancellationSignal): ParcelFileDescriptor  [API 29+]
 + openFileDescriptor(Uri, String): ParcelFileDescriptor  [API 1+]
 + openFileDescriptor(Uri, String, CancellationSignal): ParcelFileDescriptor  [API 19+]
 + openInputStream(Uri): InputStream  [API 1+]
 + openOutputStream(Uri): OutputStream  [API 1+]
 + openOutputStream(Uri, String): OutputStream  [API 3+]
-- openTypedAssetFile(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 29+]
++ openTypedAssetFile(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 29+]
 + openTypedAssetFileDescriptor(Uri, String, Bundle): AssetFileDescriptor  [API 11+]
-- openTypedAssetFileDescriptor(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 19+]
++ openTypedAssetFileDescriptor(Uri, String, Bundle, CancellationSignal): AssetFileDescriptor  [API 19+]
 + query(Uri, String[], Bundle, CancellationSignal): Cursor  [API 26+]
 + query(Uri, String[], String, String[], String): Cursor  [API 1+]
 + query(Uri, String[], String, String[], String, CancellationSignal): Cursor  [API 16+]
 + refresh(Uri, Bundle, CancellationSignal): boolean  [API 26+]
 + registerContentObserver(Uri, boolean, ContentObserver): void  [API 1+]
 ~ releasePersistableUriPermission(Uri, int): void  [API 19+]
-~ removePeriodicSync(Account, String, Bundle): void [static]  [API 8+]
-~ removeStatusChangeListener(Object): void [static]  [API 5+]
-~ requestSync(Account, String, Bundle): void [static]  [API 5+]
-- requestSync(SyncRequest): void [static]  [API 19+]
-~ setIsSyncable(Account, String, int): void [static]  [API 5+]
-~ setMasterSyncAutomatically(boolean): void [static]  [API 5+]
-~ setSyncAutomatically(Account, String, boolean): void [static]  [API 5+]
-~ startSync(Uri, Bundle): void  [API 1+, deprecated in 15]
++ removePeriodicSync(Account, String, Bundle): void [static]  [API 8+]
++ removeStatusChangeListener(Object): void [static]  [API 5+]
++ requestSync(Account, String, Bundle): void [static]  [API 5+]
++ requestSync(SyncRequest): void [static]  [API 19+]
++ setIsSyncable(Account, String, int): void [static]  [API 5+]
++ setMasterSyncAutomatically(boolean): void [static]  [API 5+]
++ setSyncAutomatically(Account, String, boolean): void [static]  [API 5+]
++ startSync(Uri, Bundle): void  [API 1+, deprecated in 15]
 ~ takePersistableUriPermission(Uri, int): void  [API 19+]
 + uncanonicalize(Uri): Uri  [API 19+]
 + unregisterContentObserver(ContentObserver): void  [API 1+]
 + update(Uri, ContentValues, Bundle): int  [API 30+]
 + update(Uri, ContentValues, String, String[]): int  [API 1+]
-- validateSyncExtrasBundle(Bundle): void [static]  [API 1+]
-- wrap(ContentProvider): ContentResolver [static]  [API 29+]
-- wrap(ContentProviderClient): ContentResolver [static]  [API 29+]
++ validateSyncExtrasBundle(Bundle): void [static]  [API 1+]
++ wrap(ContentProvider): ContentResolver [static]  [API 29+]
++ wrap(ContentProviderClient): ContentResolver [static]  [API 29+]
 ```
 
-## ContentResolver.MimeTypeInfo — declaration; API 29+ (0 +, 0 *, 0 ~, 3 -)
+## ContentResolver.MimeTypeInfo — framework; API 29+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- getContentDescription(): CharSequence  [API 29+]
-- getIcon(): Icon  [API 29+]
-- getLabel(): CharSequence  [API 29+]
++ getContentDescription(): CharSequence  [API 29+]
++ getIcon(): Icon  [API 29+]
++ getLabel(): CharSequence  [API 29+]
 ```
 
 ## ContentUris — framework; API 1+ (5 +, 0 *, 0 ~, 0 -)
@@ -568,10 +568,10 @@
 + withAppendedId(Uri, long): Uri [static]  [API 1+]
 ```
 
-## ContentValues — framework; API 1+ (34 +, 0 *, 2 ~, 0 -)
+## ContentValues — framework; API 1+ (35 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 1+]
++ CREATOR [field]  [API 1+]
 + ContentValues()  [API 1+]
 + ContentValues(ContentValues)  [API 1+]
 + ContentValues(int)  [API 1+]
@@ -607,10 +607,10 @@
 + size(): int  [API 1+]
 + toString(): String  [API 1+]
 + valueSet(): Set  [API 1+]
-~ writeToParcel(Parcel, int): void  [API 1+]
++ writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## Context — framework; API 1+ (131 +, 0 *, 22 ~, 0 -)
+## Context — framework; API 1+ (134 +, 0 *, 19 ~, 0 -)
 
 ```
 + Context()  [API 1+]
@@ -641,9 +641,9 @@
 ~ createContextForSplit(String): Context  [API 26+]
 ~ createDeviceContext(int): Context  [API 34+]
 ~ createDeviceProtectedStorageContext(): Context  [API 24+]
-~ createDisplayContext(Display): Context  [API 17+]
++ createDisplayContext(Display): Context  [API 17+]
 + createPackageContext(String, int): Context  [API 1+]
-~ createWindowContext(Display, int, Bundle): Context  [API 31+]
++ createWindowContext(Display, int, Bundle): Context  [API 31+]
 ~ createWindowContext(int, Bundle): Context  [API 30+]
 + databaseList(): String[]  [API 1+]
 + deleteDatabase(String): boolean  [API 1+]
@@ -660,7 +660,7 @@
 + getApplicationContext(): Context  [API 1+]
 + getApplicationInfo(): ApplicationInfo  [API 4+]
 + getAssets(): AssetManager  [API 1+]
-~ getAttributionSource(): AttributionSource  [API 31+]
++ getAttributionSource(): AttributionSource  [API 31+]
 ~ getAttributionTag(): String  [API 30+]
 + getCacheDir(): File  [API 1+]
 + getClassLoader(): ClassLoader  [API 1+]
@@ -774,15 +774,15 @@
 + of(long): Context.BindServiceFlags [static]  [API 34+]
 ```
 
-## ContextParams — declaration; API 31+ (0 +, 2 *, 0 ~, 1 -)
+## ContextParams — framework; API 31+ (1 +, 2 *, 0 ~, 0 -)
 
 ```
 * getAttributionTag(): String  [API 31+]
 * getNextAttributionSource(): AttributionSource  [API 31+]
-- shouldRegisterAttributionSource(): boolean  [API 35+]
++ shouldRegisterAttributionSource(): boolean  [API 35+]
 ```
 
-## ContextParams.Builder — declaration; API 31+ (0 +, 5 *, 0 ~, 1 -)
+## ContextParams.Builder — framework; API 31+ (1 +, 5 *, 0 ~, 0 -)
 
 ```
 * Builder()  [API 31+]
@@ -790,10 +790,10 @@
 * build(): ContextParams  [API 31+]
 * setAttributionTag(String): ContextParams.Builder  [API 31+]
 * setNextAttributionSource(AttributionSource): ContextParams.Builder  [API 31+]
-- setShouldRegisterAttributionSource(boolean): ContextParams.Builder  [API 35+]
++ setShouldRegisterAttributionSource(boolean): ContextParams.Builder  [API 35+]
 ```
 
-## ContextWrapper — framework; API 1+ (124 +, 0 *, 18 ~, 0 -)
+## ContextWrapper — framework; API 1+ (126 +, 0 *, 16 ~, 0 -)
 
 ```
 + ContextWrapper(Context)  [API 1+]
@@ -826,7 +826,7 @@
 + createDeviceProtectedStorageContext(): Context  [API 1+]
 + createDisplayContext(Display): Context  [API 1+]
 + createPackageContext(String, int): Context  [API 1+]
-~ createWindowContext(Display, int, Bundle): Context  [API 1+]
++ createWindowContext(Display, int, Bundle): Context  [API 1+]
 ~ createWindowContext(int, Bundle): Context  [API 1+]
 + databaseList(): String[]  [API 1+]
 + deleteDatabase(String): boolean  [API 1+]
@@ -843,7 +843,7 @@
 + getApplicationContext(): Context  [API 1+]
 + getApplicationInfo(): ApplicationInfo  [API 1+]
 + getAssets(): AssetManager  [API 1+]
-~ getAttributionSource(): AttributionSource  [API 1+]
++ getAttributionSource(): AttributionSource  [API 1+]
 ~ getAttributionTag(): String  [API 1+]
 + getBaseContext(): Context  [API 1+]
 + getCacheDir(): File  [API 1+]
@@ -940,29 +940,29 @@
 + updateServiceGroup(ServiceConnection, int, int): void  [API 1+]
 ```
 
-## CursorLoader — framework; API 11+, deprecated in 28 (18 +, 0 *, 1 ~, 1 -)
+## CursorLoader — framework; API 11+, deprecated in 28 (18 +, 0 *, 2 ~, 0 -)
 
 ```
-+ CursorLoader(Context)  [API 11+]
-+ CursorLoader(Context, Uri, String[], String, String[], String)  [API 11+]
++ CursorLoader(Context)  [API 11+, deprecated in 29]
++ CursorLoader(Context, Uri, String[], String, String[], String)  [API 11+, deprecated in 29]
 ~ cancelLoadInBackground(): void  [API 11+]
-+ deliverResult(Cursor): void  [API 11+]
-- dump(String, FileDescriptor, PrintWriter, String[]): void  [API 11+]
-+ getProjection(): String[]  [API 11+]
-+ getSelection(): String  [API 11+]
-+ getSelectionArgs(): String[]  [API 11+]
-+ getSortOrder(): String  [API 11+]
-+ getUri(): Uri  [API 11+]
-+ loadInBackground(): Cursor  [API 11+]
-+ onCanceled(Cursor): void  [API 11+]
++ deliverResult(Cursor): void  [API 11+, deprecated in 29]
+~ dump(String, FileDescriptor, PrintWriter, String[]): void  [API 11+]
++ getProjection(): String[]  [API 11+, deprecated in 29]
++ getSelection(): String  [API 11+, deprecated in 29]
++ getSelectionArgs(): String[]  [API 11+, deprecated in 29]
++ getSortOrder(): String  [API 11+, deprecated in 29]
++ getUri(): Uri  [API 11+, deprecated in 29]
++ loadInBackground(): Cursor  [API 11+, deprecated in 29]
++ onCanceled(Cursor): void  [API 11+, deprecated in 29]
 + onReset(): void  [API 11+]
 + onStartLoading(): void  [API 11+]
 + onStopLoading(): void  [API 11+]
-+ setProjection(String[]): void  [API 11+]
-+ setSelection(String): void  [API 11+]
-+ setSelectionArgs(String[]): void  [API 11+]
-+ setSortOrder(String): void  [API 11+]
-+ setUri(Uri): void  [API 11+]
++ setProjection(String[]): void  [API 11+, deprecated in 29]
++ setSelection(String): void  [API 11+, deprecated in 29]
++ setSelectionArgs(String[]): void  [API 11+, deprecated in 29]
++ setSortOrder(String): void  [API 11+, deprecated in 29]
++ setUri(Uri): void  [API 11+, deprecated in 29]
 ```
 
 ## DialogInterface — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -1313,46 +1313,46 @@
 + SendIntentException(String)  [API 4+]
 ```
 
-## Loader — framework; API 11+, deprecated in 28 (30 +, 0 *, 0 ~, 1 -)
+## Loader — framework; API 11+, deprecated in 28 (30 +, 0 *, 1 ~, 0 -)
 
 ```
-+ Loader(Context)  [API 11+]
-+ abandon(): void  [API 11+]
-+ cancelLoad(): boolean  [API 16+]
-+ commitContentChanged(): void  [API 18+]
-+ dataToString(Object): String  [API 11+]
-+ deliverCancellation(): void  [API 16+]
-+ deliverResult(Object): void  [API 11+]
-- dump(String, FileDescriptor, PrintWriter, String[]): void  [API 11+]
-+ forceLoad(): void  [API 11+]
-+ getContext(): Context  [API 11+]
-+ getId(): int  [API 11+]
-+ isAbandoned(): boolean  [API 11+]
-+ isReset(): boolean  [API 11+]
-+ isStarted(): boolean  [API 11+]
-+ onAbandon(): void  [API 11+]
-+ onCancelLoad(): boolean  [API 16+]
-+ onContentChanged(): void  [API 11+]
-+ onForceLoad(): void  [API 11+]
-+ onReset(): void  [API 11+]
-+ onStartLoading(): void  [API 11+]
-+ onStopLoading(): void  [API 11+]
-+ registerListener(int, Loader.OnLoadCompleteListener): void  [API 11+]
-+ registerOnLoadCanceledListener(Loader.OnLoadCanceledListener): void  [API 16+]
-+ reset(): void  [API 11+]
-+ rollbackContentChanged(): void  [API 18+]
-+ startLoading(): void  [API 11+]
-+ stopLoading(): void  [API 11+]
-+ takeContentChanged(): boolean  [API 11+]
++ Loader(Context)  [API 11+, deprecated in 29]
++ abandon(): void  [API 11+, deprecated in 29]
++ cancelLoad(): boolean  [API 16+, deprecated in 29]
++ commitContentChanged(): void  [API 18+, deprecated in 29]
++ dataToString(Object): String  [API 11+, deprecated in 29]
++ deliverCancellation(): void  [API 16+, deprecated in 29]
++ deliverResult(Object): void  [API 11+, deprecated in 29]
+~ dump(String, FileDescriptor, PrintWriter, String[]): void  [API 11+, deprecated in 29]
++ forceLoad(): void  [API 11+, deprecated in 29]
++ getContext(): Context  [API 11+, deprecated in 29]
++ getId(): int  [API 11+, deprecated in 29]
++ isAbandoned(): boolean  [API 11+, deprecated in 29]
++ isReset(): boolean  [API 11+, deprecated in 29]
++ isStarted(): boolean  [API 11+, deprecated in 29]
++ onAbandon(): void  [API 11+, deprecated in 29]
++ onCancelLoad(): boolean  [API 16+, deprecated in 29]
++ onContentChanged(): void  [API 11+, deprecated in 29]
++ onForceLoad(): void  [API 11+, deprecated in 29]
++ onReset(): void  [API 11+, deprecated in 29]
++ onStartLoading(): void  [API 11+, deprecated in 29]
++ onStopLoading(): void  [API 11+, deprecated in 29]
++ registerListener(int, Loader.OnLoadCompleteListener): void  [API 11+, deprecated in 29]
++ registerOnLoadCanceledListener(Loader.OnLoadCanceledListener): void  [API 16+, deprecated in 29]
++ reset(): void  [API 11+, deprecated in 29]
++ rollbackContentChanged(): void  [API 18+, deprecated in 29]
++ startLoading(): void  [API 11+, deprecated in 29]
++ stopLoading(): void  [API 11+, deprecated in 29]
++ takeContentChanged(): boolean  [API 11+, deprecated in 29]
 + toString(): String  [API 11+]
-+ unregisterListener(Loader.OnLoadCompleteListener): void  [API 11+]
-+ unregisterOnLoadCanceledListener(Loader.OnLoadCanceledListener): void  [API 16+]
++ unregisterListener(Loader.OnLoadCompleteListener): void  [API 11+, deprecated in 29]
++ unregisterOnLoadCanceledListener(Loader.OnLoadCanceledListener): void  [API 16+, deprecated in 29]
 ```
 
 ## Loader.ForceLoadContentObserver — framework; API 11+, deprecated in 28 (2 +, 0 *, 1 ~, 0 -)
 
 ```
-+ ForceLoadContentObserver(Loader)  [API 11+]
++ ForceLoadContentObserver(Loader)  [API 11+, deprecated in 29]
 ~ deliverSelfNotifications(): boolean  [API 11+]
 + onChange(boolean): void  [API 11+]
 ```
@@ -1360,13 +1360,13 @@
 ## Loader.OnLoadCanceledListener — framework; API 16+, deprecated in 28 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onLoadCanceled(Loader): void  [API 16+]
++ onLoadCanceled(Loader): void  [API 16+, deprecated in 29]
 ```
 
 ## Loader.OnLoadCompleteListener — framework; API 11+, deprecated in 28 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onLoadComplete(Loader, Object): void  [API 11+]
++ onLoadComplete(Loader, Object): void  [API 11+, deprecated in 29]
 ```
 
 ## LocusId — framework; API 29+ (6 +, 0 *, 1 ~, 0 -)
@@ -1466,17 +1466,17 @@
 + writeToParcel(Parcel, int): void  [API 18+]
 ```
 
-## RestrictionsManager — framework; API 21+ (0 +, 0 *, 0 ~, 8 -)
+## RestrictionsManager — framework; API 21+ (6 +, 0 *, 2 ~, 0 -)
 
 ```
-- convertRestrictionsToBundle(List): Bundle [static]  [API 23+]
-- createLocalApprovalIntent(): Intent  [API 21+]
-- getApplicationRestrictions(): Bundle  [API 21+]
-- getApplicationRestrictionsPerAdmin(): List  [API 34+]
-- getManifestRestrictions(String): List  [API 21+]
-- hasRestrictionsProvider(): boolean  [API 21+]
-- notifyPermissionResponse(String, PersistableBundle): void  [API 21+]
-- requestPermission(String, String, PersistableBundle): void  [API 21+]
++ convertRestrictionsToBundle(List): Bundle [static]  [API 23+]
+~ createLocalApprovalIntent(): Intent  [API 21+]
++ getApplicationRestrictions(): Bundle  [API 21+]
++ getApplicationRestrictionsPerAdmin(): List  [API 34+]
++ getManifestRestrictions(String): List  [API 21+]
+~ hasRestrictionsProvider(): boolean  [API 21+]
++ notifyPermissionResponse(String, PersistableBundle): void  [API 21+]
++ requestPermission(String, String, PersistableBundle): void  [API 21+]
 ```
 
 ## SearchRecentSuggestionsProvider — framework; API 1+ (7 +, 0 *, 1 ~, 0 -)
@@ -1560,11 +1560,11 @@
 + writeToParcel(Parcel, int): void  [API 5+]
 ```
 
-## SyncContext — declaration; API 5+ (0 +, 0 *, 0 ~, 2 -)
+## SyncContext — framework; API 5+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getSyncContextBinder(): IBinder  [API 5+]
-- onFinished(SyncResult): void  [API 5+]
++ getSyncContextBinder(): IBinder  [API 5+]
++ onFinished(SyncResult): void  [API 5+]
 ```
 
 ## SyncInfo — framework; API 8+ (1 +, 0 *, 1 ~, 0 -)
@@ -1577,31 +1577,31 @@
 + writeToParcel(Parcel, int): void  [API 8+]
 ```
 
-## SyncRequest — declaration; API 19+ (0 +, 0 *, 0 ~, 2 -)
+## SyncRequest — framework; API 19+ (1 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 19+]
-- describeContents(): int  [API 19+]
-- writeToParcel(Parcel, int): void  [API 19+]
++ CREATOR [field]  [API 19+]
+~ describeContents(): int  [API 19+]
++ writeToParcel(Parcel, int): void  [API 19+]
 ```
 
-## SyncRequest.Builder — declaration; API 19+ (0 +, 0 *, 0 ~, 14 -)
+## SyncRequest.Builder — framework; API 19+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 19+]
-- build(): SyncRequest  [API 19+]
-- setDisallowMetered(boolean): SyncRequest.Builder  [API 19+]
-- setExpedited(boolean): SyncRequest.Builder  [API 19+]
-- setExtras(Bundle): SyncRequest.Builder  [API 19+]
-- setIgnoreBackoff(boolean): SyncRequest.Builder  [API 19+]
-- setIgnoreSettings(boolean): SyncRequest.Builder  [API 19+]
-- setManual(boolean): SyncRequest.Builder  [API 19+]
-- setNoRetry(boolean): SyncRequest.Builder  [API 19+]
-- setRequiresCharging(boolean): SyncRequest.Builder  [API 24+]
-- setScheduleAsExpeditedJob(boolean): SyncRequest.Builder  [API 31+]
-- setSyncAdapter(Account, String): SyncRequest.Builder  [API 19+]
-- syncOnce(): SyncRequest.Builder  [API 19+]
-- syncPeriodic(long, long): SyncRequest.Builder  [API 19+]
++ Builder()  [API 19+]
++ build(): SyncRequest  [API 19+]
++ setDisallowMetered(boolean): SyncRequest.Builder  [API 19+]
++ setExpedited(boolean): SyncRequest.Builder  [API 19+]
++ setExtras(Bundle): SyncRequest.Builder  [API 19+]
++ setIgnoreBackoff(boolean): SyncRequest.Builder  [API 19+]
++ setIgnoreSettings(boolean): SyncRequest.Builder  [API 19+]
++ setManual(boolean): SyncRequest.Builder  [API 19+]
++ setNoRetry(boolean): SyncRequest.Builder  [API 19+]
++ setRequiresCharging(boolean): SyncRequest.Builder  [API 24+]
++ setScheduleAsExpeditedJob(boolean): SyncRequest.Builder  [API 31+]
++ setSyncAdapter(Account, String): SyncRequest.Builder  [API 19+]
++ syncOnce(): SyncRequest.Builder  [API 19+]
++ syncPeriodic(long, long): SyncRequest.Builder  [API 19+]
 ```
 
 ## SyncResult — framework; API 5+ (9 +, 0 *, 1 ~, 0 -)
@@ -1665,20 +1665,20 @@
 + match(Uri): int  [API 1+]
 ```
 
-## UriPermission — framework; API 19+ (1 +, 0 *, 4 ~, 2 -)
+## UriPermission — framework; API 19+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 19+]
-- describeContents(): int  [API 19+]
-~ getPersistedTime(): long  [API 19+]
-~ getUri(): Uri  [API 19+]
-~ isReadPermission(): boolean  [API 19+]
-~ isWritePermission(): boolean  [API 19+]
++ CREATOR [field]  [API 19+]
+~ describeContents(): int  [API 19+]
++ getPersistedTime(): long  [API 19+]
++ getUri(): Uri  [API 19+]
++ isReadPermission(): boolean  [API 19+]
++ isWritePermission(): boolean  [API 19+]
 + toString(): String  [API 19+]
-- writeToParcel(Parcel, int): void  [API 19+]
++ writeToParcel(Parcel, int): void  [API 19+]
 ```
 
-## UriRelativeFilter — declaration; API 35+ (0 +, 7 *, 0 ~, 1 -)
+## UriRelativeFilter — framework; API 35+ (1 +, 7 *, 0 ~, 0 -)
 
 ```
 * UriRelativeFilter(int, int, String)  [API 35+]
@@ -1687,20 +1687,20 @@
 * getPatternType(): int  [API 35+]
 * getUriPart(): int  [API 35+]
 * hashCode(): int  [API 35+]
-- matchData(Uri): boolean  [API 35+]
++ matchData(Uri): boolean  [API 35+]
 * toString(): String  [API 35+]
 ```
 
-## UriRelativeFilterGroup — declaration; API 35+ (0 +, 2 *, 0 ~, 6 -)
+## UriRelativeFilterGroup — framework; API 35+ (6 +, 2 *, 0 ~, 0 -)
 
 ```
 * UriRelativeFilterGroup(int)  [API 35+]
-- addUriRelativeFilter(UriRelativeFilter): void  [API 35+]
-- equals(Object): boolean  [API 35+]
++ addUriRelativeFilter(UriRelativeFilter): void  [API 35+]
++ equals(Object): boolean  [API 35+]
 * getAction(): int  [API 35+]
-- getUriRelativeFilters(): Collection  [API 35+]
-- hashCode(): int  [API 35+]
-- matchData(Uri): boolean  [API 35+]
-- toString(): String  [API 35+]
++ getUriRelativeFilters(): Collection  [API 35+]
++ hashCode(): int  [API 35+]
++ matchData(Uri): boolean  [API 35+]
++ toString(): String  [API 35+]
 ```
 

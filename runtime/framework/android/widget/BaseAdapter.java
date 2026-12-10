@@ -6,6 +6,9 @@ import android.view.View;
 import android.view.ViewGroup;
 
 public abstract class BaseAdapter implements ListAdapter, SpinnerAdapter {
+  private CharSequence[] mAutofillOptions;
+  @Override public CharSequence[] getAutofillOptions() { return mAutofillOptions; }
+  public void setAutofillOptions(CharSequence... options) { mAutofillOptions = options; }
   private final DataSetObservable mDataSetObservable = new DataSetObservable();
   public boolean hasStableIds() { return false; }
   public void registerDataSetObserver(DataSetObserver o) { mDataSetObservable.registerObserver(o); }

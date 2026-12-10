@@ -21,6 +21,19 @@ import java.util.ArrayList;
  * drawable state, touch handling (press, click, long press) and view animations.
  */
 public class View implements Drawable.Callback, KeyEvent.Callback {
+  public static final String AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_DATE = "creditCardExpirationDate";
+  public static final String AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_DAY = "creditCardExpirationDay";
+  public static final String AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_MONTH = "creditCardExpirationMonth";
+  public static final String AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_YEAR = "creditCardExpirationYear";
+  public static final String AUTOFILL_HINT_CREDIT_CARD_NUMBER = "creditCardNumber";
+  public static final String AUTOFILL_HINT_CREDIT_CARD_SECURITY_CODE = "creditCardSecurityCode";
+  public static final String AUTOFILL_HINT_EMAIL_ADDRESS = "emailAddress";
+  public static final String AUTOFILL_HINT_NAME = "name";
+  public static final String AUTOFILL_HINT_PASSWORD = "password";
+  public static final String AUTOFILL_HINT_PHONE = "phone";
+  public static final String AUTOFILL_HINT_POSTAL_ADDRESS = "postalAddress";
+  public static final String AUTOFILL_HINT_POSTAL_CODE = "postalCode";
+  public static final String AUTOFILL_HINT_USERNAME = "username";
   public static final int ACCESSIBILITY_DATA_SENSITIVE_AUTO = 0;
   public static final int ACCESSIBILITY_DATA_SENSITIVE_NO = 2;
   public static final int ACCESSIBILITY_DATA_SENSITIVE_YES = 1;
@@ -47,6 +60,8 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public static final int DRAG_FLAG_START_INTENT_SENDER_ON_UNHANDLED_DRAG = 8192;
   public static final int FIND_VIEWS_WITH_CONTENT_DESCRIPTION = 2;
   public static final int FIND_VIEWS_WITH_TEXT = 1;
+  /** (hidden in AOSP) find views that have an accessibility node provider */
+  public static final int FIND_VIEWS_WITH_ACCESSIBILITY_NODE_PROVIDERS = 4;
   public static final int FOCUSABLES_ALL = 0;
   public static final int FOCUSABLES_TOUCH_MODE = 1;
   public static final int FOCUSABLE_AUTO = 16;
@@ -205,7 +220,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
 
   // ---------------------------------------------------------------- listeners
   public interface OnClickListener { void onClick(View v); }
-  public interface OnLongClickListener { boolean onLongClick(View v); }
+  public interface OnLongClickListener {
+    boolean onLongClick(View v);
+    /** whether the default haptic feedback should follow a long click this listener handled */
+    default boolean onLongClickUseDefaultHapticFeedback(View v) { return true; }
+  }
   public interface OnTouchListener { boolean onTouch(View v, MotionEvent event); }
   public interface OnFocusChangeListener { void onFocusChange(View v, boolean hasFocus); }
   public interface OnKeyListener { boolean onKey(View v, int keyCode, KeyEvent event); }
@@ -215,12 +234,14 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public interface OnSystemUiVisibilityChangeListener { void onSystemUiVisibilityChange(int visibility); }
   public interface OnGenericMotionListener { boolean onGenericMotion(View v, MotionEvent e); }
   public interface OnHoverListener { boolean onHover(View v, MotionEvent e); }
-  public interface OnDragListener { boolean onDrag(View v, Object e); }
+  public interface OnDragListener { boolean onDrag(View v, DragEvent event); }
 
   public static class MeasureSpec {
     static final int MODE_SHIFT = 30, MODE_MASK = 0x3 << MODE_SHIFT;
     public static final int UNSPECIFIED = 0, EXACTLY = 1 << MODE_SHIFT, AT_MOST = 2 << MODE_SHIFT;
     public static int makeMeasureSpec(int size, int mode) { return (size & ~MODE_MASK) | (mode & MODE_MASK); }
+    /** (hidden) as makeMeasureSpec (an UNSPECIFIED spec keeps its size, as from API 23) */
+    public static int makeSafeMeasureSpec(int size, int mode) { return makeMeasureSpec(size, mode); }
     public static int getMode(int spec) { return spec & MODE_MASK; }
     public static int getSize(int spec) { return spec & ~MODE_MASK; }
     public static String toString(int s) { int m = getMode(s); return "MeasureSpec: " + (m == EXACTLY ? "EXACTLY " : m == AT_MOST ? "AT_MOST " : "UNSPECIFIED ") + getSize(s); }
@@ -237,14 +258,20 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     public boolean hasWindowFocus;
     public boolean keepScreenOn;
     public float applicationScale = 1;
+    java.util.ArrayList<WindowId.FocusObserver> focusObservers;
+    private WindowId windowId;
     final Rect tmpRect = new Rect();
     final Transformation tmpTransformation = new Transformation();
     public AttachInfo(a2w.ViewRoot r, Handler h) { root = r; handler = h; }
+    WindowId windowId() { if (windowId == null) windowId = new WindowId(this); return windowId; }
+    /** (a2w.ViewRoot) the window's focus changed: its WindowId observers */
+    public void windowFocusChanged(boolean focused) { WindowId.dispatchFocus(this, focused); }
   }
 
   // ---------------------------------------------------------------- flags
   static final int ENABLED = 0, DISABLED = 0x20, ENABLED_MASK = 0x20;
-  static final int FOCUSABLE = 1, FOCUSABLE_MASK = 0x11;
+  public static final int FOCUSABLE = 1;
+  static final int FOCUSABLE_MASK = 0x11;
   static final int CLICKABLE = 0x4000, LONG_CLICKABLE = 0x200000, FOCUSABLE_IN_TOUCH_MODE = 0x40000, WILL_NOT_DRAW = 0x80,
       DUPLICATE_PARENT_STATE = 0x400000, DRAWING_CACHE_ENABLED = 0x8000, SAVE_DISABLED = 0x10000, HAPTIC = 0x10000000, SOUND = 0x08000000;
 
@@ -276,6 +303,9 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   boolean mBackgroundSizeChanged;
   int[] mDrawableState;
   protected Animation mCurrentAnimation;
+  float mTransitionAlpha = 1;
+  ViewOverlay mOverlay;
+  GhostView mGhostView;
   float mAlpha = 1, mTranslationX, mTranslationY, mScaleX = 1, mScaleY = 1, mRotation, mPivotX, mPivotY;
   boolean mPivotSet;
   Matrix mTransformMatrix;
@@ -415,7 +445,29 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if ((v = a.a("scrollX")) != null) mScrollX = (int) dim(v);
     if ((v = a.a("scrollY")) != null) mScrollY = (int) dim(v);
     if ((v = a.a("alpha")) != null) mAlpha = Values.parseFloat(v, 1);
-    if ((v = a.a("contentDescription")) != null) {}
+    if ((v = a.a("stateListAnimator")) != null && Values.isRef(v) && Values.refId(v) != 0) {
+      try {
+        setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(mContext, Values.refId(v)));
+      } catch (RuntimeException e) {
+        android.util.Log.w("View", "stateListAnimator " + v + ": " + e);
+      }
+    }
+    if ((v = a.a("contentDescription")) != null) setContentDescription(Values.isRef(v) ? mResources.getText(Values.refId(v)) : v);
+    if ((v = a.a("importantForAccessibility")) != null) {
+      setImportantForAccessibility(v.equals("yes") || v.equals("1") ? IMPORTANT_FOR_ACCESSIBILITY_YES : v.equals("no") || v.equals("2")
+          ? IMPORTANT_FOR_ACCESSIBILITY_NO : v.equals("noHideDescendants") || v.equals("4") ? IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+          : IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
+    if ((v = a.a("accessibilityLiveRegion")) != null) {
+      setAccessibilityLiveRegion(v.equals("polite") || v.equals("1") ? ACCESSIBILITY_LIVE_REGION_POLITE
+          : v.equals("assertive") || v.equals("2") ? ACCESSIBILITY_LIVE_REGION_ASSERTIVE : ACCESSIBILITY_LIVE_REGION_NONE);
+    }
+    if ((v = a.a("labelFor")) != null && Values.isRef(v)) mLabelForId = Values.refId(v);
+    if ((v = a.a("accessibilityTraversalBefore")) != null && Values.isRef(v)) mAccessibilityTraversalBefore = Values.refId(v);
+    if ((v = a.a("accessibilityTraversalAfter")) != null && Values.isRef(v)) mAccessibilityTraversalAfter = Values.refId(v);
+    if ((v = a.a("accessibilityHeading")) != null) mAccessibilityHeading = v.equals("true");
+    if ((v = a.a("screenReaderFocusable")) != null) setScreenReaderFocusable(v.equals("true"));
+    if ((v = a.a("accessibilityPaneTitle")) != null) mAccessibilityPaneTitle = Values.isRef(v) ? mResources.getText(Values.refId(v)) : v;
     if ((v = a.a("scrollbars")) != null) { mVerticalScrollBarEnabled = v.contains("vertical"); mHorizontalScrollBarEnabled = v.contains("horizontal"); }
   }
   protected float dim(String v) { return Values.isRef(v) ? mResources.getDimension(Values.refId(v)) : Values.dimension(v); }
@@ -439,7 +491,19 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public Object getTag() { return mTag; }
   public void setTag(Object t) { mTag = t; }
   public Object getTag(int key) { return mKeyedTags == null ? null : mKeyedTags.get(key); }
-  public void setTag(int key, Object t) { if (mKeyedTags == null) mKeyedTags = new SparseArray<>(); mKeyedTags.put(key, t); }
+  public void setTag(int key, Object t) {
+    if ((key >>> 24) < 2) throw new IllegalArgumentException("The key must be an application-specific resource id.");
+    setTagInternal(key, t);
+  }
+  /** (hidden) a tag under one of the framework's ids */
+  public void setTagInternal(int key, Object t) { if (mKeyedTags == null) mKeyedTags = new SparseArray<>(); mKeyedTags.put(key, t); }
+  /** the window the view is attached to, or null */
+  public WindowId getWindowId() { return mAttachInfo == null ? null : mAttachInfo.windowId(); }
+  /** a layer drawn over this view (after its children): drawables only, for a View */
+  public ViewOverlay getOverlay() {
+    if (mOverlay == null) mOverlay = new ViewOverlay(mContext, this);
+    return mOverlay;
+  }
   public final ViewParent getParent() { return mParent; }
   public View getRootView() {
     if (mAttachInfo != null && mAttachInfo.rootView != null) return mAttachInfo.rootView;
@@ -471,6 +535,30 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public final boolean getLocalVisibleRect(Rect r) { r.set(0, 0, getWidth(), getHeight()); return true; }
   public boolean getGlobalVisibleRect(Rect r) { int[] l = new int[2]; getLocationInWindow(l); r.set(l[0], l[1], l[0] + getWidth(), l[1] + getHeight()); return true; }
   public boolean getGlobalVisibleRect(Rect r, Point off) { boolean b = getGlobalVisibleRect(r); if (off != null) off.set(r.left, r.top); return b; }
+  /** @hide the view's bounds on the screen */
+  public void getBoundsOnScreen(android.graphics.Rect outRect) { getBoundsOnScreen(outRect, false); }
+  /** @hide */
+  public void getBoundsOnScreen(android.graphics.Rect outRect, boolean clipToParent) {
+    int[] loc = new int[2];
+    getLocationOnScreen(loc);
+    outRect.set(loc[0], loc[1], loc[0] + getWidth(), loc[1] + getHeight());
+    if (clipToParent && getParent() instanceof View) {
+      android.graphics.Rect p = new android.graphics.Rect();
+      ((View) getParent()).getBoundsOnScreen(p, true);
+      if (!outRect.intersect(p)) outRect.setEmpty();
+    }
+  }
+  /** @hide the visible views with a transition name, by name (fragment and activity shared elements) */
+  public void findNamedViews(java.util.Map<String, View> namedElements) {
+    if (getVisibility() == VISIBLE || mGhostView != null) {
+      String transitionName = getTransitionName();
+      if (transitionName != null) namedElements.put(transitionName, this);
+    }
+  }
+  /** @hide the views a transition moves: this one when visible */
+  public void captureTransitioningViews(java.util.List<View> transitioningViews) {
+    if (getVisibility() == View.VISIBLE) transitioningViews.add(this);
+  }
   public void getLocationOnScreen(int[] loc) {
     getLocationInWindow(loc);
     if (mAttachInfo != null) { loc[0] += mAttachInfo.root.windowLeft(); loc[1] += mAttachInfo.root.windowTop(); }
@@ -513,6 +601,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if (v != VISIBLE) { if (hasFocus()) clearFocus(); }
     if (old == GONE || v == GONE) { requestLayout(); }
     invalidateParent();
+    if (isAutofillable()) a2w.Autofills.visibilityChanged(this, v == VISIBLE);
     if (mParent instanceof ViewGroup) ((ViewGroup) mParent).onChildVisibilityChanged(this, old, v);
     onVisibilityChanged(this, v);
     if (mBackground != null) mBackground.setVisible(v == VISIBLE, false);
@@ -557,15 +646,37 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public boolean isSoundEffectsEnabled() { return (mViewFlags & SOUND) != 0; }
   public void setHapticFeedbackEnabled(boolean e) { setFlag(HAPTIC, e); }
   public boolean isHapticFeedbackEnabled() { return (mViewFlags & HAPTIC) != 0; }
-  public boolean performHapticFeedback(int c) { return false; }
-  public boolean performHapticFeedback(int c, int f) { return false; }
+  public boolean performHapticFeedback(int c) { return performHapticFeedback(c, 0); }
+  /** a short vibration on a device that can vibrate (the platform's fallback effects for the feedback constants) */
+  public boolean performHapticFeedback(int c, int f) {
+    if (c < 0 || ((f & HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) == 0 && !isHapticFeedbackEnabled())) return false;
+    android.os.Vibrator v = (android.os.Vibrator) a2w.SystemServices.get(getContext(), android.content.Context.VIBRATOR_SERVICE);
+    if (v == null || !v.hasVibrator()) return false;
+    int effect;
+    switch (c) {
+      case HapticFeedbackConstants.LONG_PRESS: effect = android.os.VibrationEffect.EFFECT_HEAVY_CLICK; break;
+      case 17: effect = android.os.VibrationEffect.EFFECT_DOUBLE_CLICK; break;   // REJECT
+      case 4: case 6: case 7: case 8: case 9: case 26: case 27:   // CLOCK_TICK, CONTEXT_CLICK, KEYBOARD_RELEASE, VIRTUAL_KEY_RELEASE, TEXT_HANDLE_MOVE, SEGMENT_TICK, SEGMENT_FREQUENT_TICK
+        effect = android.os.VibrationEffect.EFFECT_TICK; break;
+      default: effect = android.os.VibrationEffect.EFFECT_CLICK; break;
+    }
+    v.vibrate(android.os.VibrationEffect.createPredefined(effect));
+    return true;
+  }
   public void playSoundEffect(int s) {}
   public void setKeepScreenOn(boolean k) { setFlag(KEEP_SCREEN_ON, k); }
   public boolean getKeepScreenOn() { return (mViewFlags & KEEP_SCREEN_ON) != 0; }
   public void setSaveEnabled(boolean e) { setFlag(SAVE_DISABLED, !e); }
   public boolean isSaveEnabled() { return (mViewFlags & SAVE_DISABLED) == 0; }
-  public void setContentDescription(CharSequence d) {}
-  public CharSequence getContentDescription() { return null; }
+  CharSequence mContentDescription;
+  public void setContentDescription(CharSequence contentDescription) {
+    if (mContentDescription == null ? contentDescription == null : mContentDescription.equals(contentDescription)) return;
+    mContentDescription = contentDescription;
+    if (contentDescription != null && contentDescription.length() > 0 && getImportantForAccessibility() == IMPORTANT_FOR_ACCESSIBILITY_AUTO) {
+      setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+    }
+  }
+  public CharSequence getContentDescription() { return mContentDescription; }
   public void setDrawingCacheEnabled(boolean e) { setFlag(DRAWING_CACHE_ENABLED, e); }
   public boolean isDrawingCacheEnabled() { return (mViewFlags & DRAWING_CACHE_ENABLED) != 0; }
   public void setDrawingCacheQuality(int q) {}
@@ -585,8 +696,19 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     draw(c);
     return b;
   }
-  public void setLayerType(int t, Paint p) {}
-  public int getLayerType() { return LAYER_TYPE_NONE; }
+  // the layer: its type is kept, and its paint's alpha applies when the view draws (the page has no offscreen layers
+  // for the paint's filter and mode)
+  private int mLayerType = LAYER_TYPE_NONE;
+  public void setLayerType(int t, Paint p) {
+    if (t < LAYER_TYPE_NONE || t > LAYER_TYPE_HARDWARE) {
+      throw new IllegalArgumentException("Layer type can only be one of: LAYER_TYPE_NONE, LAYER_TYPE_SOFTWARE or LAYER_TYPE_HARDWARE");
+    }
+    mLayerType = t;
+    mLayerPaint = t == LAYER_TYPE_NONE ? null : p;
+    invalidateParentIfNeeded();
+    invalidate();
+  }
+  public int getLayerType() { return mLayerType; }
   public void setVerticalScrollBarEnabled(boolean e) { mVerticalScrollBarEnabled = e; }
   public boolean isVerticalScrollBarEnabled() { return mVerticalScrollBarEnabled; }
   public void setHorizontalScrollBarEnabled(boolean e) { mHorizontalScrollBarEnabled = e; }
@@ -609,12 +731,58 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   AccessibilityDelegate mAccessibilityDelegate;
   public void setImportantForAccessibility(int m) { mImportantForAccessibility = m; }
   public int getImportantForAccessibility() { return mImportantForAccessibility; }
-  public boolean isImportantForAccessibility() { return mImportantForAccessibility != IMPORTANT_FOR_ACCESSIBILITY_NO && mImportantForAccessibility != IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; }
+  /** AOSP's rule: not hidden by an ancestor, and asked for or actionable, listened to, delegated, live, a pane or a heading */
+  public boolean isImportantForAccessibility() {
+    int mode = mImportantForAccessibility;
+    if (mode == IMPORTANT_FOR_ACCESSIBILITY_NO || mode == IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) return false;
+    for (ViewParent p = mParent; p instanceof View; p = p.getParent()) {
+      if (((View) p).getImportantForAccessibility() == IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) return false;
+    }
+    return mode == IMPORTANT_FOR_ACCESSIBILITY_YES || isClickable() || isLongClickable() || isFocusable() || isContextClickable()
+        || mTouchDelegate != null || mOnKeyListener != null || mOnTouchListener != null || mOnGenericMotionListener != null
+        || mOnHoverListener != null || mOnDragListener != null || mAccessibilityDelegate != null || getAccessibilityNodeProvider() != null
+        || mAccessibilityLiveRegion != ACCESSIBILITY_LIVE_REGION_NONE || mAccessibilityPaneTitle != null || mAccessibilityHeading;
+  }
+  /** (hidden in AOSP) whether the view is a node of the accessibility tree */
+  public boolean includeForAccessibility() { return mAttachInfo != null && isImportantForAccessibility(); }
+  /** (hidden in AOSP) attached, shown, not transparent and on screen */
+  protected boolean isVisibleToUser() {
+    if (mAttachInfo == null || mAttachInfo.windowVisibility != VISIBLE) return false;
+    for (Object current = this; current instanceof View; current = ((View) current).mParent) {
+      View view = (View) current;
+      if (view.getAlpha() <= 0 || view.getTransitionAlpha() <= 0 || view.getVisibility() != VISIBLE) return false;
+    }
+    return getGlobalVisibleRect(new Rect());
+  }
   public void setAccessibilityLiveRegion(int mode) { mAccessibilityLiveRegion = mode; }
   public int getAccessibilityLiveRegion() { return mAccessibilityLiveRegion; }
   public void setAccessibilityDelegate(AccessibilityDelegate d) { mAccessibilityDelegate = d; }
   public AccessibilityDelegate getAccessibilityDelegate() { return mAccessibilityDelegate; }
-  public void sendAccessibilityEvent(int eventType) {}
+  /** an event of the view for accessibility, while accessibility is on (as UI automation turns it on) */
+  public void sendAccessibilityEvent(int eventType) {
+    if (mAccessibilityDelegate != null) mAccessibilityDelegate.sendAccessibilityEvent(this, eventType);
+    else sendAccessibilityEventInternal(eventType);
+  }
+  /** (hidden in AOSP) */
+  public void sendAccessibilityEventInternal(int eventType) {
+    if (mContext != null && android.view.accessibility.AccessibilityManager.getInstance(mContext).isEnabled()) {
+      sendAccessibilityEventUnchecked(android.view.accessibility.AccessibilityEvent.obtain(eventType));
+    }
+  }
+  /** (hidden in AOSP) the event, initialized and populated by the view, up the tree to the window */
+  public void sendAccessibilityEventUncheckedInternal(android.view.accessibility.AccessibilityEvent event) {
+    if (!isShown() && event.getEventType() != android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+    onInitializeAccessibilityEvent(event);
+    int populating = android.view.accessibility.AccessibilityEvent.TYPE_VIEW_CLICKED | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_LONG_CLICKED
+        | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED
+        | android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_HOVER_ENTER
+        | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_HOVER_EXIT | android.view.accessibility.AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED
+        | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED
+        | android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED;
+    if ((event.getEventType() & populating) != 0) dispatchPopulateAccessibilityEvent(event);
+    ViewParent parent = getParent();
+    if (parent != null) parent.requestSendAccessibilityEvent(this, event);
+  }
   public void announceForAccessibility(CharSequence text) {}
   public boolean isLaidOut() { return mLeft != mRight || mTop != mBottom || mLaidOutOnce; }
   boolean mLaidOutOnce;
@@ -635,7 +803,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public WindowInsets dispatchApplyWindowInsets(WindowInsets insets) {
     return mOnApplyWindowInsetsListener != null ? mOnApplyWindowInsetsListener.onApplyWindowInsets(this, insets) : onApplyWindowInsets(insets);
   }
-  public WindowInsets getRootWindowInsets() { return mAttachInfo != null ? WindowInsets.zero() : null; }
+  public WindowInsets getRootWindowInsets() { return mAttachInfo != null ? (mAttachInfo.root != null ? mAttachInfo.root.rootInsets() : WindowInsets.zero()) : null; }
   public WindowInsets computeSystemWindowInsets(WindowInsets in, android.graphics.Rect outLocalInsets) {
     if (outLocalInsets != null) outLocalInsets.set(0, 0, 0, 0);
     return in;
@@ -650,13 +818,17 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   /** android.view.View.AccessibilityDelegate: the accessibility hooks (no accessibility services in the page) */
   public static class AccessibilityDelegate {
     public AccessibilityDelegate() {}
-    public void sendAccessibilityEvent(View host, int eventType) {}
-    public boolean performAccessibilityAction(View host, int action, android.os.Bundle args) { return false; }
-    public void sendAccessibilityEventUnchecked(View host, android.view.accessibility.AccessibilityEvent event) {}
-    public boolean dispatchPopulateAccessibilityEvent(View host, android.view.accessibility.AccessibilityEvent event) { return false; }
-    public void onPopulateAccessibilityEvent(View host, android.view.accessibility.AccessibilityEvent event) {}
-    public void onInitializeAccessibilityEvent(View host, android.view.accessibility.AccessibilityEvent event) {}
-    public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {}
+    public void sendAccessibilityEvent(View host, int eventType) { host.sendAccessibilityEventInternal(eventType); }
+    public void addExtraDataToAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info, String extraDataKey, android.os.Bundle arguments) {
+      host.addExtraDataToAccessibilityNodeInfo(info, extraDataKey, arguments);
+    }
+    public boolean performAccessibilityAction(View host, int action, android.os.Bundle args) { return host.performAccessibilityActionInternal(action, args); }
+    public void sendAccessibilityEventUnchecked(View host, android.view.accessibility.AccessibilityEvent event) { host.sendAccessibilityEventUncheckedInternal(event); }
+    // (the defaults are the host's own handling, as AOSP's: a delegate adds to it, or replaces it by not calling super)
+    public boolean dispatchPopulateAccessibilityEvent(View host, android.view.accessibility.AccessibilityEvent event) { return host.dispatchPopulateAccessibilityEventInternal(event); }
+    public void onPopulateAccessibilityEvent(View host, android.view.accessibility.AccessibilityEvent event) { host.onPopulateAccessibilityEventInternal(event); }
+    public void onInitializeAccessibilityEvent(View host, android.view.accessibility.AccessibilityEvent event) { host.onInitializeAccessibilityEventInternal(event); }
+    public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) { host.onInitializeAccessibilityNodeInfoInternal(info); }
     public boolean onRequestSendAccessibilityEvent(ViewGroup host, View child, android.view.accessibility.AccessibilityEvent event) { return true; }
     public android.view.accessibility.AccessibilityNodeProvider getAccessibilityNodeProvider(View host) { return null; }
   }
@@ -713,13 +885,31 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   private float dpi() { return mResources != null ? mResources.getDisplayMetrics().densityDpi : android.util.DisplayMetrics.DENSITY_DEFAULT; }
   public float getCameraDistance() { return -(mCameraZ * dpi()); }
   public void setCameraDistance(float d) { mCameraZ = -Math.abs(d) / dpi(); transformChanged(); }
-  public void setOutlineProvider(ViewOutlineProvider p) {}
-  public ViewOutlineProvider getOutlineProvider() { return ViewOutlineProvider.BACKGROUND; }
-  public void setClipToOutline(boolean c) {}
-  public boolean getClipToOutline() { return false; }
-  public void invalidateOutline() {}
-  public void setStateListAnimator(android.animation.StateListAnimator a) {}
-  public android.animation.StateListAnimator getStateListAnimator() { return null; }
+  // the outline: the view clips to it when asked (it casts no shadow)
+  private ViewOutlineProvider mOutlineProvider = ViewOutlineProvider.BACKGROUND;
+  private boolean mClipToOutline;
+  public void setOutlineProvider(ViewOutlineProvider p) { mOutlineProvider = p; invalidateOutline(); }
+  public ViewOutlineProvider getOutlineProvider() { return mOutlineProvider; }
+  public void setClipToOutline(boolean c) { if (mClipToOutline != c) { mClipToOutline = c; invalidate(); } }
+  public boolean getClipToOutline() { return mClipToOutline; }
+  /** the outline is asked of the provider when the view draws: a change shows at the next frame */
+  public void invalidateOutline() { if (mClipToOutline) invalidate(); }
+  // a circular reveal's clip (ViewAnimationUtils): a circle in the view's coordinates while the reveal runs
+  private float[] mRevealClip;
+  /** (runtime) sets or clears the circular reveal's clip */
+  public void a2w$revealClip(boolean on, float x, float y, float radius) { mRevealClip = on ? new float[] {x, y, radius} : null; invalidate(); }
+  private android.animation.StateListAnimator mStateListAnimator;
+  /** animators run when the drawable state changes (pressed, focused ...), as the state list chooses */
+  public void setStateListAnimator(android.animation.StateListAnimator stateListAnimator) {
+    if (mStateListAnimator == stateListAnimator) return;
+    if (mStateListAnimator != null) mStateListAnimator.setTarget(null);
+    mStateListAnimator = stateListAnimator;
+    if (stateListAnimator != null) {
+      stateListAnimator.setTarget(this);
+      if (isAttachedToWindow()) stateListAnimator.setState(getDrawableState());
+    }
+  }
+  public android.animation.StateListAnimator getStateListAnimator() { return mStateListAnimator; }
   private void transformChanged() { mTransformMatrix = null; invalidateParent(); }
   boolean hasTransform() { return mTranslationX != 0 || mTranslationY != 0 || mScaleX != 1 || mScaleY != 1 || mRotation != 0 || mRotationX != 0 || mRotationY != 0; }
   public Matrix getMatrix() {
@@ -800,6 +990,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if (d != null && d.isStateful()) d.setState(getDrawableState());
     Drawable fg = mViewForeground;
     if (fg != null && fg.isStateful()) fg.setState(getDrawableState());
+    if (mStateListAnimator != null) mStateListAnimator.setState(getDrawableState());
   }
   public void refreshDrawableState() {
     mPrivateFlags |= PFLAG_DRAWABLE_STATE_DIRTY;
@@ -807,7 +998,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if (mParent instanceof View) ((View) mParent).childDrawableStateChanged(this);
   }
   public void childDrawableStateChanged(View child) {}
-  public void jumpDrawablesToCurrentState() {}
+  public void jumpDrawablesToCurrentState() {
+    if (mBackground != null) mBackground.jumpToCurrentState();
+    if (mStateListAnimator != null) mStateListAnimator.jumpToCurrentState();
+    if (mViewForeground != null) mViewForeground.jumpToCurrentState();
+  }
   public final int[] getDrawableState() {
     if (mDrawableState != null && (mPrivateFlags & PFLAG_DRAWABLE_STATE_DIRTY) == 0) return mDrawableState;
     mDrawableState = onCreateDrawableState(0);
@@ -936,6 +1131,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if (mAttachInfo != null) mAttachInfo.root.keyDispatchState.reset(this);
     invalidate();
     if (mOnFocusChangeListener != null) mOnFocusChangeListener.onFocusChange(this, gainFocus);
+    // as AOSP's notifyEnterOrExitForAutoFillIfNeeded: a focused autofillable view enters the autofill session
+    if (isAutofillable() && isAttachedToWindow()) {
+      if (gainFocus) a2w.Autofills.viewEntered(this, false);
+      else a2w.Autofills.viewExited(this);
+    }
   }
   public void setOnFocusChangeListener(OnFocusChangeListener l) { mOnFocusChangeListener = l; }
   public OnFocusChangeListener getOnFocusChangeListener() { return mOnFocusChangeListener; }
@@ -1007,7 +1207,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public CharSequence getTooltipText() { return mTooltip; }
   public void setStateDescription(CharSequence d) { mStateDescription = d; }
   public CharSequence getStateDescription() { return mStateDescription; }
-  public CharSequence getAccessibilityClassName() { return getClass().getName(); }
+  /** the platform class the view is (each platform widget names itself; an app's view gets its nearest platform class) */
+  public CharSequence getAccessibilityClassName() {
+    for (Class<?> c = getClass(); c != null; c = c.getSuperclass()) if (c.getName().startsWith("android.")) return c.getName();
+    return View.class.getName();
+  }
   /** this view's state (onSaveInstanceState) under its id, unless saving is disabled; a ViewGroup adds its children's */
   public void dispatchSaveInstanceState(SparseArray<android.os.Parcelable> container) {
     if (getId() != NO_ID && (mViewFlags & SAVE_DISABLED) == 0) {
@@ -1051,12 +1255,13 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   OnHoverListener mOnHoverListener;
   public void setOnGenericMotionListener(OnGenericMotionListener l) { mOnGenericMotionListener = l; }
   public void setOnHoverListener(OnHoverListener l) { mOnHoverListener = l; }
-  public void setOnDragListener(OnDragListener l) {}
+  public void setOnDragListener(OnDragListener l) { mOnDragListener = l; }
   public void addOnLayoutChangeListener(OnLayoutChangeListener l) { if (mOnLayoutChangeListeners == null) mOnLayoutChangeListeners = new ArrayList<>(); mOnLayoutChangeListeners.add(l); }
   public void removeOnLayoutChangeListener(OnLayoutChangeListener l) { if (mOnLayoutChangeListeners != null) mOnLayoutChangeListeners.remove(l); }
   public void addOnAttachStateChangeListener(OnAttachStateChangeListener l) { if (mOnAttachStateChangeListeners == null) mOnAttachStateChangeListeners = new ArrayList<>(); mOnAttachStateChangeListeners.add(l); }
   public void removeOnAttachStateChangeListener(OnAttachStateChangeListener l) { if (mOnAttachStateChangeListeners != null) mOnAttachStateChangeListeners.remove(l); }
   public boolean performClick() {
+    a2w.Autofills.viewClicked(this);
     playSoundEffect(SoundEffectConstants.CLICK);
     if (mOnClickListener != null) { mOnClickListener.onClick(this); return true; }
     return false;
@@ -1066,6 +1271,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     boolean handled = false;
     if (mOnLongClickListener != null) handled = mOnLongClickListener.onLongClick(this);
     if (!handled) handled = showContextMenu();
+    if (handled) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
     return handled;
   }
   /** builds this view's context menu (it and its parents add items) and shows it; selections go to the activity */
@@ -1087,7 +1293,13 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     a2w.MenuPopup.show(menu, () -> { if (w != null) w.onPanelClosed(Window.FEATURE_CONTEXT_MENU, menu); });
     return true;
   }
-  public boolean showContextMenu(float x, float y) { return showContextMenu(); }
+  public boolean showContextMenu(float x, float y) {
+    mShowingContextMenuWithCoords = true;
+    try { return showContextMenu(); } finally { mShowingContextMenuWithCoords = false; }
+  }
+  private boolean mShowingContextMenuWithCoords;
+  /** (hidden) whether the context menu being built was asked for at a point */
+  public boolean isShowingContextMenuWithCoords() { return mShowingContextMenuWithCoords; }
   public void createContextMenu(ContextMenu menu) {
     ContextMenu.ContextMenuInfo menuInfo = getContextMenuInfo();
     if (menu instanceof a2w.MenuBuilder) ((a2w.MenuBuilder) menu).setMenuInfo(menuInfo);
@@ -1106,6 +1318,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   }
   void dispatchAttachedToWindow(AttachInfo info, int visibility) {
     mAttachInfo = info;
+    if (mOverlay != null) mOverlay.getOverlayView().dispatchAttachedToWindow(info, visibility);
     mWindowAttachCount++;
     if (mFloatingTreeObserver != null) { info.treeObserver.merge(mFloatingTreeObserver); mFloatingTreeObserver = null; }
     if (mPendingPosts != null) { for (Runnable r : mPendingPosts) info.handler.post(r); mPendingPosts = null; }
@@ -1121,6 +1334,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     onDetachedFromWindow();
     if (mOnAttachStateChangeListeners != null) for (OnAttachStateChangeListener l : new ArrayList<>(mOnAttachStateChangeListeners)) l.onViewDetachedFromWindow(this);
     if (info != null && info.root.focused == this) info.root.focused = null;
+    if (mOverlay != null && mOverlay.getOverlayView().mAttachInfo != null) mOverlay.getOverlayView().dispatchDetachedFromWindow();
     mAttachInfo = null;
   }
   protected void onAttachedToWindow() {
@@ -1335,6 +1549,22 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public void draw(Canvas canvas) {
     int clipSave = -1;
     if (mClipBounds != null) { clipSave = canvas.save(); canvas.clipRect(mClipBounds); }
+    if (mClipToOutline && mOutlineProvider != null) {
+      android.graphics.Outline o = new android.graphics.Outline();
+      mOutlineProvider.getOutline(this, o);
+      android.graphics.Path p = a2w.Outlines.path(o);
+      if (p != null) {
+        if (clipSave < 0) clipSave = canvas.save();
+        if (mScrollX != 0 || mScrollY != 0) p.offset(mScrollX, mScrollY);
+        canvas.clipPath(p);
+      }
+    }
+    if (mRevealClip != null) {
+      android.graphics.Path p = new android.graphics.Path();
+      p.addCircle(mRevealClip[0] + mScrollX, mRevealClip[1] + mScrollY, Math.max(0, mRevealClip[2]), android.graphics.Path.Direction.CW);
+      if (clipSave < 0) clipSave = canvas.save();
+      canvas.clipPath(p);
+    }
     try { drawContent(canvas); } finally { if (clipSave >= 0) canvas.restoreToCount(clipSave); }
   }
   private void drawContent(Canvas canvas) {
@@ -1346,7 +1576,12 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     }
     onDraw(canvas);
     dispatchDraw(canvas);
+    if (mOverlay != null && !mOverlay.isEmpty()) {
+      mOverlay.mOverlayViewGroup.hostSized();
+      mOverlay.getOverlayView().dispatchDraw(canvas);
+    }
     onDrawForeground(canvas);
+    drawAutofilledHighlight(canvas);
     drawDefaultFocusHighlight(canvas);
   }
   /** draws the foreground drawable (and the scroll bars) over the content */
@@ -1474,8 +1709,9 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public boolean getFilterTouchesWhenObscured() { return false; }
   public void setFilterTouchesWhenObscured(boolean b) {}
   public boolean onFilterTouchEventForSecurity(MotionEvent e) { return true; }
-  public float getTransitionAlpha() { return 1; }
-  public void setTransitionAlpha(float a) {}
+  /** an alpha transitions apply on top of the view's own (it multiplies in when the view is drawn) */
+  public float getTransitionAlpha() { return mTransitionAlpha; }
+  public void setTransitionAlpha(float a) { if (mTransitionAlpha != a) { mTransitionAlpha = a; invalidateParent(); } }
   public long getUniqueDrawingId() { return System.identityHashCode(this); }
   public boolean isHorizontalFadingEdgeEnabled() { return false; }
   public boolean isVerticalFadingEdgeEnabled() { return false; }
@@ -1555,8 +1791,12 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     int sx = mScrollX, sy = mScrollY;
     int restoreTo = canvas.save();
     canvas.translate(mLeft, mTop);
-    float alpha = mAlpha;
+    float alpha = mAlpha * mTransitionAlpha;
     Matrix total = hasTransform() ? new Matrix(getMatrix()) : null;
+    if (mAnimationMatrix != null) {
+      if (total == null) total = new Matrix(mAnimationMatrix);
+      else total.postConcat(mAnimationMatrix);
+    }
     if (transformToApply != null) {
       int type = transformToApply.getTransformationType();
       if ((type & Transformation.TYPE_MATRIX) != 0) { if (total == null) total = new Matrix(); total.preConcat(transformToApply.getMatrix()); }
@@ -1570,6 +1810,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     }
     boolean skip = alpha <= 0.002f || edgeOn;
     if (!skip) {
+      if (mLayerType != LAYER_TYPE_NONE && mLayerPaint != null) alpha *= mLayerPaint.getAlpha() / 255f;
       if (alpha < 1) canvas.multiplyAlpha(alpha);
       if (parent.mClipChildren) canvas.clipRect(0, 0, getWidth(), getHeight());
       canvas.translate(-sx, -sy);
@@ -1600,14 +1841,21 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   protected void onAnimationStart() { mPrivateFlags |= PFLAG_ANIMATION_STARTED; }
   protected void onAnimationEnd() { mPrivateFlags &= ~PFLAG_ANIMATION_STARTED; }
   protected boolean onSetAlpha(int alpha) { return false; }
-  public boolean hasTransientState() { return false; }
+  public boolean hasTransientState() { return mTransientStateCount > 0; }
 
   // ---------------------------------------------------------------- finding views
   public final View findViewById(int id) { return id < 0 && id != NO_ID ? null : findViewTraversal(id); }
   protected View findViewTraversal(int id) { return id == mID ? this : null; }
   public final View findViewWithTag(Object tag) { return tag == null ? null : findViewWithTagTraversal(tag); }
   protected View findViewWithTagTraversal(Object tag) { return tag.equals(mTag) ? this : null; }
-  public void findViewsWithText(ArrayList<View> out, CharSequence text, int flags) {}
+  public void findViewsWithText(ArrayList<View> outViews, CharSequence searched, int flags) {
+    if (getAccessibilityNodeProvider() != null) {
+      if ((flags & FIND_VIEWS_WITH_ACCESSIBILITY_NODE_PROVIDERS) != 0) outViews.add(this);
+    } else if ((flags & FIND_VIEWS_WITH_CONTENT_DESCRIPTION) != 0 && searched != null && searched.length() > 0
+        && mContentDescription != null && mContentDescription.length() > 0) {
+      if (mContentDescription.toString().toLowerCase().contains(searched.toString().toLowerCase())) outViews.add(this);
+    }
+  }
 
   // ---------------------------------------------------------------- touch
   public boolean dispatchTouchEvent(MotionEvent event) {
@@ -1662,7 +1910,21 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     }
     return false;
   }
-  boolean pointInView(float x, float y, float slop) {
+  /** (hidden) the event moved to screen coordinates (this view's offset; its transformation is not applied) */
+  public boolean toGlobalMotionEvent(MotionEvent ev) {
+    int[] loc = new int[2];
+    getLocationOnScreen(loc);
+    ev.offsetLocation(loc[0], loc[1]);
+    return true;
+  }
+  /** (hidden) the event moved from screen coordinates into this view's */
+  public boolean toLocalMotionEvent(MotionEvent ev) {
+    int[] loc = new int[2];
+    getLocationOnScreen(loc);
+    ev.offsetLocation(-loc[0], -loc[1]);
+    return true;
+  }
+  public boolean pointInView(float x, float y, float slop) {
     return x >= -slop && y >= -slop && x < ((mRight - mLeft) + slop) && y < ((mBottom - mTop) + slop);
   }
   public boolean onTouchEvent(MotionEvent event) {
@@ -1904,6 +2166,21 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     return mParent instanceof View && ((View) mParent).isAccessibilityDataSensitive();
   }
   public void setAccessibilityDataSensitive(int accessibilityDataSensitive) { mAccessibilityDataSensitive = accessibilityDataSensitive; }
+  private int mAccessibilityViewId = NO_ID;
+  private static int sNextAccessibilityViewId;
+  /** (hidden in AOSP) the view's id in accessibility node ids */
+  public int getAccessibilityViewId() {
+    if (mAccessibilityViewId == NO_ID) mAccessibilityViewId = sNextAccessibilityViewId++;
+    return mAccessibilityViewId;
+  }
+  /** (hidden in AOSP) the accessibility id of the view's window */
+  public int getAccessibilityWindowId() {
+    return mAttachInfo != null ? mAttachInfo.root.accessibilityWindowId : android.view.accessibility.AccessibilityWindowInfo.UNDEFINED_WINDOW_ID;
+  }
+  /** (hidden in AOSP) */
+  public View findViewByAccessibilityIdTraversal(int accessibilityId) {
+    return getAccessibilityViewId() == accessibilityId ? this : null;
+  }
   /** no accessibility service puts its focus on views */
   public boolean isAccessibilityFocused() { return false; }
   public android.view.accessibility.AccessibilityNodeProvider getAccessibilityNodeProvider() {
@@ -1926,33 +2203,154 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if (mAccessibilityDelegate != null) { mAccessibilityDelegate.onInitializeAccessibilityNodeInfo(this, info); return; }
     onInitializeAccessibilityNodeInfoInternal(info);
   }
-  void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
-    android.graphics.Rect r = new android.graphics.Rect(0, 0, getWidth(), getHeight());
-    r.offset(getLeft(), getTop());
-    info.setBoundsInParent(r);
+  /** (hidden in AOSP) */
+  public void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
+    if (mAttachInfo == null) return;
+    Rect bounds = new Rect();
+    getDrawingRect(bounds);
+    info.setBoundsInParent(bounds);
     int[] loc = new int[2];
+    getLocationInWindow(loc);
+    bounds.set(loc[0], loc[1], loc[0] + getWidth(), loc[1] + getHeight());
+    info.setBoundsInWindow(bounds);
     getLocationOnScreen(loc);
-    info.setBoundsInScreen(new android.graphics.Rect(loc[0], loc[1], loc[0] + getWidth(), loc[1] + getHeight()));
+    bounds.set(loc[0], loc[1], loc[0] + getWidth(), loc[1] + getHeight());
+    info.setBoundsInScreen(bounds);
     ViewParent parent = getParentForAccessibility();
     if (parent instanceof View) info.setParent((View) parent);
+    View root = getRootView() != null ? getRootView() : this;
+    if (mID != NO_ID) {
+      View label = insideOut(this, v -> v.mLabelForId == mID);
+      if (label != null) info.setLabeledBy(label);
+    }
+    if (mLabelForId != NO_ID) {
+      View labeled = insideOut(this, v -> v.mID == mLabelForId);
+      if (labeled != null) info.setLabelFor(labeled);
+    }
+    if (mAccessibilityTraversalBefore != NO_ID) {
+      View next = insideOut(this, v -> v.mID == mAccessibilityTraversalBefore);
+      if (next != null && next.includeForAccessibility()) info.setTraversalBefore(next);
+    }
+    if (mAccessibilityTraversalAfter != NO_ID) {
+      View next = insideOut(this, v -> v.mID == mAccessibilityTraversalAfter);
+      if (next != null && next.includeForAccessibility()) info.setTraversalAfter(next);
+    }
+    info.setVisibleToUser(isVisibleToUser());
+    info.setImportantForAccessibility(isImportantForAccessibility());
+    info.setAccessibilityDataSensitive(isAccessibilityDataSensitive());
     if (mContext != null) info.setPackageName(mContext.getPackageName());
     info.setClassName(getAccessibilityClassName());
+    info.setStateDescription(getStateDescription());
     info.setContentDescription(getContentDescription());
     info.setEnabled(isEnabled());
     info.setClickable(isClickable());
     info.setFocusable(isFocusable());
+    info.setScreenReaderFocusable(isScreenReaderFocusable());
     info.setFocused(isFocused());
+    info.setAccessibilityFocused(isAccessibilityFocused());
     info.setSelected(isSelected());
     info.setLongClickable(isLongClickable());
-    info.setVisibleToUser(isShown());
-    if (isFocusable()) info.addAction(isFocused() ? android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_FOCUS : android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS);
-    info.addAction(isSelected() ? android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_SELECTION : android.view.accessibility.AccessibilityNodeInfo.ACTION_SELECT);
+    info.setContextClickable(isContextClickable());
+    info.setLiveRegion(getAccessibilityLiveRegion());
+    if (mTooltip != null) {
+      info.setTooltipText(mTooltip);
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_TOOLTIP);
+    }
+    info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SELECT);
+    info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_SELECTION);
+    if (isFocusable()) {
+      info.addAction(isFocused() ? android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_FOCUS
+          : android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS);
+    }
+    info.addAction(isAccessibilityFocused() ? android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS
+        : android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
     if (isClickable() && isEnabled()) info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
     if (isLongClickable() && isEnabled()) info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK);
+    if (isContextClickable() && isEnabled()) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_CONTEXT_CLICK);
+    CharSequence text = getIterableTextForAccessibility();
+    if (text != null && text.length() > 0) {
+      info.setTextSelection(getAccessibilitySelectionStart(), getAccessibilitySelectionEnd());
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_SELECTION);
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY);
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY);
+      info.setMovementGranularities(android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER
+          | android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD
+          | android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_PARAGRAPH);
+    }
+    info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN);
+    info.setDrawingOrder(drawingOrderForAccessibility());
+    info.setPaneTitle(mAccessibilityPaneTitle);
+    info.setHeading(isAccessibilityHeading());
+    if (mTouchDelegate != null) info.setTouchDelegateInfo(mTouchDelegate.getTouchDelegateInfo());
   }
+  /** the first view, searching the start's subtree and then outward through its ancestors, that matches */
+  private static View insideOut(View start, java.util.function.Predicate<View> match) {
+    View child = null;
+    for (View v = start; v != null; ) {
+      View found = matchIn(v, child, match);
+      if (found != null) return found;
+      child = v;
+      v = v.mParent instanceof View ? (View) v.mParent : null;
+    }
+    return null;
+  }
+  private static View matchIn(View v, View skip, java.util.function.Predicate<View> match) {
+    if (v == skip) return null;
+    if (match.test(v)) return v;
+    if (v instanceof ViewGroup g) {
+      for (int i = 0; i < g.getChildCount(); i++) {
+        View found = matchIn(g.getChildAt(i), skip, match);
+        if (found != null) return found;
+      }
+    }
+    return null;
+  }
+  /** AOSP's populateAccessibilityNodeInfoDrawingOrderInParent: the position among the accessibility parent's nodes as drawn */
+  private int drawingOrderForAccessibility() {
+    if ((mPrivateFlags & PFLAG_HAS_BOUNDS) == 0) return 0;
+    int order = 1;
+    View atLevel = this;
+    ViewParent parent = getParentForAccessibility();
+    while (atLevel != parent) {
+      ViewParent current = atLevel.getParent();
+      if (!(current instanceof ViewGroup group)) return 0;
+      int count = group.getChildCount();
+      if (count > 1) {
+        int index = group.indexOfChild(atLevel);
+        boolean custom = group.isChildrenDrawingOrderEnabled();
+        int drawIndex = index >= 0 && custom ? group.getChildDrawingOrder(count, index) : index;
+        int n = custom ? count : drawIndex;
+        for (int i = 0; drawIndex != 0 && i < n; i++) {
+          int other = custom ? group.getChildDrawingOrder(count, i) : i;
+          if (other < drawIndex) order += numViewsForAccessibility(group.getChildAt(i));
+        }
+      }
+      atLevel = group;
+    }
+    return order;
+  }
+  private static int numViewsForAccessibility(View view) {
+    if (view == null) return 0;
+    if (view.includeForAccessibility()) return 1;
+    if (!(view instanceof ViewGroup g)) return 0;
+    java.util.ArrayList<View> l = new java.util.ArrayList<>();
+    g.addChildrenForAccessibility(l);
+    return l.size();
+  }
+  /** (hidden in AOSP) the text an accessibility service moves through */
+  public CharSequence getIterableTextForAccessibility() { return getContentDescription(); }
+  int mAccessibilityCursorPosition = -1;
+  /** (hidden in AOSP) */
+  public int getAccessibilitySelectionStart() { return mAccessibilityCursorPosition; }
+  /** (hidden in AOSP) */
+  public int getAccessibilitySelectionEnd() { return getAccessibilitySelectionStart(); }
   public void addExtraDataToAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info, String extraDataKey, android.os.Bundle arguments) {}
   public void onInitializeAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) {
-    if (mAccessibilityDelegate != null) { mAccessibilityDelegate.onInitializeAccessibilityEvent(this, event); return; }
+    if (mAccessibilityDelegate != null) mAccessibilityDelegate.onInitializeAccessibilityEvent(this, event);
+    else onInitializeAccessibilityEventInternal(event);
+  }
+  /** (hidden in AOSP) */
+  public void onInitializeAccessibilityEventInternal(android.view.accessibility.AccessibilityEvent event) {
     event.setSource(this);
     event.setClassName(getAccessibilityClassName());
     if (mContext != null) event.setPackageName(mContext.getPackageName());
@@ -1961,21 +2359,30 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   }
   public void onPopulateAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) {
     if (mAccessibilityDelegate != null) mAccessibilityDelegate.onPopulateAccessibilityEvent(this, event);
+    else onPopulateAccessibilityEventInternal(event);
   }
+  /** (hidden in AOSP) */
+  public void onPopulateAccessibilityEventInternal(android.view.accessibility.AccessibilityEvent event) {}
   public boolean dispatchPopulateAccessibilityEvent(android.view.accessibility.AccessibilityEvent event) {
     if (mAccessibilityDelegate != null) return mAccessibilityDelegate.dispatchPopulateAccessibilityEvent(this, event);
+    return dispatchPopulateAccessibilityEventInternal(event);
+  }
+  /** (hidden in AOSP) */
+  public boolean dispatchPopulateAccessibilityEventInternal(android.view.accessibility.AccessibilityEvent event) {
     onPopulateAccessibilityEvent(event);
     return false;
   }
-  /** events go to accessibility services: none run, so there is nobody to send them to */
+  /** events go up to the window, which hands them to the accessibility manager (UI automation's listener) */
   public void sendAccessibilityEventUnchecked(android.view.accessibility.AccessibilityEvent event) {
     if (mAccessibilityDelegate != null) mAccessibilityDelegate.sendAccessibilityEventUnchecked(this, event);
+    else sendAccessibilityEventUncheckedInternal(event);
   }
   public boolean performAccessibilityAction(int action, android.os.Bundle arguments) {
     if (mAccessibilityDelegate != null) return mAccessibilityDelegate.performAccessibilityAction(this, action, arguments);
     return performAccessibilityActionInternal(action, arguments);
   }
-  boolean performAccessibilityActionInternal(int action, android.os.Bundle arguments) {
+  /** (hidden in AOSP) */
+  public boolean performAccessibilityActionInternal(int action, android.os.Bundle arguments) {
     switch (action) {
       case android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK: if (isClickable() && isEnabled()) { performClick(); return true; } return false;
       case android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK: if (isLongClickable() && isEnabled()) return performLongClick();
@@ -1995,12 +2402,32 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
 
   // ---- autofill and content capture (no autofill service, no capture session)
   public void setAutofillHints(String... autofillHints) { mAutofillHints = autofillHints == null || autofillHints.length == 0 ? null : autofillHints; }
+  // ---- (hidden) the autofilled state: a view a dataset filled draws the autofilled highlight until its value changes
+  private boolean mAutofilled, mHideHighlight;
+  public boolean isAutofilled() { return mAutofilled; }
+  public void setAutofilled(boolean isAutofilled, boolean hideHighlight) {
+    if (mAutofilled != isAutofilled || mHideHighlight != hideHighlight) { mAutofilled = isAutofilled; mHideHighlight = hideHighlight; invalidate(); }
+  }
+  /** (hidden) a value to fill and important for autofill */
+  public boolean isAutofillable() {
+    if (getAutofillType() == AUTOFILL_TYPE_NONE) return false;
+    return isImportantForAutofill();
+  }
+  private static android.graphics.Paint sAutofilledPaint;
+  /** the autofilled highlight over the view (AOSP's ?android:attr/autofilledHighlight: yellow at 30%) */
+  private void drawAutofilledHighlight(Canvas canvas) {
+    if (!mAutofilled || mHideHighlight) return;
+    if (sAutofilledPaint == null) { sAutofilledPaint = new android.graphics.Paint(); sAutofilledPaint.setColor(0x4dffeb3b); }
+    canvas.drawRect(mScrollX, mScrollY, mScrollX + getWidth(), mScrollY + getHeight(), sAutofilledPaint);
+  }
   public String[] getAutofillHints() { return mAutofillHints; }
   public final android.view.autofill.AutofillId getAutofillId() {
-    if (mAutofillId == null) mAutofillId = android.view.autofill.AutofillId.forView(getAutofillViewId());
+    if (mAutofillId == null) mAutofillId = new android.view.autofill.AutofillId(getAutofillViewId());
     return mAutofillId;
   }
   private int getAutofillViewId() { if (mAutofillViewId == 0) mAutofillViewId = 1000000 + (++sNextAutofillId); return mAutofillViewId; }
+  /** (hidden) a new view autofill id (AutofillManager.getNextAutofillId) */
+  public static int a2w$nextAutofillViewId() { return 1000000 + (++sNextAutofillId); }
   private int mAutofillViewId;
   private static int sNextAutofillId;
   public void setAutofillId(android.view.autofill.AutofillId id) {
@@ -2014,20 +2441,57 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public void autofill(android.util.SparseArray<android.view.autofill.AutofillValue> values) {}
   public int getImportantForAutofill() { return mImportantForAutofill; }
   public void setImportantForAutofill(int mode) { mImportantForAutofill = mode; }
+  /**
+   * As AOSP's: no when an ancestor excludes its descendants; then the view's own mode; for auto, views with an
+   * explicit resource id (not a generated one) and views with autofill hints are important.
+   */
   public final boolean isImportantForAutofill() {
-    int m = mImportantForAutofill;
-    if (m == IMPORTANT_FOR_AUTOFILL_NO || m == IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS) return false;
-    if (m == IMPORTANT_FOR_AUTOFILL_YES || m == IMPORTANT_FOR_AUTOFILL_YES_EXCLUDE_DESCENDANTS) return true;
     for (ViewParent p = mParent; p instanceof View; p = p.getParent()) {
       int pm = ((View) p).mImportantForAutofill;
       if (pm == IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS || pm == IMPORTANT_FOR_AUTOFILL_YES_EXCLUDE_DESCENDANTS) return false;
     }
-    return getAutofillType() != AUTOFILL_TYPE_NONE || mAutofillHints != null;
+    int m = getImportantForAutofill();
+    if (m == IMPORTANT_FOR_AUTOFILL_YES_EXCLUDE_DESCENDANTS || m == IMPORTANT_FOR_AUTOFILL_YES) return true;
+    if (m == IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS || m == IMPORTANT_FOR_AUTOFILL_NO) return false;
+    if (mID != NO_ID && !isViewIdGenerated(mID)) {
+      try { if (getResources() != null && getResources().getResourceEntryName(mID) != null) return true; } catch (RuntimeException e) { /* no entry */ }
+    }
+    return mAutofillHints != null;
   }
+  /** (hidden) an id generateViewId made */
+  static boolean isViewIdGenerated(int id) { return (id & 0xFF000000) == 0 && (id & 0x00FFFFFF) != 0; }
   public boolean isVisibleToUserForAutofill(int virtualId) { return isShown(); }
-  public void onProvideAutofillStructure(ViewStructure structure, int flags) { onProvideStructure(structure); }
+  /** as AOSP's onProvideStructure for autofill: the view's id, autofill fields, bounds and state */
+  public void onProvideAutofillStructure(ViewStructure structure, int flags) {
+    onProvideStructure(structure);
+    if (mID != NO_ID && !isViewIdGenerated(mID)) {
+      String pkg = null, type = null, entry = null;
+      try {
+        android.content.res.Resources res = getResources();
+        entry = res.getResourceEntryName(mID); type = res.getResourceTypeName(mID); pkg = res.getResourcePackageName(mID);
+      } catch (RuntimeException e) { /* no entry */ }
+      structure.setId(mID, pkg, type, entry);
+    }
+    structure.setAutofillId(getAutofillId());
+    int type = getAutofillType();
+    if (type != AUTOFILL_TYPE_NONE) {
+      structure.setAutofillType(type);
+      structure.setAutofillHints(getAutofillHints());
+      structure.setAutofillValue(getAutofillValue());
+    }
+    structure.setImportantForAutofill(getImportantForAutofill());
+    if (isCheckable()) { structure.setCheckable(true); if (isChecked()) structure.setChecked(true); }
+    structure.setActivated(isActivated());
+    structure.setAccessibilityFocused(false);
+  }
   public void onProvideAutofillVirtualStructure(ViewStructure structure, int flags) {}
-  public void dispatchProvideAutofillStructure(ViewStructure structure, int flags) { onProvideAutofillStructure(structure, flags); }
+  public void dispatchProvideAutofillStructure(ViewStructure structure, int flags) {
+    structure.setAutofillId(getAutofillId());
+    onProvideAutofillStructure(structure, flags);
+    onProvideAutofillVirtualStructure(structure, flags);
+  }
+  private boolean isCheckable() { return this instanceof android.widget.Checkable; }
+  private boolean isChecked() { return this instanceof android.widget.Checkable && ((android.widget.Checkable) this).isChecked(); }
   public void onProvideStructure(ViewStructure structure) {
     structure.setId(mID, null, null, null);
     structure.setDimens(mLeft, mTop, mScrollX, mScrollY, getWidth(), getHeight());
@@ -2148,7 +2612,9 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public Drawable getHorizontalScrollbarThumbDrawable() { return mHorizontalThumb; }
   public Drawable getHorizontalScrollbarTrackDrawable() { return mHorizontalTrack; }
   public void setRenderEffect(android.graphics.RenderEffect renderEffect) { mRenderEffect = renderEffect; invalidate(); }
-  public void setLayerPaint(Paint paint) { mLayerPaint = paint; invalidate(); }
+  public void setLayerPaint(Paint paint) {
+    if (mLayerType != LAYER_TYPE_NONE) { mLayerPaint = paint; invalidate(); }
+  }
   public int getDrawingCacheBackgroundColor() { return mDrawingCacheBackgroundColor; }
   public int getDrawingCacheQuality() { return mDrawingCacheQuality; }
   private int mDrawingCacheQuality = DRAWING_CACHE_QUALITY_AUTO;
@@ -2166,7 +2632,10 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     }
     return true;
   }
-  public void setSystemGestureExclusionRects(java.util.List<android.graphics.Rect> rects) { mSystemGestureExclusionRects = rects == null || rects.isEmpty() ? java.util.Collections.emptyList() : new java.util.ArrayList<>(rects); }
+  public void setSystemGestureExclusionRects(java.util.List<android.graphics.Rect> rects) {
+    mSystemGestureExclusionRects = rects == null || rects.isEmpty() ? java.util.Collections.emptyList() : new java.util.ArrayList<>(rects);
+    if (mAttachInfo != null) mAttachInfo.treeObserver.a2w$updateGestureRects(getRootView());
+  }
   public java.util.List<android.graphics.Rect> getSystemGestureExclusionRects() { return mSystemGestureExclusionRects; }
   public final void setPreferKeepClear(boolean preferKeepClear) { mPreferKeepClear = preferKeepClear; }
   public final boolean isPreferKeepClear() { return mPreferKeepClear; }
@@ -2241,9 +2710,12 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
   public ContentInfo onReceiveContent(ContentInfo payload) { return payload; }
   public final boolean startDrag(android.content.ClipData data, DragShadowBuilder shadowBuilder, Object myLocalState, int flags) { return startDragAndDrop(data, shadowBuilder, myLocalState, flags); }
   /** drags between windows go through the window manager, which a converted app has none of: the drag does not start */
-  public final boolean startDragAndDrop(android.content.ClipData data, DragShadowBuilder shadowBuilder, Object myLocalState, int flags) { return false; }
-  public final void cancelDragAndDrop() {}
-  public final void updateDragShadow(DragShadowBuilder shadowBuilder) {}
+  /** an in-app drag (a2w.DragDrop): it needs a pointer down, and doesn't leave the app */
+  public final boolean startDragAndDrop(android.content.ClipData data, DragShadowBuilder shadowBuilder, Object myLocalState, int flags) {
+    return a2w.DragDrop.start(this, data, shadowBuilder, myLocalState, flags);
+  }
+  public final void cancelDragAndDrop() { a2w.DragDrop.cancel(); }
+  public final void updateDragShadow(DragShadowBuilder shadowBuilder) { a2w.DragDrop.updateShadow(shadowBuilder); }
   public boolean onDragEvent(DragEvent event) { return false; }
   public boolean dispatchDragEvent(DragEvent event) {
     if (mOnDragListener != null && isEnabled() && mOnDragListener.onDrag(this, event)) return true;
@@ -2322,4 +2794,22 @@ public class View implements Drawable.Callback, KeyEvent.Callback {
     if (c instanceof android.app.Activity) return ((android.app.Activity) c).getOnBackInvokedDispatcher();
     return null;
   }
+  /** the window's insets controller when the view is in an activity's window, else null */
+  /** the insets controller of the view's window, or null if the view isn't in one */
+  public WindowInsetsController getWindowInsetsController() {
+    if (mAttachInfo != null && mAttachInfo.root != null) return mAttachInfo.root.insetsController();
+    ViewParent parent = getParent();
+    return parent instanceof View ? ((View) parent).getWindowInsetsController() : null;
+  }
+  /** the page has no surface control to attach to */
+  /** the window's root SurfaceControl (or an embedded window's), while the view is attached */
+  public AttachedSurfaceControl getRootSurfaceControl() { return mAttachInfo != null && mAttachInfo.root != null ? mAttachInfo.root.rootSurfaceControl() : null; }
+  /** a hash of what the view shows in the bounds (its window's pixels there), signed by the runtime (a2w.DisplayHashes) */
+  public void generateDisplayHash(String hashAlgorithm, Rect bounds, java.util.concurrent.Executor executor,
+      android.view.displayhash.DisplayHashResultCallback callback) {
+    a2w.DisplayHashes.generate(this, hashAlgorithm, bounds, executor, callback);
+  }
+  /** (deprecated: fading edges and scroll bars come from the view's own attributes) */
+  protected void initializeFadingEdge(android.content.res.TypedArray a) { }
+  protected void initializeScrollbars(android.content.res.TypedArray a) { }
 }

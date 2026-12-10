@@ -1,6 +1,6 @@
 package a2w.jdk.util;
 
-/** java.util.UUID (TeaVM's lacks constructors and accessors apps use). */
+/** java.util.UUID (TeaVM's lacks constructors and accessors apps use): the JDK's formats and fields. */
 public final class UUID implements java.io.Serializable, Comparable<UUID> {
   private final long msb, lsb;
   public UUID(long mostSigBits, long leastSigBits) { msb = mostSigBits; lsb = leastSigBits; }
@@ -18,18 +18,43 @@ public final class UUID implements java.io.Serializable, Comparable<UUID> {
     for (int i = 8; i < 16; i++) l = (l << 8) | (md5[i] & 0xff);
     return new UUID(m, l);
   }
-  public static UUID fromString(String s) {
-    String[] c = s.split("-");
-    if (c.length != 5) throw new IllegalArgumentException("Invalid UUID string: " + s);
-    long m = Long.parseLong(c[0], 16) << 32 | Long.parseLong(c[1], 16) << 16 | Long.parseLong(c[2], 16);
-    long l = Long.parseLong(c[3], 16) << 48 | Long.parseLong(c[4], 16);
+  public static UUID fromString(String name) {
+    int len = name.length();
+    if (len > 36) throw new IllegalArgumentException("UUID string too large");
+    int dash1 = name.indexOf('-', 0);
+    int dash2 = name.indexOf('-', dash1 + 1);
+    int dash3 = name.indexOf('-', dash2 + 1);
+    int dash4 = name.indexOf('-', dash3 + 1);
+    int dash5 = name.indexOf('-', dash4 + 1);
+    if (dash4 < 0 || dash5 >= 0) throw new IllegalArgumentException("Invalid UUID string: " + name);
+    long m = Long.parseLong(name.substring(0, dash1), 16) & 0xffffffffL;
+    m <<= 16;
+    m |= Long.parseLong(name.substring(dash1 + 1, dash2), 16) & 0xffffL;
+    m <<= 16;
+    m |= Long.parseLong(name.substring(dash2 + 1, dash3), 16) & 0xffffL;
+    long l = Long.parseLong(name.substring(dash3 + 1, dash4), 16) & 0xffffL;
+    l <<= 48;
+    l |= Long.parseLong(name.substring(dash4 + 1, len), 16) & 0xffffffffffffL;
     return new UUID(m, l);
   }
   public long getMostSignificantBits() { return msb; }
   public long getLeastSignificantBits() { return lsb; }
   public int version() { return (int) ((msb >> 12) & 0x0f); }
   public int variant() { return (int) ((lsb >>> (64 - (lsb >>> 62))) & (lsb >> 63)); }
-  private static String hex(long v, int digits) { String h = Long.toHexString(v | (1L << (digits * 4))); return h.substring(1); }
+  public long timestamp() {
+    if (version() != 1) throw new UnsupportedOperationException("Not a time-based UUID");
+    return (msb & 0x0FFFL) << 48 | ((msb >> 16) & 0x0FFFFL) << 32 | msb >>> 32;
+  }
+  public int clockSequence() {
+    if (version() != 1) throw new UnsupportedOperationException("Not a time-based UUID");
+    return (int) ((lsb & 0x3FFF000000000000L) >>> 48);
+  }
+  public long node() {
+    if (version() != 1) throw new UnsupportedOperationException("Not a time-based UUID");
+    return lsb & 0x0000FFFFFFFFFFFFL;
+  }
+  /** the low digits of v, zero-padded (UUID.digits) */
+  private static String hex(long v, int digits) { long hi = 1L << (digits * 4); return Long.toHexString(hi | (v & (hi - 1))).substring(1); }
   @Override public String toString() {
     return hex(msb >> 32, 8) + "-" + hex(msb >> 16, 4) + "-" + hex(msb, 4) + "-" + hex(lsb >> 48, 4) + "-" + hex(lsb, 12);
   }

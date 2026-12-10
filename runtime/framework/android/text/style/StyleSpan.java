@@ -27,4 +27,5 @@ public class StyleSpan extends MetricAffectingSpan implements android.text.Parce
   @Override public int getSpanTypeId() { return 7; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeInt(style); }
+  @Override public String toString() { return "StyleSpan{" + "style=" + getStyle() + ", fontWeightAdjustment=" + getFontWeightAdjustment() + '}'; }
 }

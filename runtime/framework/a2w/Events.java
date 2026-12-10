@@ -42,6 +42,40 @@ public final class Events {
   public static void onResize() {
     ViewRoot.mainHandler().post(() -> Windows.scheduleFrame(true));
   }
+  public static void onMotion(double ax, double ay, double az, double lx, double ly, double lz, double rx, double ry, double rz,
+      double interval, double time, int angle) {
+    postAsync(() -> SensorManagerImpl.get().onMotion(ax, ay, az, lx, ly, lz, rx, ry, rz, interval, time, angle));
+  }
+  public static void onOrientation(double alpha, double beta, double gamma, boolean absolute, double accuracy, double time, int angle) {
+    postAsync(() -> SensorManagerImpl.get().onOrientation(alpha, beta, gamma, absolute, accuracy, time, angle));
+  }
+  public static void onLocation(int id, double lat, double lon, double alt, double acc, double altAcc, double heading, double speed,
+      double time) {
+    ViewRoot.mainHandler().post(() -> android.location.LocationManager.onFix(id, lat, lon, alt, acc, altAcc, heading, speed, time));
+  }
+  public static void onLocationError(int id, int code, String message) {
+    ViewRoot.mainHandler().post(() -> android.location.LocationManager.onError(id, code, message));
+  }
+  public static void onNetwork() { ViewRoot.mainHandler().post(android.net.ConnectivityManager::onPageChange); }
+  public static void onNotification(String key, int event) {
+    ViewRoot.mainHandler().post(() -> android.app.NotificationManager.onPageEvent(key, event));
+  }
+  public static void onTts(int id, int kind, int a, int b) {
+    ViewRoot.mainHandler().post(() -> android.speech.tts.TextToSpeech.onPageEvent(id, kind, a, b));
+  }
+  public static void onLocationState() { ViewRoot.mainHandler().post(android.location.LocationManager::onPageState); }
+  public static void onWebPort(int port, String data, String ports) {
+    String[] p = ports == null || ports.isEmpty() ? new String[0] : ports.split(",");
+    int[] ids = new int[p.length];
+    for (int i = 0; i < p.length; i++) ids[i] = Integer.parseInt(p[i]);
+    ViewRoot.mainHandler().post(() -> android.webkit.WebView.portMessage(port, data, ids));
+  }
+  public static void onWebConsole(int id, int level, String message, String source, int line) {
+    ViewRoot.mainHandler().post(() -> android.webkit.WebView.console(id, level, message, source, line));
+  }
+  public static void onWebGeolocation(int id, int request) {
+    ViewRoot.mainHandler().post(() -> android.webkit.WebView.geolocation(id, request));
+  }
   public static void onWeb(int id, int event, String url) {
     ViewRoot.mainHandler().post(() -> android.webkit.WebView.event(id, event, url));
   }

@@ -30,7 +30,7 @@ def javap(cls):
         line = line.strip()
         m = re.match(r'public static final (int|long|float|java\.lang\.String) (\w+) = (.+);', line)
         if m: consts.append(m.groups()); continue
-        m = re.match(r'public (?:static |abstract )*(?:native )?([\w.\[\]]+) (gl\w+)\(([^)]*)\);', line)
+        m = re.match(r'public (?:static |abstract )*(?:native )?([\w.$\[\]]+) (gl\w+)\(([^)]*)\);', line)
         if m: methods.append((m.group(1).replace('$', '.'), m.group(2), [p.strip().replace('$', '.') for p in m.group(3).split(',') if p.strip()]))
     return consts, methods
 
@@ -106,6 +106,7 @@ JAVA_OVERRIDE = {
     ('glGetTransformFeedbackVarying', 11): 'GLBridge.feedbackVaryingC(%s);',
     # debug output: a context that generates no messages keeps the callback and never calls it
     ('glDebugMessageCallback', 1): 'GLBridge.debugCallback = %s;', ('glDebugMessageCallbackKHR', 1): 'GLBridge.debugCallback = %s;', ('glGetTransformFeedbackVarying', 7): 'GLBridge.feedbackVaryingB(%s);',
+    ('glGetDebugMessageCallbackKHR', 0): 'return GLBridge.debugCallback instanceof GLES31Ext.DebugProcKHR ? (GLES31Ext.DebugProcKHR) GLBridge.debugCallback : null;',
 }
 
 
@@ -114,7 +115,7 @@ def java_method(cls, ret, name, params):
     if ov:
         args = ['a%d' % i for i in range(len(params))]
         return '  public static %s %s(%s) {\n    %s\n  }\n' % (ret, name, ', '.join('%s %s' % (p, a) for p, a in zip(params, args)),
-                                                          ov % ', '.join(args)), None
+                                                          ov % ', '.join(args) if '%s' in ov else ov), None
     kinds = shape(params)
     args = ['a%d' % i for i in range(len(params))]
     sig = ', '.join('%s %s' % (p, a) for p, a in zip(params, args))

@@ -62,6 +62,6 @@ public class SmsMessage {
     public byte[] encodedScAddress;
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public SubmitPdu(a2w.Hidden hidden) { }
-    @a2w.Absent public java.lang.String toString() { return null; }
+    public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   }
 }

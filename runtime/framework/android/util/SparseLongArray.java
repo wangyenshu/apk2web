@@ -29,4 +29,16 @@ public class SparseLongArray implements Cloneable {
   public void clear() { size = 0; }
   public void append(int key, long value) { put(key, value); }
   @Override public SparseLongArray clone() { SparseLongArray c = new SparseLongArray(keys.length); System.arraycopy(keys, 0, c.keys, 0, size); System.arraycopy(values, 0, c.values, 0, size); c.size = size; return c; }
+  /** {key=value, ...}, as AOSP's */
+  @Override public String toString() {
+    if (size <= 0) return "{}";
+    StringBuilder buffer = new StringBuilder(size * 28);
+    buffer.append('{');
+    for (int i = 0; i < size; i++) {
+      if (i > 0) buffer.append(", ");
+      buffer.append(keyAt(i)).append('=').append(valueAt(i));
+    }
+    buffer.append('}');
+    return buffer.toString();
+  }
 }

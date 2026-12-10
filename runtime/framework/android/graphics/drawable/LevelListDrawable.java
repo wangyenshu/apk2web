@@ -10,4 +10,6 @@ public class LevelListDrawable extends DrawableContainer {
     if (selectDrawable(-1)) return true;
     return super.onLevelChange(level);
   }
+  /** takes a container state's children (DrawableContainer.setConstantState) */
+  @Override protected void setConstantState(DrawableContainer.DrawableContainerState state) { super.setConstantState(state); }
 }

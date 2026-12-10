@@ -1,5 +1,4 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in.
 package android.os;
 
 public class HardwarePropertiesManager {
@@ -14,7 +13,9 @@ public class HardwarePropertiesManager {
   public static final float UNDEFINED_TEMPERATURE = -3.4028235E38f;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public HardwarePropertiesManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public android.os.CpuUsageInfo[] getCpuUsages() { a2w.Stubs.hit("android.os.HardwarePropertiesManager.getCpuUsages"); return null; }
-  @a2w.NotImplemented public float[] getDeviceTemperatures(int type, int source) { a2w.Stubs.hit("android.os.HardwarePropertiesManager.getDeviceTemperatures"); return null; }
-  @a2w.NotImplemented public float[] getFanSpeeds() { a2w.Stubs.hit("android.os.HardwarePropertiesManager.getFanSpeeds"); return null; }
+  public android.os.CpuUsageInfo[] getCpuUsages() { return new android.os.CpuUsageInfo[0]; }
+  public float[] getDeviceTemperatures(int type, int source) { if (type < DEVICE_TEMPERATURE_CPU || type > DEVICE_TEMPERATURE_SKIN) throw new IllegalArgumentException("Unknown device temperature type " + type);
+    if (source < TEMPERATURE_CURRENT || source > TEMPERATURE_THROTTLING_BELOW_VR_MIN) throw new IllegalArgumentException("Unknown device temperature source " + source);
+    return new float[0]; }
+  public float[] getFanSpeeds() { return new float[0]; }
 }

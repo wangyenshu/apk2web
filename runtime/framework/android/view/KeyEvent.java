@@ -84,7 +84,8 @@ public class KeyEvent extends InputEvent {
   int action, code, repeat, meta, flags, scanCode, deviceId, source = InputDevice.SOURCE_KEYBOARD;
   long downTime, eventTime;
   String characters;
-  private static final int META_CAP_LOCKED = 0x100, META_ALT_LOCKED = 0x200, META_SYM_LOCKED = 0x400, META_SELECTING = 0x800;
+  /** (hidden) the locked meta states MetaKeyKeyListener keeps */
+  public static final int META_CAP_LOCKED = 0x100, META_ALT_LOCKED = 0x200, META_SYM_LOCKED = 0x400, META_SELECTING = 0x800;
   private static final int META_MODIFIER_MASK = META_SHIFT_ON | META_SHIFT_LEFT_ON | META_SHIFT_RIGHT_ON | META_ALT_ON | META_ALT_LEFT_ON | META_ALT_RIGHT_ON
       | META_CTRL_ON | META_CTRL_LEFT_ON | META_CTRL_RIGHT_ON | META_META_ON | META_META_LEFT_ON | META_META_RIGHT_ON | META_SYM_ON | META_FUNCTION_ON;
   private static final int META_LOCK_MASK = META_CAPS_LOCK_ON | META_NUM_LOCK_ON | META_SCROLL_LOCK_ON;
@@ -102,6 +103,7 @@ public class KeyEvent extends InputEvent {
   public KeyEvent(KeyEvent o) {
     action = o.action; code = o.code; repeat = o.repeat; meta = o.meta; flags = o.flags; scanCode = o.scanCode; deviceId = o.deviceId; source = o.source;
     downTime = o.downTime; eventTime = o.eventTime; characters = o.characters;
+    mFromPage = o.mFromPage;
   }
   @Deprecated public KeyEvent(KeyEvent origEvent, long eventTime, int newRepeat) { this(origEvent); this.eventTime = eventTime; repeat = newRepeat; }
   public static KeyEvent changeAction(KeyEvent e, int action) { KeyEvent k = new KeyEvent(e); k.action = action; return k; }
@@ -226,6 +228,10 @@ public class KeyEvent extends InputEvent {
     return KEYCODE_UNKNOWN;
   }
   public static int getMaxKeyCode() { return NAMES.length - 1; }
+  /** (hidden) a key that confirms (activates) what is focused */
+  public static final boolean isConfirmKey(int keyCode) {
+    return keyCode == KEYCODE_DPAD_CENTER || keyCode == KEYCODE_ENTER || keyCode == KEYCODE_SPACE || keyCode == KEYCODE_NUMPAD_ENTER;
+  }
   public static boolean isGamepadButton(int k) {
     return (k >= KEYCODE_BUTTON_A && k <= KEYCODE_BUTTON_MODE) || (k >= KEYCODE_BUTTON_1 && k <= KEYCODE_BUTTON_16);
   }

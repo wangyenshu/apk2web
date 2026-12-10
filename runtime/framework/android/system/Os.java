@@ -5,7 +5,7 @@ import static android.system.OsConstants.*;
 import java.io.File;
 import a2w.jdk.FileDescriptor;
 import java.io.IOException;
-import java.io.RandomAccessFile;
+import a2w.jdk.io.RandomAccessFile;
 import a2w.jdk.net.InetAddress;
 import java.nio.ByteBuffer;
 
@@ -35,8 +35,9 @@ public final class Os {
   /** an open file description: shared by dup()ed descriptors, as in POSIX */
   static final class Open {
     RandomAccessFile file;      // regular file
-    Pipe pipe;                  // or one end of a pipe
+    Pipe pipe;                  // or one end of a pipe (a socket's inbound bytes)
     boolean writeEnd;
+    Pipe outPipe;               // a socket pair's end: where its writes go
     String path;
     int flags;
     int refs = 1;
@@ -108,7 +109,7 @@ public final class Os {
     o.flags = flags;
     try {
       String m = acc == O_RDONLY ? "r" : "rw";
-      o.file = new RandomAccessFile(a2w.jdk.ctor.RandomAccessFile.create(f, m), m);
+      o.file = new RandomAccessFile(f, m);
       if ((flags & O_TRUNC) != 0 && acc != O_RDONLY) o.file.setLength(0);
     } catch (IOException e) {
       throw new ErrnoException("open", exists ? EACCES : ENOENT);
@@ -134,6 +135,7 @@ public final class Os {
     Open o = d.open;
     if (--o.refs > 0) return;
     if (o.file != null) try { o.file.close(); } catch (IOException e) { throw new ErrnoException("close", EIO); }
+    if (o.outPipe != null) o.outPipe.writerOpen = false;
     if (o.pipe != null) { if (o.writeEnd) o.pipe.writerOpen = false; else o.pipe.readerOpen = false; }
   }
   public static FileDescriptor dup(FileDescriptor oldFd) throws ErrnoException {
@@ -216,8 +218,9 @@ public final class Os {
     Open o = d.open;
     if ((o.flags & O_ACCMODE) == O_RDONLY) throw new ErrnoException("write", EBADF);
     if (o.pipe != null) {
-      if (!o.pipe.readerOpen) throw new ErrnoException("write", EPIPE);
-      for (int i = 0; i < byteCount; i++) o.pipe.bytes.add(bytes[byteOffset + i]);
+      Pipe to = o.outPipe != null ? o.outPipe : o.pipe;
+      if (!to.readerOpen) throw new ErrnoException("write", EPIPE);
+      for (int i = 0; i < byteCount; i++) to.bytes.add(bytes[byteOffset + i]);
       return byteCount;
     }
     try {
@@ -351,7 +354,11 @@ public final class Os {
       try { d = desc(p.fd); } catch (ErrnoException e) { p.revents = (short) POLLNVAL; ready++; continue; }
       Open o = d.open;
       int ev = 0;
-      if (o.pipe != null) {
+      if (o.outPipe != null) {   // a socket pair's end
+        if (!o.pipe.bytes.isEmpty()) ev |= POLLIN | POLLRDNORM;
+        if (!o.pipe.writerOpen) ev |= POLLHUP;
+        ev |= o.outPipe.readerOpen ? POLLOUT | POLLWRNORM : POLLERR;
+      } else if (o.pipe != null) {
         if (!o.writeEnd && (!o.pipe.bytes.isEmpty())) ev |= POLLIN | POLLRDNORM;
         if (!o.writeEnd && !o.pipe.writerOpen) ev |= POLLHUP;
         if (o.writeEnd) ev |= o.pipe.readerOpen ? POLLOUT | POLLWRNORM : POLLERR;
@@ -381,7 +388,7 @@ public final class Os {
     Open o = d.open;
     if (o.pipe != null) {
       StructTimespec t = new StructTimespec(System.currentTimeMillis() / 1000, 0);
-      return new StructStat(0xc, d.number, S_IFIFO | 0600, 1, getuid(), getgid(), 0, 0, t, t, t, 4096, 0);
+      return new StructStat(0xc, d.number, (o.outPipe != null ? S_IFSOCK : S_IFIFO) | 0600, 1, getuid(), getgid(), 0, 0, t, t, t, 4096, 0);
     }
     if (o.file != null && !new File(o.path).exists()) {   // unlinked (memfd): the open file's own size
       long size;
@@ -577,7 +584,42 @@ public final class Os {
 
   // ---------------------------------------------------------------- sockets: the page can open none
   public static FileDescriptor socket(int domain, int type, int protocol) throws ErrnoException { throw new ErrnoException("socket", EACCES); }
-  public static void socketpair(int domain, int type, int protocol, FileDescriptor fd1, FileDescriptor fd2) throws ErrnoException { throw new ErrnoException("socketpair", EACCES); }
+  /** a connected pair of AF_UNIX sockets: each end reads what the other writes */
+  public static void socketpair(int domain, int type, int protocol, FileDescriptor fd1, FileDescriptor fd2) throws ErrnoException {
+    if (domain != AF_UNIX) throw new ErrnoException("socketpair", EAFNOSUPPORT);
+    int kind = type & ~(SOCK_CLOEXEC | SOCK_NONBLOCK);
+    if (kind != SOCK_STREAM && kind != SOCK_SEQPACKET && kind != SOCK_DGRAM) throw new ErrnoException("socketpair", EPROTONOSUPPORT);
+    Pipe ab = new Pipe(), ba = new Pipe();
+    Open a = new Open(), b = new Open();
+    a.pipe = ba; a.outPipe = ab;
+    b.pipe = ab; b.outPipe = ba;
+    a.flags = b.flags = O_RDWR | (type & SOCK_NONBLOCK);
+    for (Object[] end : new Object[][] {{fd1, a}, {fd2, b}}) {
+      Desc d = new Desc();
+      d.open = (Open) end[1];
+      d.cloexec = (type & SOCK_CLOEXEC) != 0;
+      register((FileDescriptor) end[0], d);
+    }
+  }
+  /** @hide FIONREAD: the bytes that can be read now (a pipe's or socket's waiting bytes, a file's rest) */
+  public static int ioctlInt(FileDescriptor fd, int cmd) throws ErrnoException {
+    Desc d = desc(fd);
+    if (cmd != FIONREAD) throw new ErrnoException("ioctl", EINVAL);
+    Open o = d.open;
+    if (o.pipe != null) return o.writeEnd ? 0 : o.pipe.bytes.size();
+    if (o.file == null) throw new ErrnoException("ioctl", EISDIR);
+    try { return (int) Math.max(0, Math.min(Integer.MAX_VALUE, o.file.length() - o.file.getFilePointer())); }
+    catch (IOException e) { throw new ErrnoException("ioctl", EIO); }
+  }
+  /** @hide web: whether the descriptor is one of Os's open files (streams on it read and write at its offset) */
+  public static boolean isOpenFile(FileDescriptor fd) {
+    return fd != null && fd.handle instanceof Desc && ((Desc) fd.handle).open != null
+        && (((Desc) fd.handle).open.file != null || ((Desc) fd.handle).open.pipe != null);
+  }
+  /** @hide the descriptor's number (opening a stored file's descriptor here) */
+  public static int fdNumber(FileDescriptor fd) throws ErrnoException { return desc(fd).number; }
+  /** @hide the descriptor with the number, or null */
+  public static FileDescriptor fdOf(int number) { return TABLE.get(number); }
   private static ErrnoException notSocket(String call, FileDescriptor fd) throws ErrnoException { desc(fd); return new ErrnoException(call, ENOTSOCK); }
   public static FileDescriptor accept(FileDescriptor fd, a2w.jdk.net.InetSocketAddress peerAddress) throws ErrnoException, a2w.jdk.net.SocketException { throw notSocket("accept", fd); }
   public static void bind(FileDescriptor fd, InetAddress address, int port) throws ErrnoException, a2w.jdk.net.SocketException { throw notSocket("bind", fd); }
@@ -601,4 +643,36 @@ public final class Os {
   /** the loopback interface is the only one */
   public static int if_nametoindex(String name) { return "lo".equals(name) ? 1 : 0; }
   public static String if_indextoname(int index) { return index == 1 ? "lo" : null; }
+  /**
+   * The numeric address of the family (AF_INET: four decimal octets; AF_INET6: an IPv6 address, with :: and an
+   * embedded IPv4 tail), or null if it is not one; as inet_pton(3).
+   */
+  public static InetAddress inet_pton(int family, String address) {
+    if (address == null) return null;
+    if (family == OsConstants.AF_INET) {
+      if (!address.matches("(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})")) return null;
+      byte[] b = new byte[4];
+      String[] parts = address.split("\\.");
+      for (int i = 0; i < 4; i++) {
+        int v = Integer.parseInt(parts[i]);
+        if (v > 255) return null;
+        b[i] = (byte) v;
+      }
+      try { return InetAddress.getByAddress(null, b); } catch (a2w.jdk.net.UnknownHostException e) { return null; }
+    }
+    if (family == OsConstants.AF_INET6) {
+      if (address.indexOf(':') < 0 || address.indexOf('%') >= 0 || address.startsWith("[")) return null;
+      InetAddress a = InetAddress.isNumeric(address) ? InetAddress.parseNumericAddress(address) : null;
+      if (a == null || a.getAddress().length != 16 && !(a instanceof a2w.jdk.net.Inet4Address)) return null;
+      if (a instanceof a2w.jdk.net.Inet4Address) {
+        // (an IPv4-mapped address parses to IPv4: inet_pton keeps it IPv6)
+        byte[] v4 = a.getAddress(), b = new byte[16];
+        b[10] = b[11] = (byte) 0xff;
+        System.arraycopy(v4, 0, b, 12, 4);
+        try { return a2w.jdk.net.Inet6Address.getByAddress(null, b, -1); } catch (a2w.jdk.net.UnknownHostException e) { return null; }
+      }
+      return a;
+    }
+    return null;
+  }
 }

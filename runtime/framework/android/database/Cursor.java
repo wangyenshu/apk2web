@@ -43,6 +43,11 @@ public interface Cursor extends java.io.Closeable {
   void unregisterDataSetObserver(DataSetObserver observer);
   void setNotificationUri(ContentResolver cr, Uri uri);
   Uri getNotificationUri();
+  default void setNotificationUris(ContentResolver cr, java.util.List<Uri> uris) { setNotificationUri(cr, uris.get(0)); }
+  default java.util.List<Uri> getNotificationUris() {
+    Uri notifyUri = getNotificationUri();
+    return notifyUri == null ? null : java.util.Arrays.asList(notifyUri);
+  }
   boolean getWantsAllOnMoveCalls();
   void setExtras(Bundle extras);
   Bundle getExtras();

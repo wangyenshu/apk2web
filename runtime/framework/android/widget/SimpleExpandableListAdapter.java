@@ -52,4 +52,6 @@ public class SimpleExpandableListAdapter extends BaseExpandableListAdapter {
   }
   public boolean isChildSelectable(int g, int c) { return true; }
   public boolean hasStableIds() { return true; }
+  public View newChildView(boolean isLastChild, ViewGroup parent) { return mInflater.inflate(isLastChild ? mLastChildLayout : mChildLayout, parent, false); }
+  public View newGroupView(boolean isExpanded, ViewGroup parent) { return mInflater.inflate(isExpanded ? mExpandedGroupLayout : mCollapsedGroupLayout, parent, false); }
 }

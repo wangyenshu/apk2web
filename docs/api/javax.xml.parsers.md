@@ -69,11 +69,11 @@
 + ParserConfigurationException(String)  [API 1+]
 ```
 
-## SAXParser — framework (a2w.xml.parsers.SAXParser); API 1+ (11 +, 0 *, 3 ~, 6 -)
+## SAXParser — framework (a2w.xml.parsers.SAXParser); API 1+ (17 +, 0 *, 3 ~, 0 -)
 
 ```
 + SAXParser()  [API 1+]
-- getParser(): Parser  [API 1+]
++ getParser(): Parser  [API 1+]
 + getProperty(String): Object  [API 1+]
 ~ getSchema(): Schema  [API 8+]
 + getXMLReader(): XMLReader  [API 1+]
@@ -81,15 +81,15 @@
 + isValidating(): boolean  [API 1+]
 ~ isXIncludeAware(): boolean  [API 1+]
 + parse(File, DefaultHandler): void  [API 1+]
-- parse(File, HandlerBase): void  [API 1+]
++ parse(File, HandlerBase): void  [API 1+]
 + parse(InputSource, DefaultHandler): void  [API 1+]
-- parse(InputSource, HandlerBase): void  [API 1+]
++ parse(InputSource, HandlerBase): void  [API 1+]
 + parse(InputStream, DefaultHandler): void  [API 1+]
 + parse(InputStream, DefaultHandler, String): void  [API 1+]
-- parse(InputStream, HandlerBase): void  [API 1+]
-- parse(InputStream, HandlerBase, String): void  [API 1+]
++ parse(InputStream, HandlerBase): void  [API 1+]
++ parse(InputStream, HandlerBase, String): void  [API 1+]
 + parse(String, DefaultHandler): void  [API 1+]
-- parse(String, HandlerBase): void  [API 1+]
++ parse(String, HandlerBase): void  [API 1+]
 ~ reset(): void  [API 1+]
 + setProperty(String, Object): void  [API 1+]
 ```

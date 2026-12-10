@@ -4,6 +4,24 @@ import android.os.Parcel;
 
 /** The window manager (a2w.Windows): adding, updating and removing windows; the display and window metrics. */
 public interface WindowManager extends ViewManager {
+  public static final int COMPAT_SMALL_COVER_SCREEN_OPT_IN = 1;
+  public static final String PROPERTY_ACTIVITY_EMBEDDING_ALLOW_SYSTEM_OVERRIDE = "android.window.PROPERTY_ACTIVITY_EMBEDDING_ALLOW_SYSTEM_OVERRIDE";
+  public static final String PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED = "android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED";
+  public static final String PROPERTY_CAMERA_COMPAT_ALLOW_FORCE_ROTATION = "android.window.PROPERTY_CAMERA_COMPAT_ALLOW_FORCE_ROTATION";
+  public static final String PROPERTY_CAMERA_COMPAT_ALLOW_REFRESH = "android.window.PROPERTY_CAMERA_COMPAT_ALLOW_REFRESH";
+  public static final String PROPERTY_CAMERA_COMPAT_ENABLE_REFRESH_VIA_PAUSE = "android.window.PROPERTY_CAMERA_COMPAT_ENABLE_REFRESH_VIA_PAUSE";
+  public static final String PROPERTY_COMPAT_ALLOW_DISPLAY_ORIENTATION_OVERRIDE = "android.window.PROPERTY_COMPAT_ALLOW_DISPLAY_ORIENTATION_OVERRIDE";
+  public static final String PROPERTY_COMPAT_ALLOW_IGNORING_ORIENTATION_REQUEST_WHEN_LOOP_DETECTED = "android.window.PROPERTY_COMPAT_ALLOW_IGNORING_ORIENTATION_REQUEST_WHEN_LOOP_DETECTED";
+  public static final String PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE = "android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE";
+  public static final String PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE = "android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE";
+  public static final String PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES = "android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES";
+  public static final String PROPERTY_COMPAT_ALLOW_SANDBOXING_VIEW_BOUNDS_APIS = "android.window.PROPERTY_COMPAT_ALLOW_SANDBOXING_VIEW_BOUNDS_APIS";
+  public static final String PROPERTY_COMPAT_ALLOW_SMALL_COVER_SCREEN = "android.window.PROPERTY_COMPAT_ALLOW_SMALL_COVER_SCREEN";
+  public static final String PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE = "android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE";
+  public static final String PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE = "android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE";
+  public static final String PROPERTY_COMPAT_ENABLE_FAKE_FOCUS = "android.window.PROPERTY_COMPAT_ENABLE_FAKE_FOCUS";
+  public static final String PROPERTY_COMPAT_IGNORE_REQUESTED_ORIENTATION = "android.window.PROPERTY_COMPAT_IGNORE_REQUESTED_ORIENTATION";
+  public static final String PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI = "android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI";
   class BadTokenException extends RuntimeException { public BadTokenException() {} public BadTokenException(String m) { super(m); } }
   class InvalidDisplayException extends RuntimeException { public InvalidDisplayException() {} public InvalidDisplayException(String m) { super(m); } }
   int SCREEN_RECORDING_STATE_NOT_VISIBLE = 0, SCREEN_RECORDING_STATE_VISIBLE = 1;
@@ -28,8 +46,13 @@ public interface WindowManager extends ViewManager {
   /** surface controls and presentation thresholds belong to the system compositor, which the page lacks */
   default void registerTrustedPresentationListener(android.os.IBinder window, android.window.TrustedPresentationThresholds thresholds, java.util.concurrent.Executor executor, java.util.function.Consumer<Boolean> listener) {}
   default void unregisterTrustedPresentationListener(java.util.function.Consumer<Boolean> listener) {}
-  default boolean registerBatchedSurfaceControlInputReceiver(android.window.InputTransferToken hostToken, android.view.SurfaceControl surfaceControl, Choreographer choreographer, SurfaceControlInputReceiver receiver) { return false; }
-  default boolean registerUnbatchedSurfaceControlInputReceiver(android.window.InputTransferToken hostToken, android.view.SurfaceControl surfaceControl, android.os.Looper looper, SurfaceControlInputReceiver receiver) { return false; }
+  /** (the interface's own answer, as in AOSP: the page has no SurfaceControl windows to take input) */
+  default android.window.InputTransferToken registerBatchedSurfaceControlInputReceiver(android.window.InputTransferToken hostToken, android.view.SurfaceControl surfaceControl, Choreographer choreographer, SurfaceControlInputReceiver receiver) {
+    throw new UnsupportedOperationException("registerBatchedSurfaceControlInputReceiver is not implemented");
+  }
+  default android.window.InputTransferToken registerUnbatchedSurfaceControlInputReceiver(android.window.InputTransferToken hostToken, android.view.SurfaceControl surfaceControl, android.os.Looper looper, SurfaceControlInputReceiver receiver) {
+    throw new UnsupportedOperationException("registerUnbatchedSurfaceControlInputReceiver is not implemented");
+  }
   default void unregisterSurfaceControlInputReceiver(android.view.SurfaceControl surfaceControl) {}
   default boolean transferTouchGesture(android.window.InputTransferToken transferFromToken, android.window.InputTransferToken transferToToken) { return false; }
 
@@ -114,6 +137,12 @@ public interface WindowManager extends ViewManager {
     public static final int SOFT_INPUT_STATE_VISIBLE = 4;
     public static final int TITLE_CHANGED = 64;
     public static final int TYPE_ACCESSIBILITY_OVERLAY = 2032;
+    /** (hidden) the voice interaction session's window, and its starting window */
+    public static final int TYPE_VOICE_INTERACTION = 2031, TYPE_VOICE_INTERACTION_STARTING = 2033;
+    /** (hidden) a dream's window */
+    public static final int TYPE_DREAM = 2023;
+    /** (hidden) a quick settings tile's dialog, over the shade */
+    public static final int TYPE_QS_DIALOG = 2035;
     public static final int TYPE_APPLICATION = 2;
     public static final int TYPE_APPLICATION_ATTACHED_DIALOG = 1003;
     public static final int TYPE_APPLICATION_MEDIA = 1001;
@@ -130,6 +159,10 @@ public interface WindowManager extends ViewManager {
     public static final int TYPE_PHONE = 2002;
     public static final int TYPE_PRIORITY_PHONE = 2007;
     public static final int TYPE_PRIVATE_PRESENTATION = 2030;
+    /** @hide (FIRST_SYSTEM_WINDOW + 37: a presentation on a public presentation display) */
+    public static final int TYPE_PRESENTATION = 2037;
+    /** @hide */
+    public static final int INVALID_WINDOW_TYPE = -1;
     public static final int TYPE_SEARCH_BAR = 2001;
     public static final int TYPE_STATUS_BAR = 2000;
     public static final int TYPE_SYSTEM_ALERT = 2003;

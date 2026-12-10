@@ -2,33 +2,33 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AclEntry — declaration; API 26+ (0 +, 0 *, 0 ~, 9 -)
+## AclEntry — framework (a2w.jdk.nio.file.attribute.AclEntry); API 26+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- equals(Object): boolean  [API 26+]
-- flags(): Set  [API 26+]
-- hashCode(): int  [API 26+]
-- newBuilder(): AclEntry.Builder [static]  [API 26+]
-- newBuilder(AclEntry): AclEntry.Builder [static]  [API 26+]
-- permissions(): Set  [API 26+]
-- principal(): UserPrincipal  [API 26+]
-- toString(): String  [API 26+]
-- type(): AclEntryType  [API 26+]
++ equals(Object): boolean  [API 26+]
++ flags(): Set  [API 26+]
++ hashCode(): int  [API 26+]
++ newBuilder(): AclEntry.Builder [static]  [API 26+]
++ newBuilder(AclEntry): AclEntry.Builder [static]  [API 26+]
++ permissions(): Set  [API 26+]
++ principal(): UserPrincipal  [API 26+]
++ toString(): String  [API 26+]
++ type(): AclEntryType  [API 26+]
 ```
 
-## AclEntry.Builder — declaration; API 26+ (0 +, 0 *, 0 ~, 7 -)
+## AclEntry.Builder — framework (a2w.jdk.nio.file.attribute.AclEntry$Builder); API 26+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- build(): AclEntry  [API 26+]
-- setFlags(AclEntryFlag[]): AclEntry.Builder  [API 26+]
-- setFlags(Set): AclEntry.Builder  [API 26+]
-- setPermissions(AclEntryPermission[]): AclEntry.Builder  [API 26+]
-- setPermissions(Set): AclEntry.Builder  [API 26+]
-- setPrincipal(UserPrincipal): AclEntry.Builder  [API 26+]
-- setType(AclEntryType): AclEntry.Builder  [API 26+]
++ build(): AclEntry  [API 26+]
++ setFlags(AclEntryFlag[]): AclEntry.Builder  [API 26+]
++ setFlags(Set): AclEntry.Builder  [API 26+]
++ setPermissions(AclEntryPermission[]): AclEntry.Builder  [API 26+]
++ setPermissions(Set): AclEntry.Builder  [API 26+]
++ setPrincipal(UserPrincipal): AclEntry.Builder  [API 26+]
++ setType(AclEntryType): AclEntry.Builder  [API 26+]
 ```
 
-## AclEntryFlag — declaration; API 26+ (2 +, 0 *, 0 ~, 0 -)
+## AclEntryFlag — framework (a2w.jdk.nio.file.attribute.AclEntryFlag); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + DIRECTORY_INHERIT [field]  [API 26+]
@@ -39,16 +39,16 @@
 + values(): AclEntryFlag[] [static]  [API 26+]
 ```
 
-## AclEntryPermission — declaration; API 26+ (2 +, 0 *, 0 ~, 0 -)
+## AclEntryPermission — framework (a2w.jdk.nio.file.attribute.AclEntryPermission); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- ADD_FILE [field]  [API 26+]
-- ADD_SUBDIRECTORY [field]  [API 26+]
++ ADD_FILE [field]  [API 26+]
++ ADD_SUBDIRECTORY [field]  [API 26+]
 + APPEND_DATA [field]  [API 26+]
 + DELETE [field]  [API 26+]
 + DELETE_CHILD [field]  [API 26+]
 + EXECUTE [field]  [API 26+]
-- LIST_DIRECTORY [field]  [API 26+]
++ LIST_DIRECTORY [field]  [API 26+]
 + READ_ACL [field]  [API 26+]
 + READ_ATTRIBUTES [field]  [API 26+]
 + READ_DATA [field]  [API 26+]
@@ -63,7 +63,7 @@
 + values(): AclEntryPermission[] [static]  [API 26+]
 ```
 
-## AclEntryType — declaration; API 26+ (2 +, 0 *, 0 ~, 0 -)
+## AclEntryType — framework (a2w.jdk.nio.file.attribute.AclEntryType); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + ALARM [field]  [API 26+]
@@ -183,7 +183,7 @@
 + permissions(): Set  [API 26+]
 ```
 
-## PosixFilePermission — declaration; API 26+ (2 +, 0 *, 0 ~, 0 -)
+## PosixFilePermission — framework (a2w.jdk.nio.file.attribute.PosixFilePermission); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + GROUP_EXECUTE [field]  [API 26+]
@@ -199,12 +199,12 @@
 + values(): PosixFilePermission[] [static]  [API 26+]
 ```
 
-## PosixFilePermissions — declaration; API 26+ (0 +, 0 *, 0 ~, 3 -)
+## PosixFilePermissions — framework (a2w.jdk.nio.file.attribute.PosixFilePermissions); API 26+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- asFileAttribute(Set): FileAttribute [static]  [API 26+]
-- fromString(String): Set [static]  [API 26+]
-- toString(Set): String [static]  [API 26+]
++ asFileAttribute(Set): FileAttribute [static]  [API 26+]
++ fromString(String): Set [static]  [API 26+]
++ toString(Set): String [static]  [API 26+]
 ```
 
 ## UserDefinedFileAttributeView — declaration; API 26+ (6 +, 0 *, 0 ~, 0 -)
@@ -228,10 +228,10 @@
 + lookupPrincipalByName(String): UserPrincipal  [API 26+]
 ```
 
-## UserPrincipalNotFoundException — declaration; API 26+ (1 +, 0 *, 0 ~, 1 -)
+## UserPrincipalNotFoundException — framework (a2w.jdk.nio.file.attribute.UserPrincipalNotFoundException); API 26+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + UserPrincipalNotFoundException(String)  [API 26+]
-- getName(): String  [API 26+]
++ getName(): String  [API 26+]
 ```
 

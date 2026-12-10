@@ -54,4 +54,26 @@ public interface MenuItem {
   default CharSequence getTooltipText() { return null; }
   default MenuItem setIconTintList(android.content.res.ColorStateList tint) { return this; }
   default MenuItem setIconTintMode(android.graphics.PorterDuff.Mode tintMode) { return this; }
+  default android.content.res.ColorStateList getIconTintList() { return null; }
+  default android.graphics.PorterDuff.Mode getIconTintMode() { return null; }
+  default MenuItem setIconTintBlendMode(android.graphics.BlendMode blendMode) {
+    android.graphics.PorterDuff.Mode mode = a2w.BlendModes.toPorterDuff(blendMode);
+    return mode != null ? setIconTintMode(mode) : this;
+  }
+  default android.graphics.BlendMode getIconTintBlendMode() { return a2w.BlendModes.fromPorterDuff(getIconTintMode()); }
+  // shortcuts with modifiers: an item that keeps none takes Ctrl ones
+  default MenuItem setShortcut(char numericChar, char alphaChar, int numericModifiers, int alphaModifiers) {
+    if ((alphaModifiers & Menu.SUPPORTED_MODIFIERS_MASK) == KeyEvent.META_CTRL_ON && (numericModifiers & Menu.SUPPORTED_MODIFIERS_MASK) == KeyEvent.META_CTRL_ON) {
+      return setShortcut(numericChar, alphaChar);
+    }
+    return this;
+  }
+  default MenuItem setNumericShortcut(char numericChar, int numericModifiers) {
+    return (numericModifiers & Menu.SUPPORTED_MODIFIERS_MASK) == KeyEvent.META_CTRL_ON ? setNumericShortcut(numericChar) : this;
+  }
+  default MenuItem setAlphabeticShortcut(char alphaChar, int alphaModifiers) {
+    return (alphaModifiers & Menu.SUPPORTED_MODIFIERS_MASK) == KeyEvent.META_CTRL_ON ? setAlphabeticShortcut(alphaChar) : this;
+  }
+  default int getNumericModifiers() { return KeyEvent.META_CTRL_ON; }
+  default int getAlphabeticModifiers() { return KeyEvent.META_CTRL_ON; }
 }

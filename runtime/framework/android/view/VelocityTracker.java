@@ -38,4 +38,8 @@ public final class VelocityTracker {
   public float getYVelocity() { return vy; }
   public float getXVelocity(int id) { return vx; }
   public float getYVelocity(int id) { return vy; }
+  /** X and Y are tracked */
+  public boolean isAxisSupported(int axis) { return axis == MotionEvent.AXIS_X || axis == MotionEvent.AXIS_Y; }
+  public float getAxisVelocity(int axis) { return axis == MotionEvent.AXIS_X ? getXVelocity() : axis == MotionEvent.AXIS_Y ? getYVelocity() : 0; }
+  public float getAxisVelocity(int axis, int id) { return axis == MotionEvent.AXIS_X ? getXVelocity(id) : axis == MotionEvent.AXIS_Y ? getYVelocity(id) : 0; }
 }

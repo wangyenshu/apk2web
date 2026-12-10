@@ -309,6 +309,8 @@ public final class ApiReport {
             || staticUnknown && compat.methods.containsKey(simple + "_" + name + desc))) return IMPL;
         Link.CI sub = L.world.get("a2w/jdk/ctor/" + simple);
         if (name.equals("<init>") && sub != null && sub.methods.containsKey("<init>" + desc)) return IMPL;
+        // a final class's constructor made by Compat.X_new and the class's copy constructor (Link.redirectCtor)
+        if (name.equals("<init>") && compat != null && compat.methods.containsKey(simple + "_new" + desc.substring(0, desc.indexOf(')') + 1) + "L" + pc.name + ";")) return IMPL;
       }
       return MISSING;
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="Basics">
+        <CheckBoxPreference android:key="cb" android:title="Check box" android:summaryOn="It is on"
+            android:summaryOff="It is off" android:defaultValue="true" />
+        <Preference android:key="dep" android:title="Dependent row" android:dependency="cb" />
+        <SwitchPreference android:key="sw" android:title="Switch row" android:defaultValue="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Dialogs">
+        <EditTextPreference android:key="name" android:title="Name" android:defaultValue="Ann"
+            android:dialogTitle="Your name" />
+        <ListPreference android:key="color" android:title="Color" android:summary="Picked: %s"
+            android:entries="@array/pref_colors" android:entryValues="@array/pref_color_values" android:defaultValue="g" />
+        <MultiSelectListPreference android:key="days" android:title="Days" android:entries="@array/pref_days"
+            android:entryValues="@array/pref_day_values" />
+        <RingtonePreference android:key="tone" android:title="Tone" android:ringtoneType="notification" />
+    </PreferenceCategory>
+    <PreferenceScreen android:key="more" android:title="More settings" android:summary="A screen of its own">
+        <Preference android:key="inner" android:title="Inner row" />
+    </PreferenceScreen>
+</PreferenceScreen>

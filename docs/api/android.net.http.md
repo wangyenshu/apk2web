@@ -2,18 +2,18 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AndroidHttpClient — framework; API 8-22, removed in 23, deprecated in 22 (6 +, 0 *, 3 ~, 1 -)
+## AndroidHttpClient — framework; API 8-22, removed in 23, deprecated in 22 (7 +, 0 *, 3 ~, 0 -)
 
 ```
 ~ close(): void  [API 8-22, removed in 23]
 ~ disableCurlLogging(): void  [API 8-22, removed in 23]
 ~ enableCurlLogging(String, int): void  [API 8-22, removed in 23]
 + getCompressedEntity(byte[], ContentResolver): AbstractHttpEntity  [API 8-22, removed in 23]
-- getMinGzipSize(ContentResolver): long  [API 8-22, removed in 23]
++ getMinGzipSize(ContentResolver): long  [API 8-22, removed in 23]
 + getUngzippedContent(HttpEntity): InputStream  [API 8-22, removed in 23]
 + modifyRequestToAcceptGzipResponse(HttpRequest): void  [API 8-22, removed in 23]
-+ newInstance(String): AndroidHttpClient  [API 8-22, removed in 23]
-+ newInstance(String, Context): AndroidHttpClient  [API 8-22, removed in 23]
++ newInstance(String): AndroidHttpClient  [API 8-22, removed in 23, deprecated in 22]
++ newInstance(String, Context): AndroidHttpClient  [API 8-22, removed in 23, deprecated in 22]
 + parseDate(String): long  [API 8-22, removed in 23]
 ```
 
@@ -139,36 +139,36 @@
 + getAsMap(): Map  [API 34+]
 ```
 
-## HttpEngine — declaration; API 34+ (5 +, 0 *, 0 ~, 2 -)
+## HttpEngine — framework; API 34+ (5 +, 0 *, 2 ~, 0 -)
 
 ```
-- bindToNetwork(Network): void  [API 34+]
+~ bindToNetwork(Network): void  [API 34+]
 + createUrlStreamHandlerFactory(): URLStreamHandlerFactory  [API 34+]
-- getVersionString(): String [static]  [API 34+]
+~ getVersionString(): String [static]  [API 34+]
 + newBidirectionalStreamBuilder(String, Executor, BidirectionalStream.Callback): BidirectionalStream.Builder  [API 34+]
 + newUrlRequestBuilder(String, Executor, UrlRequest.Callback): UrlRequest.Builder  [API 34+]
 + openConnection(URL): URLConnection  [API 34+]
 + shutdown(): void  [API 34+]
 ```
 
-## HttpEngine.Builder — declaration; API 34+ (0 +, 0 *, 0 ~, 15 -)
+## HttpEngine.Builder — framework; API 34+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(Context)  [API 34+]
-- addPublicKeyPins(String, Set, boolean, Instant): HttpEngine.Builder  [API 34+]
-- addQuicHint(String, int, int): HttpEngine.Builder  [API 34+]
-- build(): HttpEngine  [API 34+]
-- getDefaultUserAgent(): String  [API 34+]
-- setConnectionMigrationOptions(ConnectionMigrationOptions): HttpEngine.Builder  [API 34+]
-- setDnsOptions(DnsOptions): HttpEngine.Builder  [API 34+]
-- setEnableBrotli(boolean): HttpEngine.Builder  [API 34+]
-- setEnableHttp2(boolean): HttpEngine.Builder  [API 34+]
-- setEnableHttpCache(int, long): HttpEngine.Builder  [API 34+]
-- setEnablePublicKeyPinningBypassForLocalTrustAnchors(boolean): HttpEngine.Builder  [API 34+]
-- setEnableQuic(boolean): HttpEngine.Builder  [API 34+]
-- setQuicOptions(QuicOptions): HttpEngine.Builder  [API 34+]
-- setStoragePath(String): HttpEngine.Builder  [API 34+]
-- setUserAgent(String): HttpEngine.Builder  [API 34+]
++ Builder(Context)  [API 34+]
++ addPublicKeyPins(String, Set, boolean, Instant): HttpEngine.Builder  [API 34+]
++ addQuicHint(String, int, int): HttpEngine.Builder  [API 34+]
++ build(): HttpEngine  [API 34+]
++ getDefaultUserAgent(): String  [API 34+]
++ setConnectionMigrationOptions(ConnectionMigrationOptions): HttpEngine.Builder  [API 34+]
++ setDnsOptions(DnsOptions): HttpEngine.Builder  [API 34+]
++ setEnableBrotli(boolean): HttpEngine.Builder  [API 34+]
++ setEnableHttp2(boolean): HttpEngine.Builder  [API 34+]
++ setEnableHttpCache(int, long): HttpEngine.Builder  [API 34+]
++ setEnablePublicKeyPinningBypassForLocalTrustAnchors(boolean): HttpEngine.Builder  [API 34+]
++ setEnableQuic(boolean): HttpEngine.Builder  [API 34+]
++ setQuicOptions(QuicOptions): HttpEngine.Builder  [API 34+]
++ setStoragePath(String): HttpEngine.Builder  [API 34+]
++ setUserAgent(String): HttpEngine.Builder  [API 34+]
 ```
 
 ## HttpException — declaration; API 34+ (1 +, 0 *, 0 ~, 0 -)
@@ -177,21 +177,21 @@
 + HttpException(String, Throwable)  [API 34+]
 ```
 
-## HttpResponseCache — declaration; API 14+ (0 +, 0 *, 0 ~, 12 -)
+## HttpResponseCache — framework; API 14+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
-- close(): void  [API 14+]
-- delete(): void  [API 14+]
-- flush(): void  [API 14+]
-- get(URI, String, Map): CacheResponse  [API 14+]
-- getHitCount(): int  [API 14+]
-- getInstalled(): HttpResponseCache [static]  [API 14+]
-- getNetworkCount(): int  [API 14+]
-- getRequestCount(): int  [API 14+]
-- install(File, long): HttpResponseCache [static]  [API 14+]
-- maxSize(): long  [API 14+]
-- put(URI, URLConnection): CacheRequest  [API 14+]
-- size(): long  [API 14+]
++ close(): void  [API 14+]
++ delete(): void  [API 14+]
+~ flush(): void  [API 14+]
++ get(URI, String, Map): CacheResponse  [API 14+]
++ getHitCount(): int  [API 14+]
++ getInstalled(): HttpResponseCache [static]  [API 14+]
++ getNetworkCount(): int  [API 14+]
++ getRequestCount(): int  [API 14+]
++ install(File, long): HttpResponseCache [static]  [API 14+]
++ maxSize(): long  [API 14+]
++ put(URI, URLConnection): CacheRequest  [API 14+]
++ size(): long  [API 14+]
 ```
 
 ## InlineExecutionProhibitedException — declaration; API 34+ (1 +, 0 *, 0 ~, 0 -)
@@ -214,75 +214,75 @@
 + QuicException(String, Throwable)  [API 34+]
 ```
 
-## QuicOptions — declaration; API 34+ (0 +, 3 *, 0 ~, 2 -)
+## QuicOptions — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- getAllowedQuicHosts(): Set  [API 34+]
-* getHandshakeUserAgent(): String  [API 34+]
-* getIdleConnectionTimeout(): Duration  [API 34+]
-* getInMemoryServerConfigsCacheSize(): int  [API 34+]
-- hasInMemoryServerConfigsCacheSize(): boolean  [API 34+]
++ getAllowedQuicHosts(): Set  [API 34+]
++ getHandshakeUserAgent(): String  [API 34+]
++ getIdleConnectionTimeout(): Duration  [API 34+]
++ getInMemoryServerConfigsCacheSize(): int  [API 34+]
++ hasInMemoryServerConfigsCacheSize(): boolean  [API 34+]
 ```
 
-## QuicOptions.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 1 -)
+## QuicOptions.Builder — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-- addAllowedQuicHost(String): QuicOptions.Builder  [API 34+]
-* build(): QuicOptions  [API 34+]
-* setHandshakeUserAgent(String): QuicOptions.Builder  [API 34+]
-* setIdleConnectionTimeout(Duration): QuicOptions.Builder  [API 34+]
-* setInMemoryServerConfigsCacheSize(int): QuicOptions.Builder  [API 34+]
++ Builder()  [API 34+]
++ addAllowedQuicHost(String): QuicOptions.Builder  [API 34+]
++ build(): QuicOptions  [API 34+]
++ setHandshakeUserAgent(String): QuicOptions.Builder  [API 34+]
++ setIdleConnectionTimeout(Duration): QuicOptions.Builder  [API 34+]
++ setInMemoryServerConfigsCacheSize(int): QuicOptions.Builder  [API 34+]
 ```
 
-## SslCertificate — declaration; API 1+ (0 +, 0 *, 0 ~, 13 -)
+## SslCertificate — framework; API 1+ (13 +, 0 *, 0 ~, 0 -)
 
 ```
-- SslCertificate(String, String, Date, Date)  [API 8+, deprecated in 15]
-- SslCertificate(String, String, String, String)  [API 1+, deprecated in 15]
-- SslCertificate(X509Certificate)  [API 1+]
-- getIssuedBy(): SslCertificate.DName  [API 1+]
-- getIssuedTo(): SslCertificate.DName  [API 1+]
-- getValidNotAfter(): String  [API 1+, deprecated in 15]
-- getValidNotAfterDate(): Date  [API 8+]
-- getValidNotBefore(): String  [API 1+, deprecated in 15]
-- getValidNotBeforeDate(): Date  [API 8+]
-- getX509Certificate(): X509Certificate  [API 29+]
-- restoreState(Bundle): SslCertificate [static]  [API 1+]
-- saveState(SslCertificate): Bundle [static]  [API 1+]
-- toString(): String  [API 1+]
++ SslCertificate(String, String, Date, Date)  [API 8+, deprecated in 15]
++ SslCertificate(String, String, String, String)  [API 1+, deprecated in 15]
++ SslCertificate(X509Certificate)  [API 1+]
++ getIssuedBy(): SslCertificate.DName  [API 1+]
++ getIssuedTo(): SslCertificate.DName  [API 1+]
++ getValidNotAfter(): String  [API 1+, deprecated in 15]
++ getValidNotAfterDate(): Date  [API 8+]
++ getValidNotBefore(): String  [API 1+, deprecated in 15]
++ getValidNotBeforeDate(): Date  [API 8+]
++ getX509Certificate(): X509Certificate  [API 29+]
++ restoreState(Bundle): SslCertificate [static]  [API 1+]
++ saveState(SslCertificate): Bundle [static]  [API 1+]
++ toString(): String  [API 1+]
 ```
 
-## SslCertificate.DName — declaration; API 1+ (0 +, 0 *, 0 ~, 5 -)
+## SslCertificate.DName — framework; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- DName(SslCertificate, String)  [API 1+]
-- getCName(): String  [API 1+]
-- getDName(): String  [API 1+]
-- getOName(): String  [API 1+]
-- getUName(): String  [API 1+]
++ DName(SslCertificate, String)  [API 1+]
++ getCName(): String  [API 1+]
++ getDName(): String  [API 1+]
++ getOName(): String  [API 1+]
++ getUName(): String  [API 1+]
 ```
 
-## SslError — declaration; API 8+ (0 +, 0 *, 0 ~, 10 -)
+## SslError — framework; API 8+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- SslError(int, SslCertificate)  [API 8+, deprecated in 15]
-- SslError(int, SslCertificate, String)  [API 14+]
-- SslError(int, X509Certificate)  [API 8+, deprecated in 15]
-- SslError(int, X509Certificate, String)  [API 14+]
-- addError(int): boolean  [API 8+]
-- getCertificate(): SslCertificate  [API 8+]
-- getPrimaryError(): int  [API 8+]
-- getUrl(): String  [API 14+]
-- hasError(int): boolean  [API 8+]
-- toString(): String  [API 8+]
++ SslError(int, SslCertificate)  [API 8+, deprecated in 15]
++ SslError(int, SslCertificate, String)  [API 14+]
++ SslError(int, X509Certificate)  [API 8+, deprecated in 15]
++ SslError(int, X509Certificate, String)  [API 14+]
++ addError(int): boolean  [API 8+]
++ getCertificate(): SslCertificate  [API 8+]
++ getPrimaryError(): int  [API 8+]
++ getUrl(): String  [API 14+]
++ hasError(int): boolean  [API 8+]
++ toString(): String  [API 8+]
 ```
 
-## UploadDataProvider — declaration; API 34+ (3 +, 0 *, 0 ~, 2 -)
+## UploadDataProvider — framework; API 34+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- UploadDataProvider()  [API 34+]
-- close(): void  [API 34+]
++ UploadDataProvider()  [API 34+]
+~ close(): void  [API 34+]
 + getLength(): long  [API 34+]
 + read(UploadDataSink, ByteBuffer): void  [API 34+]
 + rewind(UploadDataSink): void  [API 34+]
@@ -298,7 +298,7 @@
 + onRewindSucceeded(): void  [API 34+]
 ```
 
-## UrlRequest — declaration; API 34+ (15 +, 0 *, 0 ~, 0 -)
+## UrlRequest — framework; API 34+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
 + cancel(): void  [API 34+]
@@ -318,7 +318,7 @@
 + start(): void  [API 34+]
 ```
 
-## UrlRequest.Builder — declaration; API 34+ (10 +, 0 *, 0 ~, 0 -)
+## UrlRequest.Builder — framework; API 34+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
 + addHeader(String, String): UrlRequest.Builder  [API 34+]
@@ -333,7 +333,7 @@
 + setUploadDataProvider(UploadDataProvider, Executor): UrlRequest.Builder  [API 34+]
 ```
 
-## UrlRequest.Callback — declaration; API 34+ (6 +, 0 *, 0 ~, 0 -)
+## UrlRequest.Callback — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + onCanceled(UrlRequest, UrlResponseInfo): void  [API 34+]
@@ -344,9 +344,9 @@
 + onSucceeded(UrlRequest, UrlResponseInfo): void  [API 34+]
 ```
 
-## UrlRequest.Status — declaration; API 34+ (0 +, 0 *, 0 ~, 0 -)
+## UrlRequest.Status — framework; API 34+ (0 +, 0 *, 0 ~, 0 -)
 
-## UrlRequest.StatusListener — declaration; API 34+ (1 +, 0 *, 0 ~, 0 -)
+## UrlRequest.StatusListener — framework; API 34+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onStatus(int): void  [API 34+]
@@ -366,12 +366,12 @@
 + wasCached(): boolean  [API 34+]
 ```
 
-## X509TrustManagerExtensions — declaration; API 17+ (0 +, 0 *, 0 ~, 4 -)
+## X509TrustManagerExtensions — framework; API 17+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- X509TrustManagerExtensions(X509TrustManager)  [API 17+]
-- checkServerTrusted(X509Certificate[], String, String): List  [API 17+]
-- isSameTrustConfiguration(String, String): boolean  [API 28+]
-- isUserAddedCertificate(X509Certificate): boolean  [API 21+]
++ X509TrustManagerExtensions(X509TrustManager)  [API 17+]
++ checkServerTrusted(X509Certificate[], String, String): List  [API 17+]
++ isSameTrustConfiguration(String, String): boolean  [API 28+]
++ isUserAddedCertificate(X509Certificate): boolean  [API 21+]
 ```
 

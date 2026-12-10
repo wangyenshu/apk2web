@@ -43,6 +43,18 @@ public class LayoutInflater {
     XmlNode n = mContext.getResources().layoutNode(resource);
     return inflate(n, root, attachToRoot);
   }
+  public View inflate(org.xmlpull.v1.XmlPullParser parser, ViewGroup root) { return inflate(parser, root, root != null); }
+  /** a resource's parser inflates the element it is at; any other parser's elements are read first */
+  public View inflate(org.xmlpull.v1.XmlPullParser parser, ViewGroup root, boolean attachToRoot) {
+    XmlNode n;
+    if (parser instanceof a2w.XmlResParser && ((a2w.XmlResParser) parser).currentNode() != null) n = ((a2w.XmlResParser) parser).currentNode();
+    else {
+      try { n = XmlNode.read(parser); }
+      catch (org.xmlpull.v1.XmlPullParserException e) { throw new InflateException(e.getMessage(), e); }
+      catch (java.io.IOException e) { throw new InflateException(parser.getPositionDescription() + ": " + e.getMessage(), e); }
+    }
+    return inflate(n, root, attachToRoot);
+  }
   public View inflate(XmlNode node, ViewGroup root, boolean attachToRoot) {
     // attribute sets made during the inflation resolve "?attr/x" against this inflater's theme
     android.content.res.Resources.Theme wasAttrs = Attrs.current, wasDrawables = a2w.Drawables.theme;
@@ -153,7 +165,7 @@ public class LayoutInflater {
     if (v == null && name.indexOf('.') < 0) {
       // PhoneLayoutInflater: a bare tag is a platform widget
       for (String p : PREFIXES) if (a2w.Reflection.known(p + name)) return createView(name, p, attrs);
-      v = onCreateView(name, attrs);
+      v = onCreateView(mContext, parent, name, attrs);
     }
     if (v == null) v = createView(name, null, attrs);
     return v;
@@ -167,5 +179,15 @@ public class LayoutInflater {
     return v;
   }
   protected View onCreateView(String name, AttributeSet attrs) { return createView(name, "android.view.", attrs); }
+  protected View onCreateView(View parent, String name, AttributeSet attrs) { return onCreateView(name, attrs); }
+  public View onCreateView(Context viewContext, View parent, String name, AttributeSet attrs) { return onCreateView(parent, name, attrs); }
+  /** a view made with the given context rather than the inflater's */
+  public final View createView(Context viewContext, String name, String prefix, AttributeSet attrs) {
+    Context c = viewContext == null ? mContext : viewContext;
+    View v = (View) a2w.Reflection.newInstance(prefix != null ? prefix + name : name, VIEW_SIG, c, attrs);
+    if (v == null && prefix != null) v = (View) a2w.Reflection.newInstance(name, VIEW_SIG, c, attrs);
+    if (v == null) throw new InflateException("Binary XML file: Error inflating class " + (prefix != null ? prefix : "") + name);
+    return v;
+  }
 
 }

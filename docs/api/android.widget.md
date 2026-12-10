@@ -2,7 +2,7 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AbsListView — framework; API 1+ (130 +, 0 *, 18 ~, 0 -)
+## AbsListView — framework; API 1+ (133 +, 0 *, 15 ~, 0 -)
 
 ```
 + AbsListView(Context)  [API 1+]
@@ -20,7 +20,7 @@
 + computeVerticalScrollExtent(): int  [API 1+]
 + computeVerticalScrollOffset(): int  [API 1+]
 + computeVerticalScrollRange(): int  [API 1+]
-~ deferNotifyDataSetChanged(): void  [API 14+]
++ deferNotifyDataSetChanged(): void  [API 14+]
 + dispatchDraw(Canvas): void  [API 1+]
 ~ dispatchDrawableHotspotChanged(float, float): void  [API 1+]
 ~ dispatchSetPressed(boolean): void  [API 1+]
@@ -71,7 +71,7 @@
 + isSmoothScrollbarEnabled(): boolean  [API 3+]
 + isStackFromBottom(): boolean  [API 1+]
 + isTextFilterEnabled(): boolean  [API 1+]
-~ jumpDrawablesToCurrentState(): void  [API 1+]
++ jumpDrawablesToCurrentState(): void  [API 1+]
 + layoutChildren(): void  [API 1+]
 + onAttachedToWindow(): void  [API 1+]
 + onCancelPendingInputEvents(): void  [API 1+]
@@ -128,7 +128,7 @@
 + setMultiChoiceModeListener(AbsListView.MultiChoiceModeListener): void  [API 11+]
 + setOnScrollListener(AbsListView.OnScrollListener): void  [API 1+]
 + setRecyclerListener(AbsListView.RecyclerListener): void  [API 1+]
-~ setRemoteViewsAdapter(Intent): void  [API 11+]
++ setRemoteViewsAdapter(Intent): void  [API 11+]
 + setScrollBarStyle(int): void  [API 1+]
 + setScrollIndicators(View, View): void  [API 1+]
 + setScrollingCacheEnabled(boolean): void  [API 1+]
@@ -189,7 +189,7 @@
 + adjustListItemSelectionBounds(Rect): void  [API 11+]
 ```
 
-## AbsSeekBar — framework; API 1+ (39 +, 0 *, 1 ~, 0 -)
+## AbsSeekBar — framework; API 1+ (40 +, 0 *, 0 ~, 0 -)
 
 ```
 + AbsSeekBar(Context)  [API 1+]
@@ -210,7 +210,7 @@
 + getTickMarkTintBlendMode(): BlendMode  [API 29+]
 + getTickMarkTintList(): ColorStateList  [API 24+]
 + getTickMarkTintMode(): PorterDuff.Mode  [API 24+]
-~ jumpDrawablesToCurrentState(): void  [API 1+]
++ jumpDrawablesToCurrentState(): void  [API 1+]
 + onDraw(Canvas): void  [API 1+]
 + onKeyDown(int, KeyEvent): boolean  [API 1+]
 + onMeasure(int, int): void  [API 1+]
@@ -234,20 +234,20 @@
 + verifyDrawable(Drawable): boolean  [API 1+]
 ```
 
-## AbsSpinner — framework; API 1+ (17 +, 0 *, 3 ~, 1 -)
+## AbsSpinner — framework; API 1+ (21 +, 0 *, 0 ~, 0 -)
 
 ```
 + AbsSpinner(Context)  [API 1+]
 + AbsSpinner(Context, AttributeSet)  [API 1+]
 + AbsSpinner(Context, AttributeSet, int)  [API 1+]
-- AbsSpinner(Context, AttributeSet, int, int)  [API 21+]
-~ autofill(AutofillValue): void  [API 1+]
++ AbsSpinner(Context, AttributeSet, int, int)  [API 21+]
++ autofill(AutofillValue): void  [API 1+]
 + dispatchRestoreInstanceState(SparseArray): void  [API 1+]
 + generateDefaultLayoutParams(): ViewGroup.LayoutParams  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getAdapter(): SpinnerAdapter  [API 1+]
-~ getAutofillType(): int  [API 1+]
-~ getAutofillValue(): AutofillValue  [API 1+]
++ getAutofillType(): int  [API 1+]
++ getAutofillValue(): AutofillValue  [API 1+]
 + getCount(): int  [API 1+]
 + getSelectedView(): View  [API 1+]
 + onMeasure(int, int): void  [API 1+]
@@ -260,13 +260,13 @@
 + setSelection(int, boolean): void  [API 1+]
 ```
 
-## AbsoluteLayout — framework; API 1+, deprecated in 3 (9 +, 0 *, 1 ~, 1 -)
+## AbsoluteLayout — framework; API 1+, deprecated in 3 (10 +, 0 *, 1 ~, 0 -)
 
 ```
-+ AbsoluteLayout(Context)  [API 1+]
-+ AbsoluteLayout(Context, AttributeSet)  [API 1+]
-+ AbsoluteLayout(Context, AttributeSet, int)  [API 1+]
-- AbsoluteLayout(Context, AttributeSet, int, int)  [API 21+, deprecated in 21]
++ AbsoluteLayout(Context)  [API 1+, deprecated in 29]
++ AbsoluteLayout(Context, AttributeSet)  [API 1+, deprecated in 29]
++ AbsoluteLayout(Context, AttributeSet, int)  [API 1+, deprecated in 29]
++ AbsoluteLayout(Context, AttributeSet, int, int)  [API 21+, deprecated in 29]
 + checkLayoutParams(ViewGroup.LayoutParams): boolean  [API 1+]
 + generateDefaultLayoutParams(): ViewGroup.LayoutParams  [API 1+]
 + generateLayoutParams(AttributeSet): ViewGroup.LayoutParams  [API 1+]
@@ -276,15 +276,15 @@
 ~ shouldDelayChildPressedState(): boolean  [API 1+]
 ```
 
-## AbsoluteLayout.LayoutParams — framework; API 1+, deprecated in 29 (3 +, 0 *, 0 ~, 1 -)
+## AbsoluteLayout.LayoutParams — framework; API 1+, deprecated in 29 (4 +, 0 *, 0 ~, 0 -)
 
 ```
-+ LayoutParams(Context, AttributeSet)  [API 1+]
-+ LayoutParams(ViewGroup.LayoutParams)  [API 1+]
-+ LayoutParams(int, int, int, int)  [API 1+]
-- debug(String): String  [API 1+]
-+ x [field]  [API 1+]
-+ y [field]  [API 1+]
++ LayoutParams(Context, AttributeSet)  [API 1+, deprecated in 29]
++ LayoutParams(ViewGroup.LayoutParams)  [API 1+, deprecated in 29]
++ LayoutParams(int, int, int, int)  [API 1+, deprecated in 29]
++ debug(String): String  [API 1+, deprecated in 29]
++ x [field]  [API 1+, deprecated in 29]
++ y [field]  [API 1+, deprecated in 29]
 ```
 
 ## ActionMenuView — framework; API 21+ (20 +, 0 *, 0 ~, 0 -)
@@ -327,10 +327,10 @@
 + onMenuItemClick(MenuItem): boolean  [API 21+]
 ```
 
-## Adapter — framework; API 1+ (10 +, 0 *, 0 ~, 1 -)
+## Adapter — framework; API 1+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- getAutofillOptions(): CharSequence[]  [API 26+]
+~ getAutofillOptions(): CharSequence[]  [API 26+]
 + getCount(): int  [API 1+]
 + getItem(int): Object  [API 1+]
 + getItemId(int): long  [API 1+]
@@ -343,13 +343,13 @@
 + unregisterDataSetObserver(DataSetObserver): void  [API 1+]
 ```
 
-## AdapterView — framework; API 1+ (34 +, 0 *, 8 ~, 1 -)
+## AdapterView — framework; API 1+ (35 +, 0 *, 8 ~, 0 -)
 
 ```
 + AdapterView(Context)  [API 1+]
 + AdapterView(Context, AttributeSet)  [API 1+]
 + AdapterView(Context, AttributeSet, int)  [API 1+]
-- AdapterView(Context, AttributeSet, int, int)  [API 21+]
++ AdapterView(Context, AttributeSet, int, int)  [API 21+]
 ~ addView(View): void  [API 1+]
 ~ addView(View, ViewGroup.LayoutParams): void  [API 1+]
 ~ addView(View, int): void  [API 1+]
@@ -419,66 +419,66 @@
 + onNothingSelected(AdapterView): void  [API 1+]
 ```
 
-## AdapterViewAnimator — declaration; API 11+ (4 +, 0 *, 0 ~, 29 -)
+## AdapterViewAnimator — framework; API 11+ (32 +, 0 *, 1 ~, 0 -)
 
 ```
-- AdapterViewAnimator(Context)  [API 11+]
-- AdapterViewAnimator(Context, AttributeSet)  [API 11+]
-- AdapterViewAnimator(Context, AttributeSet, int)  [API 14+]
-- AdapterViewAnimator(Context, AttributeSet, int, int)  [API 21+]
-- advance(): void  [API 11+]
-- deferNotifyDataSetChanged(): void  [API 14+]
-- fyiWillBeAdvancedByHostKThx(): void  [API 11+]
-- getAccessibilityClassName(): CharSequence  [API 11+]
-- getAdapter(): Adapter  [API 11+]
-- getBaseline(): int  [API 11+]
-- getCurrentView(): View  [API 11+]
-- getDisplayedChild(): int  [API 11+]
-- getInAnimation(): ObjectAnimator  [API 11+]
-- getOutAnimation(): ObjectAnimator  [API 11+]
-- getSelectedView(): View  [API 11+]
++ AdapterViewAnimator(Context)  [API 11+]
++ AdapterViewAnimator(Context, AttributeSet)  [API 11+]
++ AdapterViewAnimator(Context, AttributeSet, int)  [API 14+]
++ AdapterViewAnimator(Context, AttributeSet, int, int)  [API 21+]
++ advance(): void  [API 11+]
++ deferNotifyDataSetChanged(): void  [API 14+]
+~ fyiWillBeAdvancedByHostKThx(): void  [API 11+]
++ getAccessibilityClassName(): CharSequence  [API 11+]
++ getAdapter(): Adapter  [API 11+]
++ getBaseline(): int  [API 11+]
++ getCurrentView(): View  [API 11+]
++ getDisplayedChild(): int  [API 11+]
++ getInAnimation(): ObjectAnimator  [API 11+]
++ getOutAnimation(): ObjectAnimator  [API 11+]
++ getSelectedView(): View  [API 11+]
 + onLayout(boolean, int, int, int, int): void  [API 11+]
 + onMeasure(int, int): void  [API 11+]
-- onRemoteAdapterConnected(): boolean  [API 11+]
++ onRemoteAdapterConnected(): boolean  [API 11+]
 + onRemoteAdapterDisconnected(): void  [API 11+]
 + onRestoreInstanceState(Parcelable): void  [API 11+]
-- onSaveInstanceState(): Parcelable  [API 11+]
-- onTouchEvent(MotionEvent): boolean  [API 11+]
-- setAdapter(Adapter): void  [API 11+]
-- setAnimateFirstView(boolean): void  [API 11+]
-- setDisplayedChild(int): void  [API 11+]
-- setInAnimation(Context, int): void  [API 11+]
-- setInAnimation(ObjectAnimator): void  [API 11+]
-- setOutAnimation(Context, int): void  [API 11+]
-- setOutAnimation(ObjectAnimator): void  [API 11+]
-- setRemoteViewsAdapter(Intent): void  [API 11+]
-- setSelection(int): void  [API 11+]
-- showNext(): void  [API 11+]
-- showPrevious(): void  [API 11+]
++ onSaveInstanceState(): Parcelable  [API 11+]
++ onTouchEvent(MotionEvent): boolean  [API 11+]
++ setAdapter(Adapter): void  [API 11+]
++ setAnimateFirstView(boolean): void  [API 11+]
++ setDisplayedChild(int): void  [API 11+]
++ setInAnimation(Context, int): void  [API 11+]
++ setInAnimation(ObjectAnimator): void  [API 11+]
++ setOutAnimation(Context, int): void  [API 11+]
++ setOutAnimation(ObjectAnimator): void  [API 11+]
++ setRemoteViewsAdapter(Intent): void  [API 11+]
++ setSelection(int): void  [API 11+]
++ showNext(): void  [API 11+]
++ showPrevious(): void  [API 11+]
 ```
 
-## AdapterViewFlipper — declaration; API 11+ (0 +, 0 *, 0 ~, 19 -)
+## AdapterViewFlipper — framework; API 11+ (19 +, 0 *, 0 ~, 0 -)
 
 ```
-- AdapterViewFlipper(Context)  [API 11+]
-- AdapterViewFlipper(Context, AttributeSet)  [API 11+]
-- AdapterViewFlipper(Context, AttributeSet, int)  [API 21+]
-- AdapterViewFlipper(Context, AttributeSet, int, int)  [API 21+]
-- fyiWillBeAdvancedByHostKThx(): void  [API 11+]
-- getAccessibilityClassName(): CharSequence  [API 11+]
-- getFlipInterval(): int  [API 16+]
-- isAutoStart(): boolean  [API 11+]
-- isFlipping(): boolean  [API 11+]
-- onAttachedToWindow(): void  [API 11+]
-- onDetachedFromWindow(): void  [API 11+]
-- onWindowVisibilityChanged(int): void  [API 11+]
-- setAdapter(Adapter): void  [API 11+]
-- setAutoStart(boolean): void  [API 11+]
-- setFlipInterval(int): void  [API 11+]
-- showNext(): void  [API 11+]
-- showPrevious(): void  [API 11+]
-- startFlipping(): void  [API 11+]
-- stopFlipping(): void  [API 11+]
++ AdapterViewFlipper(Context)  [API 11+]
++ AdapterViewFlipper(Context, AttributeSet)  [API 11+]
++ AdapterViewFlipper(Context, AttributeSet, int)  [API 21+]
++ AdapterViewFlipper(Context, AttributeSet, int, int)  [API 21+]
++ fyiWillBeAdvancedByHostKThx(): void  [API 11+]
++ getAccessibilityClassName(): CharSequence  [API 11+]
++ getFlipInterval(): int  [API 16+]
++ isAutoStart(): boolean  [API 11+]
++ isFlipping(): boolean  [API 11+]
++ onAttachedToWindow(): void  [API 11+]
++ onDetachedFromWindow(): void  [API 11+]
++ onWindowVisibilityChanged(int): void  [API 11+]
++ setAdapter(Adapter): void  [API 11+]
++ setAutoStart(boolean): void  [API 11+]
++ setFlipInterval(int): void  [API 11+]
++ showNext(): void  [API 11+]
++ showPrevious(): void  [API 11+]
++ startFlipping(): void  [API 11+]
++ stopFlipping(): void  [API 11+]
 ```
 
 ## Advanceable — framework; API 16+ (2 +, 0 *, 0 ~, 0 -)
@@ -507,10 +507,10 @@
 ## AnalogClock — framework; API 1+, deprecated in 23 (32 +, 0 *, 0 ~, 0 -)
 
 ```
-+ AnalogClock(Context)  [API 1+]
-+ AnalogClock(Context, AttributeSet)  [API 1+]
-+ AnalogClock(Context, AttributeSet, int)  [API 1+]
-+ AnalogClock(Context, AttributeSet, int, int)  [API 21+]
++ AnalogClock(Context)  [API 1+, deprecated in 29]
++ AnalogClock(Context, AttributeSet)  [API 1+, deprecated in 29]
++ AnalogClock(Context, AttributeSet, int)  [API 1+, deprecated in 29]
++ AnalogClock(Context, AttributeSet, int, int)  [API 21+, deprecated in 29]
 + getDialTintBlendMode(): BlendMode  [API 31+, deprecated in 31]
 + getDialTintList(): ColorStateList  [API 31+, deprecated in 31]
 + getHourHandTintBlendMode(): BlendMode  [API 31+, deprecated in 31]
@@ -541,7 +541,7 @@
 + setTimeZone(String): void  [API 31+, deprecated in 31]
 ```
 
-## ArrayAdapter — framework; API 1+ (25 +, 0 *, 2 ~, 1 -)
+## ArrayAdapter — framework; API 1+ (26 +, 0 *, 2 ~, 0 -)
 
 ```
 + ArrayAdapter(Context, int)  [API 1+]
@@ -555,7 +555,7 @@
 + addAll(Object[]): void  [API 11+]
 + clear(): void  [API 1+]
 + createFromResource(Context, int, int): ArrayAdapter [static]  [API 1+]
-- getAutofillOptions(): CharSequence[]  [API 1+]
++ getAutofillOptions(): CharSequence[]  [API 1+]
 + getContext(): Context  [API 1+]
 + getCount(): int  [API 1+]
 + getDropDownView(int, View, ViewGroup): View  [API 1+]
@@ -574,14 +574,14 @@
 + sort(Comparator): void  [API 3+]
 ```
 
-## AutoCompleteTextView — framework; API 1+ (59 +, 0 *, 0 ~, 5 -)
+## AutoCompleteTextView — framework; API 1+ (64 +, 0 *, 0 ~, 0 -)
 
 ```
 + AutoCompleteTextView(Context)  [API 1+]
 + AutoCompleteTextView(Context, AttributeSet)  [API 1+]
 + AutoCompleteTextView(Context, AttributeSet, int)  [API 1+]
 + AutoCompleteTextView(Context, AttributeSet, int, int)  [API 21+]
-- AutoCompleteTextView(Context, AttributeSet, int, int, Resources.Theme)  [API 24+]
++ AutoCompleteTextView(Context, AttributeSet, int, int, Resources.Theme)  [API 24+]
 + clearListSelection(): void  [API 3+]
 + convertSelectionToString(Object): CharSequence  [API 1+]
 + dismissDropDown(): void  [API 1+]
@@ -596,9 +596,9 @@
 + getDropDownVerticalOffset(): int  [API 5+]
 + getDropDownWidth(): int  [API 3+]
 + getFilter(): Filter  [API 1+]
-- getInputMethodMode(): int  [API 29+]
-- getItemClickListener(): AdapterView.OnItemClickListener  [API 1+, deprecated in 15]
-- getItemSelectedListener(): AdapterView.OnItemSelectedListener  [API 1+, deprecated in 15]
++ getInputMethodMode(): int  [API 29+]
++ getItemClickListener(): AdapterView.OnItemClickListener  [API 1+, deprecated in 15]
++ getItemSelectedListener(): AdapterView.OnItemSelectedListener  [API 1+, deprecated in 15]
 + getListSelection(): int  [API 3+]
 + getOnItemClickListener(): AdapterView.OnItemClickListener  [API 3+]
 + getOnItemSelectedListener(): AdapterView.OnItemSelectedListener  [API 3+]
@@ -631,7 +631,7 @@
 + setDropDownVerticalOffset(int): void  [API 5+]
 + setDropDownWidth(int): void  [API 3+]
 + setFrame(int, int, int, int): boolean  [API 1+]
-- setInputMethodMode(int): void  [API 29+]
++ setInputMethodMode(int): void  [API 29+]
 + setListSelection(int): void  [API 3+]
 + setOnClickListener(View.OnClickListener): void  [API 1+]
 + setOnDismissListener(AutoCompleteTextView.OnDismissListener): void  [API 17+]
@@ -656,12 +656,12 @@
 + isValid(CharSequence): boolean  [API 1+]
 ```
 
-## BaseAdapter — framework; API 1+ (7 +, 0 *, 5 ~, 2 -)
+## BaseAdapter — framework; API 1+ (9 +, 0 *, 5 ~, 0 -)
 
 ```
 + BaseAdapter()  [API 1+]
 ~ areAllItemsEnabled(): boolean  [API 1+]
-- getAutofillOptions(): CharSequence[]  [API 1+]
++ getAutofillOptions(): CharSequence[]  [API 1+]
 + getDropDownView(int, View, ViewGroup): View  [API 1+]
 ~ getItemViewType(int): int  [API 1+]
 ~ getViewTypeCount(): int  [API 1+]
@@ -671,7 +671,7 @@
 + notifyDataSetChanged(): void  [API 1+]
 + notifyDataSetInvalidated(): void  [API 1+]
 + registerDataSetObserver(DataSetObserver): void  [API 1+]
-- setAutofillOptions(CharSequence[]): void  [API 27+]
++ setAutofillOptions(CharSequence[]): void  [API 27+]
 + unregisterDataSetObserver(DataSetObserver): void  [API 1+]
 ```
 
@@ -706,7 +706,7 @@
 + onResolvePointerIcon(MotionEvent, int): PointerIcon  [API 1+]
 ```
 
-## CalendarView — framework; API 11+ (16 +, 0 *, 2 ~, 19 -)
+## CalendarView — framework; API 11+ (37 +, 0 *, 0 ~, 0 -)
 
 ```
 + CalendarView(Context)  [API 11+]
@@ -715,37 +715,37 @@
 + CalendarView(Context, AttributeSet, int, int)  [API 21+]
 + getAccessibilityClassName(): CharSequence  [API 11+]
 + getDate(): long  [API 11+]
-- getDateTextAppearance(): int  [API 16+]
++ getDateTextAppearance(): int  [API 16+]
 + getFirstDayOfWeek(): int  [API 11+]
-- getFocusedMonthDateColor(): int  [API 16+, deprecated in 23]
++ getFocusedMonthDateColor(): int  [API 16+, deprecated in 23]
 + getMaxDate(): long  [API 11+]
 + getMinDate(): long  [API 11+]
-- getSelectedDateVerticalBar(): Drawable  [API 16+, deprecated in 23]
-- getSelectedWeekBackgroundColor(): int  [API 16+, deprecated in 23]
-~ getShowWeekNumber(): boolean  [API 11+, deprecated in 24]
-- getShownWeekCount(): int  [API 16+, deprecated in 23]
-- getUnfocusedMonthDateColor(): int  [API 16+, deprecated in 23]
-- getWeekDayTextAppearance(): int  [API 16+]
-- getWeekNumberColor(): int  [API 16+, deprecated in 23]
-- getWeekSeparatorLineColor(): int  [API 16+, deprecated in 23]
++ getSelectedDateVerticalBar(): Drawable  [API 16+, deprecated in 23]
++ getSelectedWeekBackgroundColor(): int  [API 16+, deprecated in 23]
++ getShowWeekNumber(): boolean  [API 11+, deprecated in 24]
++ getShownWeekCount(): int  [API 16+, deprecated in 23]
++ getUnfocusedMonthDateColor(): int  [API 16+, deprecated in 23]
++ getWeekDayTextAppearance(): int  [API 16+]
++ getWeekNumberColor(): int  [API 16+, deprecated in 23]
++ getWeekSeparatorLineColor(): int  [API 16+, deprecated in 23]
 + onConfigurationChanged(Configuration): void  [API 11+]
 + setDate(long): void  [API 11+]
 + setDate(long, boolean, boolean): void  [API 11+]
-- setDateTextAppearance(int): void  [API 16+]
++ setDateTextAppearance(int): void  [API 16+]
 + setFirstDayOfWeek(int): void  [API 11+]
-- setFocusedMonthDateColor(int): void  [API 16+, deprecated in 23]
++ setFocusedMonthDateColor(int): void  [API 16+, deprecated in 23]
 + setMaxDate(long): void  [API 11+]
 + setMinDate(long): void  [API 11+]
 + setOnDateChangeListener(CalendarView.OnDateChangeListener): void  [API 11+]
-- setSelectedDateVerticalBar(Drawable): void  [API 16+, deprecated in 23]
-- setSelectedDateVerticalBar(int): void  [API 16+, deprecated in 23]
-- setSelectedWeekBackgroundColor(int): void  [API 16+, deprecated in 23]
-~ setShowWeekNumber(boolean): void  [API 11+, deprecated in 24]
-- setShownWeekCount(int): void  [API 16+, deprecated in 23]
-- setUnfocusedMonthDateColor(int): void  [API 16+, deprecated in 23]
-- setWeekDayTextAppearance(int): void  [API 16+]
-- setWeekNumberColor(int): void  [API 16+, deprecated in 23]
-- setWeekSeparatorLineColor(int): void  [API 16+, deprecated in 23]
++ setSelectedDateVerticalBar(Drawable): void  [API 16+, deprecated in 23]
++ setSelectedDateVerticalBar(int): void  [API 16+, deprecated in 23]
++ setSelectedWeekBackgroundColor(int): void  [API 16+, deprecated in 23]
++ setShowWeekNumber(boolean): void  [API 11+, deprecated in 24]
++ setShownWeekCount(int): void  [API 16+, deprecated in 23]
++ setUnfocusedMonthDateColor(int): void  [API 16+, deprecated in 23]
++ setWeekDayTextAppearance(int): void  [API 16+]
++ setWeekNumberColor(int): void  [API 16+, deprecated in 23]
++ setWeekSeparatorLineColor(int): void  [API 16+, deprecated in 23]
 ```
 
 ## CalendarView.OnDateChangeListener — framework; API 11+ (1 +, 0 *, 0 ~, 0 -)
@@ -772,7 +772,7 @@
 + toggle(): void  [API 1+]
 ```
 
-## CheckedTextView — framework; API 1+ (27 +, 0 *, 0 ~, 1 -)
+## CheckedTextView — framework; API 1+ (28 +, 0 *, 0 ~, 0 -)
 
 ```
 + CheckedTextView(Context)  [API 1+]
@@ -790,7 +790,7 @@
 + jumpDrawablesToCurrentState(): void  [API 1+]
 + onCreateDrawableState(int): int[]  [API 1+]
 + onDraw(Canvas): void  [API 1+]
-- onPaddingChanged(int): void  [API 16-16, removed in 17]
++ onPaddingChanged(int): void  [API 16-16, removed in 17]
 + onRestoreInstanceState(Parcelable): void  [API 1+]
 + onRtlPropertiesChanged(int): void  [API 1+]
 + onSaveInstanceState(): Parcelable  [API 1+]
@@ -881,7 +881,7 @@
 + onCheckedChanged(CompoundButton, boolean): void  [API 1+]
 ```
 
-## CursorAdapter — framework; API 1+ (21 +, 0 *, 1 ~, 2 -)
+## CursorAdapter — framework; API 1+ (23 +, 0 *, 1 ~, 0 -)
 
 ```
 + CursorAdapter(Context, Cursor)  [API 1+, deprecated in 15]
@@ -893,7 +893,7 @@
 + getCount(): int  [API 1+]
 + getCursor(): Cursor  [API 1+]
 + getDropDownView(int, View, ViewGroup): View  [API 1+]
-- getDropDownViewTheme(): Resources.Theme  [API 1+]
++ getDropDownViewTheme(): Resources.Theme  [API 1+]
 + getFilter(): Filter  [API 1+]
 + getFilterQueryProvider(): FilterQueryProvider  [API 1+]
 + getItem(int): Object  [API 1+]
@@ -905,59 +905,59 @@
 + newView(Context, Cursor, ViewGroup): View  [API 1+]
 + onContentChanged(): void  [API 3+]
 + runQueryOnBackgroundThread(CharSequence): Cursor  [API 1+]
-- setDropDownViewTheme(Resources.Theme): void  [API 1+]
++ setDropDownViewTheme(Resources.Theme): void  [API 1+]
 + setFilterQueryProvider(FilterQueryProvider): void  [API 1+]
 + swapCursor(Cursor): Cursor  [API 11+]
 ```
 
-## CursorTreeAdapter — declaration; API 1+ (6 +, 0 *, 0 ~, 24 -)
+## CursorTreeAdapter — framework; API 1+ (28 +, 0 *, 2 ~, 0 -)
 
 ```
-- CursorTreeAdapter(Cursor, Context)  [API 1+]
-- CursorTreeAdapter(Cursor, Context, boolean)  [API 1+]
++ CursorTreeAdapter(Cursor, Context)  [API 1+]
++ CursorTreeAdapter(Cursor, Context, boolean)  [API 1+]
 + bindChildView(View, Context, Cursor, boolean): void  [API 1+]
 + bindGroupView(View, Context, Cursor, boolean): void  [API 1+]
-- changeCursor(Cursor): void  [API 1+]
-- convertToString(Cursor): String  [API 1+]
-- getChild(int, int): Cursor  [API 1+]
-- getChildId(int, int): long  [API 1+]
-- getChildView(int, int, boolean, View, ViewGroup): View  [API 1+]
-- getChildrenCount(int): int  [API 1+]
++ changeCursor(Cursor): void  [API 1+]
++ convertToString(Cursor): String  [API 1+]
++ getChild(int, int): Cursor  [API 1+]
++ getChildId(int, int): long  [API 1+]
++ getChildView(int, int, boolean, View, ViewGroup): View  [API 1+]
++ getChildrenCount(int): int  [API 1+]
 + getChildrenCursor(Cursor): Cursor  [API 1+]
-- getCursor(): Cursor  [API 1+]
-- getFilter(): Filter  [API 1+]
-- getFilterQueryProvider(): FilterQueryProvider  [API 1+]
-- getGroup(int): Cursor  [API 1+]
-- getGroupCount(): int  [API 1+]
-- getGroupId(int): long  [API 1+]
-- getGroupView(int, boolean, View, ViewGroup): View  [API 1+]
-- hasStableIds(): boolean  [API 1+]
-- isChildSelectable(int, int): boolean  [API 1+]
++ getCursor(): Cursor  [API 1+]
++ getFilter(): Filter  [API 1+]
++ getFilterQueryProvider(): FilterQueryProvider  [API 1+]
++ getGroup(int): Cursor  [API 1+]
++ getGroupCount(): int  [API 1+]
++ getGroupId(int): long  [API 1+]
++ getGroupView(int, boolean, View, ViewGroup): View  [API 1+]
+~ hasStableIds(): boolean  [API 1+]
+~ isChildSelectable(int, int): boolean  [API 1+]
 + newChildView(Context, Cursor, boolean, ViewGroup): View  [API 1+]
 + newGroupView(Context, Cursor, boolean, ViewGroup): View  [API 1+]
-- notifyDataSetChanged(): void  [API 1+]
-- notifyDataSetChanged(boolean): void  [API 1+]
-- notifyDataSetInvalidated(): void  [API 1+]
++ notifyDataSetChanged(): void  [API 1+]
++ notifyDataSetChanged(boolean): void  [API 1+]
++ notifyDataSetInvalidated(): void  [API 1+]
 + onGroupCollapsed(int): void  [API 1+]
-- runQueryOnBackgroundThread(CharSequence): Cursor  [API 1+]
-- setChildrenCursor(int, Cursor): void  [API 1+]
-- setFilterQueryProvider(FilterQueryProvider): void  [API 1+]
-- setGroupCursor(Cursor): void  [API 1+]
++ runQueryOnBackgroundThread(CharSequence): Cursor  [API 1+]
++ setChildrenCursor(int, Cursor): void  [API 1+]
++ setFilterQueryProvider(FilterQueryProvider): void  [API 1+]
++ setGroupCursor(Cursor): void  [API 1+]
 ```
 
-## DatePicker — framework; API 1+ (25 +, 0 *, 7 ~, 0 -)
+## DatePicker — framework; API 1+ (28 +, 0 *, 4 ~, 0 -)
 
 ```
 + DatePicker(Context)  [API 1+]
 + DatePicker(Context, AttributeSet)  [API 1+]
 + DatePicker(Context, AttributeSet, int)  [API 1+]
 + DatePicker(Context, AttributeSet, int, int)  [API 21+]
-~ autofill(AutofillValue): void  [API 1+]
++ autofill(AutofillValue): void  [API 1+]
 + dispatchProvideAutofillStructure(ViewStructure, int): void  [API 1+]
 + dispatchRestoreInstanceState(SparseArray): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-~ getAutofillType(): int  [API 1+]
-~ getAutofillValue(): AutofillValue  [API 1+]
++ getAutofillType(): int  [API 1+]
++ getAutofillValue(): AutofillValue  [API 1+]
 + getCalendarView(): CalendarView  [API 12+, deprecated in 24]
 ~ getCalendarViewShown(): boolean  [API 11+, deprecated in 24]
 + getDayOfMonth(): int  [API 1+]
@@ -988,49 +988,49 @@
 + onDateChanged(DatePicker, int, int, int): void  [API 1+]
 ```
 
-## DialerFilter — declaration; API 1+, deprecated in 26 (0 +, 0 *, 0 ~, 19 -)
+## DialerFilter — framework; API 1+, deprecated in 26 (19 +, 0 *, 0 ~, 0 -)
 
 ```
-- DialerFilter(Context)  [API 1+]
-- DialerFilter(Context, AttributeSet)  [API 1+]
-- append(String): void  [API 1+]
-- clearText(): void  [API 1+]
-- getDigits(): CharSequence  [API 1+]
-- getFilterText(): CharSequence  [API 1+]
-- getLetters(): CharSequence  [API 1+]
-- getMode(): int  [API 1+]
-- isQwertyKeyboard(): boolean  [API 1+]
-- onFinishInflate(): void  [API 1+]
-- onFocusChanged(boolean, int, Rect): void  [API 1+]
-- onKeyDown(int, KeyEvent): boolean  [API 1+]
-- onKeyUp(int, KeyEvent): boolean  [API 1+]
-- onModeChange(int, int): void  [API 1+]
-- removeFilterWatcher(TextWatcher): void  [API 1+]
-- setDigitsWatcher(TextWatcher): void  [API 1+]
-- setFilterWatcher(TextWatcher): void  [API 1+]
-- setLettersWatcher(TextWatcher): void  [API 1+]
-- setMode(int): void  [API 1+]
++ DialerFilter(Context)  [API 1+, deprecated in 29]
++ DialerFilter(Context, AttributeSet)  [API 1+, deprecated in 29]
++ append(String): void  [API 1+, deprecated in 29]
++ clearText(): void  [API 1+, deprecated in 29]
++ getDigits(): CharSequence  [API 1+, deprecated in 29]
++ getFilterText(): CharSequence  [API 1+, deprecated in 29]
++ getLetters(): CharSequence  [API 1+, deprecated in 29]
++ getMode(): int  [API 1+, deprecated in 29]
++ isQwertyKeyboard(): boolean  [API 1+, deprecated in 29]
++ onFinishInflate(): void  [API 1+]
++ onFocusChanged(boolean, int, Rect): void  [API 1+]
++ onKeyDown(int, KeyEvent): boolean  [API 1+]
++ onKeyUp(int, KeyEvent): boolean  [API 1+]
++ onModeChange(int, int): void  [API 1+, deprecated in 29]
++ removeFilterWatcher(TextWatcher): void  [API 1+, deprecated in 29]
++ setDigitsWatcher(TextWatcher): void  [API 1+, deprecated in 29]
++ setFilterWatcher(TextWatcher): void  [API 1+, deprecated in 29]
++ setLettersWatcher(TextWatcher): void  [API 1+, deprecated in 29]
++ setMode(int): void  [API 1+, deprecated in 29]
 ```
 
 ## DigitalClock — framework; API 1+, deprecated in 17 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-+ DigitalClock(Context)  [API 1+]
-+ DigitalClock(Context, AttributeSet)  [API 1+]
++ DigitalClock(Context)  [API 1+, deprecated in 29]
++ DigitalClock(Context, AttributeSet)  [API 1+, deprecated in 29]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + onAttachedToWindow(): void  [API 1+]
 + onDetachedFromWindow(): void  [API 1+]
 ```
 
-## EdgeEffect — framework; API 14+ (15 +, 0 *, 0 ~, 2 -)
+## EdgeEffect — framework; API 14+ (17 +, 0 *, 0 ~, 0 -)
 
 ```
-- DEFAULT_BLEND_MODE [field]  [API 29+]
++ DEFAULT_BLEND_MODE [field]  [API 29+]
 + EdgeEffect(Context)  [API 14+]
 + EdgeEffect(Context, AttributeSet)  [API 31+]
 + draw(Canvas): boolean  [API 14+]
 + finish(): void  [API 14+]
-- getBlendMode(): BlendMode  [API 29+]
++ getBlendMode(): BlendMode  [API 29+]
 + getColor(): int  [API 21+]
 + getDistance(): float  [API 31+]
 + getMaxHeight(): int  [API 21+]
@@ -1040,32 +1040,32 @@
 + onPull(float, float): void  [API 21+]
 + onPullDistance(float, float): float  [API 31+]
 + onRelease(): void  [API 14+]
-- setBlendMode(BlendMode): void  [API 29+]
++ setBlendMode(BlendMode): void  [API 29+]
 + setColor(int): void  [API 21+]
 + setSize(int, int): void  [API 14+]
 ```
 
-## EditText — framework; API 1+ (13 +, 0 *, 3 ~, 3 -)
+## EditText — framework; API 1+ (17 +, 0 *, 2 ~, 0 -)
 
 ```
 + EditText(Context)  [API 1+]
 + EditText(Context, AttributeSet)  [API 1+]
 + EditText(Context, AttributeSet, int)  [API 1+]
-- EditText(Context, AttributeSet, int, int)  [API 21+]
++ EditText(Context, AttributeSet, int, int)  [API 21+]
 + extendSelection(int): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 ~ getDefaultEditable(): boolean  [API 1+]
-~ getDefaultMovementMethod(): MovementMethod  [API 1+]
++ getDefaultMovementMethod(): MovementMethod  [API 1+]
 ~ getFreezesText(): boolean  [API 1+]
 + getText(): Editable  [API 1+]
-- isStyleShortcutEnabled(): boolean  [API 34+]
++ isStyleShortcutEnabled(): boolean  [API 34+]
 + onKeyShortcut(int, KeyEvent): boolean  [API 1+]
 + onTextContextMenuItem(int): boolean  [API 1+]
 + selectAll(): void  [API 1+]
 + setEllipsize(TextUtils.TruncateAt): void  [API 1+]
 + setSelection(int): void  [API 1+]
 + setSelection(int, int): void  [API 1+]
-- setStyleShortcutsEnabled(boolean): void  [API 34+]
++ setStyleShortcutsEnabled(boolean): void  [API 34+]
 + setText(CharSequence, TextView.BufferType): void  [API 1+]
 ```
 
@@ -1092,13 +1092,13 @@
 + unregisterDataSetObserver(DataSetObserver): void  [API 1+]
 ```
 
-## ExpandableListView — framework; API 1+ (36 +, 0 *, 4 ~, 2 -)
+## ExpandableListView — framework; API 1+ (39 +, 0 *, 3 ~, 0 -)
 
 ```
 + ExpandableListView(Context)  [API 1+]
 + ExpandableListView(Context, AttributeSet)  [API 1+]
 + ExpandableListView(Context, AttributeSet, int)  [API 1+]
-- ExpandableListView(Context, AttributeSet, int, int)  [API 21+]
++ ExpandableListView(Context, AttributeSet, int, int)  [API 21+]
 + collapseGroup(int): boolean  [API 1+]
 + dispatchDraw(Canvas): void  [API 1+]
 + expandGroup(int): boolean  [API 1+]
@@ -1125,8 +1125,8 @@
 ~ setAdapter(ListAdapter): void  [API 1+]
 ~ setChildDivider(Drawable): void  [API 1+]
 ~ setChildIndicator(Drawable): void  [API 1+]
-~ setChildIndicatorBounds(int, int): void  [API 1+]
-- setChildIndicatorBoundsRelative(int, int): void  [API 18+]
++ setChildIndicatorBounds(int, int): void  [API 1+]
++ setChildIndicatorBoundsRelative(int, int): void  [API 18+]
 + setGroupIndicator(Drawable): void  [API 1+]
 + setIndicatorBounds(int, int): void  [API 1+]
 + setIndicatorBoundsRelative(int, int): void  [API 18+]
@@ -1209,7 +1209,7 @@
 + getFilter(): Filter  [API 1+]
 ```
 
-## FrameLayout — framework; API 1+ (21 +, 0 *, 1 ~, 1 -)
+## FrameLayout — framework; API 1+ (22 +, 0 *, 1 ~, 0 -)
 
 ```
 + FrameLayout(Context)  [API 1+]
@@ -1226,7 +1226,7 @@
 + getForegroundGravity(): int  [API 16-22, removed in 23]
 + getForegroundTintList(): ColorStateList  [API 21-22, removed in 23]
 + getForegroundTintMode(): PorterDuff.Mode  [API 21-22, removed in 23]
-- getMeasureAllChildren(): boolean  [API 14+]
++ getMeasureAllChildren(): boolean  [API 14+]
 + onLayout(boolean, int, int, int, int): void  [API 1+]
 + onMeasure(int, int): void  [API 1+]
 + setForeground(Drawable): void  [API 1-22, removed in 23]
@@ -1249,56 +1249,56 @@
 + gravity [field]  [API 1+]
 ```
 
-## Gallery — declaration; API 1+, deprecated in 16 (0 +, 0 *, 0 ~, 39 -)
+## Gallery — framework; API 1+, deprecated in 16 (37 +, 0 *, 2 ~, 0 -)
 
 ```
-- Gallery(Context)  [API 1+]
-- Gallery(Context, AttributeSet)  [API 1+]
-- Gallery(Context, AttributeSet, int)  [API 1+]
-- Gallery(Context, AttributeSet, int, int)  [API 21+, deprecated in 21]
-- checkLayoutParams(ViewGroup.LayoutParams): boolean  [API 1+]
-- computeHorizontalScrollExtent(): int  [API 1+]
-- computeHorizontalScrollOffset(): int  [API 1+]
-- computeHorizontalScrollRange(): int  [API 1+]
-- dispatchKeyEvent(KeyEvent): boolean  [API 1+]
-- dispatchSetPressed(boolean): void  [API 1+]
-- dispatchSetSelected(boolean): void  [API 1+]
-- generateDefaultLayoutParams(): ViewGroup.LayoutParams  [API 1+]
-- generateLayoutParams(AttributeSet): ViewGroup.LayoutParams  [API 1+]
-- generateLayoutParams(ViewGroup.LayoutParams): ViewGroup.LayoutParams  [API 1+]
-- getAccessibilityClassName(): CharSequence  [API 1+]
-- getChildDrawingOrder(int, int): int  [API 1+]
-- getChildStaticTransformation(View, Transformation): boolean  [API 1+]
-- getContextMenuInfo(): ContextMenu.ContextMenuInfo  [API 1+]
-- onAttachedToWindow(): void  [API 1+]
-- onDown(MotionEvent): boolean  [API 1+]
-- onFling(MotionEvent, MotionEvent, float, float): boolean  [API 1+]
-- onFocusChanged(boolean, int, Rect): void  [API 1+]
-- onKeyDown(int, KeyEvent): boolean  [API 1+]
-- onKeyUp(int, KeyEvent): boolean  [API 1+]
-- onLayout(boolean, int, int, int, int): void  [API 1+]
-- onLongPress(MotionEvent): void  [API 1+]
-- onScroll(MotionEvent, MotionEvent, float, float): boolean  [API 1+]
-- onShowPress(MotionEvent): void  [API 1+]
-- onSingleTapUp(MotionEvent): boolean  [API 1+]
-- onTouchEvent(MotionEvent): boolean  [API 1+]
-- setAnimationDuration(int): void  [API 1+]
-- setCallbackDuringFling(boolean): void  [API 1+]
-- setGravity(int): void  [API 1+]
-- setSpacing(int): void  [API 1+]
-- setUnselectedAlpha(float): void  [API 1+]
-- showContextMenu(): boolean  [API 1+]
-- showContextMenu(float, float): boolean  [API 1+]
-- showContextMenuForChild(View): boolean  [API 1+]
-- showContextMenuForChild(View, float, float): boolean  [API 1+]
++ Gallery(Context)  [API 1+, deprecated in 29]
++ Gallery(Context, AttributeSet)  [API 1+, deprecated in 29]
++ Gallery(Context, AttributeSet, int)  [API 1+, deprecated in 29]
++ Gallery(Context, AttributeSet, int, int)  [API 21+, deprecated in 29]
++ checkLayoutParams(ViewGroup.LayoutParams): boolean  [API 1+]
+~ computeHorizontalScrollExtent(): int  [API 1+]
++ computeHorizontalScrollOffset(): int  [API 1+]
++ computeHorizontalScrollRange(): int  [API 1+]
++ dispatchKeyEvent(KeyEvent): boolean  [API 1+]
++ dispatchSetPressed(boolean): void  [API 1+]
+~ dispatchSetSelected(boolean): void  [API 1+]
++ generateDefaultLayoutParams(): ViewGroup.LayoutParams  [API 1+]
++ generateLayoutParams(AttributeSet): ViewGroup.LayoutParams  [API 1+]
++ generateLayoutParams(ViewGroup.LayoutParams): ViewGroup.LayoutParams  [API 1+]
++ getAccessibilityClassName(): CharSequence  [API 1+]
++ getChildDrawingOrder(int, int): int  [API 1+]
++ getChildStaticTransformation(View, Transformation): boolean  [API 1+]
++ getContextMenuInfo(): ContextMenu.ContextMenuInfo  [API 1+]
++ onAttachedToWindow(): void  [API 1+]
++ onDown(MotionEvent): boolean  [API 1+]
++ onFling(MotionEvent, MotionEvent, float, float): boolean  [API 1+]
++ onFocusChanged(boolean, int, Rect): void  [API 1+]
++ onKeyDown(int, KeyEvent): boolean  [API 1+]
++ onKeyUp(int, KeyEvent): boolean  [API 1+]
++ onLayout(boolean, int, int, int, int): void  [API 1+]
++ onLongPress(MotionEvent): void  [API 1+]
++ onScroll(MotionEvent, MotionEvent, float, float): boolean  [API 1+]
++ onShowPress(MotionEvent): void  [API 1+]
++ onSingleTapUp(MotionEvent): boolean  [API 1+]
++ onTouchEvent(MotionEvent): boolean  [API 1+]
++ setAnimationDuration(int): void  [API 1+, deprecated in 29]
++ setCallbackDuringFling(boolean): void  [API 1+, deprecated in 29]
++ setGravity(int): void  [API 1+, deprecated in 29]
++ setSpacing(int): void  [API 1+, deprecated in 29]
++ setUnselectedAlpha(float): void  [API 1+, deprecated in 29]
++ showContextMenu(): boolean  [API 1+]
++ showContextMenu(float, float): boolean  [API 1+]
++ showContextMenuForChild(View): boolean  [API 1+]
++ showContextMenuForChild(View, float, float): boolean  [API 1+]
 ```
 
-## Gallery.LayoutParams — declaration; API 1+, deprecated in 29 (0 +, 0 *, 0 ~, 3 -)
+## Gallery.LayoutParams — framework; API 1+, deprecated in 29 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- LayoutParams(Context, AttributeSet)  [API 1+]
-- LayoutParams(ViewGroup.LayoutParams)  [API 1+]
-- LayoutParams(int, int)  [API 1+]
++ LayoutParams(Context, AttributeSet)  [API 1+, deprecated in 29]
++ LayoutParams(ViewGroup.LayoutParams)  [API 1+, deprecated in 29]
++ LayoutParams(int, int)  [API 1+, deprecated in 29]
 ```
 
 ## GridLayout — framework; API 14+ (36 +, 0 *, 0 ~, 0 -)
@@ -1377,25 +1377,25 @@
 + hashCode(): int  [API 14+]
 ```
 
-## GridView — framework; API 1+ (29 +, 0 *, 1 ~, 6 -)
+## GridView — framework; API 1+ (36 +, 0 *, 0 ~, 0 -)
 
 ```
 + GridView(Context)  [API 1+]
 + GridView(Context, AttributeSet)  [API 1+]
 + GridView(Context, AttributeSet, int)  [API 1+]
-- GridView(Context, AttributeSet, int, int)  [API 21+]
++ GridView(Context, AttributeSet, int, int)  [API 21+]
 + attachLayoutAnimationParameters(View, ViewGroup.LayoutParams, int, int): void  [API 1+]
 + computeVerticalScrollExtent(): int  [API 1+]
 + computeVerticalScrollOffset(): int  [API 1+]
 + computeVerticalScrollRange(): int  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getAdapter(): ListAdapter  [API 1+]
-- getColumnWidth(): int  [API 16+]
-- getGravity(): int  [API 16+]
++ getColumnWidth(): int  [API 16+]
++ getGravity(): int  [API 16+]
 + getHorizontalSpacing(): int  [API 16+]
 + getNumColumns(): int  [API 11+]
-- getRequestedColumnWidth(): int  [API 16+]
-- getRequestedHorizontalSpacing(): int  [API 16+]
++ getRequestedColumnWidth(): int  [API 16+]
++ getRequestedHorizontalSpacing(): int  [API 16+]
 + getStretchMode(): int  [API 1+]
 + getVerticalSpacing(): int  [API 16+]
 + layoutChildren(): void  [API 1+]
@@ -1410,11 +1410,11 @@
 + setGravity(int): void  [API 1+]
 + setHorizontalSpacing(int): void  [API 1+]
 + setNumColumns(int): void  [API 1+]
-~ setRemoteViewsAdapter(Intent): void  [API 1+]
++ setRemoteViewsAdapter(Intent): void  [API 1+]
 + setSelection(int): void  [API 1+]
 + setStretchMode(int): void  [API 1+]
 + setVerticalSpacing(int): void  [API 1+]
-- smoothScrollByOffset(int): void  [API 11+]
++ smoothScrollByOffset(int): void  [API 11+]
 + smoothScrollToPosition(int): void  [API 1+]
 ```
 
@@ -1451,13 +1451,13 @@
 + getGroupTypeCount(): int  [API 8+]
 ```
 
-## HorizontalScrollView — framework; API 3+ (43 +, 0 *, 2 ~, 7 -)
+## HorizontalScrollView — framework; API 3+ (50 +, 0 *, 2 ~, 0 -)
 
 ```
 + HorizontalScrollView(Context)  [API 3+]
 + HorizontalScrollView(Context, AttributeSet)  [API 3+]
 + HorizontalScrollView(Context, AttributeSet, int)  [API 3+]
-- HorizontalScrollView(Context, AttributeSet, int, int)  [API 21+]
++ HorizontalScrollView(Context, AttributeSet, int, int)  [API 21+]
 + addView(View): void  [API 3+]
 + addView(View, ViewGroup.LayoutParams): void  [API 3+]
 + addView(View, int): void  [API 3+]
@@ -1473,13 +1473,13 @@
 + fling(int): void  [API 3+]
 + fullScroll(int): boolean  [API 3+]
 + getAccessibilityClassName(): CharSequence  [API 3+]
-- getLeftEdgeEffectColor(): int  [API 29+]
++ getLeftEdgeEffectColor(): int  [API 29+]
 + getLeftFadingEdgeStrength(): float  [API 3+]
 + getMaxScrollAmount(): int  [API 3+]
-- getRightEdgeEffectColor(): int  [API 29+]
++ getRightEdgeEffectColor(): int  [API 29+]
 + getRightFadingEdgeStrength(): float  [API 3+]
 + isFillViewport(): boolean  [API 3+]
-- isSmoothScrollingEnabled(): boolean  [API 3+]
++ isSmoothScrollingEnabled(): boolean  [API 3+]
 + measureChild(View, int, int): void  [API 3+]
 + measureChildWithMargins(View, int, int, int, int): void  [API 3+]
 + onGenericMotionEvent(MotionEvent): boolean  [API 3+]
@@ -1498,10 +1498,10 @@
 + requestDisallowInterceptTouchEvent(boolean): void  [API 3+]
 + requestLayout(): void  [API 3+]
 + scrollTo(int, int): void  [API 3+]
-- setEdgeEffectColor(int): void  [API 29+]
++ setEdgeEffectColor(int): void  [API 29+]
 + setFillViewport(boolean): void  [API 3+]
-- setLeftEdgeEffectColor(int): void  [API 29+]
-- setRightEdgeEffectColor(int): void  [API 29+]
++ setLeftEdgeEffectColor(int): void  [API 29+]
++ setRightEdgeEffectColor(int): void  [API 29+]
 + setSmoothScrollingEnabled(boolean): void  [API 3+]
 ~ shouldDelayChildPressedState(): boolean  [API 3+]
 + smoothScrollBy(int, int): void  [API 3+]
@@ -1531,36 +1531,36 @@
 + setImageURI(Uri): void  [API 1+]
 ```
 
-## ImageView — framework; API 1+ (47 +, 0 *, 2 ~, 12 -)
+## ImageView — framework; API 1+ (61 +, 0 *, 0 ~, 0 -)
 
 ```
 + ImageView(Context)  [API 1+]
 + ImageView(Context, AttributeSet)  [API 1+]
 + ImageView(Context, AttributeSet, int)  [API 1+]
-- ImageView(Context, AttributeSet, int, int)  [API 21+]
-- animateTransform(Matrix): void  [API 29+]
++ ImageView(Context, AttributeSet, int, int)  [API 21+]
++ animateTransform(Matrix): void  [API 29+]
 + clearColorFilter(): void  [API 1+]
 + drawableHotspotChanged(float, float): void  [API 1+]
 + drawableStateChanged(): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getAdjustViewBounds(): boolean  [API 16+]
 + getBaseline(): int  [API 1+]
-- getBaselineAlignBottom(): boolean  [API 11+]
++ getBaselineAlignBottom(): boolean  [API 11+]
 + getColorFilter(): ColorFilter  [API 16+]
 + getCropToPadding(): boolean  [API 16+]
 + getDrawable(): Drawable  [API 1+]
 + getImageAlpha(): int  [API 16+]
 + getImageMatrix(): Matrix  [API 1+]
-- getImageTintBlendMode(): BlendMode  [API 29+]
-- getImageTintList(): ColorStateList  [API 21+]
-- getImageTintMode(): PorterDuff.Mode  [API 21+]
-- getMaxHeight(): int  [API 16+]
-- getMaxWidth(): int  [API 16+]
++ getImageTintBlendMode(): BlendMode  [API 29+]
++ getImageTintList(): ColorStateList  [API 21+]
++ getImageTintMode(): PorterDuff.Mode  [API 21+]
++ getMaxHeight(): int  [API 16+]
++ getMaxWidth(): int  [API 16+]
 + getScaleType(): ImageView.ScaleType  [API 1+]
-~ hasOverlappingRendering(): boolean  [API 1+]
++ hasOverlappingRendering(): boolean  [API 1+]
 + invalidateDrawable(Drawable): void  [API 1+]
 + isOpaque(): boolean  [API 1+]
-~ jumpDrawablesToCurrentState(): void  [API 1+]
++ jumpDrawablesToCurrentState(): void  [API 1+]
 + onAttachedToWindow(): void  [API 1+]
 + onCreateDrawableState(int): int[]  [API 1+]
 + onDetachedFromWindow(): void  [API 1+]
@@ -1580,14 +1580,14 @@
 + setImageAlpha(int): void  [API 16+]
 + setImageBitmap(Bitmap): void  [API 1+]
 + setImageDrawable(Drawable): void  [API 1+]
-- setImageIcon(Icon): void  [API 23+]
++ setImageIcon(Icon): void  [API 23+]
 + setImageLevel(int): void  [API 1+]
 + setImageMatrix(Matrix): void  [API 1+]
 + setImageResource(int): void  [API 1+]
 + setImageState(int[], boolean): void  [API 1+]
-- setImageTintBlendMode(BlendMode): void  [API 29+]
-- setImageTintList(ColorStateList): void  [API 21+]
-- setImageTintMode(PorterDuff.Mode): void  [API 21+]
++ setImageTintBlendMode(BlendMode): void  [API 29+]
++ setImageTintList(ColorStateList): void  [API 21+]
++ setImageTintMode(PorterDuff.Mode): void  [API 21+]
 + setImageURI(Uri): void  [API 1+]
 + setMaxHeight(int): void  [API 1+]
 + setMaxWidth(int): void  [API 1+]
@@ -1612,13 +1612,13 @@
 + values(): ImageView.ScaleType[] [static]  [API 1+]
 ```
 
-## LinearLayout — framework; API 1+ (33 +, 0 *, 1 ~, 1 -)
+## LinearLayout — framework; API 1+ (34 +, 0 *, 1 ~, 0 -)
 
 ```
 + LinearLayout(Context)  [API 1+]
 + LinearLayout(Context, AttributeSet)  [API 1+]
 + LinearLayout(Context, AttributeSet, int)  [API 11+]
-- LinearLayout(Context, AttributeSet, int, int)  [API 21+]
++ LinearLayout(Context, AttributeSet, int, int)  [API 21+]
 + checkLayoutParams(ViewGroup.LayoutParams): boolean  [API 1+]
 + generateDefaultLayoutParams(): LinearLayout.LayoutParams  [API 1+]
 + generateLayoutParams(AttributeSet): LinearLayout.LayoutParams  [API 1+]
@@ -1652,7 +1652,7 @@
 ~ shouldDelayChildPressedState(): boolean  [API 1+]
 ```
 
-## LinearLayout.LayoutParams — framework; API 1+ (6 +, 0 *, 0 ~, 1 -)
+## LinearLayout.LayoutParams — framework; API 1+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + LayoutParams(Context, AttributeSet)  [API 1+]
@@ -1661,7 +1661,7 @@
 + LayoutParams(ViewGroup.MarginLayoutParams)  [API 1+]
 + LayoutParams(int, int)  [API 1+]
 + LayoutParams(int, int, float)  [API 1+]
-- debug(String): String  [API 1+]
++ debug(String): String  [API 1+]
 + gravity [field]  [API 1+]
 + weight [field]  [API 1+]
 ```
@@ -1673,7 +1673,7 @@
 + isEnabled(int): boolean  [API 1+]
 ```
 
-## ListPopupWindow — framework; API 11+ (47 +, 0 *, 3 ~, 4 -)
+## ListPopupWindow — framework; API 11+ (52 +, 0 *, 2 ~, 0 -)
 
 ```
 + ListPopupWindow(Context)  [API 11+]
@@ -1686,7 +1686,7 @@
 + getAnchorView(): View  [API 11+]
 + getAnimationStyle(): int  [API 11+]
 + getBackground(): Drawable  [API 11+]
-- getEpicenterBounds(): Rect  [API 29+]
++ getEpicenterBounds(): Rect  [API 29+]
 + getHeight(): int  [API 11+]
 + getHorizontalOffset(): int  [API 11+]
 + getInputMethodMode(): int  [API 11+]
@@ -1702,9 +1702,9 @@
 + isInputMethodNotNeeded(): boolean  [API 11+]
 + isModal(): boolean  [API 11+]
 + isShowing(): boolean  [API 11+]
-- onKeyDown(int, KeyEvent): boolean  [API 11+]
-- onKeyPreIme(int, KeyEvent): boolean  [API 11+]
-- onKeyUp(int, KeyEvent): boolean  [API 11+]
++ onKeyDown(int, KeyEvent): boolean  [API 11+]
++ onKeyPreIme(int, KeyEvent): boolean  [API 11+]
++ onKeyUp(int, KeyEvent): boolean  [API 11+]
 + performItemClick(int): boolean  [API 11+]
 + postShow(): void  [API 11+]
 + setAdapter(ListAdapter): void  [API 11+]
@@ -1713,7 +1713,7 @@
 + setBackgroundDrawable(Drawable): void  [API 11+]
 + setContentWidth(int): void  [API 11+]
 + setDropDownGravity(int): void  [API 19+]
-~ setEpicenterBounds(Rect): void  [API 29+]
++ setEpicenterBounds(Rect): void  [API 29+]
 + setHeight(int): void  [API 11+]
 + setHorizontalOffset(int): void  [API 11+]
 + setInputMethodMode(int): void  [API 11+]
@@ -1732,19 +1732,19 @@
 + show(): void  [API 11+]
 ```
 
-## ListView — framework; API 1+ (52 +, 0 *, 2 ~, 10 -)
+## ListView — framework; API 1+ (63 +, 0 *, 1 ~, 0 -)
 
 ```
 + ListView(Context)  [API 1+]
 + ListView(Context, AttributeSet)  [API 1+]
 + ListView(Context, AttributeSet, int)  [API 1+]
-- ListView(Context, AttributeSet, int, int)  [API 21+]
++ ListView(Context, AttributeSet, int, int)  [API 21+]
 + addFooterView(View): void  [API 1+]
 + addFooterView(View, Object, boolean): void  [API 1+]
 + addHeaderView(View): void  [API 1+]
 + addHeaderView(View, Object, boolean): void  [API 1+]
-- areFooterDividersEnabled(): boolean  [API 19+]
-- areHeaderDividersEnabled(): boolean  [API 19+]
++ areFooterDividersEnabled(): boolean  [API 19+]
++ areHeaderDividersEnabled(): boolean  [API 19+]
 + canAnimate(): boolean  [API 1+]
 + clearChoices(): void  [API 1-10, removed in 11]
 + dispatchDraw(Canvas): void  [API 1+]
@@ -1754,7 +1754,7 @@
 + findViewWithTagTraversal(Object): View  [API 1-25, removed in 26]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getAdapter(): ListAdapter  [API 1+]
-- getCheckItemIds(): long[]  [API 4+, deprecated in 15]
++ getCheckItemIds(): long[]  [API 4+, deprecated in 15]
 + getCheckedItemIds(): long[]  [API 8-10, removed in 11]
 + getCheckedItemPosition(): int  [API 1-10, removed in 11]
 + getCheckedItemPositions(): SparseBooleanArray  [API 1-10, removed in 11]
@@ -1764,9 +1764,9 @@
 + getFooterViewsCount(): int  [API 1+]
 + getHeaderViewsCount(): int  [API 1+]
 + getItemsCanFocus(): boolean  [API 1+]
-- getMaxScrollAmount(): int  [API 1+]
-- getOverscrollFooter(): Drawable  [API 9+]
-- getOverscrollHeader(): Drawable  [API 9+]
++ getMaxScrollAmount(): int  [API 1+]
++ getOverscrollFooter(): Drawable  [API 9+]
++ getOverscrollHeader(): Drawable  [API 9+]
 + isItemChecked(int): boolean  [API 1-10, removed in 11]
 + isOpaque(): boolean  [API 1+]
 + layoutChildren(): void  [API 1+]
@@ -1791,13 +1791,13 @@
 + setHeaderDividersEnabled(boolean): void  [API 3+]
 + setItemChecked(int, boolean): void  [API 1-10, removed in 11]
 + setItemsCanFocus(boolean): void  [API 1+]
-- setOverscrollFooter(Drawable): void  [API 9+]
-- setOverscrollHeader(Drawable): void  [API 9+]
-~ setRemoteViewsAdapter(Intent): void  [API 1+]
++ setOverscrollFooter(Drawable): void  [API 9+]
++ setOverscrollHeader(Drawable): void  [API 9+]
++ setRemoteViewsAdapter(Intent): void  [API 1+]
 + setSelection(int): void  [API 1+]
 + setSelectionAfterHeaderView(): void  [API 1+]
 + setSelectionFromTop(int, int): void  [API 1-20, removed in 21]
-- smoothScrollByOffset(int): void  [API 11+]
++ smoothScrollByOffset(int): void  [API 11+]
 + smoothScrollToPosition(int): void  [API 1+]
 ```
 
@@ -1810,67 +1810,67 @@
 + view [field]  [API 1+]
 ```
 
-## Magnifier — declaration; API 28+ (0 +, 6 *, 0 ~, 13 -)
+## Magnifier — framework; API 28+ (19 +, 0 *, 0 ~, 0 -)
 
 ```
-- Magnifier(View)  [API 28+, deprecated in 29]
-- dismiss(): void  [API 28+]
-* getCornerRadius(): float  [API 29+]
-- getDefaultHorizontalSourceToMagnifierOffset(): int  [API 29+]
-- getDefaultVerticalSourceToMagnifierOffset(): int  [API 29+]
-* getElevation(): float  [API 29+]
-- getHeight(): int  [API 28+]
-* getOverlay(): Drawable  [API 29+]
-- getPosition(): Point  [API 29+]
-- getSourceHeight(): int  [API 29+]
-- getSourcePosition(): Point  [API 29+]
-- getSourceWidth(): int  [API 29+]
-- getWidth(): int  [API 28+]
-* getZoom(): float  [API 28+]
-* isClippingEnabled(): boolean  [API 29+]
-* setZoom(float): void  [API 29+]
-- show(float, float): void  [API 28+]
-- show(float, float, float, float): void  [API 29+]
-- update(): void  [API 28+]
++ Magnifier(View)  [API 28+, deprecated in 29]
++ dismiss(): void  [API 28+]
++ getCornerRadius(): float  [API 29+]
++ getDefaultHorizontalSourceToMagnifierOffset(): int  [API 29+]
++ getDefaultVerticalSourceToMagnifierOffset(): int  [API 29+]
++ getElevation(): float  [API 29+]
++ getHeight(): int  [API 28+]
++ getOverlay(): Drawable  [API 29+]
++ getPosition(): Point  [API 29+]
++ getSourceHeight(): int  [API 29+]
++ getSourcePosition(): Point  [API 29+]
++ getSourceWidth(): int  [API 29+]
++ getWidth(): int  [API 28+]
++ getZoom(): float  [API 28+]
++ isClippingEnabled(): boolean  [API 29+]
++ setZoom(float): void  [API 29+]
++ show(float, float): void  [API 28+]
++ show(float, float, float, float): void  [API 29+]
++ update(): void  [API 28+]
 ```
 
-## Magnifier.Builder — declaration; API 29+ (0 +, 5 *, 0 ~, 5 -)
+## Magnifier.Builder — framework; API 29+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(View)  [API 29+]
-* build(): Magnifier  [API 29+]
-* setClippingEnabled(boolean): Magnifier.Builder  [API 29+]
-* setCornerRadius(float): Magnifier.Builder  [API 29+]
-- setDefaultSourceToMagnifierOffset(int, int): Magnifier.Builder  [API 29+]
-* setElevation(float): Magnifier.Builder  [API 29+]
-- setInitialZoom(float): Magnifier.Builder  [API 29+]
-* setOverlay(Drawable): Magnifier.Builder  [API 29+]
-- setSize(int, int): Magnifier.Builder  [API 29+]
-- setSourceBounds(int, int, int, int): Magnifier.Builder  [API 29+]
++ Builder(View)  [API 29+]
++ build(): Magnifier  [API 29+]
++ setClippingEnabled(boolean): Magnifier.Builder  [API 29+]
++ setCornerRadius(float): Magnifier.Builder  [API 29+]
++ setDefaultSourceToMagnifierOffset(int, int): Magnifier.Builder  [API 29+]
++ setElevation(float): Magnifier.Builder  [API 29+]
++ setInitialZoom(float): Magnifier.Builder  [API 29+]
++ setOverlay(Drawable): Magnifier.Builder  [API 29+]
++ setSize(int, int): Magnifier.Builder  [API 29+]
++ setSourceBounds(int, int, int, int): Magnifier.Builder  [API 29+]
 ```
 
-## MediaController — declaration; API 1+ (0 +, 0 *, 0 ~, 16 -)
+## MediaController — framework; API 1+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
-- MediaController(Context)  [API 1+]
-- MediaController(Context, AttributeSet)  [API 1+]
-- MediaController(Context, boolean)  [API 1+]
-- dispatchKeyEvent(KeyEvent): boolean  [API 1+]
-- getAccessibilityClassName(): CharSequence  [API 1+]
-- hide(): void  [API 1+]
-- isShowing(): boolean  [API 1+]
-- onFinishInflate(): void  [API 1+]
-- onTouchEvent(MotionEvent): boolean  [API 1+]
-- onTrackballEvent(MotionEvent): boolean  [API 1+]
-- setAnchorView(View): void  [API 1+]
-- setEnabled(boolean): void  [API 1+]
-- setMediaPlayer(MediaController.MediaPlayerControl): void  [API 1+]
-- setPrevNextListeners(View.OnClickListener, View.OnClickListener): void  [API 1+]
-- show(): void  [API 1+]
-- show(int): void  [API 1+]
++ MediaController(Context)  [API 1+]
++ MediaController(Context, AttributeSet)  [API 1+]
++ MediaController(Context, boolean)  [API 1+]
++ dispatchKeyEvent(KeyEvent): boolean  [API 1+]
++ getAccessibilityClassName(): CharSequence  [API 1+]
++ hide(): void  [API 1+]
++ isShowing(): boolean  [API 1+]
++ onFinishInflate(): void  [API 1+]
++ onTouchEvent(MotionEvent): boolean  [API 1+]
++ onTrackballEvent(MotionEvent): boolean  [API 1+]
++ setAnchorView(View): void  [API 1+]
++ setEnabled(boolean): void  [API 1+]
++ setMediaPlayer(MediaController.MediaPlayerControl): void  [API 1+]
++ setPrevNextListeners(View.OnClickListener, View.OnClickListener): void  [API 1+]
++ show(): void  [API 1+]
++ show(int): void  [API 1+]
 ```
 
-## MediaController.MediaPlayerControl — declaration; API 1+ (11 +, 0 *, 0 ~, 0 -)
+## MediaController.MediaPlayerControl — framework; API 1+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
 + canPause(): boolean  [API 5+]
@@ -1919,7 +1919,7 @@
 + terminateToken(CharSequence): CharSequence  [API 1+]
 ```
 
-## NumberPicker — framework; API 11+ (40 +, 0 *, 8 ~, 0 -)
+## NumberPicker — framework; API 11+ (41 +, 0 *, 7 ~, 0 -)
 
 ```
 + NumberPicker(Context)  [API 11+]
@@ -1947,7 +1947,7 @@
 ~ getTopFadingEdgeStrength(): float  [API 11+]
 + getValue(): int  [API 11+]
 + getWrapSelectorWheel(): boolean  [API 11+]
-~ jumpDrawablesToCurrentState(): void  [API 11+]
++ jumpDrawablesToCurrentState(): void  [API 11+]
 + onDetachedFromWindow(): void  [API 11+]
 + onDraw(Canvas): void  [API 11+]
 + onInterceptTouchEvent(MotionEvent): boolean  [API 11+]
@@ -2050,7 +2050,7 @@
 + onMenuItemClick(MenuItem): boolean  [API 11+]
 ```
 
-## PopupWindow — framework; API 1+ (71 +, 0 *, 1 ~, 1 -)
+## PopupWindow — framework; API 1+ (73 +, 0 *, 0 ~, 0 -)
 
 ```
 + PopupWindow()  [API 1+]
@@ -2088,7 +2088,7 @@
 + isOutsideTouchable(): boolean  [API 3+]
 + isShowing(): boolean  [API 1+]
 + isSplitTouchEnabled(): boolean  [API 11+]
-- isTouchModal(): boolean  [API 29+]
++ isTouchModal(): boolean  [API 29+]
 + isTouchable(): boolean  [API 3+]
 + setAnimationStyle(int): void  [API 1+]
 + setAttachedInDecor(boolean): void  [API 22+]
@@ -2111,7 +2111,7 @@
 + setSoftInputMode(int): void  [API 4+]
 + setSplitTouchEnabled(boolean): void  [API 11+]
 + setTouchInterceptor(View.OnTouchListener): void  [API 3+]
-~ setTouchModal(boolean): void  [API 29+]
++ setTouchModal(boolean): void  [API 29+]
 + setTouchable(boolean): void  [API 3+]
 + setWidth(int): void  [API 1+]
 + setWindowLayoutMode(int, int): void  [API 3+, deprecated in 23]
@@ -2134,7 +2134,7 @@
 + onDismiss(): void  [API 1+]
 ```
 
-## ProgressBar — framework; API 1+ (75 +, 0 *, 1 ~, 0 -)
+## ProgressBar — framework; API 1+ (76 +, 0 *, 0 ~, 0 -)
 
 ```
 + ProgressBar(Context)  [API 1+]
@@ -2173,7 +2173,7 @@
 + invalidateDrawable(Drawable): void  [API 1+]
 + isAnimating(): boolean  [API 26+]
 + isIndeterminate(): boolean  [API 1+]
-~ jumpDrawablesToCurrentState(): void  [API 1+]
++ jumpDrawablesToCurrentState(): void  [API 1+]
 + onAttachedToWindow(): void  [API 1+]
 + onDetachedFromWindow(): void  [API 1+]
 + onDraw(Canvas): void  [API 1+]
@@ -2215,30 +2215,30 @@
 + verifyDrawable(Drawable): boolean  [API 1+]
 ```
 
-## QuickContactBadge — declaration; API 5+ (0 +, 0 *, 0 ~, 20 -)
+## QuickContactBadge — framework; API 5+ (19 +, 0 *, 1 ~, 0 -)
 
 ```
-- QuickContactBadge(Context)  [API 5+]
-- QuickContactBadge(Context, AttributeSet)  [API 5+]
-- QuickContactBadge(Context, AttributeSet, int)  [API 5+]
-- QuickContactBadge(Context, AttributeSet, int, int)  [API 21+]
-- assignContactFromEmail(String, boolean): void  [API 5+]
-- assignContactFromEmail(String, boolean, Bundle): void  [API 18+]
-- assignContactFromPhone(String, boolean): void  [API 5+]
-- assignContactFromPhone(String, boolean, Bundle): void  [API 18+]
-- assignContactUri(Uri): void  [API 5+]
-- drawableHotspotChanged(float, float): void  [API 5+]
-- drawableStateChanged(): void  [API 5+]
-- getAccessibilityClassName(): CharSequence  [API 5+]
++ QuickContactBadge(Context)  [API 5+]
++ QuickContactBadge(Context, AttributeSet)  [API 5+]
++ QuickContactBadge(Context, AttributeSet, int)  [API 5+]
++ QuickContactBadge(Context, AttributeSet, int, int)  [API 21+]
++ assignContactFromEmail(String, boolean): void  [API 5+]
++ assignContactFromEmail(String, boolean, Bundle): void  [API 18+]
++ assignContactFromPhone(String, boolean): void  [API 5+]
++ assignContactFromPhone(String, boolean, Bundle): void  [API 18+]
++ assignContactUri(Uri): void  [API 5+]
++ drawableHotspotChanged(float, float): void  [API 5+]
++ drawableStateChanged(): void  [API 5+]
++ getAccessibilityClassName(): CharSequence  [API 5+]
 + mExcludeMimes [field]  [API 5+]
-- onAttachedToWindow(): void  [API 5+]
-- onClick(View): void  [API 5+]
-- onDraw(Canvas): void  [API 5+]
-- setExcludeMimes(String[]): void  [API 5+]
-- setImageToDefault(): void  [API 11+]
-- setMode(int): void  [API 5+]
-- setOverlay(Drawable): void  [API 21+]
-- setPrioritizedMimeType(String): void  [API 23+]
++ onAttachedToWindow(): void  [API 5+]
++ onClick(View): void  [API 5+]
++ onDraw(Canvas): void  [API 5+]
++ setExcludeMimes(String[]): void  [API 5+]
++ setImageToDefault(): void  [API 11+]
+~ setMode(int): void  [API 5+]
++ setOverlay(Drawable): void  [API 21+]
++ setPrioritizedMimeType(String): void  [API 23+]
 ```
 
 ## RadioButton — framework; API 1+ (7 +, 0 *, 0 ~, 0 -)
@@ -2253,21 +2253,21 @@
 + toggle(): void  [API 1+]
 ```
 
-## RadioGroup — framework; API 1+ (14 +, 0 *, 3 ~, 0 -)
+## RadioGroup — framework; API 1+ (17 +, 0 *, 0 ~, 0 -)
 
 ```
 + RadioGroup(Context)  [API 1+]
 + RadioGroup(Context, AttributeSet)  [API 1+]
 + addView(View, int, ViewGroup.LayoutParams): void  [API 1+]
-~ autofill(AutofillValue): void  [API 1+]
++ autofill(AutofillValue): void  [API 1+]
 + check(int): void  [API 1+]
 + checkLayoutParams(ViewGroup.LayoutParams): boolean  [API 1+]
 + clearCheck(): void  [API 1+]
 + generateDefaultLayoutParams(): LinearLayout.LayoutParams  [API 1+]
 + generateLayoutParams(AttributeSet): RadioGroup.LayoutParams  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-~ getAutofillType(): int  [API 1+]
-~ getAutofillValue(): AutofillValue  [API 1+]
++ getAutofillType(): int  [API 1+]
++ getAutofillValue(): AutofillValue  [API 1+]
 + getCheckedRadioButtonId(): int  [API 1+]
 + onFinishInflate(): void  [API 1+]
 + onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo): void  [API 1+]
@@ -2275,12 +2275,12 @@
 + setOnHierarchyChangeListener(ViewGroup.OnHierarchyChangeListener): void  [API 1+]
 ```
 
-## RadioGroup.LayoutParams — framework; API 1+ (5 +, 0 *, 0 ~, 1 -)
+## RadioGroup.LayoutParams — framework; API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + LayoutParams(Context, AttributeSet)  [API 1+]
 + LayoutParams(ViewGroup.LayoutParams)  [API 1+]
-- LayoutParams(ViewGroup.MarginLayoutParams)  [API 1+]
++ LayoutParams(ViewGroup.MarginLayoutParams)  [API 1+]
 + LayoutParams(int, int)  [API 1+]
 + LayoutParams(int, int, float)  [API 1+]
 + setBaseAttributes(TypedArray, int, int): void  [API 1+]
@@ -2292,13 +2292,13 @@
 + onCheckedChanged(RadioGroup, int): void  [API 1+]
 ```
 
-## RatingBar — framework; API 1+ (16 +, 0 *, 0 ~, 1 -)
+## RatingBar — framework; API 1+ (17 +, 0 *, 0 ~, 0 -)
 
 ```
 + RatingBar(Context)  [API 1+]
 + RatingBar(Context, AttributeSet)  [API 1+]
 + RatingBar(Context, AttributeSet, int)  [API 1+]
-- RatingBar(Context, AttributeSet, int, int)  [API 21+]
++ RatingBar(Context, AttributeSet, int, int)  [API 21+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getNumStars(): int  [API 1+]
 + getOnRatingBarChangeListener(): RatingBar.OnRatingBarChangeListener  [API 1+]
@@ -2320,13 +2320,13 @@
 + onRatingChanged(RatingBar, float, boolean): void  [API 1+]
 ```
 
-## RelativeLayout — framework; API 1+ (17 +, 0 *, 1 ~, 2 -)
+## RelativeLayout — framework; API 1+ (19 +, 0 *, 1 ~, 0 -)
 
 ```
 + RelativeLayout(Context)  [API 1+]
 + RelativeLayout(Context, AttributeSet)  [API 1+]
 + RelativeLayout(Context, AttributeSet, int)  [API 1+]
-- RelativeLayout(Context, AttributeSet, int, int)  [API 21+]
++ RelativeLayout(Context, AttributeSet, int, int)  [API 21+]
 + checkLayoutParams(ViewGroup.LayoutParams): boolean  [API 1+]
 + generateDefaultLayoutParams(): ViewGroup.LayoutParams  [API 1+]
 + generateLayoutParams(AttributeSet): RelativeLayout.LayoutParams  [API 1+]
@@ -2334,7 +2334,7 @@
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getBaseline(): int  [API 1+]
 + getGravity(): int  [API 16+]
-- getIgnoreGravity(): int  [API 29+]
++ getIgnoreGravity(): int  [API 29+]
 + onLayout(boolean, int, int, int, int): void  [API 1+]
 + onMeasure(int, int): void  [API 1+]
 + requestLayout(): void  [API 1+]
@@ -2345,7 +2345,7 @@
 ~ shouldDelayChildPressedState(): boolean  [API 1+]
 ```
 
-## RelativeLayout.LayoutParams — framework; API 1+ (9 +, 0 *, 1 ~, 2 -)
+## RelativeLayout.LayoutParams — framework; API 1+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
 + LayoutParams(Context, AttributeSet)  [API 1+]
@@ -2356,189 +2356,189 @@
 + addRule(int): void  [API 1+]
 + addRule(int, int): void  [API 1+]
 + alignWithParent [field]  [API 1+]
-- debug(String): String  [API 1+]
-- getRule(int): int  [API 23+]
++ debug(String): String  [API 1+]
++ getRule(int): int  [API 23+]
 + getRules(): int[]  [API 1+]
 + removeRule(int): void  [API 17+]
 ~ resolveLayoutDirection(int): void  [API 1+]
 ```
 
-## RemoteViews — framework; API 1+ (2 +, 0 *, 7 ~, 90 -)
+## RemoteViews — framework; API 1+ (97 +, 0 *, 2 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 1+]
-- RemoteViews(Map)  [API 31+]
-- RemoteViews(Parcel)  [API 1+]
-- RemoteViews(RemoteViews)  [API 28+]
-- RemoteViews(RemoteViews, RemoteViews)  [API 16+]
-- RemoteViews(RemoteViews.DrawInstructions)  [API 35+]
++ CREATOR [field]  [API 1+]
++ RemoteViews(Map)  [API 31+]
++ RemoteViews(Parcel)  [API 1+]
++ RemoteViews(RemoteViews)  [API 28+]
++ RemoteViews(RemoteViews, RemoteViews)  [API 16+]
++ RemoteViews(RemoteViews.DrawInstructions)  [API 35+]
 + RemoteViews(String, int)  [API 1+]
-- RemoteViews(String, int, int)  [API 31+]
-- addStableView(int, RemoteViews, int): void  [API 31+]
-- addView(int, RemoteViews): void  [API 7+]
-- apply(Context, ViewGroup): View  [API 1+]
++ RemoteViews(String, int, int)  [API 31+]
++ addStableView(int, RemoteViews, int): void  [API 31+]
++ addView(int, RemoteViews): void  [API 7+]
++ apply(Context, ViewGroup): View  [API 1+]
 + clone(): RemoteViews  [API 9+, deprecated in 28]
 ~ describeContents(): int  [API 1+]
-- getLayoutId(): int  [API 1+]
-- getPackage(): String  [API 1+]
-- getViewId(): int  [API 31+]
-- onLoadClass(Class): boolean  [API 1+]
-- reapply(Context, View): void  [API 1+]
-- removeAllViews(int): void  [API 7+]
-- setAccessibilityTraversalAfter(int, int): void  [API 22+]
-- setAccessibilityTraversalBefore(int, int): void  [API 22+]
-- setBitmap(int, String, Bitmap): void  [API 3+]
-- setBlendMode(int, String, BlendMode): void  [API 31+]
-- setBoolean(int, String, boolean): void  [API 3+]
-- setBundle(int, String, Bundle): void  [API 8+]
-- setByte(int, String, byte): void  [API 3+]
-- setChar(int, String, char): void  [API 3+]
-- setCharSequence(int, String, CharSequence): void  [API 3+]
-- setCharSequence(int, String, int): void  [API 31+]
-- setCharSequenceAttr(int, String, int): void  [API 31+]
-- setChronometer(int, long, String, boolean): void  [API 1+]
-- setChronometerCountDown(int, boolean): void  [API 24+]
-- setColor(int, String, int): void  [API 31+]
-- setColorAttr(int, String, int): void  [API 31+]
-- setColorInt(int, String, int, int): void  [API 31+]
-- setColorStateList(int, String, ColorStateList): void  [API 31+]
-- setColorStateList(int, String, ColorStateList, ColorStateList): void  [API 31+]
-- setColorStateList(int, String, int): void  [API 31+]
-- setColorStateListAttr(int, String, int): void  [API 31+]
-- setCompoundButtonChecked(int, boolean): void  [API 31+]
-- setContentDescription(int, CharSequence): void  [API 15+]
-- setDisplayedChild(int, int): void  [API 12+]
-- setDouble(int, String, double): void  [API 3+]
-- setEmptyView(int, int): void  [API 11+]
-- setFloat(int, String, float): void  [API 3+]
-- setFloatDimen(int, String, float, int): void  [API 31+]
-- setFloatDimen(int, String, int): void  [API 31+]
-- setFloatDimenAttr(int, String, int): void  [API 31+]
-- setIcon(int, String, Icon): void  [API 23+]
-- setIcon(int, String, Icon, Icon): void  [API 31+]
-- setImageViewBitmap(int, Bitmap): void  [API 3+]
-- setImageViewIcon(int, Icon): void  [API 23+]
-~ setImageViewResource(int, int): void  [API 1+]
-- setImageViewUri(int, Uri): void  [API 1+]
-- setInt(int, String, int): void  [API 3+]
-- setIntDimen(int, String, float, int): void  [API 31+]
-- setIntDimen(int, String, int): void  [API 31+]
-- setIntDimenAttr(int, String, int): void  [API 31+]
-- setIntent(int, String, Intent): void  [API 11+]
-- setLabelFor(int, int): void  [API 17+]
-- setLightBackgroundLayoutId(int): void  [API 29+]
-- setLong(int, String, long): void  [API 3+]
-- setOnCheckedChangeResponse(int, RemoteViews.RemoteResponse): void  [API 31+]
-- setOnClickFillInIntent(int, Intent): void  [API 11+]
-~ setOnClickPendingIntent(int, PendingIntent): void  [API 3+]
-- setOnClickResponse(int, RemoteViews.RemoteResponse): void  [API 29+]
-- setOnStylusHandwritingPendingIntent(int, PendingIntent): void  [API 35+]
-- setPendingIntentTemplate(int, PendingIntent): void  [API 11+]
-~ setProgressBar(int, int, int, boolean): void  [API 1+]
-- setRadioGroupChecked(int, int): void  [API 31+]
-- setRelativeScrollPosition(int, int): void  [API 11+]
-- setRemoteAdapter(int, Intent): void  [API 14+, deprecated in 35]
-- setRemoteAdapter(int, RemoteViews.RemoteCollectionItems): void  [API 31+]
-- setRemoteAdapter(int, int, Intent): void  [API 11+, deprecated in 15]
-- setScrollPosition(int, int): void  [API 11+]
-- setShort(int, String, short): void  [API 3+]
-- setString(int, String, String): void  [API 3+]
-- setTextColor(int, int): void  [API 3+]
-- setTextViewCompoundDrawables(int, int, int, int, int): void  [API 16+]
-- setTextViewCompoundDrawablesRelative(int, int, int, int, int): void  [API 16+]
-~ setTextViewText(int, CharSequence): void  [API 1+]
-- setTextViewTextSize(int, int, float): void  [API 16+]
-- setUri(int, String, Uri): void  [API 3+]
-- setViewLayoutHeight(int, float, int): void  [API 31+]
-- setViewLayoutHeightAttr(int, int): void  [API 31+]
-- setViewLayoutHeightDimen(int, int): void  [API 31+]
-- setViewLayoutMargin(int, int, float, int): void  [API 31+]
-- setViewLayoutMarginAttr(int, int, int): void  [API 31+]
-- setViewLayoutMarginDimen(int, int, int): void  [API 31+]
-- setViewLayoutWidth(int, float, int): void  [API 31+]
-- setViewLayoutWidthAttr(int, int): void  [API 31+]
-- setViewLayoutWidthDimen(int, int): void  [API 31+]
-- setViewOutlinePreferredRadius(int, float, int): void  [API 31+]
-- setViewOutlinePreferredRadiusAttr(int, int): void  [API 31+]
-- setViewOutlinePreferredRadiusDimen(int, int): void  [API 31+]
-- setViewPadding(int, int, int, int, int): void  [API 16+]
-~ setViewVisibility(int, int): void  [API 1+]
-- showNext(int): void  [API 11+, deprecated in 33]
-- showPrevious(int): void  [API 11+, deprecated in 33]
-~ writeToParcel(Parcel, int): void  [API 1+]
++ getLayoutId(): int  [API 1+]
++ getPackage(): String  [API 1+]
++ getViewId(): int  [API 31+]
++ onLoadClass(Class): boolean  [API 1+]
++ reapply(Context, View): void  [API 1+]
++ removeAllViews(int): void  [API 7+]
++ setAccessibilityTraversalAfter(int, int): void  [API 22+]
++ setAccessibilityTraversalBefore(int, int): void  [API 22+]
++ setBitmap(int, String, Bitmap): void  [API 3+]
++ setBlendMode(int, String, BlendMode): void  [API 31+]
++ setBoolean(int, String, boolean): void  [API 3+]
++ setBundle(int, String, Bundle): void  [API 8+]
++ setByte(int, String, byte): void  [API 3+]
++ setChar(int, String, char): void  [API 3+]
++ setCharSequence(int, String, CharSequence): void  [API 3+]
++ setCharSequence(int, String, int): void  [API 31+]
++ setCharSequenceAttr(int, String, int): void  [API 31+]
++ setChronometer(int, long, String, boolean): void  [API 1+]
++ setChronometerCountDown(int, boolean): void  [API 24+]
++ setColor(int, String, int): void  [API 31+]
++ setColorAttr(int, String, int): void  [API 31+]
++ setColorInt(int, String, int, int): void  [API 31+]
++ setColorStateList(int, String, ColorStateList): void  [API 31+]
++ setColorStateList(int, String, ColorStateList, ColorStateList): void  [API 31+]
++ setColorStateList(int, String, int): void  [API 31+]
++ setColorStateListAttr(int, String, int): void  [API 31+]
++ setCompoundButtonChecked(int, boolean): void  [API 31+]
++ setContentDescription(int, CharSequence): void  [API 15+]
++ setDisplayedChild(int, int): void  [API 12+]
++ setDouble(int, String, double): void  [API 3+]
++ setEmptyView(int, int): void  [API 11+]
++ setFloat(int, String, float): void  [API 3+]
++ setFloatDimen(int, String, float, int): void  [API 31+]
++ setFloatDimen(int, String, int): void  [API 31+]
++ setFloatDimenAttr(int, String, int): void  [API 31+]
++ setIcon(int, String, Icon): void  [API 23+]
++ setIcon(int, String, Icon, Icon): void  [API 31+]
++ setImageViewBitmap(int, Bitmap): void  [API 3+]
++ setImageViewIcon(int, Icon): void  [API 23+]
++ setImageViewResource(int, int): void  [API 1+]
++ setImageViewUri(int, Uri): void  [API 1+]
++ setInt(int, String, int): void  [API 3+]
++ setIntDimen(int, String, float, int): void  [API 31+]
++ setIntDimen(int, String, int): void  [API 31+]
++ setIntDimenAttr(int, String, int): void  [API 31+]
++ setIntent(int, String, Intent): void  [API 11+]
++ setLabelFor(int, int): void  [API 17+]
++ setLightBackgroundLayoutId(int): void  [API 29+]
++ setLong(int, String, long): void  [API 3+]
++ setOnCheckedChangeResponse(int, RemoteViews.RemoteResponse): void  [API 31+]
++ setOnClickFillInIntent(int, Intent): void  [API 11+]
++ setOnClickPendingIntent(int, PendingIntent): void  [API 3+]
++ setOnClickResponse(int, RemoteViews.RemoteResponse): void  [API 29+]
+~ setOnStylusHandwritingPendingIntent(int, PendingIntent): void  [API 35+]
++ setPendingIntentTemplate(int, PendingIntent): void  [API 11+]
++ setProgressBar(int, int, int, boolean): void  [API 1+]
++ setRadioGroupChecked(int, int): void  [API 31+]
++ setRelativeScrollPosition(int, int): void  [API 11+]
++ setRemoteAdapter(int, Intent): void  [API 14+, deprecated in 35]
++ setRemoteAdapter(int, RemoteViews.RemoteCollectionItems): void  [API 31+]
++ setRemoteAdapter(int, int, Intent): void  [API 11+, deprecated in 15]
++ setScrollPosition(int, int): void  [API 11+]
++ setShort(int, String, short): void  [API 3+]
++ setString(int, String, String): void  [API 3+]
++ setTextColor(int, int): void  [API 3+]
++ setTextViewCompoundDrawables(int, int, int, int, int): void  [API 16+]
++ setTextViewCompoundDrawablesRelative(int, int, int, int, int): void  [API 16+]
++ setTextViewText(int, CharSequence): void  [API 1+]
++ setTextViewTextSize(int, int, float): void  [API 16+]
++ setUri(int, String, Uri): void  [API 3+]
++ setViewLayoutHeight(int, float, int): void  [API 31+]
++ setViewLayoutHeightAttr(int, int): void  [API 31+]
++ setViewLayoutHeightDimen(int, int): void  [API 31+]
++ setViewLayoutMargin(int, int, float, int): void  [API 31+]
++ setViewLayoutMarginAttr(int, int, int): void  [API 31+]
++ setViewLayoutMarginDimen(int, int, int): void  [API 31+]
++ setViewLayoutWidth(int, float, int): void  [API 31+]
++ setViewLayoutWidthAttr(int, int): void  [API 31+]
++ setViewLayoutWidthDimen(int, int): void  [API 31+]
++ setViewOutlinePreferredRadius(int, float, int): void  [API 31+]
++ setViewOutlinePreferredRadiusAttr(int, int): void  [API 31+]
++ setViewOutlinePreferredRadiusDimen(int, int): void  [API 31+]
++ setViewPadding(int, int, int, int, int): void  [API 16+]
++ setViewVisibility(int, int): void  [API 1+]
++ showNext(int): void  [API 11+, deprecated in 33]
++ showPrevious(int): void  [API 11+, deprecated in 33]
++ writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## RemoteViews.ActionException — declaration; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## RemoteViews.ActionException — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- ActionException(Exception)  [API 3+]
++ ActionException(Exception)  [API 3+]
 + ActionException(String)  [API 1+]
 ```
 
-## RemoteViews.DrawInstructions — declaration; API 35+ (0 +, 0 *, 0 ~, 1 -)
+## RemoteViews.DrawInstructions — framework; API 35+ (0 +, 0 *, 1 ~, 0 -)
 
 ```
-- getSupportedVersion(): long [static]  [API 35+]
+~ getSupportedVersion(): long [static]  [API 35+]
 ```
 
-## RemoteViews.DrawInstructions.Builder — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## RemoteViews.DrawInstructions.Builder — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(List)  [API 35+]
-- build(): RemoteViews.DrawInstructions  [API 35+]
++ Builder(List)  [API 35+]
++ build(): RemoteViews.DrawInstructions  [API 35+]
 ```
 
-## RemoteViews.RemoteCollectionItems — declaration; API 31+ (0 +, 1 *, 0 ~, 6 -)
+## RemoteViews.RemoteCollectionItems — framework; API 31+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 31+]
-- describeContents(): int  [API 31+]
-- getItemCount(): int  [API 31+]
-- getItemId(int): long  [API 31+]
-- getItemView(int): RemoteViews  [API 31+]
-* getViewTypeCount(): int  [API 31+]
-- hasStableIds(): boolean  [API 31+]
-- writeToParcel(Parcel, int): void  [API 31+]
++ CREATOR [field]  [API 31+]
+~ describeContents(): int  [API 31+]
++ getItemCount(): int  [API 31+]
++ getItemId(int): long  [API 31+]
++ getItemView(int): RemoteViews  [API 31+]
++ getViewTypeCount(): int  [API 31+]
++ hasStableIds(): boolean  [API 31+]
++ writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## RemoteViews.RemoteCollectionItems.Builder — declaration; API 31+ (0 +, 3 *, 0 ~, 2 -)
+## RemoteViews.RemoteCollectionItems.Builder — framework; API 31+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 31+]
-- addItem(long, RemoteViews): RemoteViews.RemoteCollectionItems.Builder  [API 31+]
-* build(): RemoteViews.RemoteCollectionItems  [API 31+]
-- setHasStableIds(boolean): RemoteViews.RemoteCollectionItems.Builder  [API 31+]
-* setViewTypeCount(int): RemoteViews.RemoteCollectionItems.Builder  [API 31+]
++ Builder()  [API 31+]
++ addItem(long, RemoteViews): RemoteViews.RemoteCollectionItems.Builder  [API 31+]
++ build(): RemoteViews.RemoteCollectionItems  [API 31+]
++ setHasStableIds(boolean): RemoteViews.RemoteCollectionItems.Builder  [API 31+]
++ setViewTypeCount(int): RemoteViews.RemoteCollectionItems.Builder  [API 31+]
 ```
 
-## RemoteViews.RemoteResponse — declaration; API 29+ (0 +, 0 *, 0 ~, 4 -)
+## RemoteViews.RemoteResponse — framework; API 29+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- RemoteResponse()  [API 29+]
-- addSharedElement(int, String): RemoteViews.RemoteResponse  [API 29+]
-- fromFillInIntent(Intent): RemoteViews.RemoteResponse [static]  [API 29+]
-- fromPendingIntent(PendingIntent): RemoteViews.RemoteResponse [static]  [API 29+]
++ RemoteResponse()  [API 29+]
++ addSharedElement(int, String): RemoteViews.RemoteResponse  [API 29+]
++ fromFillInIntent(Intent): RemoteViews.RemoteResponse [static]  [API 29+]
++ fromPendingIntent(PendingIntent): RemoteViews.RemoteResponse [static]  [API 29+]
 ```
 
-## RemoteViews.RemoteView — declaration; API 1+ (0 +, 0 *, 0 ~, 0 -)
+## RemoteViews.RemoteView — framework; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## RemoteViews.RemoteViewOutlineProvider — declaration; API 31+ (0 +, 0 *, 0 ~, 3 -)
-
-```
-- RemoteViewOutlineProvider(float)  [API 31+]
-- getOutline(View, Outline): void  [API 31+]
-- getRadius(): float  [API 31+]
-```
-
-## RemoteViewsService — declaration; API 11+ (1 +, 0 *, 0 ~, 2 -)
+## RemoteViews.RemoteViewOutlineProvider — framework; API 31+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- RemoteViewsService()  [API 11+]
-- onBind(Intent): IBinder  [API 11+]
++ RemoteViewOutlineProvider(float)  [API 31+]
++ getOutline(View, Outline): void  [API 31+]
++ getRadius(): float  [API 31+]
+```
+
+## RemoteViewsService — framework; API 11+ (3 +, 0 *, 0 ~, 0 -)
+
+```
++ RemoteViewsService()  [API 11+]
++ onBind(Intent): IBinder  [API 11+]
 + onGetViewFactory(Intent): RemoteViewsService.RemoteViewsFactory  [API 11+]
 ```
 
-## RemoteViewsService.RemoteViewsFactory — declaration; API 11+ (9 +, 0 *, 0 ~, 0 -)
+## RemoteViewsService.RemoteViewsFactory — framework; API 11+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
 + getCount(): int  [API 11+]
@@ -2552,7 +2552,7 @@
 + onDestroy(): void  [API 11+]
 ```
 
-## ResourceCursorAdapter — framework; API 1+ (7 +, 0 *, 0 ~, 1 -)
+## ResourceCursorAdapter — framework; API 1+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
 + ResourceCursorAdapter(Context, int, Cursor)  [API 1+, deprecated in 15]
@@ -2561,27 +2561,27 @@
 + newDropDownView(Context, Cursor, ViewGroup): View  [API 1+]
 + newView(Context, Cursor, ViewGroup): View  [API 1+]
 + setDropDownViewResource(int): void  [API 1+]
-- setDropDownViewTheme(Resources.Theme): void  [API 1+]
++ setDropDownViewTheme(Resources.Theme): void  [API 1+]
 + setViewResource(int): void  [API 3+]
 ```
 
-## ResourceCursorTreeAdapter — declaration; API 1+ (0 +, 0 *, 0 ~, 5 -)
+## ResourceCursorTreeAdapter — framework; API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- ResourceCursorTreeAdapter(Context, Cursor, int, int)  [API 1+]
-- ResourceCursorTreeAdapter(Context, Cursor, int, int, int)  [API 1+]
-- ResourceCursorTreeAdapter(Context, Cursor, int, int, int, int)  [API 1+]
-- newChildView(Context, Cursor, boolean, ViewGroup): View  [API 1+]
-- newGroupView(Context, Cursor, boolean, ViewGroup): View  [API 1+]
++ ResourceCursorTreeAdapter(Context, Cursor, int, int)  [API 1+]
++ ResourceCursorTreeAdapter(Context, Cursor, int, int, int)  [API 1+]
++ ResourceCursorTreeAdapter(Context, Cursor, int, int, int, int)  [API 1+]
++ newChildView(Context, Cursor, boolean, ViewGroup): View  [API 1+]
++ newGroupView(Context, Cursor, boolean, ViewGroup): View  [API 1+]
 ```
 
-## ScrollView — framework; API 1+ (49 +, 0 *, 3 ~, 7 -)
+## ScrollView — framework; API 1+ (56 +, 0 *, 3 ~, 0 -)
 
 ```
 + ScrollView(Context)  [API 1+]
 + ScrollView(Context, AttributeSet)  [API 1+]
 + ScrollView(Context, AttributeSet, int)  [API 1+]
-- ScrollView(Context, AttributeSet, int, int)  [API 21+]
++ ScrollView(Context, AttributeSet, int, int)  [API 21+]
 + addView(View): void  [API 1+]
 + addView(View, ViewGroup.LayoutParams): void  [API 1+]
 + addView(View, int): void  [API 1+]
@@ -2597,10 +2597,10 @@
 + fling(int): void  [API 1+]
 + fullScroll(int): boolean  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-- getBottomEdgeEffectColor(): int  [API 29+]
++ getBottomEdgeEffectColor(): int  [API 29+]
 ~ getBottomFadingEdgeStrength(): float  [API 1+]
 + getMaxScrollAmount(): int  [API 1+]
-- getTopEdgeEffectColor(): int  [API 29+]
++ getTopEdgeEffectColor(): int  [API 29+]
 ~ getTopFadingEdgeStrength(): float  [API 1+]
 + isFillViewport(): boolean  [API 1+]
 + isSmoothScrollingEnabled(): boolean  [API 1+]
@@ -2628,12 +2628,12 @@
 + requestDisallowInterceptTouchEvent(boolean): void  [API 1+]
 + requestLayout(): void  [API 1+]
 + scrollTo(int, int): void  [API 1+]
-- scrollToDescendant(View): void  [API 29+]
-- setBottomEdgeEffectColor(int): void  [API 29+]
-- setEdgeEffectColor(int): void  [API 29+]
++ scrollToDescendant(View): void  [API 29+]
++ setBottomEdgeEffectColor(int): void  [API 29+]
++ setEdgeEffectColor(int): void  [API 29+]
 + setFillViewport(boolean): void  [API 1+]
 + setSmoothScrollingEnabled(boolean): void  [API 1+]
-- setTopEdgeEffectColor(int): void  [API 29+]
++ setTopEdgeEffectColor(int): void  [API 29+]
 ~ shouldDelayChildPressedState(): boolean  [API 1+]
 + smoothScrollBy(int, int): void  [API 1+]
 + smoothScrollTo(int, int): void  [API 1+]
@@ -2743,13 +2743,13 @@
 + getSections(): Object[]  [API 3+]
 ```
 
-## SeekBar — framework; API 1+ (5 +, 0 *, 0 ~, 1 -)
+## SeekBar — framework; API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + SeekBar(Context)  [API 1+]
 + SeekBar(Context, AttributeSet)  [API 1+]
 + SeekBar(Context, AttributeSet, int)  [API 1+]
-- SeekBar(Context, AttributeSet, int, int)  [API 21+]
++ SeekBar(Context, AttributeSet, int, int)  [API 21+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + setOnSeekBarChangeListener(SeekBar.OnSeekBarChangeListener): void  [API 1+]
 ```
@@ -2762,38 +2762,38 @@
 + onStopTrackingTouch(SeekBar): void  [API 1+]
 ```
 
-## ShareActionProvider — declaration; API 14+ (0 +, 0 *, 0 ~, 7 -)
+## ShareActionProvider — framework; API 14+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- ShareActionProvider(Context)  [API 14+]
-- hasSubMenu(): boolean  [API 14+]
-- onCreateActionView(): View  [API 14+]
-- onPrepareSubMenu(SubMenu): void  [API 14+]
-- setOnShareTargetSelectedListener(ShareActionProvider.OnShareTargetSelectedListener): void  [API 14+]
-- setShareHistoryFileName(String): void  [API 14+]
-- setShareIntent(Intent): void  [API 14+]
++ ShareActionProvider(Context)  [API 14+]
+~ hasSubMenu(): boolean  [API 14+]
++ onCreateActionView(): View  [API 14+]
++ onPrepareSubMenu(SubMenu): void  [API 14+]
++ setOnShareTargetSelectedListener(ShareActionProvider.OnShareTargetSelectedListener): void  [API 14+]
++ setShareHistoryFileName(String): void  [API 14+]
++ setShareIntent(Intent): void  [API 14+]
 ```
 
-## ShareActionProvider.OnShareTargetSelectedListener — declaration; API 14+ (1 +, 0 *, 0 ~, 0 -)
+## ShareActionProvider.OnShareTargetSelectedListener — framework; API 14+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onShareTargetSelected(ShareActionProvider, Intent): boolean  [API 14+]
 ```
 
-## SimpleAdapter — framework; API 1+ (12 +, 0 *, 1 ~, 2 -)
+## SimpleAdapter — framework; API 1+ (14 +, 0 *, 1 ~, 0 -)
 
 ```
 + SimpleAdapter(Context, List, int, String[], int[])  [API 1+]
 + getCount(): int  [API 1+]
 + getDropDownView(int, View, ViewGroup): View  [API 1+]
-- getDropDownViewTheme(): Resources.Theme  [API 1+]
++ getDropDownViewTheme(): Resources.Theme  [API 1+]
 ~ getFilter(): Filter  [API 1+]
 + getItem(int): Object  [API 1+]
 + getItemId(int): long  [API 1+]
 + getView(int, View, ViewGroup): View  [API 1+]
 + getViewBinder(): SimpleAdapter.ViewBinder  [API 1+]
 + setDropDownViewResource(int): void  [API 1+]
-- setDropDownViewTheme(Resources.Theme): void  [API 1+]
++ setDropDownViewTheme(Resources.Theme): void  [API 1+]
 + setViewBinder(SimpleAdapter.ViewBinder): void  [API 1+]
 + setViewImage(ImageView, String): void  [API 1+]
 + setViewImage(ImageView, int): void  [API 1+]
@@ -2837,27 +2837,27 @@
 + setViewValue(View, Cursor, int): boolean  [API 1+]
 ```
 
-## SimpleCursorTreeAdapter — declaration; API 1+ (0 +, 0 *, 0 ~, 9 -)
+## SimpleCursorTreeAdapter — framework; API 1+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- SimpleCursorTreeAdapter(Context, Cursor, int, String[], int[], int, String[], int[])  [API 1+]
-- SimpleCursorTreeAdapter(Context, Cursor, int, int, String[], int[], int, String[], int[])  [API 1+]
-- SimpleCursorTreeAdapter(Context, Cursor, int, int, String[], int[], int, int, String[], int[])  [API 1+]
-- bindChildView(View, Context, Cursor, boolean): void  [API 1+]
-- bindGroupView(View, Context, Cursor, boolean): void  [API 1+]
-- getViewBinder(): SimpleCursorTreeAdapter.ViewBinder  [API 5+]
-- setViewBinder(SimpleCursorTreeAdapter.ViewBinder): void  [API 5+]
-- setViewImage(ImageView, String): void  [API 1+]
-- setViewText(TextView, String): void  [API 5+]
++ SimpleCursorTreeAdapter(Context, Cursor, int, String[], int[], int, String[], int[])  [API 1+]
++ SimpleCursorTreeAdapter(Context, Cursor, int, int, String[], int[], int, String[], int[])  [API 1+]
++ SimpleCursorTreeAdapter(Context, Cursor, int, int, String[], int[], int, int, String[], int[])  [API 1+]
++ bindChildView(View, Context, Cursor, boolean): void  [API 1+]
++ bindGroupView(View, Context, Cursor, boolean): void  [API 1+]
++ getViewBinder(): SimpleCursorTreeAdapter.ViewBinder  [API 5+]
++ setViewBinder(SimpleCursorTreeAdapter.ViewBinder): void  [API 5+]
++ setViewImage(ImageView, String): void  [API 1+]
++ setViewText(TextView, String): void  [API 5+]
 ```
 
-## SimpleCursorTreeAdapter.ViewBinder — declaration; API 5+ (1 +, 0 *, 0 ~, 0 -)
+## SimpleCursorTreeAdapter.ViewBinder — framework; API 5+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + setViewValue(View, Cursor, int): boolean  [API 5+]
 ```
 
-## SimpleExpandableListAdapter — framework; API 1+ (11 +, 0 *, 2 ~, 2 -)
+## SimpleExpandableListAdapter — framework; API 1+ (13 +, 0 *, 2 ~, 0 -)
 
 ```
 + SimpleExpandableListAdapter(Context, List, int, String[], int[], List, int, String[], int[])  [API 1+]
@@ -2873,90 +2873,90 @@
 + getGroupView(int, boolean, View, ViewGroup): View  [API 1+]
 ~ hasStableIds(): boolean  [API 1+]
 ~ isChildSelectable(int, int): boolean  [API 1+]
-- newChildView(boolean, ViewGroup): View  [API 1+]
-- newGroupView(boolean, ViewGroup): View  [API 1+]
++ newChildView(boolean, ViewGroup): View  [API 1+]
++ newGroupView(boolean, ViewGroup): View  [API 1+]
 ```
 
-## SlidingDrawer — declaration; API 3+, deprecated in 17 (0 +, 0 *, 0 ~, 25 -)
+## SlidingDrawer — framework; API 3+, deprecated in 17 (25 +, 0 *, 0 ~, 0 -)
 
 ```
-- SlidingDrawer(Context, AttributeSet)  [API 3+]
-- SlidingDrawer(Context, AttributeSet, int)  [API 3+]
-- SlidingDrawer(Context, AttributeSet, int, int)  [API 21+, deprecated in 21]
-- animateClose(): void  [API 3+]
-- animateOpen(): void  [API 3+]
-- animateToggle(): void  [API 3+]
-- close(): void  [API 3+]
-- dispatchDraw(Canvas): void  [API 3+]
-- getAccessibilityClassName(): CharSequence  [API 3+]
-- getContent(): View  [API 3+]
-- getHandle(): View  [API 3+]
-- isMoving(): boolean  [API 3+]
-- isOpened(): boolean  [API 3+]
-- lock(): void  [API 3+]
-- onFinishInflate(): void  [API 3+]
-- onInterceptTouchEvent(MotionEvent): boolean  [API 3+]
-- onLayout(boolean, int, int, int, int): void  [API 3+]
-- onMeasure(int, int): void  [API 3+]
-- onTouchEvent(MotionEvent): boolean  [API 3+]
-- open(): void  [API 3+]
-- setOnDrawerCloseListener(SlidingDrawer.OnDrawerCloseListener): void  [API 3+]
-- setOnDrawerOpenListener(SlidingDrawer.OnDrawerOpenListener): void  [API 3+]
-- setOnDrawerScrollListener(SlidingDrawer.OnDrawerScrollListener): void  [API 3+]
-- toggle(): void  [API 3+]
-- unlock(): void  [API 3+]
++ SlidingDrawer(Context, AttributeSet)  [API 3+, deprecated in 29]
++ SlidingDrawer(Context, AttributeSet, int)  [API 3+, deprecated in 29]
++ SlidingDrawer(Context, AttributeSet, int, int)  [API 21+, deprecated in 29]
++ animateClose(): void  [API 3+, deprecated in 29]
++ animateOpen(): void  [API 3+, deprecated in 29]
++ animateToggle(): void  [API 3+, deprecated in 29]
++ close(): void  [API 3+, deprecated in 29]
++ dispatchDraw(Canvas): void  [API 3+]
++ getAccessibilityClassName(): CharSequence  [API 3+]
++ getContent(): View  [API 3+, deprecated in 29]
++ getHandle(): View  [API 3+, deprecated in 29]
++ isMoving(): boolean  [API 3+, deprecated in 29]
++ isOpened(): boolean  [API 3+, deprecated in 29]
++ lock(): void  [API 3+, deprecated in 29]
++ onFinishInflate(): void  [API 3+]
++ onInterceptTouchEvent(MotionEvent): boolean  [API 3+]
++ onLayout(boolean, int, int, int, int): void  [API 3+]
++ onMeasure(int, int): void  [API 3+]
++ onTouchEvent(MotionEvent): boolean  [API 3+]
++ open(): void  [API 3+, deprecated in 29]
++ setOnDrawerCloseListener(SlidingDrawer.OnDrawerCloseListener): void  [API 3+, deprecated in 29]
++ setOnDrawerOpenListener(SlidingDrawer.OnDrawerOpenListener): void  [API 3+, deprecated in 29]
++ setOnDrawerScrollListener(SlidingDrawer.OnDrawerScrollListener): void  [API 3+, deprecated in 29]
++ toggle(): void  [API 3+, deprecated in 29]
++ unlock(): void  [API 3+, deprecated in 29]
 ```
 
-## SlidingDrawer.OnDrawerCloseListener — declaration; API 3+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
+## SlidingDrawer.OnDrawerCloseListener — framework; API 3+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onDrawerClosed(): void  [API 3+]
++ onDrawerClosed(): void  [API 3+, deprecated in 29]
 ```
 
-## SlidingDrawer.OnDrawerOpenListener — declaration; API 3+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
+## SlidingDrawer.OnDrawerOpenListener — framework; API 3+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onDrawerOpened(): void  [API 3+]
++ onDrawerOpened(): void  [API 3+, deprecated in 29]
 ```
 
-## SlidingDrawer.OnDrawerScrollListener — declaration; API 3+, deprecated in 29 (2 +, 0 *, 0 ~, 0 -)
+## SlidingDrawer.OnDrawerScrollListener — framework; API 3+, deprecated in 29 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onScrollEnded(): void  [API 3+]
-+ onScrollStarted(): void  [API 3+]
++ onScrollEnded(): void  [API 3+, deprecated in 29]
++ onScrollStarted(): void  [API 3+, deprecated in 29]
 ```
 
-## Space — framework; API 14+ (4 +, 0 *, 1 ~, 1 -)
+## Space — framework; API 14+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + Space(Context)  [API 14+]
 + Space(Context, AttributeSet)  [API 14+]
 + Space(Context, AttributeSet, int)  [API 14+]
-- Space(Context, AttributeSet, int, int)  [API 21+]
++ Space(Context, AttributeSet, int, int)  [API 21+]
 ~ draw(Canvas): void  [API 14+]
 + onMeasure(int, int): void  [API 14+]
 ```
 
-## Spinner — framework; API 1+ (20 +, 0 *, 6 ~, 10 -)
+## Spinner — framework; API 1+ (35 +, 0 *, 1 ~, 0 -)
 
 ```
 + Spinner(Context)  [API 1+]
 + Spinner(Context, AttributeSet)  [API 1+]
 + Spinner(Context, AttributeSet, int)  [API 1+]
 + Spinner(Context, AttributeSet, int, int)  [API 11+]
-- Spinner(Context, AttributeSet, int, int, int)  [API 21+]
-- Spinner(Context, AttributeSet, int, int, int, Resources.Theme)  [API 23+]
++ Spinner(Context, AttributeSet, int, int, int)  [API 21+]
++ Spinner(Context, AttributeSet, int, int, int, Resources.Theme)  [API 23+]
 + Spinner(Context, int)  [API 11+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-~ getBaseline(): int  [API 1+]
-- getDropDownHorizontalOffset(): int  [API 16+]
-- getDropDownVerticalOffset(): int  [API 16+]
-- getDropDownWidth(): int  [API 16+]
-- getGravity(): int  [API 16+]
-- getPopupBackground(): Drawable  [API 16+]
-- getPopupContext(): Context  [API 23+]
++ getBaseline(): int  [API 1+]
++ getDropDownHorizontalOffset(): int  [API 16+]
++ getDropDownVerticalOffset(): int  [API 16+]
++ getDropDownWidth(): int  [API 16+]
++ getGravity(): int  [API 16+]
++ getPopupBackground(): Drawable  [API 16+]
++ getPopupContext(): Context  [API 23+]
 + getPrompt(): CharSequence  [API 1+]
-- onClick(DialogInterface, int): void  [API 1+]
++ onClick(DialogInterface, int): void  [API 1+]
 + onDetachedFromWindow(): void  [API 1+]
 + onLayout(boolean, int, int, int, int): void  [API 1+]
 + onMeasure(int, int): void  [API 1+]
@@ -2966,14 +2966,14 @@
 + onTouchEvent(MotionEvent): boolean  [API 1+]
 + performClick(): boolean  [API 1+]
 + setAdapter(SpinnerAdapter): void  [API 1+]
-~ setDropDownHorizontalOffset(int): void  [API 16+]
-~ setDropDownVerticalOffset(int): void  [API 16+]
-~ setDropDownWidth(int): void  [API 16+]
++ setDropDownHorizontalOffset(int): void  [API 16+]
++ setDropDownVerticalOffset(int): void  [API 16+]
++ setDropDownWidth(int): void  [API 16+]
 + setEnabled(boolean): void  [API 1+]
-~ setGravity(int): void  [API 11+]
-+ setOnItemClickListener(AdapterView.OnItemClickListener): void  [API 1+]
-- setPopupBackgroundDrawable(Drawable): void  [API 16+]
-~ setPopupBackgroundResource(int): void  [API 16+]
++ setGravity(int): void  [API 11+]
+~ setOnItemClickListener(AdapterView.OnItemClickListener): void  [API 1+]
++ setPopupBackgroundDrawable(Drawable): void  [API 16+]
++ setPopupBackgroundResource(int): void  [API 16+]
 + setPrompt(CharSequence): void  [API 1+]
 + setPromptId(int): void  [API 1+]
 ```
@@ -2984,23 +2984,23 @@
 + getDropDownView(int, View, ViewGroup): View  [API 1+]
 ```
 
-## StackView — declaration; API 11+ (0 +, 0 *, 0 ~, 14 -)
+## StackView — framework; API 11+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-- StackView(Context)  [API 11+]
-- StackView(Context, AttributeSet)  [API 11+]
-- StackView(Context, AttributeSet, int)  [API 14+]
-- StackView(Context, AttributeSet, int, int)  [API 21+]
-- advance(): void  [API 11+]
-- dispatchDraw(Canvas): void  [API 11+]
-- getAccessibilityClassName(): CharSequence  [API 11+]
-- onGenericMotionEvent(MotionEvent): boolean  [API 11+]
-- onInterceptTouchEvent(MotionEvent): boolean  [API 11+]
-- onLayout(boolean, int, int, int, int): void  [API 11+]
-- onMeasure(int, int): void  [API 11+]
-- onTouchEvent(MotionEvent): boolean  [API 11+]
-- showNext(): void  [API 11+]
-- showPrevious(): void  [API 11+]
++ StackView(Context)  [API 11+]
++ StackView(Context, AttributeSet)  [API 11+]
++ StackView(Context, AttributeSet, int)  [API 14+]
++ StackView(Context, AttributeSet, int, int)  [API 21+]
++ advance(): void  [API 11+]
++ dispatchDraw(Canvas): void  [API 11+]
++ getAccessibilityClassName(): CharSequence  [API 11+]
++ onGenericMotionEvent(MotionEvent): boolean  [API 11+]
++ onInterceptTouchEvent(MotionEvent): boolean  [API 11+]
++ onLayout(boolean, int, int, int, int): void  [API 11+]
++ onMeasure(int, int): void  [API 11+]
++ onTouchEvent(MotionEvent): boolean  [API 11+]
++ showNext(): void  [API 11+]
++ showPrevious(): void  [API 11+]
 ```
 
 ## Switch — framework; API 14+ (56 +, 0 *, 0 ~, 0 -)
@@ -3064,91 +3064,91 @@
 + verifyDrawable(Drawable): boolean  [API 14+]
 ```
 
-## TabHost — framework; API 1+, deprecated in 30 (20 +, 0 *, 0 ~, 2 -)
+## TabHost — framework; API 1+, deprecated in 30 (22 +, 0 *, 0 ~, 0 -)
 
 ```
-+ TabHost(Context)  [API 1+]
-+ TabHost(Context, AttributeSet)  [API 1+]
-+ TabHost(Context, AttributeSet, int)  [API 21+]
-- TabHost(Context, AttributeSet, int, int)  [API 21+]
-+ addTab(TabHost.TabSpec): void  [API 1+]
-+ clearAllTabs(): void  [API 1+]
++ TabHost(Context)  [API 1+, deprecated in 30]
++ TabHost(Context, AttributeSet)  [API 1+, deprecated in 30]
++ TabHost(Context, AttributeSet, int)  [API 21+, deprecated in 30]
++ TabHost(Context, AttributeSet, int, int)  [API 21+, deprecated in 30]
++ addTab(TabHost.TabSpec): void  [API 1+, deprecated in 30]
++ clearAllTabs(): void  [API 1+, deprecated in 30]
 + dispatchKeyEvent(KeyEvent): boolean  [API 1+]
 + dispatchWindowFocusChanged(boolean): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-+ getCurrentTab(): int  [API 1+]
-+ getCurrentTabTag(): String  [API 1+]
-+ getCurrentTabView(): View  [API 1+]
-+ getCurrentView(): View  [API 1+]
-+ getTabContentView(): FrameLayout  [API 1+]
-+ getTabWidget(): TabWidget  [API 1+]
-+ newTabSpec(String): TabHost.TabSpec  [API 1+]
-- onTouchModeChanged(boolean): void  [API 1+]
-+ setCurrentTab(int): void  [API 1+]
-+ setCurrentTabByTag(String): void  [API 1+]
-+ setOnTabChangedListener(TabHost.OnTabChangeListener): void  [API 1+]
-+ setup(): void  [API 1+]
-+ setup(LocalActivityManager): void  [API 1+]
++ getCurrentTab(): int  [API 1+, deprecated in 30]
++ getCurrentTabTag(): String  [API 1+, deprecated in 30]
++ getCurrentTabView(): View  [API 1+, deprecated in 30]
++ getCurrentView(): View  [API 1+, deprecated in 30]
++ getTabContentView(): FrameLayout  [API 1+, deprecated in 30]
++ getTabWidget(): TabWidget  [API 1+, deprecated in 30]
++ newTabSpec(String): TabHost.TabSpec  [API 1+, deprecated in 30]
++ onTouchModeChanged(boolean): void  [API 1+]
++ setCurrentTab(int): void  [API 1+, deprecated in 30]
++ setCurrentTabByTag(String): void  [API 1+, deprecated in 30]
++ setOnTabChangedListener(TabHost.OnTabChangeListener): void  [API 1+, deprecated in 30]
++ setup(): void  [API 1+, deprecated in 30]
++ setup(LocalActivityManager): void  [API 1+, deprecated in 30]
 ```
 
 ## TabHost.OnTabChangeListener — framework; API 1+, deprecated in 30 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onTabChanged(String): void  [API 1+]
++ onTabChanged(String): void  [API 1+, deprecated in 30]
 ```
 
 ## TabHost.TabContentFactory — framework; API 1+, deprecated in 30 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ createTabContent(String): View  [API 1+]
++ createTabContent(String): View  [API 1+, deprecated in 30]
 ```
 
 ## TabHost.TabSpec — framework; API 1+, deprecated in 30 (7 +, 0 *, 0 ~, 0 -)
 
 ```
-+ getTag(): String  [API 4+]
-+ setContent(Intent): TabHost.TabSpec  [API 1+]
-+ setContent(TabHost.TabContentFactory): TabHost.TabSpec  [API 1+]
-+ setContent(int): TabHost.TabSpec  [API 1+]
-+ setIndicator(CharSequence): TabHost.TabSpec  [API 1+]
-+ setIndicator(CharSequence, Drawable): TabHost.TabSpec  [API 1+]
-+ setIndicator(View): TabHost.TabSpec  [API 4+]
++ getTag(): String  [API 4+, deprecated in 30]
++ setContent(Intent): TabHost.TabSpec  [API 1+, deprecated in 30]
++ setContent(TabHost.TabContentFactory): TabHost.TabSpec  [API 1+, deprecated in 30]
++ setContent(int): TabHost.TabSpec  [API 1+, deprecated in 30]
++ setIndicator(CharSequence): TabHost.TabSpec  [API 1+, deprecated in 30]
++ setIndicator(CharSequence, Drawable): TabHost.TabSpec  [API 1+, deprecated in 30]
++ setIndicator(View): TabHost.TabSpec  [API 4+, deprecated in 30]
 ```
 
-## TabWidget — framework; API 1+, deprecated in 30 (21 +, 0 *, 4 ~, 3 -)
+## TabWidget — framework; API 1+, deprecated in 30 (28 +, 0 *, 0 ~, 0 -)
 
 ```
-+ TabWidget(Context)  [API 1+]
-+ TabWidget(Context, AttributeSet)  [API 1+]
-+ TabWidget(Context, AttributeSet, int)  [API 1+]
-- TabWidget(Context, AttributeSet, int, int)  [API 21+]
++ TabWidget(Context)  [API 1+, deprecated in 30]
++ TabWidget(Context, AttributeSet)  [API 1+, deprecated in 30]
++ TabWidget(Context, AttributeSet, int)  [API 1+, deprecated in 30]
++ TabWidget(Context, AttributeSet, int, int)  [API 21+, deprecated in 30]
 + addView(View): void  [API 1+]
 + childDrawableStateChanged(View): void  [API 1+]
 + dispatchDraw(Canvas): void  [API 1+]
-+ focusCurrentTab(int): void  [API 1+]
++ focusCurrentTab(int): void  [API 1+, deprecated in 30]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getChildDrawingOrder(int, int): int  [API 1+]
-+ getChildTabViewAt(int): View  [API 4+]
-- getLeftStripDrawable(): Drawable  [API 24+]
-- getRightStripDrawable(): Drawable  [API 24+]
-+ getTabCount(): int  [API 4+]
-+ isStripEnabled(): boolean  [API 8+]
++ getChildTabViewAt(int): View  [API 4+, deprecated in 30]
++ getLeftStripDrawable(): Drawable  [API 24+, deprecated in 30]
++ getRightStripDrawable(): Drawable  [API 24+, deprecated in 30]
++ getTabCount(): int  [API 4+, deprecated in 30]
++ isStripEnabled(): boolean  [API 8+, deprecated in 30]
 + onFocusChange(View, boolean): void  [API 1+]
 + onResolvePointerIcon(MotionEvent, int): PointerIcon  [API 1+]
 + onSizeChanged(int, int, int, int): void  [API 1+]
 + removeAllViews(): void  [API 1+]
-+ setCurrentTab(int): void  [API 1+]
-+ setDividerDrawable(Drawable): void  [API 4+]
-+ setDividerDrawable(int): void  [API 4+]
++ setCurrentTab(int): void  [API 1+, deprecated in 30]
++ setDividerDrawable(Drawable): void  [API 4+, deprecated in 30]
++ setDividerDrawable(int): void  [API 4+, deprecated in 30]
 + setEnabled(boolean): void  [API 1+]
-~ setLeftStripDrawable(Drawable): void  [API 8+]
-~ setLeftStripDrawable(int): void  [API 8+]
-~ setRightStripDrawable(Drawable): void  [API 8+]
-~ setRightStripDrawable(int): void  [API 8+]
-+ setStripEnabled(boolean): void  [API 8+]
++ setLeftStripDrawable(Drawable): void  [API 8+, deprecated in 30]
++ setLeftStripDrawable(int): void  [API 8+, deprecated in 30]
++ setRightStripDrawable(Drawable): void  [API 8+, deprecated in 30]
++ setRightStripDrawable(int): void  [API 8+, deprecated in 30]
++ setStripEnabled(boolean): void  [API 8+, deprecated in 30]
 ```
 
-## TableLayout — framework; API 1+ (20 +, 0 *, 0 ~, 5 -)
+## TableLayout — framework; API 1+ (25 +, 0 *, 0 ~, 0 -)
 
 ```
 + TableLayout(Context)  [API 1+]
@@ -3162,11 +3162,11 @@
 + generateLayoutParams(AttributeSet): TableLayout.LayoutParams  [API 1+]
 + generateLayoutParams(ViewGroup.LayoutParams): LinearLayout.LayoutParams  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-- isColumnCollapsed(int): boolean  [API 1+]
-- isColumnShrinkable(int): boolean  [API 1+]
-- isColumnStretchable(int): boolean  [API 1+]
-- isShrinkAllColumns(): boolean  [API 1+]
-- isStretchAllColumns(): boolean  [API 1+]
++ isColumnCollapsed(int): boolean  [API 1+]
++ isColumnShrinkable(int): boolean  [API 1+]
++ isColumnStretchable(int): boolean  [API 1+]
++ isShrinkAllColumns(): boolean  [API 1+]
++ isStretchAllColumns(): boolean  [API 1+]
 + onLayout(boolean, int, int, int, int): void  [API 1+]
 + onMeasure(int, int): void  [API 1+]
 + requestLayout(): void  [API 1+]
@@ -3255,7 +3255,7 @@
 + setText(CharSequence): void  [API 1+]
 ```
 
-## TextView — framework; API 1+ (322 +, 0 *, 22 ~, 2 -)
+## TextView — framework; API 1+ (329 +, 0 *, 17 ~, 0 -)
 
 ```
 + TextView(Context)  [API 1+]
@@ -3266,7 +3266,7 @@
 + addTextChangedListener(TextWatcher): void  [API 1+]
 + append(CharSequence): void  [API 1+]
 + append(CharSequence, int, int): void  [API 1+]
-~ autofill(AutofillValue): void  [API 1+]
++ autofill(AutofillValue): void  [API 1+]
 ~ beginBatchEdit(): void  [API 3+]
 + bringPointIntoView(int): boolean  [API 3+]
 + bringPointIntoView(int, boolean): boolean  [API 34+]
@@ -3282,7 +3282,7 @@
 + drawableStateChanged(): void  [API 1+]
 ~ endBatchEdit(): void  [API 3+]
 + extractText(ExtractedTextRequest, ExtractedText): boolean  [API 3+]
-~ findViewsWithText(ArrayList, CharSequence, int): void  [API 1+]
++ findViewsWithText(ArrayList, CharSequence, int): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + getAutoLinkMask(): int  [API 1+]
 + getAutoSizeMaxTextSize(): int  [API 26+]
@@ -3291,8 +3291,8 @@
 + getAutoSizeTextAvailableSizes(): int[]  [API 26+]
 + getAutoSizeTextType(): int  [API 26+]
 + getAutofillHints(): String[]  [API 1+]
-~ getAutofillType(): int  [API 1+]
-~ getAutofillValue(): AutofillValue  [API 1+]
++ getAutofillType(): int  [API 1+]
++ getAutofillValue(): AutofillValue  [API 1+]
 + getBaseline(): int  [API 1+]
 + getBottomPaddingOffset(): int  [API 1+]
 + getBreakStrategy(): int  [API 23+]
@@ -3385,9 +3385,9 @@
 + getShowSoftInputOnFocus(): boolean  [API 21+]
 + getText(): CharSequence  [API 1+]
 + getTextClassifier(): TextClassifier  [API 26+]
-- getTextColor(Context, TypedArray, int): int  [API 1-20, removed in 21]
++ getTextColor(Context, TypedArray, int): int  [API 1-20, removed in 21]
 + getTextColors(): ColorStateList  [API 1+]
-- getTextColors(Context, TypedArray): ColorStateList  [API 1-20, removed in 21]
++ getTextColors(Context, TypedArray): ColorStateList  [API 1-20, removed in 21]
 + getTextCursorDrawable(): Drawable  [API 29+]
 + getTextDirectionHeuristic(): TextDirectionHeuristic  [API 29+]
 + getTextLocale(): Locale  [API 17+]
@@ -3425,7 +3425,7 @@
 + isSingleLine(): boolean  [API 29+]
 + isSuggestionsEnabled(): boolean  [API 14+]
 ~ isTextSelectable(): boolean  [API 11+]
-~ jumpDrawablesToCurrentState(): void  [API 1+]
++ jumpDrawablesToCurrentState(): void  [API 1+]
 + length(): int  [API 1+]
 + moveCursorToVisibleOffset(): boolean  [API 3+]
 + onAttachedToWindow(): void  [API 1+]
@@ -3637,18 +3637,18 @@
 ~ setDropDownViewTheme(Resources.Theme): void  [API 23+]
 ```
 
-## TimePicker — framework; API 1+ (21 +, 0 *, 5 ~, 0 -)
+## TimePicker — framework; API 1+ (24 +, 0 *, 2 ~, 0 -)
 
 ```
 + TimePicker(Context)  [API 1+]
 + TimePicker(Context, AttributeSet)  [API 1+]
 + TimePicker(Context, AttributeSet, int)  [API 1+]
 + TimePicker(Context, AttributeSet, int, int)  [API 21+]
-~ autofill(AutofillValue): void  [API 1+]
++ autofill(AutofillValue): void  [API 1+]
 + dispatchProvideAutofillStructure(ViewStructure, int): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-~ getAutofillType(): int  [API 1+]
-~ getAutofillValue(): AutofillValue  [API 1+]
++ getAutofillType(): int  [API 1+]
++ getAutofillValue(): AutofillValue  [API 1+]
 ~ getBaseline(): int  [API 1+]
 + getCurrentHour(): Integer  [API 1+, deprecated in 23]
 + getCurrentMinute(): Integer  [API 1+, deprecated in 23]
@@ -3674,22 +3674,22 @@
 + onTimeChanged(TimePicker, int, int): void  [API 1+]
 ```
 
-## Toast — framework; API 1+ (16 +, 0 *, 0 ~, 4 -)
+## Toast — framework; API 1+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + Toast(Context)  [API 1+]
-- addCallback(Toast.Callback): void  [API 30+]
++ addCallback(Toast.Callback): void  [API 30+]
 + cancel(): void  [API 1+]
 + getDuration(): int  [API 1+]
 + getGravity(): int  [API 1+]
-- getHorizontalMargin(): float  [API 1+]
-- getVerticalMargin(): float  [API 1+]
++ getHorizontalMargin(): float  [API 1+]
++ getVerticalMargin(): float  [API 1+]
 + getView(): View  [API 1+, deprecated in 30]
 + getXOffset(): int  [API 1+]
 + getYOffset(): int  [API 1+]
 + makeText(Context, CharSequence, int): Toast [static]  [API 1+]
 + makeText(Context, int, int): Toast [static]  [API 1+]
-- removeCallback(Toast.Callback): void  [API 30+]
++ removeCallback(Toast.Callback): void  [API 30+]
 + setDuration(int): void  [API 1+]
 + setGravity(int, int, int): void  [API 1+]
 + setMargin(float, float): void  [API 1+]
@@ -3699,7 +3699,7 @@
 + show(): void  [API 1+]
 ```
 
-## Toast.Callback — declaration; API 30+ (3 +, 0 *, 0 ~, 0 -)
+## Toast.Callback — framework; API 30+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + Callback()  [API 30+]
@@ -3831,71 +3831,71 @@
 + onMenuItemClick(MenuItem): boolean  [API 21+]
 ```
 
-## TwoLineListItem — framework; API 1+, deprecated in 17 (7 +, 0 *, 0 ~, 1 -)
+## TwoLineListItem — framework; API 1+, deprecated in 17 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-+ TwoLineListItem(Context)  [API 1+]
-+ TwoLineListItem(Context, AttributeSet)  [API 1+]
-+ TwoLineListItem(Context, AttributeSet, int)  [API 1+]
-- TwoLineListItem(Context, AttributeSet, int, int)  [API 21+, deprecated in 21]
++ TwoLineListItem(Context)  [API 1+, deprecated in 29]
++ TwoLineListItem(Context, AttributeSet)  [API 1+, deprecated in 29]
++ TwoLineListItem(Context, AttributeSet, int)  [API 1+, deprecated in 29]
++ TwoLineListItem(Context, AttributeSet, int, int)  [API 21+, deprecated in 29]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-+ getText1(): TextView  [API 1+]
-+ getText2(): TextView  [API 1+]
++ getText1(): TextView  [API 1+, deprecated in 29]
++ getText2(): TextView  [API 1+, deprecated in 29]
 + onFinishInflate(): void  [API 1+]
 ```
 
-## VideoView — declaration; API 1+ (0 +, 0 *, 0 ~, 39 -)
+## VideoView — framework; API 1+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
-- VideoView(Context)  [API 1+]
-- VideoView(Context, AttributeSet)  [API 1+]
-- VideoView(Context, AttributeSet, int)  [API 1+]
-- VideoView(Context, AttributeSet, int, int)  [API 21+]
-- addSubtitleSource(InputStream, MediaFormat): void  [API 19+]
-- canPause(): boolean  [API 1+]
-- canSeekBackward(): boolean  [API 1+]
-- canSeekForward(): boolean  [API 1+]
-- draw(Canvas): void  [API 1+]
-- getAccessibilityClassName(): CharSequence  [API 1+]
-- getAudioSessionId(): int  [API 1+]
-- getBufferPercentage(): int  [API 1+]
-- getCurrentPosition(): int  [API 1+]
-- getDuration(): int  [API 1+]
-- isPlaying(): boolean  [API 1+]
-- onAttachedToWindow(): void  [API 1+]
-- onDetachedFromWindow(): void  [API 1+]
-- onKeyDown(int, KeyEvent): boolean  [API 1+]
-- onLayout(boolean, int, int, int, int): void  [API 1+]
-- onMeasure(int, int): void  [API 1+]
-- onTouchEvent(MotionEvent): boolean  [API 1+]
-- onTrackballEvent(MotionEvent): boolean  [API 1+]
-- pause(): void  [API 1+]
-- resolveAdjustedSize(int, int): int  [API 1+]
-- resume(): void  [API 8+]
-- seekTo(int): void  [API 1+]
-- setAudioAttributes(AudioAttributes): void  [API 26+]
-- setAudioFocusRequest(int): void  [API 26+]
-- setMediaController(MediaController): void  [API 1+]
-- setOnCompletionListener(MediaPlayer.OnCompletionListener): void  [API 1+]
-- setOnErrorListener(MediaPlayer.OnErrorListener): void  [API 1+]
-- setOnInfoListener(MediaPlayer.OnInfoListener): void  [API 17+]
-- setOnPreparedListener(MediaPlayer.OnPreparedListener): void  [API 1+]
-- setVideoPath(String): void  [API 1+]
-- setVideoURI(Uri): void  [API 1+]
-- setVideoURI(Uri, Map): void  [API 21+]
-- start(): void  [API 1+]
-- stopPlayback(): void  [API 1+]
-- suspend(): void  [API 8+]
++ VideoView(Context)  [API 1+]
++ VideoView(Context, AttributeSet)  [API 1+]
++ VideoView(Context, AttributeSet, int)  [API 1+]
++ VideoView(Context, AttributeSet, int, int)  [API 21+]
++ addSubtitleSource(InputStream, MediaFormat): void  [API 19+]
++ canPause(): boolean  [API 1+]
++ canSeekBackward(): boolean  [API 1+]
++ canSeekForward(): boolean  [API 1+]
++ draw(Canvas): void  [API 1+]
++ getAccessibilityClassName(): CharSequence  [API 1+]
++ getAudioSessionId(): int  [API 1+]
++ getBufferPercentage(): int  [API 1+]
++ getCurrentPosition(): int  [API 1+]
++ getDuration(): int  [API 1+]
++ isPlaying(): boolean  [API 1+]
++ onAttachedToWindow(): void  [API 1+]
++ onDetachedFromWindow(): void  [API 1+]
++ onKeyDown(int, KeyEvent): boolean  [API 1+]
++ onLayout(boolean, int, int, int, int): void  [API 1+]
++ onMeasure(int, int): void  [API 1+]
++ onTouchEvent(MotionEvent): boolean  [API 1+]
++ onTrackballEvent(MotionEvent): boolean  [API 1+]
++ pause(): void  [API 1+]
++ resolveAdjustedSize(int, int): int  [API 1+]
++ resume(): void  [API 8+]
++ seekTo(int): void  [API 1+]
++ setAudioAttributes(AudioAttributes): void  [API 26+]
++ setAudioFocusRequest(int): void  [API 26+]
++ setMediaController(MediaController): void  [API 1+]
++ setOnCompletionListener(MediaPlayer.OnCompletionListener): void  [API 1+]
++ setOnErrorListener(MediaPlayer.OnErrorListener): void  [API 1+]
++ setOnInfoListener(MediaPlayer.OnInfoListener): void  [API 17+]
++ setOnPreparedListener(MediaPlayer.OnPreparedListener): void  [API 1+]
++ setVideoPath(String): void  [API 1+]
++ setVideoURI(Uri): void  [API 1+]
++ setVideoURI(Uri, Map): void  [API 21+]
++ start(): void  [API 1+]
++ stopPlayback(): void  [API 1+]
++ suspend(): void  [API 8+]
 ```
 
-## ViewAnimator — framework; API 1+ (21 +, 0 *, 2 ~, 1 -)
+## ViewAnimator — framework; API 1+ (23 +, 0 *, 1 ~, 0 -)
 
 ```
 + ViewAnimator(Context)  [API 1+]
 + ViewAnimator(Context, AttributeSet)  [API 1+]
 + addView(View, int, ViewGroup.LayoutParams): void  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-- getAnimateFirstView(): boolean  [API 17+]
++ getAnimateFirstView(): boolean  [API 17+]
 ~ getBaseline(): int  [API 1+]
 + getCurrentView(): View  [API 1+]
 + getDisplayedChild(): int  [API 1+]
@@ -3907,7 +3907,7 @@
 + removeViewInLayout(View): void  [API 1+]
 + removeViews(int, int): void  [API 1+]
 + removeViewsInLayout(int, int): void  [API 1+]
-~ setAnimateFirstView(boolean): void  [API 1+]
++ setAnimateFirstView(boolean): void  [API 1+]
 + setDisplayedChild(int): void  [API 1+]
 + setInAnimation(Animation): void  [API 1+]
 + setInAnimation(Context, int): void  [API 1+]
@@ -3917,13 +3917,13 @@
 + showPrevious(): void  [API 1+]
 ```
 
-## ViewFlipper — framework; API 1+ (12 +, 0 *, 0 ~, 1 -)
+## ViewFlipper — framework; API 1+ (13 +, 0 *, 0 ~, 0 -)
 
 ```
 + ViewFlipper(Context)  [API 1+]
 + ViewFlipper(Context, AttributeSet)  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
-- getFlipInterval(): int  [API 29+]
++ getFlipInterval(): int  [API 29+]
 + isAutoStart(): boolean  [API 7+]
 + isFlipping(): boolean  [API 1+]
 + onAttachedToWindow(): void  [API 1+]
@@ -3962,58 +3962,58 @@
 ## ZoomButton — framework; API 1+, deprecated in 26 (11 +, 0 *, 0 ~, 0 -)
 
 ```
-+ ZoomButton(Context)  [API 1+]
-+ ZoomButton(Context, AttributeSet)  [API 1+]
-+ ZoomButton(Context, AttributeSet, int)  [API 1+]
-+ ZoomButton(Context, AttributeSet, int, int)  [API 21+]
++ ZoomButton(Context)  [API 1+, deprecated in 29]
++ ZoomButton(Context, AttributeSet)  [API 1+, deprecated in 29]
++ ZoomButton(Context, AttributeSet, int)  [API 1+, deprecated in 29]
++ ZoomButton(Context, AttributeSet, int, int)  [API 21+, deprecated in 29]
 + dispatchUnhandledMove(View, int): boolean  [API 1+]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + onKeyUp(int, KeyEvent): boolean  [API 1+]
 + onLongClick(View): boolean  [API 1+]
 + onTouchEvent(MotionEvent): boolean  [API 1+]
 + setEnabled(boolean): void  [API 1+]
-+ setZoomSpeed(long): void  [API 1+]
++ setZoomSpeed(long): void  [API 1+, deprecated in 29]
 ```
 
-## ZoomButtonsController — declaration; API 4+, deprecated in 26 (0 +, 0 *, 0 ~, 13 -)
+## ZoomButtonsController — framework; API 4+, deprecated in 26 (13 +, 0 *, 0 ~, 0 -)
 
 ```
-- ZoomButtonsController(View)  [API 4+]
-- getContainer(): ViewGroup  [API 4+]
-- getZoomControls(): View  [API 4+]
-- isAutoDismissed(): boolean  [API 4+]
-- isVisible(): boolean  [API 4+]
-- onTouch(View, MotionEvent): boolean  [API 4+]
-- setAutoDismissed(boolean): void  [API 4+]
-- setFocusable(boolean): void  [API 4+]
-- setOnZoomListener(ZoomButtonsController.OnZoomListener): void  [API 4+]
-- setVisible(boolean): void  [API 4+]
-- setZoomInEnabled(boolean): void  [API 4+]
-- setZoomOutEnabled(boolean): void  [API 4+]
-- setZoomSpeed(long): void  [API 4+]
++ ZoomButtonsController(View)  [API 4+, deprecated in 29]
++ getContainer(): ViewGroup  [API 4+, deprecated in 29]
++ getZoomControls(): View  [API 4+, deprecated in 29]
++ isAutoDismissed(): boolean  [API 4+, deprecated in 29]
++ isVisible(): boolean  [API 4+, deprecated in 29]
++ onTouch(View, MotionEvent): boolean  [API 4+]
++ setAutoDismissed(boolean): void  [API 4+, deprecated in 29]
++ setFocusable(boolean): void  [API 4+, deprecated in 29]
++ setOnZoomListener(ZoomButtonsController.OnZoomListener): void  [API 4+, deprecated in 29]
++ setVisible(boolean): void  [API 4+, deprecated in 29]
++ setZoomInEnabled(boolean): void  [API 4+, deprecated in 29]
++ setZoomOutEnabled(boolean): void  [API 4+, deprecated in 29]
++ setZoomSpeed(long): void  [API 4+, deprecated in 29]
 ```
 
-## ZoomButtonsController.OnZoomListener — declaration; API 4+, deprecated in 29 (2 +, 0 *, 0 ~, 0 -)
+## ZoomButtonsController.OnZoomListener — framework; API 4+, deprecated in 29 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onVisibilityChanged(boolean): void  [API 4+]
-+ onZoom(boolean): void  [API 4+]
++ onVisibilityChanged(boolean): void  [API 4+, deprecated in 29]
++ onZoom(boolean): void  [API 4+, deprecated in 29]
 ```
 
 ## ZoomControls — framework; API 1+, deprecated in 29 (12 +, 0 *, 0 ~, 0 -)
 
 ```
-+ ZoomControls(Context)  [API 1+]
-+ ZoomControls(Context, AttributeSet)  [API 1+]
++ ZoomControls(Context)  [API 1+, deprecated in 29]
++ ZoomControls(Context, AttributeSet)  [API 1+, deprecated in 29]
 + getAccessibilityClassName(): CharSequence  [API 1+]
 + hasFocus(): boolean  [API 1+]
-+ hide(): void  [API 1+]
++ hide(): void  [API 1+, deprecated in 29]
 + onTouchEvent(MotionEvent): boolean  [API 1+]
-+ setIsZoomInEnabled(boolean): void  [API 1+]
-+ setIsZoomOutEnabled(boolean): void  [API 1+]
-+ setOnZoomInClickListener(View.OnClickListener): void  [API 1+]
-+ setOnZoomOutClickListener(View.OnClickListener): void  [API 1+]
-+ setZoomSpeed(long): void  [API 1+]
-+ show(): void  [API 1+]
++ setIsZoomInEnabled(boolean): void  [API 1+, deprecated in 29]
++ setIsZoomOutEnabled(boolean): void  [API 1+, deprecated in 29]
++ setOnZoomInClickListener(View.OnClickListener): void  [API 1+, deprecated in 29]
++ setOnZoomOutClickListener(View.OnClickListener): void  [API 1+, deprecated in 29]
++ setZoomSpeed(long): void  [API 1+, deprecated in 29]
++ show(): void  [API 1+, deprecated in 29]
 ```
 

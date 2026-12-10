@@ -48,8 +48,6 @@
 
 ```
 + attr()  [API 1+]
-- languageSettingsActivity [field]  [API 36+]
-- optional [field]  [API 36+]
 ```
 
 ## R.bool — framework; API 3+ (1 +, 0 *, 0 ~, 0 -)

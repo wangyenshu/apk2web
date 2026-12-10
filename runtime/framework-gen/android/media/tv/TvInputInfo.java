@@ -25,20 +25,20 @@ public final class TvInputInfo implements android.os.Parcelable {
   @a2w.Absent public android.content.Intent createSettingsIntent() { return null; }
   @a2w.Absent public android.content.Intent createSetupIntent() { return null; }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Derived public android.os.Bundle getExtras() { return this.a2w$extras; }
   @a2w.Absent public java.lang.String getId() { return null; }
   @a2w.Absent public java.lang.String getParentId() { return null; }
   @a2w.Absent public android.content.pm.ServiceInfo getServiceInfo() { return null; }
   @a2w.Derived public int getTunerCount() { return this.a2w$tunerCount; }
   @a2w.Absent public int getType() { return 0; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean isHidden(android.content.Context context) { return false; }
   @a2w.Absent public boolean isPassthroughInput() { return false; }
   @a2w.Absent public java.lang.CharSequence loadCustomLabel(android.content.Context context) { return null; }
   @a2w.Absent public android.graphics.drawable.Drawable loadIcon(android.content.Context context) { return null; }
   @a2w.Absent public java.lang.CharSequence loadLabel(android.content.Context context) { return null; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 
   @a2w.Generated

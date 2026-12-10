@@ -15,11 +15,11 @@ public final class CallEndpoint implements android.os.Parcelable {
   public CallEndpoint(a2w.Hidden hidden) { }
   @a2w.NotImplemented public CallEndpoint(java.lang.CharSequence name, int type, android.os.ParcelUuid id) { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.CallEndpoint.<init>"); }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Absent public java.lang.CharSequence getEndpointName() { return null; }
   @a2w.Absent public int getEndpointType() { return 0; }
   @a2w.Absent public android.os.ParcelUuid getIdentifier() { return null; }
-  @a2w.Absent public int hashCode() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public int hashCode() { return System.identityHashCode(this); }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel destination, int flags) {  }
 }

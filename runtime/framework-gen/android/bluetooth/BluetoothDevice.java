@@ -64,7 +64,7 @@ public final class BluetoothDevice implements android.os.Parcelable {
   @a2w.Absent public android.bluetooth.BluetoothSocket createL2capChannel(int psm) throws java.io.IOException { return null; }
   @a2w.Absent public android.bluetooth.BluetoothSocket createRfcommSocketToServiceRecord(a2w.jdk.util.UUID uuid) throws java.io.IOException { return null; }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Absent public boolean fetchUuidsWithSdp() { return false; }
   @a2w.Absent public java.lang.String getAddress() { return null; }
   @a2w.Absent public int getAddressType() { return 0; }
@@ -74,10 +74,10 @@ public final class BluetoothDevice implements android.os.Parcelable {
   @a2w.Absent public java.lang.String getName() { return null; }
   @a2w.Absent public int getType() { return 0; }
   @a2w.Absent public android.os.ParcelUuid[] getUuids() { return new android.os.ParcelUuid[0]; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public int setAlias(java.lang.String alias) { return 0; }
   @a2w.Absent public boolean setPairingConfirmation(boolean confirm) { return false; }
   @a2w.Absent public boolean setPin(byte[] pin) { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel out, int flags) {  }
 }

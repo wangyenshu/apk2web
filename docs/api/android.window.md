@@ -13,14 +13,14 @@
 * toString(): String  [API 34+]
 ```
 
-## InputTransferToken — declaration; API 35+ (0 +, 0 *, 0 ~, 4 -)
+## InputTransferToken — framework; API 35+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-- hashCode(): int  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ hashCode(): int  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
 ## OnBackAnimationCallback — declaration; API 34+ (3 +, 0 *, 0 ~, 0 -)
@@ -44,7 +44,7 @@
 + unregisterOnBackInvokedCallback(OnBackInvokedCallback): void  [API 33+]
 ```
 
-## SplashScreen — declaration; API 31+ (3 +, 0 *, 0 ~, 0 -)
+## SplashScreen — framework; API 31+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + clearOnExitAnimationListener(): void  [API 31+]
@@ -52,46 +52,46 @@
 + setSplashScreenTheme(int): void  [API 31+]
 ```
 
-## SplashScreen.OnExitAnimationListener — declaration; API 31+ (1 +, 0 *, 0 ~, 0 -)
+## SplashScreen.OnExitAnimationListener — framework; API 31+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onSplashScreenExit(SplashScreenView): void  [API 31+]
 ```
 
-## SplashScreenView — declaration; API 31+ (0 +, 0 *, 0 ~, 7 -)
+## SplashScreenView — framework; API 31+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- getIconAnimationDuration(): Duration  [API 31+]
-- getIconAnimationStart(): Instant  [API 31+]
-- getIconView(): View  [API 31+]
-- onDetachedFromWindow(): void  [API 31+]
-- onLayout(boolean, int, int, int, int): void  [API 31+]
-- remove(): void  [API 31+]
-- setAlpha(float): void  [API 31+]
++ getIconAnimationDuration(): Duration  [API 31+]
++ getIconAnimationStart(): Instant  [API 31+]
++ getIconView(): View  [API 31+]
++ onDetachedFromWindow(): void  [API 31+]
++ onLayout(boolean, int, int, int, int): void  [API 31+]
++ remove(): void  [API 31+]
++ setAlpha(float): void  [API 31+]
 ```
 
-## SurfaceSyncGroup — declaration; API 34+ (0 +, 0 *, 0 ~, 5 -)
+## SurfaceSyncGroup — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- SurfaceSyncGroup(String)  [API 34+]
-- add(AttachedSurfaceControl, Runnable): boolean  [API 34+]
-- add(SurfaceControlViewHost.SurfacePackage, Runnable): boolean  [API 34+]
-- addTransaction(SurfaceControl.Transaction): void  [API 34+]
-- markSyncReady(): void  [API 34+]
++ SurfaceSyncGroup(String)  [API 34+]
++ add(AttachedSurfaceControl, Runnable): boolean  [API 34+]
++ add(SurfaceControlViewHost.SurfacePackage, Runnable): boolean  [API 34+]
++ addTransaction(SurfaceControl.Transaction): void  [API 34+]
++ markSyncReady(): void  [API 34+]
 ```
 
-## TrustedPresentationThresholds — declaration; API 35+ (0 +, 0 *, 0 ~, 9 -)
+## TrustedPresentationThresholds — framework; API 35+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-- TrustedPresentationThresholds(float, float, int)  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-- getMinAlpha(): float  [API 35+]
-- getMinFractionRendered(): float  [API 35+]
-- getStabilityRequirementMillis(): int  [API 35+]
-- hashCode(): int  [API 35+]
-- toString(): String  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
++ TrustedPresentationThresholds(float, float, int)  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getMinAlpha(): float  [API 35+]
++ getMinFractionRendered(): float  [API 35+]
++ getStabilityRequirementMillis(): int  [API 35+]
++ hashCode(): int  [API 35+]
++ toString(): String  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 

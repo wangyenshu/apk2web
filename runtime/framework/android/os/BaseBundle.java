@@ -15,6 +15,19 @@ public class BaseBundle {
   /** the entries (framework use) */
   public HashMap<String, Object> map() { return map; }
 
+  /** (hidden API) a value of any type a bundle can hold */
+  public void putObject(String key, Object value) {
+    if (value == null || value instanceof Boolean || value instanceof Byte || value instanceof Character || value instanceof Short
+        || value instanceof Integer || value instanceof Long || value instanceof Float || value instanceof Double || value instanceof CharSequence
+        || value instanceof Parcelable || value instanceof android.util.Size || value instanceof android.util.SizeF || value instanceof java.io.Serializable
+        || value instanceof Object[] || value instanceof boolean[] || value instanceof byte[] || value instanceof char[] || value instanceof short[]
+        || value instanceof int[] || value instanceof long[] || value instanceof float[] || value instanceof double[]
+        || value instanceof java.util.ArrayList || value instanceof android.util.SparseArray || value instanceof IBinder) {
+      map.put(key, value);
+      return;
+    }
+    throw new IllegalArgumentException("Unsupported type " + value.getClass());
+  }
   public int size() { return map.size(); }
   public boolean isEmpty() { return map.isEmpty(); }
   public void clear() { map.clear(); }

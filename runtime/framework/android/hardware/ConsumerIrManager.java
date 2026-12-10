@@ -1,19 +1,44 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here and filled in as AOSP's ConsumerIrManager behaves
+// without a consumer IR service (no IR emitter on the page).
 package android.hardware;
 
+/** Class that operates consumer infrared on the device. The page has no IR emitter (no consumer IR service). */
 public final class ConsumerIrManager {
+  private static final String TAG = "ConsumerIr";
+
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public ConsumerIrManager(a2w.Hidden hidden) { }
-  @a2w.Absent public android.hardware.ConsumerIrManager.CarrierFrequencyRange[] getCarrierFrequencies() { return new android.hardware.ConsumerIrManager.CarrierFrequencyRange[0]; }
-  @a2w.Absent public boolean hasIrEmitter() { return false; }
-  @a2w.Absent public void transmit(int carrierFrequency, int[] pattern) {  }
 
-    public final class CarrierFrequencyRange {
-    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
-    public CarrierFrequencyRange(a2w.Hidden hidden) { }
-    @a2w.NotImplemented public CarrierFrequencyRange(android.hardware.ConsumerIrManager p0, int min, int max) { this((a2w.Hidden) null); a2w.Stubs.hit("android.hardware.ConsumerIrManager.CarrierFrequencyRange.<init>"); }
-    @a2w.Absent public int getMaxFrequency() { return 0; }
-    @a2w.Absent public int getMinFrequency() { return 0; }
+  /** Check whether the device has an infrared emitter. */
+  public boolean hasIrEmitter() {
+    android.util.Log.w(TAG, "no consumer ir service.");
+    return false;
+  }
+
+  /** Transmit an infrared pattern (with no consumer IR service, nothing is sent). */
+  public void transmit(int carrierFrequency, int[] pattern) {
+    android.util.Log.w(TAG, "failed to transmit; no consumer ir service.");
+  }
+
+  /** Query the infrared transmitter's supported carrier frequencies: null without a consumer IR service. */
+  public CarrierFrequencyRange[] getCarrierFrequencies() {
+    android.util.Log.w(TAG, "no consumer ir service.");
+    return null;
+  }
+
+  /** Represents a range of carrier frequencies (inclusive) on which the infrared transmitter can transmit. */
+  public final class CarrierFrequencyRange {
+    private final int mMinFrequency;
+    private final int mMaxFrequency;
+
+    /** Create a segment of a carrier frequency range. */
+    public CarrierFrequencyRange(int min, int max) {
+      mMinFrequency = min;
+      mMaxFrequency = max;
+    }
+    /** Get the minimum (inclusive) frequency in this range segment. */
+    public int getMinFrequency() { return mMinFrequency; }
+    /** Get the maximum (inclusive) frequency in this range segment. */
+    public int getMaxFrequency() { return mMaxFrequency; }
   }
 }

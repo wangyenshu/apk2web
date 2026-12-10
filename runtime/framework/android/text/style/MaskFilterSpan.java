@@ -8,4 +8,5 @@ public class MaskFilterSpan extends CharacterStyle implements UpdateAppearance {
   public MaskFilterSpan(MaskFilter filter) { this.filter = filter; }
   public MaskFilter getMaskFilter() { return filter; }
   @Override public void updateDrawState(TextPaint ds) { ds.setMaskFilter(filter); }
+  @Override public String toString() { return "MaskFilterSpan{filter=" + getMaskFilter() + '}'; }
 }

@@ -36,6 +36,33 @@ public final class Bitmap implements android.os.Parcelable {
 
   Bitmap(JSObject img, int w, int h, boolean mutable) { this.img = img; width = w; height = h; this.mutable = mutable; }
   public static Bitmap wrap(JSObject img, int w, int h) { return new Bitmap(img, w, h, false); }
+
+  // a bitmap wrapping a hardware buffer shares its pixels
+  private android.hardware.HardwareBuffer hardwareBuffer;
+  public static Bitmap wrapHardwareBuffer(android.hardware.HardwareBuffer hardwareBuffer, ColorSpace colorSpace) {
+    if ((hardwareBuffer.getUsage() & android.hardware.HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE) == 0) {
+      throw new IllegalArgumentException("usage flags must contain USAGE_GPU_SAMPLED_IMAGE.");
+    }
+    Bitmap pixels = hardwareBuffer.a2w$pixels();
+    if (pixels == null) return null;
+    pixels.ctx();
+    Bitmap b = new Bitmap(pixels.img, pixels.width, pixels.height, false);
+    b.config = Config.HARDWARE;
+    b.hardwareBuffer = hardwareBuffer;
+    if (colorSpace != null) b.colorSpace = colorSpace;
+    return b;
+  }
+  public android.hardware.HardwareBuffer getHardwareBuffer() {
+    if (recycled) throw new IllegalStateException("Can't extract a hardware buffer from a recycled bitmap");
+    if (config != Config.HARDWARE) throw new IllegalStateException("Bitmap's config must be HARDWARE to get its hardware buffer");
+    if (hardwareBuffer == null || hardwareBuffer.isClosed()) {
+      // a hardware bitmap made otherwise: a buffer holding a copy of its pixels
+      hardwareBuffer = android.hardware.HardwareBuffer.create(width, height, android.hardware.HardwareBuffer.RGBA_8888, 1,
+          android.hardware.HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE);
+      new Canvas(hardwareBuffer.a2w$pixels()).drawBitmap(this, 0, 0, null);
+    }
+    return hardwareBuffer;
+  }
   /** the page image behind this bitmap (GLUtils uploads it as a texture) */
   public JSObject a2wImage() { return img; }
 

@@ -20,7 +20,7 @@ public final class ScanResult implements android.os.Parcelable {
   @a2w.NotImplemented public ScanResult(android.bluetooth.BluetoothDevice device, int eventType, int primaryPhy, int secondaryPhy, int advertisingSid, int txPower, int rssi, int periodicAdvertisingInterval, android.bluetooth.le.ScanRecord scanRecord, long timestampNanos) { this((a2w.Hidden) null); a2w.Stubs.hit("android.bluetooth.le.ScanResult.<init>"); }
   @a2w.Derived public ScanResult(android.bluetooth.BluetoothDevice device, android.bluetooth.le.ScanRecord scanRecord, int rssi, long timestampNanos) { this((a2w.Hidden) null); this.a2w$device = device; this.a2w$scanRecord = scanRecord; this.a2w$rssi = rssi; this.a2w$timestampNanos = timestampNanos; }
   @a2w.Absent public int describeContents() { return 0; }
-  @a2w.Absent public boolean equals(java.lang.Object obj) { return false; }
+  public boolean equals(java.lang.Object obj) { return this == obj; }
   @a2w.Absent public int getAdvertisingSid() { return 0; }
   @a2w.Absent public int getDataStatus() { return 0; }
   @a2w.Derived public android.bluetooth.BluetoothDevice getDevice() { return this.a2w$device; }
@@ -31,9 +31,9 @@ public final class ScanResult implements android.os.Parcelable {
   @a2w.Absent public int getSecondaryPhy() { return 0; }
   @a2w.Derived public long getTimestampNanos() { return this.a2w$timestampNanos; }
   @a2w.Absent public int getTxPower() { return 0; }
-  @a2w.Absent public int hashCode() { return 0; }
+  public int hashCode() { return System.identityHashCode(this); }
   @a2w.Absent public boolean isConnectable() { return false; }
   @a2w.Absent public boolean isLegacy() { return false; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel dest, int flags) {  }
 }

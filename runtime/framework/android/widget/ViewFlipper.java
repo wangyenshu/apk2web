@@ -15,4 +15,5 @@ public class ViewFlipper extends ViewAnimator {
   public boolean isFlipping() { return running; }
   public void setAutoStart(boolean b) { if (b) startFlipping(); }
   public boolean isAutoStart() { return running; }
+  public int getFlipInterval() { return interval; }
 }

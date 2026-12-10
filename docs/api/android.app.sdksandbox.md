@@ -25,14 +25,14 @@
 - writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## RequestSurfacePackageException — declaration; API 34+, deprecated in 36 (0 +, 0 *, 0 ~, 5 -)
+## RequestSurfacePackageException — declaration; API 34+, deprecated in 35 (0 +, 0 *, 0 ~, 5 -)
 
 ```
-- RequestSurfacePackageException(int, String)  [API 34+]
-- RequestSurfacePackageException(int, String, Throwable)  [API 34+]
-- RequestSurfacePackageException(int, String, Throwable, Bundle)  [API 34+]
-- getExtraErrorInformation(): Bundle  [API 34+]
-- getRequestSurfacePackageErrorCode(): int  [API 34+]
+- RequestSurfacePackageException(int, String)  [API 34+, deprecated in 35]
+- RequestSurfacePackageException(int, String, Throwable)  [API 34+, deprecated in 35]
+- RequestSurfacePackageException(int, String, Throwable, Bundle)  [API 34+, deprecated in 35]
+- getExtraErrorInformation(): Bundle  [API 34+, deprecated in 35]
+- getRequestSurfacePackageErrorCode(): int  [API 34+, deprecated in 35]
 ```
 
 ## SandboxedSdk — declaration; API 34+ (0 +, 0 *, 0 ~, 5 -)
@@ -53,7 +53,7 @@
 - attachContext(Context): void  [API 34+]
 - beforeUnloadSdk(): void  [API 34+]
 - getContext(): Context  [API 34+]
-+ getView(Context, Bundle, int, int): View  [API 34+, deprecated in 36]
++ getView(Context, Bundle, int, int): View  [API 34+, deprecated in 35]
 + onLoadSdk(Bundle): SandboxedSdk  [API 34+]
 ```
 
@@ -70,7 +70,7 @@
 - registerAppOwnedSdkSandboxInterface(AppOwnedSdkSandboxInterface): void  [API 35+]
 - removeSdkSandboxProcessDeathCallback(SdkSandboxManager.SdkSandboxProcessDeathCallback): void  [API 34+]
 - removeSyncedSharedPreferencesKeys(Set): void  [API 34+]
-- requestSurfacePackage(String, Bundle, Executor, OutcomeReceiver): void  [API 34+, deprecated in 36]
+- requestSurfacePackage(String, Bundle, Executor, OutcomeReceiver): void  [API 34+, deprecated in 35]
 - startSdkSandboxActivity(Activity, IBinder): void  [API 34+]
 - unloadSdk(String): void  [API 34+]
 - unregisterAppOwnedSdkSandboxInterface(String): void  [API 35+]

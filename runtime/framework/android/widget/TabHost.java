@@ -25,6 +25,7 @@ public class TabHost extends FrameLayout {
   public TabHost(Context c) { super(c); }
   public TabHost(Context c, AttributeSet a) { super(c, a); }
   public TabHost(Context c, AttributeSet a, int d) { super(c, a); }
+  public TabHost(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
 
   public TabSpec newTabSpec(String tag) { return new TabSpec(tag); }
   public void setup() {
@@ -123,4 +124,6 @@ public class TabHost extends FrameLayout {
   }
   interface IndicatorStrategy { View createIndicatorView(); }
   interface ContentStrategy { View getContentView(); void tabClosed(); }
+  /** in touch mode the current tab's content keeps focus */
+  public void onTouchModeChanged(boolean isInTouchMode) { }
 }

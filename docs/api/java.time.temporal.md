@@ -131,7 +131,7 @@
 + adjustInto(Temporal): Temporal  [API 26+]
 ```
 
-## TemporalAdjusters — TeaVM class library; API 26+ (13 +, 0 *, 0 ~, 1 -)
+## TemporalAdjusters — TeaVM class library; API 26+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
 + dayOfWeekInMonth(int, DayOfWeek): TemporalAdjuster [static]  [API 26+]
@@ -145,7 +145,7 @@
 + lastInMonth(DayOfWeek): TemporalAdjuster [static]  [API 26+]
 + next(DayOfWeek): TemporalAdjuster [static]  [API 26+]
 + nextOrSame(DayOfWeek): TemporalAdjuster [static]  [API 26+]
-- ofDateAdjuster(UnaryOperator): TemporalAdjuster [static]  [API 26+]
++ ofDateAdjuster(UnaryOperator): TemporalAdjuster [static]  [API 26+]
 + previous(DayOfWeek): TemporalAdjuster [static]  [API 26+]
 + previousOrSame(DayOfWeek): TemporalAdjuster [static]  [API 26+]
 ```

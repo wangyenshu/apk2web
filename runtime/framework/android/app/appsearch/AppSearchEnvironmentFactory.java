@@ -1,0 +1,55 @@
+// Ported from AOSP platform/packages/modules/AppSearch@5776d8d321cc framework/java/android/app/appsearch/AppSearchEnvironmentFactory.java (Apache License 2.0); annotations removed.
+/*
+ * Copyright (C) 2024 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package android.app.appsearch;
+
+
+
+/**
+ * This is a factory class for implementations needed based on environment for framework code.
+ *
+ * @hide
+ */
+public class AppSearchEnvironmentFactory {
+    private static volatile AppSearchEnvironment mEnvironmentInstance;
+
+    /** Returns the singleton instance of {@link AppSearchEnvironment}. */
+
+    public static AppSearchEnvironment getEnvironmentInstance() {
+        AppSearchEnvironment localRef = mEnvironmentInstance;
+        if (localRef == null) {
+            synchronized (AppSearchEnvironmentFactory.class) {
+                localRef = mEnvironmentInstance;
+                if (localRef == null) {
+                    mEnvironmentInstance = localRef = new FrameworkAppSearchEnvironment();
+                }
+            }
+        }
+        return localRef;
+    }
+
+    /** Sets an instance of {@link AppSearchEnvironment}. for testing. */
+
+    public static void setEnvironmentInstanceForTest(
+            AppSearchEnvironment appSearchEnvironment) {
+        synchronized (AppSearchEnvironmentFactory.class) {
+            mEnvironmentInstance = appSearchEnvironment;
+        }
+    }
+
+    private AppSearchEnvironmentFactory() {}
+}

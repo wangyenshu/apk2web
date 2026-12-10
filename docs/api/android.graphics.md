@@ -2,20 +2,20 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AvoidXfermode — declaration; API 1-23, removed in 24, deprecated in 16 (0 +, 0 *, 0 ~, 1 -)
+## AvoidXfermode — framework; API 1-23, removed in 24, deprecated in 16 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- AvoidXfermode(int, int, AvoidXfermode.Mode)  [API 1-23, removed in 24]
++ AvoidXfermode(int, int, AvoidXfermode.Mode)  [API 1-23, removed in 24]
 ```
 
-## AvoidXfermode.Mode — declaration; API 1-23, removed in 24 (2 +, 0 *, 0 ~, 0 -)
+## AvoidXfermode.Mode — framework; API 1-23, removed in 24 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): AvoidXfermode.Mode  [API 1-23, removed in 24]
 + values(): AvoidXfermode.Mode[]  [API 1-23, removed in 24]
 ```
 
-## Bitmap — framework; API 1+ (66 +, 0 *, 2 ~, 2 -)
+## Bitmap — framework; API 1+ (68 +, 0 *, 2 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 1+]
@@ -53,7 +53,7 @@
 + getDensity(): int  [API 4+]
 + getGainmap(): Gainmap  [API 34+]
 + getGenerationId(): int  [API 12+]
-- getHardwareBuffer(): HardwareBuffer  [API 31+]
++ getHardwareBuffer(): HardwareBuffer  [API 31+]
 + getHeight(): int  [API 1+]
 + getNinePatchChunk(): byte[]  [API 1+]
 + getPixel(int, int): int  [API 1+]
@@ -87,7 +87,7 @@
 + setPixels(int[], int, int, int, int, int, int): void  [API 1+]
 + setPremultiplied(boolean): void  [API 19+]
 + setWidth(int): void  [API 19+]
-- wrapHardwareBuffer(HardwareBuffer, ColorSpace): Bitmap [static]  [API 29+]
++ wrapHardwareBuffer(HardwareBuffer, ColorSpace): Bitmap [static]  [API 29+]
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
@@ -145,7 +145,7 @@
 + inJustDecodeBounds [field]  [API 1+]
 + inMutable [field]  [API 11+]
 + inPreferQualityOverSpeed [field]  [API 10+, deprecated in 24]
-- inPreferredColorSpace [field]  [API 26+]
++ inPreferredColorSpace [field]  [API 26+]
 + inPreferredConfig [field]  [API 1+]
 + inPremultiplied [field]  [API 19+]
 + inPurgeable [field]  [API 4+, deprecated in 21]
@@ -155,31 +155,31 @@
 + inTargetDensity [field]  [API 4+]
 + inTempStorage [field]  [API 1+]
 + mCancel [field]  [API 1+, deprecated in 24]
-- outColorSpace [field]  [API 26+]
-- outConfig [field]  [API 26+]
++ outColorSpace [field]  [API 26+]
++ outConfig [field]  [API 26+]
 + outHeight [field]  [API 1+]
 + outMimeType [field]  [API 1+]
 + outWidth [field]  [API 1+]
 + requestCancelDecode(): void  [API 1+, deprecated in 24]
 ```
 
-## BitmapRegionDecoder — declaration; API 10+ (0 +, 0 *, 0 ~, 14 -)
+## BitmapRegionDecoder — framework; API 10+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-- decodeRegion(Rect, BitmapFactory.Options): Bitmap  [API 10+]
-- finalize(): void  [API 10+]
-- getHeight(): int  [API 10+]
-- getWidth(): int  [API 10+]
-- isRecycled(): boolean  [API 10+]
-- newInstance(FileDescriptor, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
-- newInstance(InputStream): BitmapRegionDecoder [static]  [API 31+]
-- newInstance(InputStream, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
-- newInstance(ParcelFileDescriptor): BitmapRegionDecoder [static]  [API 31+]
-- newInstance(String): BitmapRegionDecoder [static]  [API 31+]
-- newInstance(String, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
-- newInstance(byte[], int, int): BitmapRegionDecoder [static]  [API 31+]
-- newInstance(byte[], int, int, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
-- recycle(): void  [API 10+]
++ decodeRegion(Rect, BitmapFactory.Options): Bitmap  [API 10+]
++ finalize(): void  [API 10+]
++ getHeight(): int  [API 10+]
++ getWidth(): int  [API 10+]
++ isRecycled(): boolean  [API 10+]
++ newInstance(FileDescriptor, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
++ newInstance(InputStream): BitmapRegionDecoder [static]  [API 31+]
++ newInstance(InputStream, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
++ newInstance(ParcelFileDescriptor): BitmapRegionDecoder [static]  [API 31+]
++ newInstance(String): BitmapRegionDecoder [static]  [API 31+]
++ newInstance(String, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
++ newInstance(byte[], int, int): BitmapRegionDecoder [static]  [API 31+]
++ newInstance(byte[], int, int, boolean): BitmapRegionDecoder [static]  [API 10+, deprecated in 31]
++ recycle(): void  [API 10+]
 ```
 
 ## BitmapShader — framework; API 1+ (6 +, 0 *, 0 ~, 0 -)
@@ -229,14 +229,14 @@
 + values(): BlendMode[] [static]  [API 29+]
 ```
 
-## BlendModeColorFilter — declaration; API 29+ (0 +, 0 *, 0 ~, 5 -)
+## BlendModeColorFilter — framework; API 29+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- BlendModeColorFilter(int, BlendMode)  [API 29+]
-- equals(Object): boolean  [API 29+]
-- getColor(): int  [API 29+]
-- getMode(): BlendMode  [API 29+]
-- hashCode(): int  [API 29+]
++ BlendModeColorFilter(int, BlendMode)  [API 29+]
++ equals(Object): boolean  [API 29+]
++ getColor(): int  [API 29+]
++ getMode(): BlendMode  [API 29+]
++ hashCode(): int  [API 29+]
 ```
 
 ## BlurMaskFilter — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -277,18 +277,18 @@
 + translate(float, float, float): void  [API 1+]
 ```
 
-## Canvas — framework; API 1+ (104 +, 0 *, 8 ~, 11 -)
+## Canvas — framework; API 1+ (113 +, 0 *, 9 ~, 1 -)
 
 ```
 + Canvas()  [API 1+]
 + Canvas(Bitmap)  [API 1+]
-- Canvas(GL)  [API 1-10, removed in 11]
++ Canvas(GL)  [API 1-10, removed in 11]
 + clipOutPath(Path): boolean  [API 26+]
 + clipOutRect(Rect): boolean  [API 26+]
 + clipOutRect(RectF): boolean  [API 26+]
 + clipOutRect(float, float, float, float): boolean  [API 26+]
 + clipOutRect(int, int, int, int): boolean  [API 26+]
-- clipOutShader(Shader): void  [API 35+]
++ clipOutShader(Shader): void  [API 35+]
 + clipPath(Path): boolean  [API 1+]
 + clipPath(Path, Region.Op): boolean  [API 1+, deprecated in 26]
 + clipRect(Rect): boolean  [API 1+]
@@ -300,9 +300,9 @@
 + clipRect(int, int, int, int): boolean  [API 1+]
 + clipRegion(Region): boolean  [API 1-25, removed in 26, deprecated in 21]
 + clipRegion(Region, Region.Op): boolean  [API 1-25, removed in 26, deprecated in 21]
-- clipShader(Shader): void  [API 35+]
++ clipShader(Shader): void  [API 35+]
 + concat(Matrix): void  [API 1+]
-- concat(Matrix44): void  [API 35+]
++ concat(Matrix44): void  [API 35+]
 ~ disableZ(): void  [API 29+]
 + drawARGB(int, int, int, int): void  [API 1+]
 + drawArc(RectF, float, float, boolean, Paint): void  [API 1+]
@@ -322,7 +322,7 @@
 + drawColor(long, BlendMode): void  [API 29+]
 + drawDoubleRoundRect(RectF, float, float, RectF, float, float, Paint): void  [API 29+]
 + drawDoubleRoundRect(RectF, float[], RectF, float[], Paint): void  [API 29+]
-- drawGlyphs(int[], int, float[], int, int, Font, Paint): void  [API 31+]
++ drawGlyphs(int[], int, float[], int, int, Font, Paint): void  [API 31+]
 + drawLine(float, float, float, float, Paint): void  [API 1+]
 + drawLines(float[], Paint): void  [API 1+]
 + drawLines(float[], int, int, Paint): void  [API 1+]
@@ -345,7 +345,7 @@
 + drawRect(Rect, Paint): void  [API 1+]
 + drawRect(RectF, Paint): void  [API 1+]
 + drawRect(float, float, float, float, Paint): void  [API 1+]
-- drawRenderNode(RenderNode): void  [API 29+]
++ drawRenderNode(RenderNode): void  [API 29+]
 + drawRoundRect(RectF, float, float, Paint): void  [API 1+]
 + drawRoundRect(float, float, float, float, float, float, Paint): void  [API 21+]
 + drawText(CharSequence, int, int, float, float, Paint): void  [API 1+]
@@ -355,16 +355,16 @@
 + drawTextOnPath(String, Path, float, float, Paint): void  [API 1+]
 + drawTextOnPath(char[], int, int, Path, float, float, Paint): void  [API 1+]
 + drawTextRun(CharSequence, int, int, int, int, float, float, boolean, Paint): void  [API 23+]
-- drawTextRun(MeasuredText, int, int, int, int, float, float, boolean, Paint): void  [API 29+]
++ drawTextRun(MeasuredText, int, int, int, int, float, float, boolean, Paint): void  [API 29+]
 + drawTextRun(char[], int, int, int, int, float, float, boolean, Paint): void  [API 23+]
 + drawVertices(Canvas.VertexMode, int, float[], int, float[], int, int[], int, short[], int, int, Paint): void  [API 1+]
 ~ enableZ(): void  [API 29+]
-- freeGlCaches(): void  [API 1-10, removed in 11]
+~ freeGlCaches(): void  [API 1-10, removed in 11]
 + getClipBounds(): Rect  [API 1+]
 + getClipBounds(Rect): boolean  [API 1+]
 + getDensity(): int  [API 4+]
 ~ getDrawFilter(): DrawFilter  [API 1+]
-- getGL(): GL  [API 1-10, removed in 11]
++ getGL(): GL  [API 1-10, removed in 11]
 + getHeight(): int  [API 1+]
 + getMatrix(): Matrix  [API 1+, deprecated in 16]
 + getMatrix(Matrix): void  [API 1+, deprecated in 16]
@@ -400,7 +400,7 @@
 + setDensity(int): void  [API 4+]
 ~ setDrawFilter(DrawFilter): void  [API 1+]
 + setMatrix(Matrix): void  [API 1+]
-- setViewport(int, int): void  [API 1-10, removed in 11]
++ setViewport(int, int): void  [API 1-10, removed in 11]
 + skew(float, float): void  [API 1+]
 + translate(float, float): void  [API 1+]
 ```
@@ -408,8 +408,8 @@
 ## Canvas.EdgeType — framework; API 1+, deprecated in 30 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ AA [field]  [API 1+]
-+ BW [field]  [API 1+]
++ AA [field]  [API 1+, deprecated in 30]
++ BW [field]  [API 1+, deprecated in 30]
 + valueOf(String): Canvas.EdgeType [static]  [API 1+]
 + values(): Canvas.EdgeType[] [static]  [API 1+]
 ```
@@ -515,12 +515,12 @@
 + setYUV2RGB(): void  [API 1+]
 ```
 
-## ColorMatrixColorFilter — framework; API 1+ (2 +, 0 *, 0 ~, 1 -)
+## ColorMatrixColorFilter — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + ColorMatrixColorFilter(ColorMatrix)  [API 1+]
 + ColorMatrixColorFilter(float[])  [API 1+]
-- getColorMatrix(ColorMatrix): void  [API 26+]
++ getColorMatrix(ColorMatrix): void  [API 26+]
 ```
 
 ## ColorSpace — framework; API 26+ (26 +, 0 *, 1 ~, 0 -)
@@ -682,10 +682,10 @@
 + hashCode(): int  [API 26+]
 ```
 
-## ComposePathEffect — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## ComposePathEffect — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- ComposePathEffect(PathEffect, PathEffect)  [API 1+]
++ ComposePathEffect(PathEffect, PathEffect)  [API 1+]
 ```
 
 ## ComposeShader — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
@@ -696,10 +696,10 @@
 + ComposeShader(Shader, Shader, Xfermode)  [API 1+, deprecated in 29]
 ```
 
-## CornerPathEffect — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## CornerPathEffect — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- CornerPathEffect(float)  [API 1+]
++ CornerPathEffect(float)  [API 1+]
 ```
 
 ## DashPathEffect — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -708,10 +708,10 @@
 + DashPathEffect(float[], float)  [API 1+]
 ```
 
-## DiscretePathEffect — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## DiscretePathEffect — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- DiscretePathEffect(float, float)  [API 1+]
++ DiscretePathEffect(float, float)  [API 1+]
 ```
 
 ## DrawFilter — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -721,169 +721,169 @@
 + finalize(): void  [API 1+]
 ```
 
-## EmbossMaskFilter — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## EmbossMaskFilter — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- EmbossMaskFilter(float[], float, float, float)  [API 1+, deprecated in 28]
++ EmbossMaskFilter(float[], float, float, float)  [API 1+, deprecated in 28]
 ```
 
-## Gainmap — declaration; API 34+ (0 +, 7 *, 0 ~, 13 -)
+## Gainmap — framework; API 34+ (19 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-* Gainmap(Bitmap)  [API 34+]
-- Gainmap(Gainmap, Bitmap)  [API 35+]
-- describeContents(): int  [API 34+]
-* getDisplayRatioForFullHdr(): float  [API 34+]
-- getEpsilonHdr(): float[]  [API 34+]
-- getEpsilonSdr(): float[]  [API 34+]
-* getGainmapContents(): Bitmap  [API 34+]
-- getGamma(): float[]  [API 34+]
-* getMinDisplayRatioForHdrTransition(): float  [API 34+]
-- getRatioMax(): float[]  [API 34+]
-- getRatioMin(): float[]  [API 34+]
-* setDisplayRatioForFullHdr(float): void  [API 34+]
-- setEpsilonHdr(float, float, float): void  [API 34+]
-- setEpsilonSdr(float, float, float): void  [API 34+]
-* setGainmapContents(Bitmap): void  [API 34+]
-- setGamma(float, float, float): void  [API 34+]
-* setMinDisplayRatioForHdrTransition(float): void  [API 34+]
-- setRatioMax(float, float, float): void  [API 34+]
-- setRatioMin(float, float, float): void  [API 34+]
-- writeToParcel(Parcel, int): void  [API 34+]
++ CREATOR [field]  [API 34+]
++ Gainmap(Bitmap)  [API 34+]
++ Gainmap(Gainmap, Bitmap)  [API 35+]
+~ describeContents(): int  [API 34+]
++ getDisplayRatioForFullHdr(): float  [API 34+]
++ getEpsilonHdr(): float[]  [API 34+]
++ getEpsilonSdr(): float[]  [API 34+]
++ getGainmapContents(): Bitmap  [API 34+]
++ getGamma(): float[]  [API 34+]
++ getMinDisplayRatioForHdrTransition(): float  [API 34+]
++ getRatioMax(): float[]  [API 34+]
++ getRatioMin(): float[]  [API 34+]
++ setDisplayRatioForFullHdr(float): void  [API 34+]
++ setEpsilonHdr(float, float, float): void  [API 34+]
++ setEpsilonSdr(float, float, float): void  [API 34+]
++ setGainmapContents(Bitmap): void  [API 34+]
++ setGamma(float, float, float): void  [API 34+]
++ setMinDisplayRatioForHdrTransition(float): void  [API 34+]
++ setRatioMax(float, float, float): void  [API 34+]
++ setRatioMin(float, float, float): void  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## HardwareBufferRenderer — declaration; API 34+ (0 +, 0 *, 0 ~, 7 -)
+## HardwareBufferRenderer — framework; API 34+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- HardwareBufferRenderer(HardwareBuffer)  [API 34+]
-- close(): void  [API 34+]
-- isClosed(): boolean  [API 34+]
-- obtainRenderRequest(): HardwareBufferRenderer.RenderRequest  [API 34+]
-- setContentRoot(RenderNode): void  [API 34+]
-- setLightSourceAlpha(float, float): void  [API 34+]
-- setLightSourceGeometry(float, float, float, float): void  [API 34+]
++ HardwareBufferRenderer(HardwareBuffer)  [API 34+]
++ close(): void  [API 34+]
++ isClosed(): boolean  [API 34+]
++ obtainRenderRequest(): HardwareBufferRenderer.RenderRequest  [API 34+]
++ setContentRoot(RenderNode): void  [API 34+]
++ setLightSourceAlpha(float, float): void  [API 34+]
++ setLightSourceGeometry(float, float, float, float): void  [API 34+]
 ```
 
-## HardwareBufferRenderer.RenderRequest — declaration; API 34+ (0 +, 0 *, 0 ~, 3 -)
+## HardwareBufferRenderer.RenderRequest — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- draw(Executor, Consumer): void  [API 34+]
-- setBufferTransform(int): HardwareBufferRenderer.RenderRequest  [API 34+]
-- setColorSpace(ColorSpace): HardwareBufferRenderer.RenderRequest  [API 34+]
++ draw(Executor, Consumer): void  [API 34+]
++ setBufferTransform(int): HardwareBufferRenderer.RenderRequest  [API 34+]
++ setColorSpace(ColorSpace): HardwareBufferRenderer.RenderRequest  [API 34+]
 ```
 
-## HardwareBufferRenderer.RenderResult — declaration; API 34+ (0 +, 0 *, 0 ~, 2 -)
+## HardwareBufferRenderer.RenderResult — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getFence(): SyncFence  [API 34+]
-- getStatus(): int  [API 34+]
++ getFence(): SyncFence  [API 34+]
++ getStatus(): int  [API 34+]
 ```
 
-## HardwareRenderer — declaration; API 29+ (0 +, 3 *, 0 ~, 13 -)
+## HardwareRenderer — framework; API 29+ (15 +, 0 *, 1 ~, 0 -)
 
 ```
-* HardwareRenderer()  [API 29+]
-- clearContent(): void  [API 29+]
-- createRenderRequest(): HardwareRenderer.FrameRenderRequest  [API 29+]
-- destroy(): void  [API 29+]
-- isDrawingEnabled(): boolean [static]  [API 33+]
-* isOpaque(): boolean  [API 29+]
-- notifyFramePending(): void  [API 29+]
-- setContentRoot(RenderNode): void  [API 29+]
-- setDrawingEnabled(boolean): void [static]  [API 33+]
-- setLightSourceAlpha(float, float): void  [API 29+]
-- setLightSourceGeometry(float, float, float, float): void  [API 29+]
-- setName(String): void  [API 29+]
-* setOpaque(boolean): void  [API 29+]
-- setSurface(Surface): void  [API 29+]
-- start(): void  [API 29+]
-- stop(): void  [API 29+]
++ HardwareRenderer()  [API 29+]
++ clearContent(): void  [API 29+]
++ createRenderRequest(): HardwareRenderer.FrameRenderRequest  [API 29+]
++ destroy(): void  [API 29+]
++ isDrawingEnabled(): boolean [static]  [API 33+]
++ isOpaque(): boolean  [API 29+]
+~ notifyFramePending(): void  [API 29+]
++ setContentRoot(RenderNode): void  [API 29+]
++ setDrawingEnabled(boolean): void [static]  [API 33+]
++ setLightSourceAlpha(float, float): void  [API 29+]
++ setLightSourceGeometry(float, float, float, float): void  [API 29+]
++ setName(String): void  [API 29+]
++ setOpaque(boolean): void  [API 29+]
++ setSurface(Surface): void  [API 29+]
++ start(): void  [API 29+]
++ stop(): void  [API 29+]
 ```
 
-## HardwareRenderer.FrameRenderRequest — declaration; API 29+ (0 +, 0 *, 0 ~, 4 -)
+## HardwareRenderer.FrameRenderRequest — framework; API 29+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- setFrameCommitCallback(Executor, Runnable): HardwareRenderer.FrameRenderRequest  [API 29+]
-- setVsyncTime(long): HardwareRenderer.FrameRenderRequest  [API 29+]
-- setWaitForPresent(boolean): HardwareRenderer.FrameRenderRequest  [API 29+]
-- syncAndDraw(): int  [API 29+]
++ setFrameCommitCallback(Executor, Runnable): HardwareRenderer.FrameRenderRequest  [API 29+]
++ setVsyncTime(long): HardwareRenderer.FrameRenderRequest  [API 29+]
++ setWaitForPresent(boolean): HardwareRenderer.FrameRenderRequest  [API 29+]
++ syncAndDraw(): int  [API 29+]
 ```
 
-## ImageDecoder — declaration; API 28+ (0 +, 16 *, 0 ~, 18 -)
+## ImageDecoder — framework; API 28+ (34 +, 0 *, 0 ~, 0 -)
 
 ```
-- close(): void  [API 28+]
-- createSource(AssetManager, String): ImageDecoder.Source [static]  [API 28+]
-- createSource(ByteBuffer): ImageDecoder.Source [static]  [API 28+]
-- createSource(Callable): ImageDecoder.Source [static]  [API 29+]
-- createSource(ContentResolver, Uri): ImageDecoder.Source [static]  [API 28+]
-- createSource(File): ImageDecoder.Source [static]  [API 28+]
-- createSource(Resources, int): ImageDecoder.Source [static]  [API 28+]
-- createSource(byte[]): ImageDecoder.Source [static]  [API 31+]
-- createSource(byte[], int, int): ImageDecoder.Source [static]  [API 31+]
-- decodeBitmap(ImageDecoder.Source): Bitmap [static]  [API 28+]
-- decodeBitmap(ImageDecoder.Source, ImageDecoder.OnHeaderDecodedListener): Bitmap [static]  [API 28+]
-- decodeDrawable(ImageDecoder.Source): Drawable [static]  [API 28+]
-- decodeDrawable(ImageDecoder.Source, ImageDecoder.OnHeaderDecodedListener): Drawable [static]  [API 28+]
-- finalize(): void  [API 28+]
-* getAllocator(): int  [API 28+]
-* getCrop(): Rect  [API 28+]
-* getMemorySizePolicy(): int  [API 28+]
-* getOnPartialImageListener(): ImageDecoder.OnPartialImageListener  [API 28+]
-* getPostProcessor(): PostProcessor  [API 28+]
-* isDecodeAsAlphaMaskEnabled(): boolean  [API 28+]
-- isMimeTypeSupported(String): boolean [static]  [API 29+]
-* isMutableRequired(): boolean  [API 28+]
-* isUnpremultipliedRequired(): boolean  [API 28+]
-* setAllocator(int): void  [API 28+]
-* setCrop(Rect): void  [API 28+]
-* setDecodeAsAlphaMaskEnabled(boolean): void  [API 28+]
-* setMemorySizePolicy(int): void  [API 28+]
-* setMutableRequired(boolean): void  [API 28+]
-* setOnPartialImageListener(ImageDecoder.OnPartialImageListener): void  [API 28+]
-* setPostProcessor(PostProcessor): void  [API 28+]
-- setTargetColorSpace(ColorSpace): void  [API 28+]
-- setTargetSampleSize(int): void  [API 28+]
-- setTargetSize(int, int): void  [API 28+]
-* setUnpremultipliedRequired(boolean): void  [API 28+]
++ close(): void  [API 28+]
++ createSource(AssetManager, String): ImageDecoder.Source [static]  [API 28+]
++ createSource(ByteBuffer): ImageDecoder.Source [static]  [API 28+]
++ createSource(Callable): ImageDecoder.Source [static]  [API 29+]
++ createSource(ContentResolver, Uri): ImageDecoder.Source [static]  [API 28+]
++ createSource(File): ImageDecoder.Source [static]  [API 28+]
++ createSource(Resources, int): ImageDecoder.Source [static]  [API 28+]
++ createSource(byte[]): ImageDecoder.Source [static]  [API 31+]
++ createSource(byte[], int, int): ImageDecoder.Source [static]  [API 31+]
++ decodeBitmap(ImageDecoder.Source): Bitmap [static]  [API 28+]
++ decodeBitmap(ImageDecoder.Source, ImageDecoder.OnHeaderDecodedListener): Bitmap [static]  [API 28+]
++ decodeDrawable(ImageDecoder.Source): Drawable [static]  [API 28+]
++ decodeDrawable(ImageDecoder.Source, ImageDecoder.OnHeaderDecodedListener): Drawable [static]  [API 28+]
++ finalize(): void  [API 28+]
++ getAllocator(): int  [API 28+]
++ getCrop(): Rect  [API 28+]
++ getMemorySizePolicy(): int  [API 28+]
++ getOnPartialImageListener(): ImageDecoder.OnPartialImageListener  [API 28+]
++ getPostProcessor(): PostProcessor  [API 28+]
++ isDecodeAsAlphaMaskEnabled(): boolean  [API 28+]
++ isMimeTypeSupported(String): boolean [static]  [API 29+]
++ isMutableRequired(): boolean  [API 28+]
++ isUnpremultipliedRequired(): boolean  [API 28+]
++ setAllocator(int): void  [API 28+]
++ setCrop(Rect): void  [API 28+]
++ setDecodeAsAlphaMaskEnabled(boolean): void  [API 28+]
++ setMemorySizePolicy(int): void  [API 28+]
++ setMutableRequired(boolean): void  [API 28+]
++ setOnPartialImageListener(ImageDecoder.OnPartialImageListener): void  [API 28+]
++ setPostProcessor(PostProcessor): void  [API 28+]
++ setTargetColorSpace(ColorSpace): void  [API 28+]
++ setTargetSampleSize(int): void  [API 28+]
++ setTargetSize(int, int): void  [API 28+]
++ setUnpremultipliedRequired(boolean): void  [API 28+]
 ```
 
-## ImageDecoder.DecodeException — declaration; API 28+ (0 +, 0 *, 0 ~, 2 -)
+## ImageDecoder.DecodeException — framework; API 28+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getError(): int  [API 28+]
-- getSource(): ImageDecoder.Source  [API 28+]
++ getError(): int  [API 28+]
++ getSource(): ImageDecoder.Source  [API 28+]
 ```
 
-## ImageDecoder.ImageInfo — declaration; API 28+ (0 +, 0 *, 0 ~, 4 -)
+## ImageDecoder.ImageInfo — framework; API 28+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- getColorSpace(): ColorSpace  [API 28+]
-- getMimeType(): String  [API 28+]
-- getSize(): Size  [API 28+]
-- isAnimated(): boolean  [API 28+]
++ getColorSpace(): ColorSpace  [API 28+]
++ getMimeType(): String  [API 28+]
++ getSize(): Size  [API 28+]
++ isAnimated(): boolean  [API 28+]
 ```
 
-## ImageDecoder.OnHeaderDecodedListener — declaration; API 28+ (1 +, 0 *, 0 ~, 0 -)
+## ImageDecoder.OnHeaderDecodedListener — framework; API 28+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onHeaderDecoded(ImageDecoder, ImageDecoder.ImageInfo, ImageDecoder.Source): void  [API 28+]
 ```
 
-## ImageDecoder.OnPartialImageListener — declaration; API 28+ (1 +, 0 *, 0 ~, 0 -)
+## ImageDecoder.OnPartialImageListener — framework; API 28+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onPartialImage(ImageDecoder.DecodeException): boolean  [API 28+]
 ```
 
-## ImageDecoder.Source — declaration; API 28+ (0 +, 0 *, 0 ~, 0 -)
+## ImageDecoder.Source — framework; API 28+ (0 +, 0 *, 0 ~, 0 -)
 
-## ImageFormat — declaration; API 8+ (0 +, 0 *, 0 ~, 2 -)
+## ImageFormat — framework; API 8+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- ImageFormat()  [API 8+]
-- getBitsPerPixel(int): int [static]  [API 8+]
++ ImageFormat()  [API 8+]
++ getBitsPerPixel(int): int [static]  [API 8+]
 ```
 
 ## Insets — framework; API 29+ (10 +, 0 *, 1 ~, 0 -)
@@ -908,24 +908,24 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## Interpolator — declaration; API 1+ (0 +, 2 *, 0 ~, 10 -)
+## Interpolator — framework; API 1+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
-* Interpolator(int)  [API 1+]
-- Interpolator(int, int)  [API 1+]
-- finalize(): void  [API 1+]
-- getKeyFrameCount(): int  [API 1+]
-* getValueCount(): int  [API 1+]
-- reset(int): void  [API 1+]
-- reset(int, int): void  [API 1+]
-- setKeyFrame(int, int, float[]): void  [API 1+]
-- setKeyFrame(int, int, float[], float[]): void  [API 1+]
-- setRepeatMirror(float, boolean): void  [API 1+]
-- timeToValues(float[]): Interpolator.Result  [API 1+]
-- timeToValues(int, float[]): Interpolator.Result  [API 1+]
++ Interpolator(int)  [API 1+]
++ Interpolator(int, int)  [API 1+]
+~ finalize(): void  [API 1+]
++ getKeyFrameCount(): int  [API 1+]
++ getValueCount(): int  [API 1+]
++ reset(int): void  [API 1+]
++ reset(int, int): void  [API 1+]
++ setKeyFrame(int, int, float[]): void  [API 1+]
++ setKeyFrame(int, int, float[], float[]): void  [API 1+]
++ setRepeatMirror(float, boolean): void  [API 1+]
++ timeToValues(float[]): Interpolator.Result  [API 1+]
++ timeToValues(int, float[]): Interpolator.Result  [API 1+]
 ```
 
-## Interpolator.Result — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
+## Interpolator.Result — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + FREEZE_END [field]  [API 1+]
@@ -935,20 +935,20 @@
 + values(): Interpolator.Result[] [static]  [API 1+]
 ```
 
-## LayerRasterizer — declaration; API 1-25, removed in 26, deprecated in 21 (0 +, 0 *, 0 ~, 3 -)
+## LayerRasterizer — framework; API 1-25, removed in 26, deprecated in 21 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- LayerRasterizer()  [API 1-25, removed in 26]
-- addLayer(Paint): void  [API 1-25, removed in 26]
-- addLayer(Paint, float, float): void  [API 1-25, removed in 26]
++ LayerRasterizer()  [API 1-25, removed in 26]
++ addLayer(Paint): void  [API 1-25, removed in 26]
++ addLayer(Paint, float, float): void  [API 1-25, removed in 26]
 ```
 
-## LightingColorFilter — framework; API 1+ (1 +, 0 *, 0 ~, 2 -)
+## LightingColorFilter — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + LightingColorFilter(int, int)  [API 1+]
-- getColorAdd(): int  [API 26+]
-- getColorMultiply(): int  [API 26+]
++ getColorAdd(): int  [API 26+]
++ getColorMultiply(): int  [API 26+]
 ```
 
 ## LinearGradient — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
@@ -1036,27 +1036,27 @@
 + values(): Matrix.ScaleToFit[] [static]  [API 1+]
 ```
 
-## Matrix44 — declaration; API 35+ (0 +, 0 *, 0 ~, 18 -)
+## Matrix44 — framework; API 35+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
-- Matrix44()  [API 35+]
-- Matrix44(Matrix)  [API 35+]
-- concat(Matrix44): Matrix44  [API 35+]
-- equals(Object): boolean  [API 35+]
-- get(int, int): float  [API 35+]
-- getValues(float[]): void  [API 35+]
-- hashCode(): int  [API 35+]
-- invert(): boolean  [API 35+]
-- isIdentity(): boolean  [API 35+]
-- map(float, float, float, float): float[]  [API 35+]
-- map(float, float, float, float, float[]): void  [API 35+]
-- reset(): void  [API 35+]
-- rotate(float, float, float, float): Matrix44  [API 35+]
-- scale(float, float, float): Matrix44  [API 35+]
-- set(int, int, float): void  [API 35+]
-- setValues(float[]): void  [API 35+]
-- toString(): String  [API 35+]
-- translate(float, float, float): Matrix44  [API 35+]
++ Matrix44()  [API 35+]
++ Matrix44(Matrix)  [API 35+]
++ concat(Matrix44): Matrix44  [API 35+]
++ equals(Object): boolean  [API 35+]
++ get(int, int): float  [API 35+]
++ getValues(float[]): void  [API 35+]
++ hashCode(): int  [API 35+]
++ invert(): boolean  [API 35+]
++ isIdentity(): boolean  [API 35+]
++ map(float, float, float, float): float[]  [API 35+]
++ map(float, float, float, float, float[]): void  [API 35+]
++ reset(): void  [API 35+]
++ rotate(float, float, float, float): Matrix44  [API 35+]
++ scale(float, float, float): Matrix44  [API 35+]
++ set(int, int, float): void  [API 35+]
++ setValues(float[]): void  [API 35+]
++ toString(): String  [API 35+]
++ translate(float, float, float): Matrix44  [API 35+]
 ```
 
 ## Mesh — declaration; API 34+ (0 +, 0 *, 0 ~, 15 -)
@@ -1109,17 +1109,17 @@
 ## Movie — framework; API 1+, deprecated in 28 (10 +, 0 *, 1 ~, 0 -)
 
 ```
-+ decodeByteArray(byte[], int, int): Movie [static]  [API 1+]
-+ decodeFile(String): Movie [static]  [API 1+]
-+ decodeStream(InputStream): Movie [static]  [API 1+]
-+ draw(Canvas, float, float): void  [API 1+]
-+ draw(Canvas, float, float, Paint): void  [API 1+]
-+ duration(): int  [API 1+]
++ decodeByteArray(byte[], int, int): Movie [static]  [API 1+, deprecated in 29]
++ decodeFile(String): Movie [static]  [API 1+, deprecated in 29]
++ decodeStream(InputStream): Movie [static]  [API 1+, deprecated in 29]
++ draw(Canvas, float, float): void  [API 1+, deprecated in 29]
++ draw(Canvas, float, float, Paint): void  [API 1+, deprecated in 29]
++ duration(): int  [API 1+, deprecated in 29]
 + finalize(): void  [API 1+]
-+ height(): int  [API 1+]
-~ isOpaque(): boolean  [API 1+]
-+ setTime(int): boolean  [API 1+]
-+ width(): int  [API 1+]
++ height(): int  [API 1+, deprecated in 29]
+~ isOpaque(): boolean  [API 1+, deprecated in 29]
++ setTime(int): boolean  [API 1+, deprecated in 29]
++ width(): int  [API 1+, deprecated in 29]
 ```
 
 ## NinePatch — framework; API 1+ (16 +, 0 *, 0 ~, 0 -)
@@ -1143,7 +1143,7 @@
 + setPaint(Paint): void  [API 1+]
 ```
 
-## Outline — framework; API 21+ (16 +, 0 *, 3 ~, 0 -)
+## Outline — framework; API 21+ (18 +, 0 *, 1 ~, 0 -)
 
 ```
 + Outline()  [API 21+]
@@ -1156,18 +1156,18 @@
 + offset(int, int): void  [API 22+]
 + set(Outline): void  [API 21+]
 + setAlpha(float): void  [API 21+]
-~ setConvexPath(Path): void  [API 21+, deprecated in 30]
++ setConvexPath(Path): void  [API 21+, deprecated in 30]
 + setEmpty(): void  [API 21+]
 + setOval(Rect): void  [API 21+]
 + setOval(int, int, int, int): void  [API 21+]
-~ setPath(Path): void  [API 30+]
++ setPath(Path): void  [API 30+]
 + setRect(Rect): void  [API 21+]
 + setRect(int, int, int, int): void  [API 21+]
 + setRoundRect(Rect, float): void  [API 21+]
 + setRoundRect(int, int, int, int, float): void  [API 21+]
 ```
 
-## Paint — framework; API 1+ (131 +, 0 *, 2 ~, 2 -)
+## Paint — framework; API 1+ (133 +, 0 *, 2 ~, 0 -)
 
 ```
 + Paint()  [API 1+]
@@ -1205,7 +1205,7 @@
 + getOffsetForAdvance(CharSequence, int, int, int, int, boolean, float): int  [API 23+]
 + getOffsetForAdvance(char[], int, int, int, int, boolean, float): int  [API 23+]
 + getPathEffect(): PathEffect  [API 1+]
-- getRasterizer(): Rasterizer  [API 1-25, removed in 26, deprecated in 21]
++ getRasterizer(): Rasterizer  [API 1-25, removed in 26, deprecated in 21]
 + getRunAdvance(CharSequence, int, int, int, int, boolean, int): float  [API 23+]
 + getRunAdvance(char[], int, int, int, int, boolean, int): float  [API 23+]
 + getRunCharacterAdvance(CharSequence, int, int, int, int, boolean, int, float[], int): float  [API 34+]
@@ -1253,7 +1253,7 @@
 + isElegantTextHeight(): boolean  [API 21+]
 + isFakeBoldText(): boolean  [API 1+]
 + isFilterBitmap(): boolean  [API 1+]
-+ isLinearText(): boolean  [API 1+]
++ isLinearText(): boolean  [API 1+, deprecated in 16]
 + isStrikeThruText(): boolean  [API 1+]
 + isSubpixelText(): boolean  [API 1+]
 + isUnderlineText(): boolean  [API 1+]
@@ -1280,10 +1280,10 @@
 + setFontVariationSettings(String): boolean  [API 26+]
 + setHinting(int): void  [API 14+]
 + setLetterSpacing(float): void  [API 21+]
-+ setLinearText(boolean): void  [API 1+]
++ setLinearText(boolean): void  [API 1+, deprecated in 16]
 + setMaskFilter(MaskFilter): MaskFilter  [API 1+]
 + setPathEffect(PathEffect): PathEffect  [API 1+]
-- setRasterizer(Rasterizer): Rasterizer  [API 1-25, removed in 26, deprecated in 21]
++ setRasterizer(Rasterizer): Rasterizer  [API 1-25, removed in 26, deprecated in 21]
 + setShader(Shader): Shader  [API 1+]
 + setShadowLayer(float, float, float, int): void  [API 1+]
 + setShadowLayer(float, float, float, long): void  [API 29+]
@@ -1341,7 +1341,7 @@
 + top [field]  [API 1+]
 ```
 
-## Paint.FontMetricsInt — framework; API 1+ (4 +, 0 *, 0 ~, 2 -)
+## Paint.FontMetricsInt — framework; API 1+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + FontMetricsInt()  [API 1+]
@@ -1351,8 +1351,8 @@
 + equals(Object): boolean  [API 1+]
 + hashCode(): int  [API 1+]
 + leading [field]  [API 1+]
-- set(Paint.FontMetrics): void  [API 35+]
-- set(Paint.FontMetricsInt): void  [API 35+]
++ set(Paint.FontMetrics): void  [API 35+]
++ set(Paint.FontMetricsInt): void  [API 35+]
 + toString(): String  [API 1+]
 + top [field]  [API 1+]
 ```
@@ -1383,17 +1383,17 @@
 + PaintFlagsDrawFilter(int, int)  [API 1+]
 ```
 
-## ParcelableColorSpace — declaration; API 31+ (0 +, 6 *, 0 ~, 1 -)
+## ParcelableColorSpace — framework; API 31+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 31+]
-* ParcelableColorSpace(ColorSpace)  [API 31+]
-* describeContents(): int  [API 31+]
-* equals(Object): boolean  [API 31+]
-* getColorSpace(): ColorSpace  [API 31+]
-* hashCode(): int  [API 31+]
-- isParcelable(ColorSpace): boolean [static]  [API 31+]
-* writeToParcel(Parcel, int): void  [API 31+]
++ ParcelableColorSpace(ColorSpace)  [API 31+]
+~ describeContents(): int  [API 31+]
++ equals(Object): boolean  [API 31+]
++ getColorSpace(): ColorSpace  [API 31+]
++ hashCode(): int  [API 31+]
++ isParcelable(ColorSpace): boolean [static]  [API 31+]
++ writeToParcel(Parcel, int): void  [API 31+]
 ```
 
 ## Path — framework; API 1+ (53 +, 0 *, 1 ~, 0 -)
@@ -1420,7 +1420,7 @@
 + arcTo(RectF, float, float, boolean): void  [API 1+]
 + arcTo(float, float, float, float, float, float, boolean): void  [API 21+]
 + close(): void  [API 1+]
-+ computeBounds(RectF, boolean): void  [API 1+]
++ computeBounds(RectF, boolean): void  [API 1+, deprecated in 35]
 + conicTo(float, float, float, float, float): void  [API 34+]
 + cubicTo(float, float, float, float, float, float): void  [API 1+]
 + getFillType(): Path.FillType  [API 1+]
@@ -1487,13 +1487,13 @@
 + values(): Path.Op[] [static]  [API 19+]
 ```
 
-## PathDashPathEffect — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## PathDashPathEffect — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- PathDashPathEffect(Path, float, float, PathDashPathEffect.Style)  [API 1+]
++ PathDashPathEffect(Path, float, float, PathDashPathEffect.Style)  [API 1+]
 ```
 
-## PathDashPathEffect.Style — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
+## PathDashPathEffect.Style — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + MORPH [field]  [API 1+]
@@ -1568,10 +1568,10 @@
 + getPixelFormatInfo(int, PixelFormat): void [static]  [API 1+]
 ```
 
-## PixelXorXfermode — declaration; API 1-23, removed in 24, deprecated in 16 (0 +, 0 *, 0 ~, 1 -)
+## PixelXorXfermode — framework; API 1-23, removed in 24, deprecated in 16 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- PixelXorXfermode(int)  [API 1-23, removed in 24]
++ PixelXorXfermode(int)  [API 1-23, removed in 24]
 ```
 
 ## Point — framework; API 1+ (12 +, 0 *, 1 ~, 0 -)
@@ -1681,79 +1681,79 @@
 + RadialGradient(float, float, float, long[], float[], Shader.TileMode)  [API 29+]
 ```
 
-## Rasterizer — declaration; API 1-25, removed in 26, deprecated in 21 (1 +, 0 *, 0 ~, 0 -)
+## Rasterizer — framework; API 1-25, removed in 26, deprecated in 21 (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + Rasterizer()  [API 1-25, removed in 26]
 ```
 
-## RecordingCanvas — declaration; API 29+ (0 +, 0 *, 0 ~, 64 -)
+## RecordingCanvas — framework; API 29+ (56 +, 0 *, 7 ~, 1 -)
 
 ```
-- disableZ(): void  [API 29+]
-- drawARGB(int, int, int, int): void  [API 29+]
-- drawArc(RectF, float, float, boolean, Paint): void  [API 29+]
-- drawArc(float, float, float, float, float, float, boolean, Paint): void  [API 29+]
-- drawBitmap(Bitmap, Matrix, Paint): void  [API 29+]
-- drawBitmap(Bitmap, Rect, Rect, Paint): void  [API 29+]
-- drawBitmap(Bitmap, Rect, RectF, Paint): void  [API 29+]
-- drawBitmap(Bitmap, float, float, Paint): void  [API 29+]
-- drawBitmap(int[], int, int, float, float, int, int, boolean, Paint): void  [API 29+]
-- drawBitmap(int[], int, int, int, int, int, int, boolean, Paint): void  [API 29+]
-- drawBitmapMesh(Bitmap, int, int, float[], int, int[], int, Paint): void  [API 29+]
-- drawCircle(float, float, float, Paint): void  [API 29+]
-- drawColor(int): void  [API 29+]
-- drawColor(int, BlendMode): void  [API 29+]
-- drawColor(int, PorterDuff.Mode): void  [API 29+]
-- drawColor(long, BlendMode): void  [API 29+]
-- drawDoubleRoundRect(RectF, float, float, RectF, float, float, Paint): void  [API 29+]
-- drawDoubleRoundRect(RectF, float[], RectF, float[], Paint): void  [API 29+]
-- drawGlyphs(int[], int, float[], int, int, Font, Paint): void  [API 29+]
-- drawLine(float, float, float, float, Paint): void  [API 29+]
-- drawLines(float[], Paint): void  [API 29+]
-- drawLines(float[], int, int, Paint): void  [API 29+]
+~ disableZ(): void  [API 29+]
++ drawARGB(int, int, int, int): void  [API 29+]
++ drawArc(RectF, float, float, boolean, Paint): void  [API 29+]
++ drawArc(float, float, float, float, float, float, boolean, Paint): void  [API 29+]
++ drawBitmap(Bitmap, Matrix, Paint): void  [API 29+]
++ drawBitmap(Bitmap, Rect, Rect, Paint): void  [API 29+]
++ drawBitmap(Bitmap, Rect, RectF, Paint): void  [API 29+]
++ drawBitmap(Bitmap, float, float, Paint): void  [API 29+]
++ drawBitmap(int[], int, int, float, float, int, int, boolean, Paint): void  [API 29+]
++ drawBitmap(int[], int, int, int, int, int, int, boolean, Paint): void  [API 29+]
++ drawBitmapMesh(Bitmap, int, int, float[], int, int[], int, Paint): void  [API 29+]
++ drawCircle(float, float, float, Paint): void  [API 29+]
++ drawColor(int): void  [API 29+]
++ drawColor(int, BlendMode): void  [API 29+]
++ drawColor(int, PorterDuff.Mode): void  [API 29+]
++ drawColor(long, BlendMode): void  [API 29+]
++ drawDoubleRoundRect(RectF, float, float, RectF, float, float, Paint): void  [API 29+]
++ drawDoubleRoundRect(RectF, float[], RectF, float[], Paint): void  [API 29+]
++ drawGlyphs(int[], int, float[], int, int, Font, Paint): void  [API 29+]
++ drawLine(float, float, float, float, Paint): void  [API 29+]
++ drawLines(float[], Paint): void  [API 29+]
++ drawLines(float[], int, int, Paint): void  [API 29+]
 - drawMesh(Mesh, BlendMode, Paint): void  [API 29+]
-- drawOval(RectF, Paint): void  [API 29+]
-- drawOval(float, float, float, float, Paint): void  [API 29+]
-- drawPaint(Paint): void  [API 29+]
-- drawPatch(NinePatch, Rect, Paint): void  [API 29+]
-- drawPatch(NinePatch, RectF, Paint): void  [API 29+]
-- drawPath(Path, Paint): void  [API 29+]
-- drawPicture(Picture): void  [API 29+]
-- drawPicture(Picture, Rect): void  [API 29+]
-- drawPicture(Picture, RectF): void  [API 29+]
-- drawPoint(float, float, Paint): void  [API 29+]
-- drawPoints(float[], Paint): void  [API 29+]
-- drawPoints(float[], int, int, Paint): void  [API 29+]
-- drawPosText(String, float[], Paint): void  [API 29+]
-- drawPosText(char[], int, int, float[], Paint): void  [API 29+]
-- drawRGB(int, int, int): void  [API 29+]
-- drawRect(Rect, Paint): void  [API 29+]
-- drawRect(RectF, Paint): void  [API 29+]
-- drawRect(float, float, float, float, Paint): void  [API 29+]
-- drawRegion(Region, Paint): void  [API 35+]
-- drawRenderNode(RenderNode): void  [API 29+]
-- drawRoundRect(RectF, float, float, Paint): void  [API 29+]
-- drawRoundRect(float, float, float, float, float, float, Paint): void  [API 29+]
-- drawText(CharSequence, int, int, float, float, Paint): void  [API 29+]
-- drawText(String, float, float, Paint): void  [API 29+]
-- drawText(String, int, int, float, float, Paint): void  [API 29+]
-- drawText(char[], int, int, float, float, Paint): void  [API 29+]
-- drawTextOnPath(String, Path, float, float, Paint): void  [API 29+]
-- drawTextOnPath(char[], int, int, Path, float, float, Paint): void  [API 29+]
-- drawTextRun(CharSequence, int, int, int, int, float, float, boolean, Paint): void  [API 29+]
-- drawTextRun(MeasuredText, int, int, int, int, float, float, boolean, Paint): void  [API 29+]
-- drawTextRun(char[], int, int, int, int, float, float, boolean, Paint): void  [API 29+]
-- drawVertices(Canvas.VertexMode, int, float[], int, float[], int, int[], int, short[], int, int, Paint): void  [API 29+]
-- enableZ(): void  [API 29+]
-- getHeight(): int  [API 29+]
-- getMaximumBitmapHeight(): int  [API 29+]
-- getMaximumBitmapWidth(): int  [API 29+]
-- getWidth(): int  [API 29+]
-- isHardwareAccelerated(): boolean  [API 29+]
-- isOpaque(): boolean  [API 29+]
-- setBitmap(Bitmap): void  [API 29+]
-- setDensity(int): void  [API 29+]
++ drawOval(RectF, Paint): void  [API 29+]
++ drawOval(float, float, float, float, Paint): void  [API 29+]
++ drawPaint(Paint): void  [API 29+]
++ drawPatch(NinePatch, Rect, Paint): void  [API 29+]
++ drawPatch(NinePatch, RectF, Paint): void  [API 29+]
++ drawPath(Path, Paint): void  [API 29+]
++ drawPicture(Picture): void  [API 29+]
++ drawPicture(Picture, Rect): void  [API 29+]
++ drawPicture(Picture, RectF): void  [API 29+]
++ drawPoint(float, float, Paint): void  [API 29+]
++ drawPoints(float[], Paint): void  [API 29+]
++ drawPoints(float[], int, int, Paint): void  [API 29+]
++ drawPosText(String, float[], Paint): void  [API 29+]
++ drawPosText(char[], int, int, float[], Paint): void  [API 29+]
++ drawRGB(int, int, int): void  [API 29+]
++ drawRect(Rect, Paint): void  [API 29+]
++ drawRect(RectF, Paint): void  [API 29+]
++ drawRect(float, float, float, float, Paint): void  [API 29+]
++ drawRegion(Region, Paint): void  [API 35+]
++ drawRenderNode(RenderNode): void  [API 29+]
++ drawRoundRect(RectF, float, float, Paint): void  [API 29+]
++ drawRoundRect(float, float, float, float, float, float, Paint): void  [API 29+]
++ drawText(CharSequence, int, int, float, float, Paint): void  [API 29+]
++ drawText(String, float, float, Paint): void  [API 29+]
++ drawText(String, int, int, float, float, Paint): void  [API 29+]
++ drawText(char[], int, int, float, float, Paint): void  [API 29+]
++ drawTextOnPath(String, Path, float, float, Paint): void  [API 29+]
++ drawTextOnPath(char[], int, int, Path, float, float, Paint): void  [API 29+]
++ drawTextRun(CharSequence, int, int, int, int, float, float, boolean, Paint): void  [API 29+]
++ drawTextRun(MeasuredText, int, int, int, int, float, float, boolean, Paint): void  [API 29+]
++ drawTextRun(char[], int, int, int, int, float, float, boolean, Paint): void  [API 29+]
++ drawVertices(Canvas.VertexMode, int, float[], int, float[], int, int[], int, short[], int, int, Paint): void  [API 29+]
+~ enableZ(): void  [API 29+]
++ getHeight(): int  [API 29+]
+~ getMaximumBitmapHeight(): int  [API 29+]
+~ getMaximumBitmapWidth(): int  [API 29+]
++ getWidth(): int  [API 29+]
+~ isHardwareAccelerated(): boolean  [API 29+]
+~ isOpaque(): boolean  [API 29+]
++ setBitmap(Bitmap): void  [API 29+]
+~ setDensity(int): void  [API 29+]
 ```
 
 ## Rect — framework; API 1+ (38 +, 0 *, 1 ~, 0 -)
@@ -1914,95 +1914,95 @@
 + next(Rect): boolean  [API 1+]
 ```
 
-## RenderEffect — declaration; API 31+ (0 +, 0 *, 0 ~, 12 -)
+## RenderEffect — framework; API 31+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
-- createBitmapEffect(Bitmap): RenderEffect [static]  [API 31+]
-- createBitmapEffect(Bitmap, Rect, Rect): RenderEffect [static]  [API 31+]
-- createBlendModeEffect(RenderEffect, RenderEffect, BlendMode): RenderEffect [static]  [API 31+]
-- createBlurEffect(float, float, RenderEffect, Shader.TileMode): RenderEffect [static]  [API 31+]
-- createBlurEffect(float, float, Shader.TileMode): RenderEffect [static]  [API 31+]
-- createChainEffect(RenderEffect, RenderEffect): RenderEffect [static]  [API 31+]
-- createColorFilterEffect(ColorFilter): RenderEffect [static]  [API 31+]
-- createColorFilterEffect(ColorFilter, RenderEffect): RenderEffect [static]  [API 31+]
-- createOffsetEffect(float, float): RenderEffect [static]  [API 31+]
-- createOffsetEffect(float, float, RenderEffect): RenderEffect [static]  [API 31+]
-- createRuntimeShaderEffect(RuntimeShader, String): RenderEffect [static]  [API 33+]
-- createShaderEffect(Shader): RenderEffect [static]  [API 31+]
++ createBitmapEffect(Bitmap): RenderEffect [static]  [API 31+]
++ createBitmapEffect(Bitmap, Rect, Rect): RenderEffect [static]  [API 31+]
++ createBlendModeEffect(RenderEffect, RenderEffect, BlendMode): RenderEffect [static]  [API 31+]
++ createBlurEffect(float, float, RenderEffect, Shader.TileMode): RenderEffect [static]  [API 31+]
++ createBlurEffect(float, float, Shader.TileMode): RenderEffect [static]  [API 31+]
++ createChainEffect(RenderEffect, RenderEffect): RenderEffect [static]  [API 31+]
++ createColorFilterEffect(ColorFilter): RenderEffect [static]  [API 31+]
++ createColorFilterEffect(ColorFilter, RenderEffect): RenderEffect [static]  [API 31+]
++ createOffsetEffect(float, float): RenderEffect [static]  [API 31+]
++ createOffsetEffect(float, float, RenderEffect): RenderEffect [static]  [API 31+]
++ createRuntimeShaderEffect(RuntimeShader, String): RenderEffect [static]  [API 33+]
++ createShaderEffect(Shader): RenderEffect [static]  [API 31+]
 ```
 
-## RenderNode — declaration; API 29+ (0 +, 0 *, 0 ~, 69 -)
+## RenderNode — framework; API 29+ (69 +, 0 *, 0 ~, 0 -)
 
 ```
-- RenderNode(String)  [API 29+]
-- beginRecording(): RecordingCanvas  [API 29+]
-- beginRecording(int, int): RecordingCanvas  [API 29+]
-- computeApproximateMemoryUsage(): long  [API 29+]
-- discardDisplayList(): void  [API 29+]
-- endRecording(): void  [API 29+]
-- getAlpha(): float  [API 29+]
-- getAmbientShadowColor(): int  [API 29+]
-- getBottom(): int  [API 29+]
-- getCameraDistance(): float  [API 29+]
-- getClipToBounds(): boolean  [API 29+]
-- getClipToOutline(): boolean  [API 29+]
-- getElevation(): float  [API 29+]
-- getHeight(): int  [API 29+]
-- getInverseMatrix(Matrix): void  [API 29+]
-- getLeft(): int  [API 29+]
-- getMatrix(Matrix): void  [API 29+]
-- getPivotX(): float  [API 29+]
-- getPivotY(): float  [API 29+]
-- getRight(): int  [API 29+]
-- getRotationX(): float  [API 29+]
-- getRotationY(): float  [API 29+]
-- getRotationZ(): float  [API 29+]
-- getScaleX(): float  [API 29+]
-- getScaleY(): float  [API 29+]
-- getSpotShadowColor(): int  [API 29+]
-- getTop(): int  [API 29+]
-- getTranslationX(): float  [API 29+]
-- getTranslationY(): float  [API 29+]
-- getTranslationZ(): float  [API 29+]
-- getUniqueId(): long  [API 29+]
-- getUseCompositingLayer(): boolean  [API 29+]
-- getWidth(): int  [API 29+]
-- hasDisplayList(): boolean  [API 29+]
-- hasIdentityMatrix(): boolean  [API 29+]
-- hasOverlappingRendering(): boolean  [API 29+]
-- hasShadow(): boolean  [API 29+]
-- isForceDarkAllowed(): boolean  [API 29+]
-- isPivotExplicitlySet(): boolean  [API 29+]
-- offsetLeftAndRight(int): boolean  [API 29+]
-- offsetTopAndBottom(int): boolean  [API 29+]
-- resetPivot(): boolean  [API 29+]
-- setAlpha(float): boolean  [API 29+]
-- setAmbientShadowColor(int): boolean  [API 29+]
-- setCameraDistance(float): boolean  [API 29+]
-- setClipRect(Rect): boolean  [API 29+]
-- setClipToBounds(boolean): boolean  [API 29+]
-- setClipToOutline(boolean): boolean  [API 29+]
-- setElevation(float): boolean  [API 29+]
-- setForceDarkAllowed(boolean): boolean  [API 29+]
-- setHasOverlappingRendering(boolean): boolean  [API 29+]
-- setOutline(Outline): boolean  [API 29+]
-- setPivotX(float): boolean  [API 29+]
-- setPivotY(float): boolean  [API 29+]
-- setPosition(Rect): boolean  [API 29+]
-- setPosition(int, int, int, int): boolean  [API 29+]
-- setProjectBackwards(boolean): boolean  [API 29+]
-- setProjectionReceiver(boolean): boolean  [API 29+]
-- setRenderEffect(RenderEffect): boolean  [API 31+]
-- setRotationX(float): boolean  [API 29+]
-- setRotationY(float): boolean  [API 29+]
-- setRotationZ(float): boolean  [API 29+]
-- setScaleX(float): boolean  [API 29+]
-- setScaleY(float): boolean  [API 29+]
-- setSpotShadowColor(int): boolean  [API 29+]
-- setTranslationX(float): boolean  [API 29+]
-- setTranslationY(float): boolean  [API 29+]
-- setTranslationZ(float): boolean  [API 29+]
-- setUseCompositingLayer(boolean, Paint): boolean  [API 29+]
++ RenderNode(String)  [API 29+]
++ beginRecording(): RecordingCanvas  [API 29+]
++ beginRecording(int, int): RecordingCanvas  [API 29+]
++ computeApproximateMemoryUsage(): long  [API 29+]
++ discardDisplayList(): void  [API 29+]
++ endRecording(): void  [API 29+]
++ getAlpha(): float  [API 29+]
++ getAmbientShadowColor(): int  [API 29+]
++ getBottom(): int  [API 29+]
++ getCameraDistance(): float  [API 29+]
++ getClipToBounds(): boolean  [API 29+]
++ getClipToOutline(): boolean  [API 29+]
++ getElevation(): float  [API 29+]
++ getHeight(): int  [API 29+]
++ getInverseMatrix(Matrix): void  [API 29+]
++ getLeft(): int  [API 29+]
++ getMatrix(Matrix): void  [API 29+]
++ getPivotX(): float  [API 29+]
++ getPivotY(): float  [API 29+]
++ getRight(): int  [API 29+]
++ getRotationX(): float  [API 29+]
++ getRotationY(): float  [API 29+]
++ getRotationZ(): float  [API 29+]
++ getScaleX(): float  [API 29+]
++ getScaleY(): float  [API 29+]
++ getSpotShadowColor(): int  [API 29+]
++ getTop(): int  [API 29+]
++ getTranslationX(): float  [API 29+]
++ getTranslationY(): float  [API 29+]
++ getTranslationZ(): float  [API 29+]
++ getUniqueId(): long  [API 29+]
++ getUseCompositingLayer(): boolean  [API 29+]
++ getWidth(): int  [API 29+]
++ hasDisplayList(): boolean  [API 29+]
++ hasIdentityMatrix(): boolean  [API 29+]
++ hasOverlappingRendering(): boolean  [API 29+]
++ hasShadow(): boolean  [API 29+]
++ isForceDarkAllowed(): boolean  [API 29+]
++ isPivotExplicitlySet(): boolean  [API 29+]
++ offsetLeftAndRight(int): boolean  [API 29+]
++ offsetTopAndBottom(int): boolean  [API 29+]
++ resetPivot(): boolean  [API 29+]
++ setAlpha(float): boolean  [API 29+]
++ setAmbientShadowColor(int): boolean  [API 29+]
++ setCameraDistance(float): boolean  [API 29+]
++ setClipRect(Rect): boolean  [API 29+]
++ setClipToBounds(boolean): boolean  [API 29+]
++ setClipToOutline(boolean): boolean  [API 29+]
++ setElevation(float): boolean  [API 29+]
++ setForceDarkAllowed(boolean): boolean  [API 29+]
++ setHasOverlappingRendering(boolean): boolean  [API 29+]
++ setOutline(Outline): boolean  [API 29+]
++ setPivotX(float): boolean  [API 29+]
++ setPivotY(float): boolean  [API 29+]
++ setPosition(Rect): boolean  [API 29+]
++ setPosition(int, int, int, int): boolean  [API 29+]
++ setProjectBackwards(boolean): boolean  [API 29+]
++ setProjectionReceiver(boolean): boolean  [API 29+]
++ setRenderEffect(RenderEffect): boolean  [API 31+]
++ setRotationX(float): boolean  [API 29+]
++ setRotationY(float): boolean  [API 29+]
++ setRotationZ(float): boolean  [API 29+]
++ setScaleX(float): boolean  [API 29+]
++ setScaleY(float): boolean  [API 29+]
++ setSpotShadowColor(int): boolean  [API 29+]
++ setTranslationX(float): boolean  [API 29+]
++ setTranslationY(float): boolean  [API 29+]
++ setTranslationZ(float): boolean  [API 29+]
++ setUseCompositingLayer(boolean, Paint): boolean  [API 29+]
 ```
 
 ## RuntimeShader — declaration; API 33+ (0 +, 0 *, 0 ~, 16 -)
@@ -2045,44 +2045,44 @@
 + values(): Shader.TileMode[] [static]  [API 1+]
 ```
 
-## SumPathEffect — declaration; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## SumPathEffect — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- SumPathEffect(PathEffect, PathEffect)  [API 1+]
++ SumPathEffect(PathEffect, PathEffect)  [API 1+]
 ```
 
-## SurfaceTexture — declaration; API 11+ (0 +, 0 *, 0 ~, 16 -)
+## SurfaceTexture — framework; API 11+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
-- SurfaceTexture(boolean)  [API 26+]
-- SurfaceTexture(int)  [API 11+]
-- SurfaceTexture(int, boolean)  [API 19+]
-- attachToGLContext(int): void  [API 16+]
-- detachFromGLContext(): void  [API 16+]
-- finalize(): void  [API 11+]
-- getDataSpace(): int  [API 33+]
-- getTimestamp(): long  [API 14+]
-- getTransformMatrix(float[]): void  [API 11+]
-- isReleased(): boolean  [API 26+]
-- release(): void  [API 14+]
-- releaseTexImage(): void  [API 19+]
-- setDefaultBufferSize(int, int): void  [API 15+]
-- setOnFrameAvailableListener(SurfaceTexture.OnFrameAvailableListener): void  [API 11+]
-- setOnFrameAvailableListener(SurfaceTexture.OnFrameAvailableListener, Handler): void  [API 21+]
-- updateTexImage(): void  [API 11+]
++ SurfaceTexture(boolean)  [API 26+]
++ SurfaceTexture(int)  [API 11+]
++ SurfaceTexture(int, boolean)  [API 19+]
++ attachToGLContext(int): void  [API 16+]
++ detachFromGLContext(): void  [API 16+]
++ finalize(): void  [API 11+]
++ getDataSpace(): int  [API 33+]
++ getTimestamp(): long  [API 14+]
++ getTransformMatrix(float[]): void  [API 11+]
++ isReleased(): boolean  [API 26+]
++ release(): void  [API 14+]
++ releaseTexImage(): void  [API 19+]
++ setDefaultBufferSize(int, int): void  [API 15+]
++ setOnFrameAvailableListener(SurfaceTexture.OnFrameAvailableListener): void  [API 11+]
++ setOnFrameAvailableListener(SurfaceTexture.OnFrameAvailableListener, Handler): void  [API 21+]
++ updateTexImage(): void  [API 11+]
 ```
 
-## SurfaceTexture.OnFrameAvailableListener — declaration; API 11+ (1 +, 0 *, 0 ~, 0 -)
+## SurfaceTexture.OnFrameAvailableListener — framework; API 11+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onFrameAvailable(SurfaceTexture): void  [API 11+]
 ```
 
-## SurfaceTexture.OutOfResourcesException — declaration; API 11+, deprecated in 19 (2 +, 0 *, 0 ~, 0 -)
+## SurfaceTexture.OutOfResourcesException — framework; API 11+, deprecated in 19 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ OutOfResourcesException()  [API 11+]
-+ OutOfResourcesException(String)  [API 11+]
++ OutOfResourcesException()  [API 11+, deprecated in 29]
++ OutOfResourcesException(String)  [API 11+, deprecated in 29]
 ```
 
 ## SweepGradient — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
@@ -2118,31 +2118,31 @@
 + isItalic(): boolean  [API 1+]
 ```
 
-## Typeface.Builder — declaration; API 26+ (0 +, 0 *, 0 ~, 11 -)
+## Typeface.Builder — framework; API 26+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(AssetManager, String)  [API 26+]
-- Builder(File)  [API 26+]
-- Builder(FileDescriptor)  [API 26+]
-- Builder(String)  [API 26+]
-- build(): Typeface  [API 26+]
-- setFallback(String): Typeface.Builder  [API 26+]
-- setFontVariationSettings(FontVariationAxis[]): Typeface.Builder  [API 26+]
-- setFontVariationSettings(String): Typeface.Builder  [API 26+]
-- setItalic(boolean): Typeface.Builder  [API 26+]
-- setTtcIndex(int): Typeface.Builder  [API 26+]
-- setWeight(int): Typeface.Builder  [API 26+]
++ Builder(AssetManager, String)  [API 26+]
++ Builder(File)  [API 26+]
++ Builder(FileDescriptor)  [API 26+]
++ Builder(String)  [API 26+]
++ build(): Typeface  [API 26+]
++ setFallback(String): Typeface.Builder  [API 26+]
++ setFontVariationSettings(FontVariationAxis[]): Typeface.Builder  [API 26+]
++ setFontVariationSettings(String): Typeface.Builder  [API 26+]
++ setItalic(boolean): Typeface.Builder  [API 26+]
++ setTtcIndex(int): Typeface.Builder  [API 26+]
++ setWeight(int): Typeface.Builder  [API 26+]
 ```
 
-## Typeface.CustomFallbackBuilder — declaration; API 29+ (0 +, 0 *, 0 ~, 6 -)
+## Typeface.CustomFallbackBuilder — framework; API 29+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CustomFallbackBuilder(FontFamily)  [API 29+]
-- addCustomFallback(FontFamily): Typeface.CustomFallbackBuilder  [API 29+]
-- build(): Typeface  [API 29+]
-- getMaxCustomFallbackCount(): int [static]  [API 29+]
-- setStyle(FontStyle): Typeface.CustomFallbackBuilder  [API 29+]
-- setSystemFallback(String): Typeface.CustomFallbackBuilder  [API 29+]
++ CustomFallbackBuilder(FontFamily)  [API 29+]
++ addCustomFallback(FontFamily): Typeface.CustomFallbackBuilder  [API 29+]
++ build(): Typeface  [API 29+]
+~ getMaxCustomFallbackCount(): int [static]  [API 29+]
++ setStyle(FontStyle): Typeface.CustomFallbackBuilder  [API 29+]
++ setSystemFallback(String): Typeface.CustomFallbackBuilder  [API 29+]
 ```
 
 ## Xfermode — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -2151,18 +2151,18 @@
 + Xfermode()  [API 1+]
 ```
 
-## YuvImage — declaration; API 8+ (0 +, 0 *, 0 ~, 10 -)
+## YuvImage — framework; API 8+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- YuvImage(byte[], int, int, int, int[])  [API 8+]
-- YuvImage(byte[], int, int, int, int[], ColorSpace)  [API 34+]
-- compressToJpeg(Rect, int, OutputStream): boolean  [API 8+]
-- compressToJpegR(YuvImage, int, OutputStream): boolean  [API 34+]
-- getColorSpace(): ColorSpace  [API 34+]
-- getHeight(): int  [API 8+]
-- getStrides(): int[]  [API 8+]
-- getWidth(): int  [API 8+]
-- getYuvData(): byte[]  [API 8+]
-- getYuvFormat(): int  [API 8+]
++ YuvImage(byte[], int, int, int, int[])  [API 8+]
++ YuvImage(byte[], int, int, int, int[], ColorSpace)  [API 34+]
++ compressToJpeg(Rect, int, OutputStream): boolean  [API 8+]
++ compressToJpegR(YuvImage, int, OutputStream): boolean  [API 34+]
++ getColorSpace(): ColorSpace  [API 34+]
++ getHeight(): int  [API 8+]
++ getStrides(): int[]  [API 8+]
++ getWidth(): int  [API 8+]
++ getYuvData(): byte[]  [API 8+]
++ getYuvFormat(): int  [API 8+]
 ```
 

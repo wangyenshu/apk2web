@@ -89,6 +89,7 @@ public class TypedArray {
     if (Values.isRef(v)) {
       int id = Values.refId(v);
       String n = Res.name(id);
+      if (n != null && n.startsWith("android:")) n = n.substring(8);   // a framework resource ("@android:string/ok")
       if (n != null && n.startsWith("string/")) return res.getString(id);
       if (n != null && (n.startsWith("drawable/") || n.startsWith("mipmap/"))) { TypedValue tv = new TypedValue(); res.getValue(id, tv, true); return tv.string == null ? null : tv.string.toString(); }
       return v;
@@ -132,7 +133,7 @@ public class TypedArray {
       case "textStyle": { int f = 0; for (String p : v.split("\\|")) f |= p.trim().equals("bold") ? 1 : p.trim().equals("italic") ? 2 : 0; return f; }
       case "ellipsize": return v.equals("start") ? 1 : v.equals("middle") ? 2 : v.equals("end") ? 3 : v.equals("marquee") ? 4 : v.equals("none") ? 0 : Integer.MIN_VALUE;
       case "layout_width": case "layout_height": return v.equals("match_parent") || v.equals("fill_parent") ? -1 : v.equals("wrap_content") ? -2 : Integer.MIN_VALUE;
-      default: return Integer.MIN_VALUE;
+      default: return a2w.FrameworkEnums.value(a, v);
     }
   }
   public int getInteger(int i, int def) { return getInt(i, def); }

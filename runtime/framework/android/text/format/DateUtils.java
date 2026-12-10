@@ -5,6 +5,22 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class DateUtils {
+  public static final String ABBREV_MONTH_FORMAT = "%b";
+  public static final String ABBREV_WEEKDAY_FORMAT = "%a";
+  public static final int FORMAT_CAP_NOON_MIDNIGHT = 5120;
+  public static final int FORMAT_NO_NOON_MIDNIGHT = 2560;
+  public static final String HOUR_MINUTE_24 = "%H:%M";
+  public static final int LENGTH_LONG = 10;
+  public static final int LENGTH_MEDIUM = 20;
+  public static final int LENGTH_SHORT = 30;
+  public static final int LENGTH_SHORTER = 40;
+  public static final int LENGTH_SHORTEST = 50;
+  public static final String MONTH_DAY_FORMAT = "%-d";
+  public static final String MONTH_FORMAT = "%B";
+  public static final String NUMERIC_MONTH_FORMAT = "%m";
+  public static final String WEEKDAY_FORMAT = "%A";
+  public static final String YEAR_FORMAT = "%Y";
+  public static final String YEAR_FORMAT_TWO_DIGITS = "%g";
   public static final long SECOND_IN_MILLIS = 1000, MINUTE_IN_MILLIS = SECOND_IN_MILLIS * 60, HOUR_IN_MILLIS = MINUTE_IN_MILLIS * 60, DAY_IN_MILLIS = HOUR_IN_MILLIS * 24,
       WEEK_IN_MILLIS = DAY_IN_MILLIS * 7, YEAR_IN_MILLIS = WEEK_IN_MILLIS * 52;
   public static final int FORMAT_SHOW_TIME = 0x00001, FORMAT_SHOW_WEEKDAY = 0x00002, FORMAT_SHOW_YEAR = 0x00004, FORMAT_NO_YEAR = 0x00008, FORMAT_SHOW_DATE = 0x00010,
@@ -68,4 +84,25 @@ public class DateUtils {
   public static String getDayOfWeekString(int dayOfWeek, int abbrev) { String[] d = java.text.DateFormatSymbols.getInstance().getWeekdays(); return abbrev >= 20 ? java.text.DateFormatSymbols.getInstance().getShortWeekdays()[dayOfWeek] : d[dayOfWeek]; }
   public static String getMonthString(int month, int abbrev) { return abbrev >= 20 ? java.text.DateFormatSymbols.getInstance().getShortMonths()[month] : java.text.DateFormatSymbols.getInstance().getMonths()[month]; }
   public static String getAMPMString(int ampm) { return ampm == Calendar.AM ? "AM" : "PM"; }
+  /** @deprecated (always null on the platform) */
+  @Deprecated public static final int[] sameYearTable = null;
+  /** @deprecated (always null on the platform) */
+  @Deprecated public static final int[] sameMonthTable = null;
+  /** the time of day if then is the same day as now, else the date (java.text.DateFormat styles) */
+  public static final CharSequence formatSameDayTime(long then, long now, int dateStyle, int timeStyle) {
+    java.util.Calendar thenCal = new java.util.GregorianCalendar();
+    thenCal.setTimeInMillis(then);
+    java.util.Date thenDate = thenCal.getTime();
+    java.util.Calendar nowCal = new java.util.GregorianCalendar();
+    nowCal.setTimeInMillis(now);
+    java.text.DateFormat f;
+    if (thenCal.get(java.util.Calendar.YEAR) == nowCal.get(java.util.Calendar.YEAR)
+        && thenCal.get(java.util.Calendar.MONTH) == nowCal.get(java.util.Calendar.MONTH)
+        && thenCal.get(java.util.Calendar.DAY_OF_MONTH) == nowCal.get(java.util.Calendar.DAY_OF_MONTH)) {
+      f = java.text.DateFormat.getTimeInstance(timeStyle);
+    } else {
+      f = java.text.DateFormat.getDateInstance(dateStyle);
+    }
+    return f.format(thenDate);
+  }
 }

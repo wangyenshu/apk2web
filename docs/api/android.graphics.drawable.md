@@ -101,7 +101,7 @@
 + unregisterAnimationCallback(Animatable2.AnimationCallback): boolean  [API 28+]
 ```
 
-## AnimatedStateListDrawable — framework; API 21+ (6 +, 0 *, 4 ~, 1 -)
+## AnimatedStateListDrawable — framework; API 21+ (7 +, 0 *, 4 ~, 0 -)
 
 ```
 + AnimatedStateListDrawable()  [API 21+]
@@ -113,21 +113,21 @@
 + jumpToCurrentState(): void  [API 21+]
 ~ mutate(): Drawable  [API 21+]
 + onStateChange(int[]): boolean  [API 21+]
-- setConstantState(DrawableContainer.DrawableContainerState): void  [API 21+]
++ setConstantState(DrawableContainer.DrawableContainerState): void  [API 21+]
 + setVisible(boolean, boolean): boolean  [API 21+]
 ```
 
-## AnimatedVectorDrawable — framework; API 21+ (27 +, 0 *, 7 ~, 0 -)
+## AnimatedVectorDrawable — framework; API 21+ (32 +, 0 *, 2 ~, 0 -)
 
 ```
 + AnimatedVectorDrawable()  [API 21+]
-~ applyTheme(Resources.Theme): void  [API 21+]
-~ canApplyTheme(): boolean  [API 21+]
++ applyTheme(Resources.Theme): void  [API 21+]
++ canApplyTheme(): boolean  [API 21+]
 + clearAnimationCallbacks(): void  [API 21+]
 + draw(Canvas): void  [API 21+]
 + getAlpha(): int  [API 21+]
 + getChangingConfigurations(): int  [API 21+]
-~ getColorFilter(): ColorFilter  [API 21+]
++ getColorFilter(): ColorFilter  [API 21+]
 + getConstantState(): Drawable.ConstantState  [API 21+]
 + getIntrinsicHeight(): int  [API 21+]
 + getIntrinsicWidth(): int  [API 21+]
@@ -146,8 +146,8 @@
 + reset(): void  [API 23+]
 + setAlpha(int): void  [API 21+]
 + setColorFilter(ColorFilter): void  [API 21+]
-~ setHotspot(float, float): void  [API 21+]
-~ setHotspotBounds(int, int, int, int): void  [API 21+]
++ setHotspot(float, float): void  [API 21+]
++ setHotspotBounds(int, int, int, int): void  [API 21+]
 + setTintBlendMode(BlendMode): void  [API 21+]
 + setTintList(ColorStateList): void  [API 21+]
 + setVisible(boolean, boolean): boolean  [API 21+]
@@ -156,7 +156,7 @@
 + unregisterAnimationCallback(Animatable2.AnimationCallback): boolean  [API 21+]
 ```
 
-## AnimationDrawable — framework; API 1+ (14 +, 0 *, 1 ~, 1 -)
+## AnimationDrawable — framework; API 1+ (15 +, 0 *, 1 ~, 0 -)
 
 ```
 + AnimationDrawable()  [API 1+]
@@ -169,7 +169,7 @@
 + isRunning(): boolean  [API 1+]
 ~ mutate(): Drawable  [API 1+]
 + run(): void  [API 1+]
-- setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
++ setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
 + setOneShot(boolean): void  [API 1+]
 + setVisible(boolean, boolean): boolean  [API 1+]
 + start(): void  [API 1+]
@@ -401,7 +401,7 @@
 + newDrawable(Resources, Resources.Theme): Drawable  [API 21+]
 ```
 
-## DrawableContainer — framework; API 1+ (32 +, 0 *, 9 ~, 1 -)
+## DrawableContainer — framework; API 1+ (34 +, 0 *, 8 ~, 0 -)
 
 ```
 + DrawableContainer()  [API 1+]
@@ -410,7 +410,7 @@
 + draw(Canvas): void  [API 1+]
 + getAlpha(): int  [API 1+]
 + getChangingConfigurations(): int  [API 1+]
-~ getConstantState(): Drawable.ConstantState  [API 1+]
++ getConstantState(): Drawable.ConstantState  [API 1+]
 + getCurrent(): Drawable  [API 1+]
 + getHotspotBounds(Rect): void  [API 1+]
 + getIntrinsicHeight(): int  [API 1+]
@@ -436,7 +436,7 @@
 + setAlpha(int): void  [API 1+]
 + setAutoMirrored(boolean): void  [API 1+]
 + setColorFilter(ColorFilter): void  [API 1+]
-- setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
++ setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
 ~ setDither(boolean): void  [API 1+]
 + setEnterFadeDuration(int): void  [API 11+]
 + setExitFadeDuration(int): void  [API 11+]
@@ -448,32 +448,32 @@
 + unscheduleDrawable(Drawable, Runnable): void  [API 1+]
 ```
 
-## DrawableContainer.DrawableContainerState — declaration; API 1+ (0 +, 0 *, 0 ~, 23 -)
+## DrawableContainer.DrawableContainerState — framework; API 1+ (23 +, 0 *, 0 ~, 0 -)
 
 ```
-- addChild(Drawable): int  [API 1+]
-- canApplyTheme(): boolean  [API 1+]
-- canConstantState(): boolean  [API 1+]
-- computeConstantSize(): void  [API 11+]
-- getChangingConfigurations(): int  [API 1+]
-- getChild(int): Drawable  [API 19+]
-- getChildCount(): int  [API 1+]
-- getChildren(): Drawable[]  [API 1+]
-- getConstantHeight(): int  [API 1+]
-- getConstantMinimumHeight(): int  [API 1+]
-- getConstantMinimumWidth(): int  [API 1+]
-- getConstantPadding(): Rect  [API 1+]
-- getConstantWidth(): int  [API 1+]
-- getEnterFadeDuration(): int  [API 11+]
-- getExitFadeDuration(): int  [API 11+]
-- getOpacity(): int  [API 1+]
-- growArray(int, int): void  [API 1+]
-- isConstantSize(): boolean  [API 1+]
-- isStateful(): boolean  [API 1+]
-- setConstantSize(boolean): void  [API 1+]
-- setEnterFadeDuration(int): void  [API 11+]
-- setExitFadeDuration(int): void  [API 11+]
-- setVariablePadding(boolean): void  [API 1+]
++ addChild(Drawable): int  [API 1+]
++ canApplyTheme(): boolean  [API 1+]
++ canConstantState(): boolean  [API 1+]
++ computeConstantSize(): void  [API 11+]
++ getChangingConfigurations(): int  [API 1+]
++ getChild(int): Drawable  [API 19+]
++ getChildCount(): int  [API 1+]
++ getChildren(): Drawable[]  [API 1+]
++ getConstantHeight(): int  [API 1+]
++ getConstantMinimumHeight(): int  [API 1+]
++ getConstantMinimumWidth(): int  [API 1+]
++ getConstantPadding(): Rect  [API 1+]
++ getConstantWidth(): int  [API 1+]
++ getEnterFadeDuration(): int  [API 11+]
++ getExitFadeDuration(): int  [API 11+]
++ getOpacity(): int  [API 1+]
++ growArray(int, int): void  [API 1+]
++ isConstantSize(): boolean  [API 1+]
++ isStateful(): boolean  [API 1+]
++ setConstantSize(boolean): void  [API 1+]
++ setEnterFadeDuration(int): void  [API 11+]
++ setExitFadeDuration(int): void  [API 11+]
++ setVariablePadding(boolean): void  [API 1+]
 ```
 
 ## DrawableWrapper — framework; API 23+ (35 +, 0 *, 1 ~, 0 -)
@@ -738,7 +738,7 @@
 + unscheduleDrawable(Drawable, Runnable): void  [API 1+]
 ```
 
-## LevelListDrawable — framework; API 1+ (4 +, 0 *, 1 ~, 1 -)
+## LevelListDrawable — framework; API 1+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + LevelListDrawable()  [API 1+]
@@ -746,7 +746,7 @@
 + inflate(Resources, XmlPullParser, AttributeSet, Resources.Theme): void  [API 1+]
 ~ mutate(): Drawable  [API 1+]
 + onLevelChange(int): boolean  [API 1+]
-- setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
++ setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
 ```
 
 ## NinePatchDrawable — framework; API 1+ (31 +, 0 *, 4 ~, 0 -)
@@ -929,7 +929,7 @@
 + resize(int, int): Shader  [API 1+]
 ```
 
-## StateListDrawable — framework; API 1+ (9 +, 0 *, 3 ~, 1 -)
+## StateListDrawable — framework; API 1+ (10 +, 0 *, 3 ~, 0 -)
 
 ```
 + StateListDrawable()  [API 1+]
@@ -944,7 +944,7 @@
 ~ isStateful(): boolean  [API 1+]
 ~ mutate(): Drawable  [API 1+]
 + onStateChange(int[]): boolean  [API 1+]
-- setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
++ setConstantState(DrawableContainer.DrawableContainerState): void  [API 1+]
 ```
 
 ## TransitionDrawable — framework; API 1+ (7 +, 0 *, 0 ~, 0 -)
@@ -959,7 +959,7 @@
 + startTransition(int): void  [API 1+]
 ```
 
-## VectorDrawable — framework; API 21+ (18 +, 0 *, 5 ~, 0 -)
+## VectorDrawable — framework; API 21+ (20 +, 0 *, 3 ~, 0 -)
 
 ```
 + VectorDrawable()  [API 21+]
@@ -974,11 +974,11 @@
 + getIntrinsicWidth(): int  [API 21+]
 ~ getOpacity(): int  [API 21+]
 + getOpticalInsets(): Insets  [API 21+]
-~ hasFocusStateSpecified(): boolean  [API 21+]
++ hasFocusStateSpecified(): boolean  [API 21+]
 + inflate(Resources, XmlPullParser, AttributeSet, Resources.Theme): void  [API 21+]
 + isAutoMirrored(): boolean  [API 21+]
 + isStateful(): boolean  [API 21+]
-~ mutate(): Drawable  [API 21+]
++ mutate(): Drawable  [API 21+]
 + onStateChange(int[]): boolean  [API 21+]
 + setAlpha(int): void  [API 21+]
 + setAutoMirrored(boolean): void  [API 21+]

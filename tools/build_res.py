@@ -522,6 +522,21 @@ def cname(n):
     return n if '.' in n else pkg + '.' + n
 
 
+# manifest attributes of components that PackageManager reports (ActivityInfo, ServiceInfo, ProviderInfo), as written
+COMPONENT_ATTRS = ('permission', 'exported', 'enabled', 'process', 'label', 'icon', 'logo', 'banner', 'description', 'theme', 'launchMode',
+                   'taskAffinity', 'windowSoftInputMode', 'configChanges', 'screenOrientation', 'directBootAware', 'readPermission',
+                   'writePermission', 'grantUriPermissions', 'forceUriPermissions', 'multiprocess', 'initOrder', 'syncable',
+                   'foregroundServiceType', 'excludeFromRecents', 'finishOnTaskLaunch', 'noHistory', 'hardwareAccelerated',
+                   'clearTaskOnLaunch', 'alwaysRetainTaskState', 'stateNotNeeded', 'allowTaskReparenting', 'immersive',
+                   'relinquishTaskIdentity', 'resumeWhilePausing', 'documentLaunchMode', 'maxRecents', 'uiOptions', 'colorMode',
+                   'persistableMode', 'isolatedProcess', 'stopWithTask', 'externalService', 'useAppZygote', 'targetActivity',
+                   'parentActivityName', 'splitName', 'attributionTags', 'preferMinimalPostProcessing')
+
+
+def attrs_of(e):
+    return {k: e.get(A + k) for k in COMPONENT_ATTRS if e.get(A + k) is not None}
+
+
 def has_cat(e, cat):
     return any(c.get(A + 'name') == cat for f in e.findall('intent-filter') for c in f.findall('category'))
 
@@ -560,7 +575,8 @@ def filters(x):
                     'c': [y.get(A + 'name') for y in f.findall('category')],
                     's': sorted({y.get(A + 'scheme') for y in d if y.get(A + 'scheme')}),
                     'h': sorted({y.get(A + 'host') for y in d if y.get(A + 'host')}),
-                    't': sorted({y.get(A + 'mimeType') for y in d if y.get(A + 'mimeType')})})
+                    't': sorted({y.get(A + 'mimeType') for y in d if y.get(A + 'mimeType')}),
+                    'v': f.get(A + 'autoVerify') == 'true'})
     return out
 
 
@@ -573,7 +589,8 @@ for a in app.findall('activity'):
                        'label': resval(a.get(A + 'label')), 'config': a.get(A + 'configChanges') or '',
                        'actions': sorted({x.get(A + 'name') for f in a.findall('intent-filter') for x in f.findall('action')}),
                        'filters': filters(a), 'meta': meta_of(a),
-                       'parent': cname(a.get(A + 'parentActivityName')) if a.get(A + 'parentActivityName') else None})
+                       'parent': cname(a.get(A + 'parentActivityName')) if a.get(A + 'parentActivityName') else None,
+                       'attrs': attrs_of(a)})
 for al in app.findall('activity-alias'):
     t = cname(al.get(A + 'targetActivity'))
     for a in activities:
@@ -591,7 +608,7 @@ def comp(tag):
         out.append({'name': cname(x.get(A + 'name')),
                     'actions': sorted({y.get(A + 'name') for f in x.findall('intent-filter') for y in f.findall('action')}),
                     'filters': filters(x), 'enabled': x.get(A + 'enabled') != 'false',
-                    'authorities': x.get(A + 'authorities') or '', 'meta': meta_of(x)})
+                    'authorities': x.get(A + 'authorities') or '', 'meta': meta_of(x), 'attrs': attrs_of(x)})
     return out
 
 
@@ -627,6 +644,16 @@ out = {
     'appLabelRef': app.get(A + 'label') or '', 'appIconRef': icon,
     'version': version, 'minSdk': min_sdk, 'targetSdk': target_sdk,
     'libraries': [l.get(A + 'name') for l in app.findall('uses-library') if l.get(A + 'name')],
+    'appAttrs': {k: app.get(A + k) for k in ('permission', 'process', 'taskAffinity', 'description', 'logo', 'banner', 'uiOptions',
+                                             'backupAgent', 'manageSpaceActivity', 'appComponentFactory', 'appCategory', 'enabled',
+                                             'requiresSmallestWidthDp', 'compatibleWidthLimitDp', 'largestWidthLimitDp',
+                                             'localeConfig', 'networkSecurityConfig', 'usesCleartextTraffic',
+                                             'allowBackup', 'fullBackupOnly', 'killAfterRestore', 'restoreAnyVersion',
+                                             'fullBackupContent', 'dataExtractionRules')
+                 if app.get(A + k) is not None} | ({'targetSandboxVersion': man.get(A + 'targetSandboxVersion')}
+                                                   if man.get(A + 'targetSandboxVersion') is not None else {}),
+    'permissions': [p.get(A + 'name') for t in ('uses-permission', 'uses-permission-sdk-23', 'uses-permission-sdk-m')
+                    for p in man.findall(t) if p.get(A + 'name')],
     'device': {'screen': '%dx%d@%d' % (SW, SH, DPI), 'sdk': SDK, 'orientation': ORIENT},
     'extraFiles': sorted(extra_files),
 }
@@ -640,6 +667,9 @@ if roots_file:
         for a in activities: f.write('activity\t%s\n' % a['name'])
         for k in ('services', 'receivers', 'providers'):
             for c in components[k]: f.write('component\t%s\n' % c['name'])
+        # classes the platform makes from <application> attributes (AppComponentFactory, the backup agent)
+        for k in ('appComponentFactory', 'backupAgent'):
+            if app.get(A + k): f.write('component\t%s\n' % cname(app.get(A + k)))
         for t in sorted(tags): f.write('tag\t%s\n' % t)
         for s in sorted(class_strings | {m for m in meta.values() if m and CLASS_RE.fullmatch(m)}): f.write('string\t%s\n' % s)
         for s in sorted(onclicks): f.write('onClick\t%s\n' % s)

@@ -8,7 +8,7 @@
 + charAt(int): char  [API 1+]
 + getChars(int, int, char[], int): void  [API 1+]
 + length(): int  [API 1+]
-+ make(CharSequence, char[], int, int): AlteredCharSequence [static]  [API 1+]
++ make(CharSequence, char[], int, int): AlteredCharSequence [static]  [API 1+, deprecated in 30]
 + subSequence(int, int): CharSequence  [API 1+]
 + toString(): String  [API 1+]
 ```
@@ -16,12 +16,12 @@
 ## AndroidCharacter — framework; API 1+, deprecated in 26 (6 +, 0 *, 0 ~, 0 -)
 
 ```
-+ AndroidCharacter()  [API 1+]
-+ getDirectionalities(char[], byte[], int): void [static]  [API 1+]
-+ getEastAsianWidth(char): int [static]  [API 8+]
-+ getEastAsianWidths(char[], int, int, byte[]): void [static]  [API 8+]
-+ getMirror(char): char [static]  [API 1+]
-+ mirror(char[], int, int): boolean [static]  [API 1+]
++ AndroidCharacter()  [API 1+, deprecated in 29]
++ getDirectionalities(char[], byte[], int): void [static]  [API 1+, deprecated in 29]
++ getEastAsianWidth(char): int [static]  [API 8+, deprecated in 29]
++ getEastAsianWidths(char[], int, int, byte[]): void [static]  [API 8+, deprecated in 29]
++ getMirror(char): char [static]  [API 1+, deprecated in 29]
++ mirror(char[], int, int): boolean [static]  [API 1+, deprecated in 29]
 ```
 
 ## Annotation — framework; API 1+ (6 +, 0 *, 1 ~, 0 -)
@@ -122,10 +122,10 @@
 ## ClipboardManager — framework; API 1+, deprecated in 11 (4 +, 0 *, 0 ~, 0 -)
 
 ```
-+ ClipboardManager()  [API 11+]
-+ getText(): CharSequence  [API 1+]
-+ hasText(): boolean  [API 1+]
-+ setText(CharSequence): void  [API 1+]
++ ClipboardManager()  [API 11+, deprecated in 29]
++ getText(): CharSequence  [API 1+, deprecated in 29]
++ hasText(): boolean  [API 1+, deprecated in 29]
++ setText(CharSequence): void  [API 1+, deprecated in 29]
 ```
 
 ## DynamicLayout — framework; API 1+ (16 +, 0 *, 0 ~, 0 -)
@@ -253,10 +253,10 @@
 + getDrawable(String): Drawable  [API 1+]
 ```
 
-## Html.TagHandler — framework; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## Html.TagHandler — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- handleTag(boolean, String, Editable, XMLReader): void  [API 1+]
++ handleTag(boolean, String, Editable, XMLReader): void  [API 1+]
 ```
 
 ## InputFilter — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -411,33 +411,33 @@
 
 ```
 + filter(CharSequence, int, int, Spanned, int, int): CharSequence  [API 1+]
-+ isAllowed(char): boolean  [API 1+]
-+ onInvalidCharacter(char): void  [API 1+]
-+ onStart(): void  [API 1+]
-+ onStop(): void  [API 1+]
++ isAllowed(char): boolean  [API 1+, deprecated in 30]
++ onInvalidCharacter(char): void  [API 1+, deprecated in 30]
++ onStart(): void  [API 1+, deprecated in 30]
++ onStop(): void  [API 1+, deprecated in 30]
 ```
 
 ## LoginFilter.PasswordFilterGMail — framework; API 1+, deprecated in 30 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ PasswordFilterGMail()  [API 1+]
-+ PasswordFilterGMail(boolean)  [API 1+]
++ PasswordFilterGMail()  [API 1+, deprecated in 30]
++ PasswordFilterGMail(boolean)  [API 1+, deprecated in 30]
 + isAllowed(char): boolean  [API 1+]
 ```
 
 ## LoginFilter.UsernameFilterGMail — framework; API 1+, deprecated in 30 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ UsernameFilterGMail()  [API 1+]
-+ UsernameFilterGMail(boolean)  [API 1+]
++ UsernameFilterGMail()  [API 1+, deprecated in 30]
++ UsernameFilterGMail(boolean)  [API 1+, deprecated in 30]
 + isAllowed(char): boolean  [API 1+]
 ```
 
 ## LoginFilter.UsernameFilterGeneric — framework; API 1+, deprecated in 30 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-+ UsernameFilterGeneric()  [API 1+]
-+ UsernameFilterGeneric(boolean)  [API 1+]
++ UsernameFilterGeneric()  [API 1+, deprecated in 30]
++ UsernameFilterGeneric(boolean)  [API 1+, deprecated in 30]
 + isAllowed(char): boolean  [API 1+]
 ```
 
@@ -524,30 +524,30 @@
 + previousStartBoundary(int): int  [API 34+]
 ```
 
-## Selection — framework; API 1+ (15 +, 0 *, 2 ~, 6 -)
+## Selection — framework; API 1+ (23 +, 0 *, 0 ~, 0 -)
 
 ```
 + SELECTION_END [field]  [API 1+]
 + SELECTION_START [field]  [API 1+]
-- extendDown(Spannable, Layout): boolean [static]  [API 1+]
++ extendDown(Spannable, Layout): boolean [static]  [API 1+]
 + extendLeft(Spannable, Layout): boolean [static]  [API 1+]
 + extendRight(Spannable, Layout): boolean [static]  [API 1+]
 + extendSelection(Spannable, int): void [static]  [API 1+]
 + extendToLeftEdge(Spannable, Layout): boolean [static]  [API 1+]
-- extendToParagraphEnd(Spannable): boolean [static]  [API 34+]
-- extendToParagraphStart(Spannable): boolean [static]  [API 34+]
++ extendToParagraphEnd(Spannable): boolean [static]  [API 34+]
++ extendToParagraphStart(Spannable): boolean [static]  [API 34+]
 + extendToRightEdge(Spannable, Layout): boolean [static]  [API 1+]
-- extendUp(Spannable, Layout): boolean [static]  [API 1+]
++ extendUp(Spannable, Layout): boolean [static]  [API 1+]
 + getSelectionEnd(CharSequence): int [static]  [API 1+]
 + getSelectionStart(CharSequence): int [static]  [API 1+]
-~ moveDown(Spannable, Layout): boolean [static]  [API 1+]
++ moveDown(Spannable, Layout): boolean [static]  [API 1+]
 + moveLeft(Spannable, Layout): boolean [static]  [API 1+]
 + moveRight(Spannable, Layout): boolean [static]  [API 1+]
 + moveToLeftEdge(Spannable, Layout): boolean [static]  [API 1+]
-- moveToParagraphEnd(Spannable, Layout): boolean [static]  [API 34+]
-- moveToParagraphStart(Spannable, Layout): boolean [static]  [API 34+]
++ moveToParagraphEnd(Spannable, Layout): boolean [static]  [API 34+]
++ moveToParagraphStart(Spannable, Layout): boolean [static]  [API 34+]
 + moveToRightEdge(Spannable, Layout): boolean [static]  [API 1+]
-~ moveUp(Spannable, Layout): boolean [static]  [API 1+]
++ moveUp(Spannable, Layout): boolean [static]  [API 1+]
 + removeSelection(Spannable): void [static]  [API 1+]
 + selectAll(Spannable): void [static]  [API 1+]
 + setSelection(Spannable, int): void [static]  [API 1+]
@@ -598,7 +598,7 @@
 + valueOf(CharSequence): SpannableString [static]  [API 1+]
 ```
 
-## SpannableStringBuilder — framework; API 1+ (32 +, 0 *, 0 ~, 1 -)
+## SpannableStringBuilder — framework; API 1+ (33 +, 0 *, 0 ~, 0 -)
 
 ```
 + SpannableStringBuilder()  [API 1+]
@@ -620,7 +620,7 @@
 + getSpanStart(Object): int  [API 1+]
 + getSpans(int, int, Class): Object[]  [API 1+]
 + getTextRunCursor(int, int, int, int, int, Paint): int  [API 11+, deprecated in 15]
-- getTextWatcherDepth(): int  [API 23+]
++ getTextWatcherDepth(): int  [API 23+]
 + hashCode(): int  [API 1+]
 + insert(int, CharSequence): SpannableStringBuilder  [API 1+]
 + insert(int, CharSequence, int, int): SpannableStringBuilder  [API 1+]
@@ -746,19 +746,19 @@
 + underlineThickness [field]  [API 29+]
 ```
 
-## TextShaper — declaration; API 31+ (0 +, 0 *, 0 ~, 1 -)
+## TextShaper — framework; API 31+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- shapeText(CharSequence, int, int, TextDirectionHeuristic, TextPaint, TextShaper.GlyphsConsumer): void [static]  [API 31+]
++ shapeText(CharSequence, int, int, TextDirectionHeuristic, TextPaint, TextShaper.GlyphsConsumer): void [static]  [API 31+]
 ```
 
-## TextShaper.GlyphsConsumer — declaration; API 31+ (1 +, 0 *, 0 ~, 0 -)
+## TextShaper.GlyphsConsumer — framework; API 31+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + accept(int, int, PositionedGlyphs, TextPaint): void  [API 31+]
 ```
 
-## TextUtils — framework; API 1+ (38 +, 0 *, 0 ~, 2 -)
+## TextUtils — framework; API 1+ (40 +, 0 *, 0 ~, 0 -)
 
 ```
 + CHAR_SEQUENCE_CREATOR [field]  [API 1+]
@@ -780,7 +780,7 @@
 + htmlEncode(String): String [static]  [API 1+]
 + indexOf(CharSequence, CharSequence): int [static]  [API 1+]
 + indexOf(CharSequence, CharSequence, int): int [static]  [API 1+]
-- indexOf(CharSequence, CharSequence, int, int): int [static]  [API 1+]
++ indexOf(CharSequence, CharSequence, int, int): int [static]  [API 1+]
 + indexOf(CharSequence, char): int [static]  [API 1+]
 + indexOf(CharSequence, char, int): int [static]  [API 1+]
 + indexOf(CharSequence, char, int, int): int [static]  [API 1+]
@@ -792,7 +792,7 @@
 + join(CharSequence, Object[]): String [static]  [API 1+]
 + lastIndexOf(CharSequence, char): int [static]  [API 1+]
 + lastIndexOf(CharSequence, char, int): int [static]  [API 1+]
-- lastIndexOf(CharSequence, char, int, int): int [static]  [API 1+]
++ lastIndexOf(CharSequence, char, int, int): int [static]  [API 1+]
 + listEllipsize(Context, List, String, TextPaint, float, int): CharSequence [static]  [API 26+]
 + makeSafeForPresentation(String, int, float, int): CharSequence [static]  [API 29+]
 + regionMatches(CharSequence, int, CharSequence, int, int): boolean [static]  [API 1+]

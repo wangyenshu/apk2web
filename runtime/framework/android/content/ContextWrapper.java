@@ -45,6 +45,7 @@ public class ContextWrapper extends Context {
   @Override public android.database.sqlite.SQLiteDatabase openOrCreateDatabase(String name, int mode, android.database.sqlite.SQLiteDatabase.CursorFactory f, android.database.DatabaseErrorHandler eh) { return mBase.openOrCreateDatabase(name, mode, f, eh); }
   @Override public String[] databaseList() { return mBase.databaseList(); }
   public void startActivity(Intent intent) { mBase.startActivity(intent); }
+  @Override public void startActivity(Intent intent, android.os.Bundle options) { mBase.startActivity(intent, options); }
   public void sendBroadcast(Intent intent) { mBase.sendBroadcast(intent); }
   public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { return mBase.registerReceiver(r, f); }
   public void unregisterReceiver(BroadcastReceiver r) { mBase.unregisterReceiver(r); }
@@ -54,6 +55,8 @@ public class ContextWrapper extends Context {
   public void unbindService(ServiceConnection c) { mBase.unbindService(c); }
   public Object getSystemService(String name) { return mBase.getSystemService(name); }
   public int checkPermission(String p, int pid, int uid) { return mBase.checkPermission(p, pid, uid); }
+  @Override public java.io.File getSharedPreferencesPath(String name) { return mBase.getSharedPreferencesPath(name); }
+  @Override public void reloadSharedPreferences() { mBase.reloadSharedPreferences(); }
   public int checkCallingOrSelfPermission(String p) { return mBase.checkCallingOrSelfPermission(p); }
   public Context createPackageContext(String pkg, int flags) throws PackageManager.NameNotFoundException { return mBase.createPackageContext(pkg, flags); }
   // the base context answers these (a wrapper around this wrapper would send getResources() back here)

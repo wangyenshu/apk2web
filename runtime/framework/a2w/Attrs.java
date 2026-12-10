@@ -104,7 +104,13 @@ public final class Attrs implements AttributeSet {
   public String getAttributeValue(int i) { return own[i * 3 + 2]; }
   public String getAttributeValue(String namespace, String name) { return get(ns(namespace), name); }
   public String getPositionDescription() { return node == null ? "<attrs>" : node.toString(); }
-  public int getAttributeNameResource(int i) { return 0; }
+  /** the attribute's id: android:x the framework's, an app attribute the app's (0 for one without a namespace) */
+  public int getAttributeNameResource(int i) {
+    String ns = own[i * 3], name = own[i * 3 + 1];
+    if ("a".equals(ns)) return Values.frameworkId("attr/" + name);
+    if ("x".equals(ns)) return Res.id("attr", name);
+    return 0;
+  }
   public int getAttributeListValue(String namespace, String attribute, String[] options, int def) {
     String v = getAttributeValue(namespace, attribute);
     if (v != null && options != null) for (int i = 0; i < options.length; i++) if (options[i].equals(v)) return i;

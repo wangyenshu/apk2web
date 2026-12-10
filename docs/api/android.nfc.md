@@ -109,19 +109,19 @@
 ## NfcAdapter.CreateBeamUrisCallback — declaration; API 16+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ createBeamUris(NfcEvent): Uri[]  [API 16+]
++ createBeamUris(NfcEvent): Uri[]  [API 16+, deprecated in 29]
 ```
 
 ## NfcAdapter.CreateNdefMessageCallback — declaration; API 14+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ createNdefMessage(NfcEvent): NdefMessage  [API 14+]
++ createNdefMessage(NfcEvent): NdefMessage  [API 14+, deprecated in 29]
 ```
 
 ## NfcAdapter.OnNdefPushCompleteCallback — declaration; API 14+, deprecated in 29 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onNdefPushComplete(NfcEvent): void  [API 14+]
++ onNdefPushComplete(NfcEvent): void  [API 14+, deprecated in 29]
 ```
 
 ## NfcAdapter.OnTagRemovedListener — declaration; API 24+ (1 +, 0 *, 0 ~, 0 -)

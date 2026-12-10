@@ -17,6 +17,7 @@ import java.util.ArrayList;
 
 /** TextView: single/multi-line text with Android's StaticLayout metrics (font padding, spacing, gravity). */
 public class TextView extends View implements ViewTreeObserver.OnPreDrawListener {
+  public static final int FOCUSED_SEARCH_RESULT_INDEX_NONE = -1;
   public enum BufferType { NORMAL, SPANNABLE, EDITABLE }
   public interface OnEditorActionListener { boolean onEditorAction(TextView v, int actionId, KeyEvent event); }
   static final int LINES = 1, EMS = 1, PIXELS = 2;
@@ -60,6 +61,8 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
     mTextPaint.density = a2w.Screen.DENSITY;
     mTextPaint.setTextSize(Values.dimension("14sp"));
     applyTextAttrs(mCtorAttrs instanceof Attrs ? (Attrs) mCtorAttrs : Attrs.defaultsOnly(Styles.framework(fw)));
+    // as on a device: text views are always nodes of the accessibility tree
+    if (getImportantForAccessibility() == IMPORTANT_FOR_ACCESSIBILITY_AUTO) setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
   }
   static AttributeSet withDefaults(AttributeSet a, String fw) {
     if (a instanceof Attrs) return ((Attrs) a).withDefaults(Styles.framework(fw));
@@ -131,6 +134,7 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
     CharSequence t = "";
     if ((v = a.a("text")) != null) t = text(v);
     setText(t, mBufferType);
+    mTextFromResource = v != null;
     updateTextColors();
   }
   CharSequence text(String v) { return Values.isRef(v) ? getResources().getText(Values.refId(v)) : v; }
@@ -159,8 +163,11 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
       e.setFilters(filters);
       mText = e;
       mBufferType = BufferType.EDITABLE;
+      // as AOSP's ChangeWatcher: edits of the Editable itself (an input connection's, getText().append) reach the view
+      if (mChangeWatcher == null) mChangeWatcher = new ChangeWatcher();
+      e.setSpan(mChangeWatcher, 0, e.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE | (100 << Spanned.SPAN_PRIORITY_SHIFT));
     } else {
-      if (type == BufferType.SPANNABLE || mAutoLinkMask != 0) { text = mSpannableFactory.newSpannable(text); type = BufferType.SPANNABLE; }
+      if (type == BufferType.SPANNABLE || mAutoLinkMask != 0 || mMovement != null) { text = mSpannableFactory.newSpannable(text); type = BufferType.SPANNABLE; }
       mText = text;
       mBufferType = type;
     }
@@ -174,6 +181,8 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
       if (mText instanceof Editable) for (TextWatcher w : new ArrayList<>(mListeners)) w.afterTextChanged((Editable) mText);
     }
     a2w.TextInput.textChanged(this);
+    mTextFromResource = false;
+    if (isAutofillable()) a2w.Autofills.valueChanged(this);
   }
   public final void setText(char[] t, int start, int len) { setText(new String(t, start, len)); }
   public final void setText(int resid) { setText(getResources().getText(resid)); }
@@ -265,7 +274,10 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
   }
   MovementMethod mMovement;
   public void setMovementMethod(MovementMethod m) {
+    if (mMovement == m) return;
     mMovement = m;
+    // (as AOSP) the text becomes spannable for the movement method's selection and spans
+    if (m != null && !(mText instanceof android.text.Spannable)) setText(mText);
     if (m != null) { setFocusable(true); setClickable(true); setLongClickable(true); }
   }
   public final MovementMethod getMovementMethod() { return mMovement; }
@@ -293,32 +305,99 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
     }
     return l.starts[line] + best;
   }
-  /** LinkMovementMethod: a tap on a ClickableSpan clicks it */
-  private boolean linkTouch(MotionEvent e) {
-    if (!(mMovement instanceof android.text.method.LinkMovementMethod) || !mLinksClickable || !(mText instanceof android.text.Spanned)) return false;
-    int a = e.getAction();
-    if (a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_DOWN) return false;
-    int off = getOffsetForPosition(e.getX(), e.getY());
-    if (off < 0) return false;
-    android.text.Spanned sp = (android.text.Spanned) mText;
-    android.text.style.ClickableSpan hit = null;
-    for (Object o : sp.getSpans(off, off, Object.class)) {
-      if (!(o instanceof android.text.style.ClickableSpan)) continue;
-      int st = sp.getSpanStart(o), en = sp.getSpanEnd(o);
-      if (off >= st && off <= en) hit = (android.text.style.ClickableSpan) o;
-    }
-    if (hit == null) return false;
-    if (a == MotionEvent.ACTION_UP) hit.onClick(this);
-    return true;
-  }
   public void setFilters(InputFilter[] f) { mFilters = f == null ? new InputFilter[0] : f; if (mText instanceof Editable) ((Editable) mText).setFilters(editFilters()); }
   public InputFilter[] getFilters() { return mFilters; }
   public void setSelection(int i) { setSelection(i, i); }
   public void setSelection(int a, int b) {
     if (!(mText instanceof android.text.Spannable)) return;
-    android.text.Selection.setSelection((android.text.Spannable) mText, a, b);
+    mSettingSelection++;
+    try { android.text.Selection.setSelection((android.text.Spannable) mText, a, b); } finally { mSettingSelection--; }
     onSelectionChanged(a, b);
     a2w.TextInput.selectionChanged(this);
+    if (a2w.Imes.isServed(this)) invalidate();
+  }
+
+  // ---------------------------------------------------------------- autofill, as AOSP's
+  /** the text came from the layout or a resource: not the user's data (ViewStructure.setDataIsSensitive) */
+  private boolean mTextFromResource;
+  private boolean isTextEditable() { return mText instanceof Editable && onCheckIsTextEditor() && isEnabled(); }
+  @Override public int getAutofillType() { return isTextEditable() ? AUTOFILL_TYPE_TEXT : AUTOFILL_TYPE_NONE; }
+  @Override public android.view.autofill.AutofillValue getAutofillValue() {
+    return isTextEditable() ? android.view.autofill.AutofillValue.forText(TextUtils.trimToParcelableSize(getText())) : null;
+  }
+  /** a text value replaces the editor's text, the cursor at its end (as the autofill source of performReceiveContent) */
+  @Override public void autofill(android.view.autofill.AutofillValue value) {
+    if (!isTextEditable()) { android.util.Log.w("TextView", value + " could not be autofilled into " + this); return; }
+    if (value == null || !value.isText()) { android.util.Log.w("TextView", value + " could not be autofilled into " + this); return; }
+    Editable e = (Editable) mText;
+    e.replace(0, e.length(), value.getTextValue());
+    setSelection(e.length());
+  }
+  /** for assist, as AOSP's: the text (not a password's), its selection, style and hint */
+  @Override public void onProvideStructure(ViewStructure structure) {
+    super.onProvideStructure(structure);
+    if (!isPassword()) {
+      structure.setText(TextUtils.trimToParcelableSize(mText), Math.max(0, getSelectionStart()), Math.max(0, getSelectionEnd()));
+      structure.setTextStyle(getTextSize(), getCurrentTextColor(), android.app.assist.AssistStructure.ViewNode.TEXT_COLOR_UNDEFINED, 0);
+    }
+    structure.setHint(getHint());
+    structure.setInputType(getInputType());
+  }
+  @Override public void onProvideAutofillStructure(ViewStructure structure, int flags) {
+    super.onProvideAutofillStructure(structure, flags);
+    structure.setDataIsSensitive(!mTextFromResource);
+    CharSequence t = TextUtils.trimToParcelableSize(mText);
+    structure.setText(t, Math.max(0, getSelectionStart()), Math.max(0, getSelectionEnd()));
+    int style = 0;
+    Typeface tf = mTextPaint.getTypeface();
+    if (tf != null) { if (tf.isBold()) style |= android.app.assist.AssistStructure.ViewNode.TEXT_STYLE_BOLD; if (tf.isItalic()) style |= android.app.assist.AssistStructure.ViewNode.TEXT_STYLE_ITALIC; }
+    if (mTextPaint.isUnderlineText()) style |= android.app.assist.AssistStructure.ViewNode.TEXT_STYLE_UNDERLINE;
+    if (mTextPaint.isStrikeThruText()) style |= android.app.assist.AssistStructure.ViewNode.TEXT_STYLE_STRIKE_THRU;
+    structure.setTextStyle(getTextSize(), getCurrentTextColor(), android.app.assist.AssistStructure.ViewNode.TEXT_COLOR_UNDEFINED, style);
+    structure.setHint(getHint());
+    structure.setInputType(getInputType());
+    structure.setMaxTextLength(mMaxLength > 0 ? mMaxLength : -1);
+  }
+
+  // ---------------------------------------------------------------- AOSP's ChangeWatcher
+  private ChangeWatcher mChangeWatcher;
+  private int mSettingSelection;
+  private final class ChangeWatcher implements TextWatcher, SpanWatcher, NoCopySpan {
+    private boolean ours(CharSequence s) { return s == mText; }
+    public void beforeTextChanged(CharSequence buffer, int start, int before, int after) {
+      if (!ours(buffer) || mListeners == null) return;
+      for (TextWatcher w : new ArrayList<>(mListeners)) w.beforeTextChanged(buffer, start, before, after);
+    }
+    public void onTextChanged(CharSequence buffer, int start, int before, int after) {
+      if (!ours(buffer)) return;
+      mLayout = null;
+      checkForRelayout();
+      invalidate();
+      TextView.this.onTextChanged(buffer, start, before, after);
+      if (mListeners != null) for (TextWatcher w : new ArrayList<>(mListeners)) w.onTextChanged(buffer, start, before, after);
+    }
+    public void afterTextChanged(Editable buffer) {
+      if (!ours(buffer)) return;
+      if (mListeners != null) for (TextWatcher w : new ArrayList<>(mListeners)) w.afterTextChanged(buffer);
+      a2w.TextInput.textChanged(TextView.this);
+      mTextFromResource = false;
+      if (isAutofillable()) a2w.Autofills.valueChanged(TextView.this);
+    }
+    private void spanChange(Spanned buf, Object what) {
+      if (!ours(buf)) return;
+      if (what == Selection.SELECTION_END || what == Selection.SELECTION_START) {
+        if (mSettingSelection > 0) return;
+        onSelectionChanged(Selection.getSelectionStart(buf), Selection.getSelectionEnd(buf));
+        a2w.TextInput.selectionChanged(TextView.this);
+        if (a2w.Imes.isServed(TextView.this)) invalidate();
+      } else if (android.view.inputmethod.BaseInputConnection.a2w$isComposingSpan(what) || (buf.getSpanFlags(what) & Spanned.SPAN_COMPOSING) != 0) {
+        invalidate();
+        a2w.Imes.changed(TextView.this);
+      }
+    }
+    public void onSpanAdded(Spannable buf, Object what, int s, int e) { spanChange(buf, what); }
+    public void onSpanRemoved(Spannable buf, Object what, int s, int e) { spanChange(buf, what); }
+    public void onSpanChanged(Spannable buf, Object what, int s, int e, int st, int en) { spanChange(buf, what); }
   }
   public void selectAll() { setSelection(0, mText.length()); }
   /** the selection (the end of an editable text that has none; -1 for other text without one) */
@@ -500,6 +579,17 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
   }
   public boolean isCursorVisible() { return this instanceof EditText; }
   public void setHorizontallyScrolling(boolean h) { mHorizontallyScrolling = h; mLayout = null; checkForRelayout(); }
+  public final boolean getHorizontallyScrolling() { return mHorizontallyScrolling; }
+  /** (hidden) whether a transformation maps offsets (none here does) */
+  public boolean isOffsetMappingAvailable() { return false; }
+  /** (hidden) (no floating toolbar) */
+  public void hideFloatingToolbar(int durationMs) {}
+  private android.text.method.WordIterator mWordIterator;
+  /** (hidden) word boundaries of the text, for word movements */
+  public android.text.method.WordIterator getWordIterator() {
+    if (mWordIterator == null) mWordIterator = new android.text.method.WordIterator(java.util.Locale.getDefault());
+    return mWordIterator;
+  }
   boolean mSelectAllOnFocus;
   public void setSelectAllOnFocus(boolean b) { mSelectAllOnFocus = b; if (b && !(mText instanceof android.text.Spannable)) setText(mText, BufferType.SPANNABLE); }
   public void setScroller(Scroller s) {}
@@ -1025,7 +1115,53 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
       }
       canvas.drawText(line, x, layout.getLineBaseline(i), mTextPaint);
     }
+    if (mLayout != null && a2w.Imes.isServed(this) && isFocused() && mText instanceof Spannable) drawEditing(canvas, mLayout, avail, hg);
     canvas.restore();
+  }
+  /** the selection highlight (or the cursor) and the composing text's underline, which the page's field draws otherwise */
+  private void drawEditing(Canvas canvas, Lines layout, int avail, int hg) {
+    Spanned sp = (Spanned) mText;
+    int a = Selection.getSelectionStart(sp), b = Selection.getSelectionEnd(sp);
+    if (a > b) { int t = a; a = b; b = t; }
+    int ca = android.view.inputmethod.BaseInputConnection.getComposingSpanStart((Spannable) sp);
+    int cb = android.view.inputmethod.BaseInputConnection.getComposingSpanEnd((Spannable) sp);
+    if (ca > cb) { int t = ca; ca = cb; cb = t; }
+    Paint p = new Paint();
+    float density = Values.METRICS.density;
+    for (int i = 0; i < layout.n; i++) {
+      String line = layout.text[i];
+      float lw = layout.widths[i];
+      float x;
+      if (mHorizontallyScrolling && lw > avail) x = hg == Gravity.RIGHT ? avail - lw : 0;
+      else if (hg == Gravity.CENTER_HORIZONTAL) x = (avail - (int) Math.ceil(lw)) / 2;
+      else if (hg == Gravity.RIGHT) x = avail - (int) Math.ceil(lw);
+      else x = 0;
+      int ls = layout.starts[i], le = ls + line.length();
+      float top = layout.getLineTop(i), bottom = layout.getLineBottom(i);
+      if (a >= 0 && a != b) {
+        p.setColor(mHighlightColor);
+        highlightRange(canvas, line, ls, le, a, b, x, top, bottom, p);
+      }
+      if (ca >= 0 && cb > ca) {
+        int s = Math.max(ca, ls), e = Math.min(cb, le);
+        if (s < e) {
+          p.setColor(mCurTextColor);
+          float l = x + mTextPaint.measureText(line, 0, s - ls), r = x + mTextPaint.measureText(line, 0, e - ls);
+          float y = layout.getLineBaseline(i) + 2 * density;
+          canvas.drawRect(l, y, r, y + Math.max(1, density), p);
+        }
+      }
+      boolean last = i == layout.n - 1 || layout.starts[i + 1] > b;
+      if (mCursorVisible && a == b && a >= ls && a <= le && last) {
+        float cx = x + mTextPaint.measureText(line, 0, a - ls);
+        p.setColor(mCurTextColor);
+        canvas.drawRect(cx, top, cx + Math.max(1, 2 * density), bottom, p);
+      }
+    }
+    if (layout.n == 0 && mCursorVisible && a == 0) {
+      p.setColor(mCurTextColor);
+      canvas.drawRect(0, 0, Math.max(1, 2 * density), mTextPaint.getFontSpacing(), p);
+    }
   }
 
   /** the highlight and search-result backgrounds on line i (drawn at x) */
@@ -1054,19 +1190,57 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
 
   // ---------------------------------------------------------------- input
   @Override public boolean onTouchEvent(MotionEvent e) {
-    if (linkTouch(e)) return true;
     boolean superResult = super.onTouchEvent(e);
+    // the movement method: link taps (LinkMovementMethod), scrolling the text (Touch), touch selection
+    if (mMovement != null && isEnabled() && mText instanceof android.text.Spannable && getLayout() != null) {
+      boolean handled = mMovement.onTouchEvent(this, (android.text.Spannable) mText, e);
+      if (handled && !(this instanceof EditText)) return true;
+    }
     if (this instanceof EditText && isEnabled() && e.getAction() == MotionEvent.ACTION_UP && isFocusableInTouchMode()) {
+      boolean was = isFocused();
       if (!isFocused()) requestFocus();
-      if (isFocused()) a2w.TextInput.show(this);
+      if (isFocused()) {
+        a2w.TextInput.show(this);
+        a2w.Imes.viewClicked(this, !was);
+      }
       return true;
     }
     return superResult;
   }
   @Override public boolean onCheckIsTextEditor() { return this instanceof EditText; }
+  /**
+   * An editor's connection for input methods (the page's own text input works on the text directly): its attributes,
+   * as AOSP's TextView fills them, and a connection over its Editable.
+   */
+  @Override public android.view.inputmethod.InputConnection onCreateInputConnection(android.view.inputmethod.EditorInfo outAttrs) {
+    if (!onCheckIsTextEditor() || !isEnabled()) return null;
+    outAttrs.inputType = getInputType();
+    outAttrs.imeOptions = getImeOptions();
+    outAttrs.privateImeOptions = getPrivateImeOptions();
+    outAttrs.actionLabel = getImeActionLabel();
+    outAttrs.actionId = getImeActionId();
+    outAttrs.extras = getInputExtras(false);
+    outAttrs.hintText = getHint();
+    if (focusSearch(FOCUS_DOWN) != null) outAttrs.imeOptions |= android.view.inputmethod.EditorInfo.IME_FLAG_NAVIGATE_NEXT;
+    if (focusSearch(FOCUS_UP) != null) outAttrs.imeOptions |= android.view.inputmethod.EditorInfo.IME_FLAG_NAVIGATE_PREVIOUS;
+    if ((outAttrs.imeOptions & android.view.inputmethod.EditorInfo.IME_MASK_ACTION) == android.view.inputmethod.EditorInfo.IME_ACTION_UNSPECIFIED) {
+      if ((outAttrs.imeOptions & android.view.inputmethod.EditorInfo.IME_FLAG_NAVIGATE_NEXT) != 0) outAttrs.imeOptions |= android.view.inputmethod.EditorInfo.IME_ACTION_NEXT;
+      else outAttrs.imeOptions |= android.view.inputmethod.EditorInfo.IME_ACTION_DONE;
+    }
+    if ((outAttrs.inputType & (android.text.InputType.TYPE_MASK_CLASS | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+        == (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE)) {
+      outAttrs.imeOptions |= android.view.inputmethod.EditorInfo.IME_FLAG_NO_ENTER_ACTION;
+    }
+    outAttrs.initialSelStart = getSelectionStart();
+    outAttrs.initialSelEnd = getSelectionEnd();
+    outAttrs.initialCapsMode = getText() instanceof android.text.Editable
+        ? android.text.TextUtils.getCapsMode(getText(), Math.max(0, getSelectionStart()), outAttrs.inputType) : 0;
+    outAttrs.setInitialSurroundingText(getText());
+    return new android.view.inputmethod.BaseInputConnection(this, true);
+  }
   /** an editable text focused without its page text field (keyboard focus, or after Escape): a typed character or delete opens the field with the edit */
   @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
-    if (this instanceof EditText && isEnabled() && !a2w.TextInput.isActive(this)) {
+    if (this instanceof EditText && isEnabled() && !a2w.TextInput.fieldActive(this)) {
       String cur = mText.toString();
       int len = cur.length();
       int a = Math.min(getSelectionStart(), getSelectionEnd()), b = Math.max(getSelectionStart(), getSelectionEnd());
@@ -1077,20 +1251,34 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
         if (mMaxLength > 0 && len - (b - a) >= mMaxLength) return true;
         setText(cur.substring(0, a) + (char) ch + cur.substring(b));
         setSelection(Math.min(a + 1, length()));
-        a2w.TextInput.show(this);
+        a2w.TextInput.typed(this);
         return true;
       }
       if (keyCode == KeyEvent.KEYCODE_DEL || keyCode == KeyEvent.KEYCODE_FORWARD_DEL) {
         if (a == b) { if (keyCode == KeyEvent.KEYCODE_DEL) a = Math.max(0, a - 1); else b = Math.min(len, b + 1); }
         if (a < b) setText(cur.substring(0, a) + cur.substring(b));
         setSelection(Math.min(a, length()));
-        a2w.TextInput.show(this);
+        a2w.TextInput.typed(this);
         return true;
       }
     }
+    if (mMovement != null && mText instanceof android.text.Spannable && getLayout() != null
+        && mMovement.onKeyDown(this, (android.text.Spannable) mText, keyCode, event)) {
+      a2w.TextInput.selectionChanged(this);
+      return true;
+    }
     return super.onKeyDown(keyCode, event);
   }
-  @Override public boolean onKeyUp(int keyCode, KeyEvent event) { return super.onKeyUp(keyCode, event); }
+  @Override public boolean onKeyUp(int keyCode, KeyEvent event) {
+    if (mMovement != null && mText instanceof android.text.Spannable && getLayout() != null
+        && mMovement.onKeyUp(this, (android.text.Spannable) mText, keyCode, event)) return true;
+    return super.onKeyUp(keyCode, event);
+  }
+  @Override public boolean onGenericMotionEvent(MotionEvent event) {
+    if (mMovement != null && mText instanceof android.text.Spannable && getLayout() != null
+        && mMovement.onGenericMotionEvent(this, (android.text.Spannable) mText, event)) return true;
+    return super.onGenericMotionEvent(event);
+  }
   /** web: text typed into the page's text field */
   public void webSetText(String s) {
     if (mText.toString().equals(s)) return;
@@ -1473,5 +1661,108 @@ public class TextView extends View implements ViewTreeObserver.OnPreDrawListener
     if (start == android.text.Selection.getSelectionStart(mText) && end == android.text.Selection.getSelectionEnd(mText)) return;
     android.text.Selection.setSelection((android.text.Spannable) mText, start, end);
     onSelectionChanged(start, end);
+  }
+
+  // ---------------------------------------------------------------- accessibility (AOSP's TextView)
+  @Override public void findViewsWithText(java.util.ArrayList<View> outViews, CharSequence searched, int flags) {
+    super.findViewsWithText(outViews, searched, flags);
+    if (!outViews.contains(this) && (flags & FIND_VIEWS_WITH_TEXT) != 0 && !android.text.TextUtils.isEmpty(searched)
+        && !android.text.TextUtils.isEmpty(mText)) {
+      if (mText.toString().toLowerCase().contains(searched.toString().toLowerCase())) outViews.add(this);
+    }
+  }
+  /** (hidden in AOSP) the hint while the text is empty, else the text */
+  public CharSequence getTextForAccessibility() { return android.text.TextUtils.isEmpty(mText) ? getHint() : mText; }
+  @Override public CharSequence getIterableTextForAccessibility() { return mText; }
+  @Override public int getAccessibilitySelectionStart() { return getSelectionStart(); }
+  @Override public int getAccessibilitySelectionEnd() { return getSelectionEnd(); }
+  @Override public void onInitializeAccessibilityNodeInfoInternal(android.view.accessibility.AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfoInternal(info);
+    info.setPassword(getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod);
+    info.setText(getTextForAccessibility());
+    info.setHintText(getHint());
+    info.setShowingHintText(android.text.TextUtils.isEmpty(mText) && !android.text.TextUtils.isEmpty(getHint()));
+    boolean editable = mBufferType == BufferType.EDITABLE || mText instanceof android.text.Editable;
+    if (editable) {
+      info.setEditable(true);
+      if (isEnabled()) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT);
+    }
+    if (onCheckIsTextEditor()) {
+      info.setInputType(getInputType());
+      if (getError() != null) { info.setContentInvalid(true); info.setError(getError()); }
+    }
+    if (!android.text.TextUtils.isEmpty(mText)) {
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY);
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY);
+      info.setMovementGranularities(android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER
+          | android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD | android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_LINE
+          | android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_PARAGRAPH | android.view.accessibility.AccessibilityNodeInfo.MOVEMENT_GRANULARITY_PAGE);
+      info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_SELECTION);
+      info.setAvailableExtraData(java.util.Arrays.asList(android.view.accessibility.AccessibilityNodeInfo.EXTRA_DATA_RENDERING_INFO_KEY,
+          android.view.accessibility.AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_KEY));
+      info.setTextSelectable(isTextSelectable() || editable);
+    } else {
+      info.setAvailableExtraData(java.util.Collections.singletonList(android.view.accessibility.AccessibilityNodeInfo.EXTRA_DATA_RENDERING_INFO_KEY));
+    }
+    if (isFocused()) {
+      int start = getSelectionStart(), end = getSelectionEnd();
+      boolean password = info.isPassword();
+      if (start != end && !password) info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_COPY);
+      if (editable && ((android.content.ClipboardManager) getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).hasPrimaryClip()) {
+        info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_PASTE);
+      }
+      if (editable && start != end && !password) info.addAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CUT);
+    }
+    android.text.InputFilter[] filters = getFilters();
+    if (filters != null) {
+      for (android.text.InputFilter f : filters) {
+        if (f instanceof android.text.InputFilter.LengthFilter) info.setMaxTextLength(((android.text.InputFilter.LengthFilter) f).getMax());
+      }
+    }
+    if (!isSingleLine()) info.setMultiLine(true);
+    if ((info.isClickable() || info.isLongClickable()) && (getMovementMethod() instanceof android.text.method.LinkMovementMethod
+        || (isTextSelectable() && !editable))) {
+      if (!hasOnClickListeners()) {
+        info.setClickable(false);
+        info.removeAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+      }
+    }
+  }
+  @Override public boolean performAccessibilityActionInternal(int action, android.os.Bundle arguments) {
+    switch (action) {
+      case android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT: {
+        if (!isEnabled() || !(mBufferType == BufferType.EDITABLE || mText instanceof android.text.Editable)) return false;
+        CharSequence text = arguments != null ? arguments.getCharSequence(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE) : null;
+        setText(text);
+        if (mText != null && mText.length() > 0 && mText instanceof android.text.Spannable) {
+          android.text.Selection.setSelection((android.text.Spannable) mText, mText.length());
+        }
+        return true;
+      }
+      case android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_SELECTION: {
+        if (!(mText instanceof android.text.Spannable)) return false;
+        int start = arguments != null ? arguments.getInt(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, -1) : -1;
+        int end = arguments != null ? arguments.getInt(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, -1) : -1;
+        if (start == -1 && end == -1) { android.text.Selection.removeSelection((android.text.Spannable) mText); return true; }
+        if (start < 0 || start > end || end > mText.length()) return false;
+        android.text.Selection.setSelection((android.text.Spannable) mText, start, end);
+        return true;
+      }
+      default: return super.performAccessibilityActionInternal(action, arguments);
+    }
+  }
+  /** (deprecated) the text colors the theme's text appearance gives */
+  public static android.content.res.ColorStateList getTextColors(Context context, android.content.res.TypedArray attrs) {
+    if (attrs == null) throw new NullPointerException();
+    android.content.res.TypedArray a = context.obtainStyledAttributes(new int[] {android.R.attr.textColor});
+    try {
+      return a.getColorStateList(0);
+    } finally {
+      a.recycle();
+    }
+  }
+  public static int getTextColor(Context context, android.content.res.TypedArray attrs, int def) {
+    android.content.res.ColorStateList colors = getTextColors(context, attrs);
+    return colors == null ? def : colors.getDefaultColor();
   }
 }

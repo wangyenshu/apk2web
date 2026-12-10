@@ -56,9 +56,10 @@ public class Toast {
     lp.gravity = t.mGravity; lp.x = t.mX; lp.y = t.mY; lp.horizontalMargin = t.mHorizontalMargin; lp.verticalMargin = t.mVerticalMargin;
     if (t.mView.getParent() != null) a2w.Windows.remove(t.mView);
     a2w.Windows.add(t.mView, lp, null);
+    t.notifyShown();
     handler.postDelayed(() -> { t.hide(); next(); }, t.mDuration == LENGTH_LONG ? 3500 : 2000);
   }
-  void hide() { if (mView != null && mView.getParent() != null) a2w.Windows.remove(mView); }
+  void hide() { if (mView != null && mView.getParent() != null) { a2w.Windows.remove(mView); notifyHidden(); } }
   public void cancel() { queue.remove(this); if (showing == this) { hide(); } }
   public void setView(View v) { mView = v; }
   public View getView() { return mView; }
@@ -71,4 +72,19 @@ public class Toast {
   public int getYOffset() { return mY; }
   public void setText(int id) { setText(mContext.getText(id)); }
   public void setText(CharSequence s) { if (mView instanceof TextView) ((TextView) mView).setText(s); }
+  private final java.util.ArrayList<Callback> mCallbacks = new java.util.ArrayList<>();
+  public void addCallback(Callback callback) { if (callback == null) throw new NullPointerException(); synchronized (mCallbacks) { mCallbacks.add(callback); } }
+  public void removeCallback(Callback callback) { synchronized (mCallbacks) { mCallbacks.remove(callback); } }
+  void notifyShown() { java.util.ArrayList<Callback> l; synchronized (mCallbacks) { l = new java.util.ArrayList<>(mCallbacks); } for (Callback c : l) c.onToastShown(); }
+  void notifyHidden() { java.util.ArrayList<Callback> l; synchronized (mCallbacks) { l = new java.util.ArrayList<>(mCallbacks); } for (Callback c : l) c.onToastHidden(); }
+  public float getHorizontalMargin() { return mHorizontalMargin; }
+  public float getVerticalMargin() { return mVerticalMargin; }
+  /** told when the toast is shown and hidden */
+  public abstract static class Callback {
+    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+    public Callback(a2w.Hidden hidden) { }
+    public Callback() { }
+    public void onToastShown() { }
+    public void onToastHidden() { }
+  }
 }

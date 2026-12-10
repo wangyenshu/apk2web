@@ -37,7 +37,48 @@ public abstract class Animation implements Cloneable {
   private Runnable mOnStart, mOnRepeat, mOnEnd;
 
   public Animation() { ensureInterpolator(); }
-  public Animation(android.content.Context c, android.util.AttributeSet a) { this(); }
+  public Animation(android.content.Context c, android.util.AttributeSet a) {
+    this();
+    // (AOSP's Animation(Context, AttributeSet): the common attributes; resources and theme references resolved)
+    android.content.res.TypedArray t = c.obtainStyledAttributes(a, new int[] {android.R.attr.duration, android.R.attr.startOffset,
+        android.R.attr.fillEnabled, android.R.attr.fillBefore, android.R.attr.fillAfter, android.R.attr.repeatCount, android.R.attr.repeatMode,
+        android.R.attr.zAdjustment, android.R.attr.detachWallpaper, android.R.attr.showBackdrop, android.R.attr.backdropColor, android.R.attr.interpolator});
+    setDuration(t.getInt(0, 0));
+    setStartOffset(t.getInt(1, 0));
+    setFillEnabled(t.getBoolean(2, mFillEnabled));
+    setFillBefore(t.getBoolean(3, mFillBefore));
+    setFillAfter(t.getBoolean(4, mFillAfter));
+    // (the enum names as written, else the resolved values)
+    String rc = a2w$raw(a, "repeatCount"), rm = a2w$raw(a, "repeatMode");
+    setRepeatCount("infinite".equals(rc) ? INFINITE : t.getInt(5, mRepeatCount));
+    setRepeatMode("reverse".equals(rm) ? REVERSE : "restart".equals(rm) ? RESTART : t.getInt(6, RESTART));
+    setZAdjustment(t.getInt(7, ZORDER_NORMAL));
+    setDetachWallpaper(t.getBoolean(8, false));
+    setShowBackdrop(t.getBoolean(9, false));
+    setBackdropColor(t.getInt(10, 0));
+    int interpolator = t.getResourceId(11, 0);
+    t.recycle();
+    if (interpolator > 0) setInterpolator(c, interpolator);
+    ensureInterpolator();
+  }
+  /** an attribute's raw value (the attribute set's string: "50%", "50%p", a dimension) */
+  static String a2w$raw(android.util.AttributeSet a, String name) {
+    return a == null ? null : a.getAttributeValue("http://schemas.android.com/apk/res/android", name);
+  }
+  static float a2w$float(android.content.Context c, android.util.AttributeSet a, int attr, float def) {
+    android.content.res.TypedArray t = c.obtainStyledAttributes(a, new int[] {attr});
+    float v = t.getFloat(0, def);
+    t.recycle();
+    return v;
+  }
+  private boolean mShowBackdrop;
+  private int mBackdropColor;
+  /** whether a backdrop is shown behind the animating windows (window animations only) */
+  public void setShowBackdrop(boolean showBackdrop) { mShowBackdrop = showBackdrop; }
+  public boolean getShowBackdrop() { return mShowBackdrop; }
+  /** the backdrop's color (0: the theme's background) */
+  public void setBackdropColor(int backdropColor) { mBackdropColor = backdropColor; }
+  public int getBackdropColor() { return mBackdropColor; }
   @Override protected Animation clone() throws CloneNotSupportedException { return (Animation) super.clone(); }
 
   public void reset() { mInitialized = false; mCycleFlip = false; mRepeated = 0; mMore = true; mOneMoreTime = true; mListenerHandler = null; }

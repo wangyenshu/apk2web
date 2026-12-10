@@ -50,4 +50,6 @@ public class AnimationDrawable extends DrawableContainer implements Runnable, An
       scheduleSelf(this, SystemClock.uptimeMillis() + durations.get(frame));
     }
   }
+  /** takes a container state's children (DrawableContainer.setConstantState) */
+  @Override protected void setConstantState(DrawableContainer.DrawableContainerState state) { super.setConstantState(state); }
 }

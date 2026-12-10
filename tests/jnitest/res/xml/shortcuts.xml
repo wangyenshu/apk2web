@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="m1" android:enabled="true" android:shortcutShortLabel="@string/shortcut_short"
+      android:shortcutLongLabel="@string/shortcut_long">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.a2w.jnitest"
+        android:targetClass="com.a2w.jnitest.MainActivity" />
+    <categories android:name="android.shortcut.conversation" />
+  </shortcut>
+  <shortcut android:shortcutId="m2" android:enabled="false" android:shortcutShortLabel="@string/shortcut_short"
+      android:shortcutDisabledMessage="@string/shortcut_long" />
+</shortcuts>

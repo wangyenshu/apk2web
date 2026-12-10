@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An animation set inflated through the animations' (Context, AttributeSet) constructors by the text checks. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false" android:duration="300"
+    android:fillAfter="true">
+  <alpha android:fromAlpha="0.25" android:toAlpha="0.75" android:startOffset="20" android:repeatCount="2" android:repeatMode="reverse" />
+  <scale android:fromXScale="0.5" android:toXScale="2" android:fromYScale="1" android:toYScale="1" android:pivotX="50%" android:pivotY="25%p" />
+  <rotate android:fromDegrees="0" android:toDegrees="90" android:pivotX="10" android:pivotY="20" />
+  <translate android:fromXDelta="0" android:toXDelta="100%" android:fromYDelta="-50%p" android:toYDelta="0" />
+</set>

@@ -300,6 +300,10 @@ public class GLES31Ext {
     return r;
   }
 
+  public static android.opengl.GLES31Ext.DebugProcKHR glGetDebugMessageCallbackKHR() {
+    return GLBridge.debugCallback instanceof GLES31Ext.DebugProcKHR ? (GLES31Ext.DebugProcKHR) GLBridge.debugCallback : null;
+  }
+
   public static void glMinSampleShadingOES(float a0) {
     a2w.Stubs.hit("GLES31Ext.glMinSampleShadingOES");
   }

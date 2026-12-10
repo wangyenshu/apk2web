@@ -2,17 +2,17 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AccessNetworkConstants — declaration; API 28+ (0 +, 0 *, 0 ~, 0 -)
+## AccessNetworkConstants — framework; API 28+ (0 +, 0 *, 0 ~, 0 -)
 
-## AccessNetworkConstants.AccessNetworkType — declaration; API 28+ (0 +, 0 *, 0 ~, 0 -)
+## AccessNetworkConstants.AccessNetworkType — framework; API 28+ (0 +, 0 *, 0 ~, 0 -)
 
-## AccessNetworkConstants.EutranBand — declaration; API 28+ (0 +, 0 *, 0 ~, 0 -)
+## AccessNetworkConstants.EutranBand — framework; API 28+ (0 +, 0 *, 0 ~, 0 -)
 
-## AccessNetworkConstants.GeranBand — declaration; API 28+ (0 +, 0 *, 0 ~, 0 -)
+## AccessNetworkConstants.GeranBand — framework; API 28+ (0 +, 0 *, 0 ~, 0 -)
 
-## AccessNetworkConstants.NgranBands — declaration; API 30+ (0 +, 0 *, 0 ~, 0 -)
+## AccessNetworkConstants.NgranBands — framework; API 30+ (0 +, 0 *, 0 ~, 0 -)
 
-## AccessNetworkConstants.UtranBand — declaration; API 28+ (0 +, 0 *, 0 ~, 0 -)
+## AccessNetworkConstants.UtranBand — framework; API 28+ (0 +, 0 *, 0 ~, 0 -)
 
 ## AvailableNetworkInfo — declaration; API 29+ (0 +, 11 *, 0 ~, 0 -)
 
@@ -41,11 +41,11 @@
 * setRadioAccessSpecifiers(List): AvailableNetworkInfo.Builder  [API 33+]
 ```
 
-## BarringInfo — declaration; API 30+ (6 +, 0 *, 0 ~, 0 -)
+## BarringInfo — framework; API 30+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-+ describeContents(): int  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
 + equals(Object): boolean  [API 30+]
 + getBarringServiceInfo(int): BarringInfo.BarringServiceInfo  [API 30+]
 + hashCode(): int  [API 30+]
@@ -53,11 +53,11 @@
 + writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## BarringInfo.BarringServiceInfo — declaration; API 30+ (10 +, 0 *, 0 ~, 0 -)
+## BarringInfo.BarringServiceInfo — framework; API 30+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-+ describeContents(): int  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
 + equals(Object): boolean  [API 30+]
 + getBarringType(): int  [API 30+]
 + getConditionalBarringFactor(): int  [API 30+]
@@ -115,11 +115,11 @@
 
 ## CarrierConfigManager.Iwlan — framework; API 31+ (0 +, 0 *, 0 ~, 0 -)
 
-## CellIdentity — declaration; API 28+ (6 +, 0 *, 0 ~, 0 -)
+## CellIdentity — framework; API 28+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getOperatorAlphaLong(): CharSequence  [API 28+]
 + getOperatorAlphaShort(): CharSequence  [API 28+]
@@ -127,10 +127,10 @@
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## CellIdentityCdma — declaration; API 17+ (9 +, 0 *, 0 ~, 0 -)
+## CellIdentityCdma — framework; API 17+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
++ CREATOR [field]  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getBasestationId(): int  [API 17+]
 + getLatitude(): int  [API 17+]
@@ -142,10 +142,10 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellIdentityGsm — declaration; API 17+ (15 +, 0 *, 0 ~, 0 -)
+## CellIdentityGsm — framework; API 17+ (14 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
++ CREATOR [field]  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getAdditionalPlmns(): Set  [API 30+]
 + getArfcn(): int  [API 24+]
@@ -157,16 +157,16 @@
 + getMnc(): int  [API 17+, deprecated in 28]
 + getMncString(): String  [API 28+]
 + getMobileNetworkOperator(): String  [API 28+]
-+ getPsc(): int  [API 17+, deprecated in 18]
+~ getPsc(): int  [API 17+, deprecated in 18]
 + hashCode(): int  [API 17+]
 + toString(): String  [API 17+]
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellIdentityLte — declaration; API 17+ (17 +, 0 *, 0 ~, 0 -)
+## CellIdentityLte — framework; API 17+ (17 +, 0 *, 0 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
++ CREATOR [field]  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getAdditionalPlmns(): Set  [API 30+]
 + getBands(): int[]  [API 30+]
@@ -186,10 +186,10 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellIdentityNr — declaration; API 29+ (12 +, 0 *, 0 ~, 0 -)
+## CellIdentityNr — framework; API 29+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
++ CREATOR [field]  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getAdditionalPlmns(): Set  [API 30+]
 + getBands(): int[]  [API 30+]
@@ -204,11 +204,11 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## CellIdentityTdscdma — declaration; API 28+ (14 +, 0 *, 0 ~, 0 -)
+## CellIdentityTdscdma — framework; API 28+ (13 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getAdditionalPlmns(): Set  [API 30+]
 + getCid(): int  [API 28+]
@@ -224,10 +224,10 @@
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## CellIdentityWcdma — declaration; API 18+ (15 +, 0 *, 0 ~, 0 -)
+## CellIdentityWcdma — framework; API 18+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 18+]
++ CREATOR [field]  [API 18+]
 + equals(Object): boolean  [API 18+]
 + getAdditionalPlmns(): Set  [API 30+]
 + getCid(): int  [API 18+]
@@ -245,11 +245,11 @@
 + writeToParcel(Parcel, int): void  [API 18+]
 ```
 
-## CellInfo — declaration; API 17+ (11 +, 0 *, 0 ~, 0 -)
+## CellInfo — framework; API 17+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getCellConnectionStatus(): int  [API 28+]
 + getCellIdentity(): CellIdentity  [API 30+]
@@ -262,11 +262,11 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellInfoCdma — declaration; API 17+ (7 +, 0 *, 0 ~, 0 -)
+## CellInfoCdma — framework; API 17+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getCellIdentity(): CellIdentityCdma  [API 17+]
 + getCellSignalStrength(): CellSignalStrengthCdma  [API 17+]
@@ -275,11 +275,11 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellInfoGsm — declaration; API 17+ (7 +, 0 *, 0 ~, 0 -)
+## CellInfoGsm — framework; API 17+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getCellIdentity(): CellIdentityGsm  [API 17+]
 + getCellSignalStrength(): CellSignalStrengthGsm  [API 17+]
@@ -288,11 +288,11 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellInfoLte — declaration; API 17+ (7 +, 0 *, 0 ~, 0 -)
+## CellInfoLte — framework; API 17+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getCellIdentity(): CellIdentityLte  [API 17+]
 + getCellSignalStrength(): CellSignalStrengthLte  [API 17+]
@@ -301,10 +301,10 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellInfoNr — declaration; API 29+ (6 +, 0 *, 0 ~, 0 -)
+## CellInfoNr — framework; API 29+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
++ CREATOR [field]  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getCellIdentity(): CellIdentity  [API 29+]
 + getCellSignalStrength(): CellSignalStrength  [API 29+]
@@ -313,11 +313,11 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## CellInfoTdscdma — declaration; API 29+ (7 +, 0 *, 0 ~, 0 -)
+## CellInfoTdscdma — framework; API 29+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-+ describeContents(): int  [API 29+]
++ CREATOR [field]  [API 29+]
+~ describeContents(): int  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getCellIdentity(): CellIdentityTdscdma  [API 29+]
 + getCellSignalStrength(): CellSignalStrengthTdscdma  [API 29+]
@@ -326,11 +326,11 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## CellInfoWcdma — declaration; API 18+ (7 +, 0 *, 0 ~, 0 -)
+## CellInfoWcdma — framework; API 18+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 18+]
-+ describeContents(): int  [API 18+]
++ CREATOR [field]  [API 18+]
+~ describeContents(): int  [API 18+]
 + equals(Object): boolean  [API 18+]
 + getCellIdentity(): CellIdentityWcdma  [API 18+]
 + getCellSignalStrength(): CellSignalStrengthWcdma  [API 18+]
@@ -339,15 +339,15 @@
 + writeToParcel(Parcel, int): void  [API 18+]
 ```
 
-## CellLocation — declaration; API 1+, deprecated in 31 (2 +, 0 *, 0 ~, 1 -)
+## CellLocation — framework; API 1+, deprecated in 31 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- CellLocation()  [API 1+]
-+ getEmpty(): CellLocation [static]  [API 1+]
-+ requestLocationUpdate(): void [static]  [API 1+]
++ CellLocation()  [API 1+, deprecated in 31]
++ getEmpty(): CellLocation [static]  [API 1+, deprecated in 31]
++ requestLocationUpdate(): void [static]  [API 1+, deprecated in 31]
 ```
 
-## CellSignalStrength — declaration; API 17+ (5 +, 0 *, 0 ~, 0 -)
+## CellSignalStrength — framework; API 17+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 17+]
@@ -357,11 +357,11 @@
 + hashCode(): int  [API 17+]
 ```
 
-## CellSignalStrengthCdma — declaration; API 17+ (15 +, 0 *, 0 ~, 0 -)
+## CellSignalStrengthCdma — framework; API 17+ (14 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getAsuLevel(): int  [API 17+]
 + getCdmaDbm(): int  [API 17+]
@@ -378,11 +378,11 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellSignalStrengthGsm — declaration; API 17+ (11 +, 0 *, 0 ~, 0 -)
+## CellSignalStrengthGsm — framework; API 17+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getAsuLevel(): int  [API 17+]
 + getBitErrorRate(): int  [API 29+]
@@ -395,11 +395,11 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellSignalStrengthLte — declaration; API 17+ (15 +, 0 *, 0 ~, 0 -)
+## CellSignalStrengthLte — framework; API 17+ (14 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 17+]
-+ describeContents(): int  [API 17+]
++ CREATOR [field]  [API 17+]
+~ describeContents(): int  [API 17+]
 + equals(Object): boolean  [API 17+]
 + getAsuLevel(): int  [API 17+]
 + getCqi(): int  [API 26+]
@@ -416,11 +416,11 @@
 + writeToParcel(Parcel, int): void  [API 17+]
 ```
 
-## CellSignalStrengthNr — declaration; API 29+ (17 +, 0 *, 0 ~, 0 -)
+## CellSignalStrengthNr — framework; API 29+ (16 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-+ describeContents(): int  [API 29+]
++ CREATOR [field]  [API 29+]
+~ describeContents(): int  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getAsuLevel(): int  [API 29+]
 + getCsiCqiReport(): List  [API 31+]
@@ -439,11 +439,11 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## CellSignalStrengthTdscdma — declaration; API 29+ (9 +, 0 *, 0 ~, 0 -)
+## CellSignalStrengthTdscdma — framework; API 29+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-+ describeContents(): int  [API 29+]
++ CREATOR [field]  [API 29+]
+~ describeContents(): int  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getAsuLevel(): int  [API 29+]
 + getDbm(): int  [API 29+]
@@ -454,11 +454,11 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## CellSignalStrengthWcdma — declaration; API 18+ (9 +, 0 *, 0 ~, 0 -)
+## CellSignalStrengthWcdma — framework; API 18+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 18+]
-+ describeContents(): int  [API 18+]
++ CREATOR [field]  [API 18+]
+~ describeContents(): int  [API 18+]
 + equals(Object): boolean  [API 18+]
 + getAsuLevel(): int  [API 18+]
 + getDbm(): int  [API 18+]
@@ -469,11 +469,11 @@
 + writeToParcel(Parcel, int): void  [API 18+]
 ```
 
-## ClosedSubscriberGroupInfo — declaration; API 30+ (8 +, 0 *, 0 ~, 0 -)
+## ClosedSubscriberGroupInfo — framework; API 30+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-+ describeContents(): int  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
 + equals(Object): boolean  [API 30+]
 + getCsgIdentity(): int  [API 30+]
 + getCsgIndicator(): boolean  [API 30+]
@@ -483,15 +483,15 @@
 + writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## DataFailCause — declaration; API 30+ (0 +, 0 *, 0 ~, 0 -)
+## DataFailCause — framework; API 30+ (0 +, 0 *, 0 ~, 0 -)
 
 ## DisconnectCause — declaration; API 31+ (0 +, 0 *, 0 ~, 0 -)
 
-## IccOpenLogicalChannelResponse — declaration; API 21+ (6 +, 0 *, 0 ~, 0 -)
+## IccOpenLogicalChannelResponse — framework; API 21+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 21+]
-+ describeContents(): int  [API 21+]
++ CREATOR [field]  [API 21+]
+~ describeContents(): int  [API 21+]
 + getChannel(): int  [API 21+]
 + getSelectResponse(): byte[]  [API 21+]
 + getStatus(): int  [API 21+]
@@ -540,31 +540,31 @@
 + startStreaming(StreamingServiceInfo, Executor, StreamingServiceCallback): StreamingService  [API 28+]
 ```
 
-## NeighboringCellInfo — declaration; API 3+, deprecated in 29 (6 +, 6 *, 0 ~, 2 -)
+## NeighboringCellInfo — framework; API 3+, deprecated in 29 (13 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 3+]
-* NeighboringCellInfo()  [API 3+, deprecated in 15]
-- NeighboringCellInfo(Parcel)  [API 3+]
-- NeighboringCellInfo(int, String, int)  [API 7+]
-* NeighboringCellInfo(int, int)  [API 3+, deprecated in 15]
-+ describeContents(): int  [API 3+]
-* getCid(): int  [API 3+]
-+ getLac(): int  [API 5+]
-+ getNetworkType(): int  [API 5+]
-+ getPsc(): int  [API 5+]
-* getRssi(): int  [API 3+]
-* setCid(int): void  [API 3+, deprecated in 15]
-* setRssi(int): void  [API 3+, deprecated in 15]
++ CREATOR [field]  [API 3+, deprecated in 29]
++ NeighboringCellInfo()  [API 3+, deprecated in 15]
++ NeighboringCellInfo(Parcel)  [API 3+, deprecated in 29]
++ NeighboringCellInfo(int, String, int)  [API 7+, deprecated in 29]
++ NeighboringCellInfo(int, int)  [API 3+, deprecated in 15]
+~ describeContents(): int  [API 3+]
++ getCid(): int  [API 3+, deprecated in 29]
++ getLac(): int  [API 5+, deprecated in 29]
++ getNetworkType(): int  [API 5+, deprecated in 29]
++ getPsc(): int  [API 5+, deprecated in 29]
++ getRssi(): int  [API 3+, deprecated in 29]
++ setCid(int): void  [API 3+, deprecated in 15]
++ setRssi(int): void  [API 3+, deprecated in 15]
 + toString(): String  [API 3+]
 + writeToParcel(Parcel, int): void  [API 3+]
 ```
 
-## NetworkRegistrationInfo — declaration; API 30+ (19 +, 0 *, 0 ~, 0 -)
+## NetworkRegistrationInfo — framework; API 30+ (18 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-+ describeContents(): int  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
 + equals(Object): boolean  [API 30+]
 + getAccessNetworkTechnology(): int  [API 30+]
 + getAvailableServices(): List  [API 30+]
@@ -591,12 +591,12 @@
 + stopScan(): void  [API 28+]
 ```
 
-## NetworkScanRequest — declaration; API 28+ (11 +, 0 *, 0 ~, 1 -)
+## NetworkScanRequest — framework; API 28+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-- NetworkScanRequest(int, RadioAccessSpecifier[], int, int, boolean, int, ArrayList)  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
++ NetworkScanRequest(int, RadioAccessSpecifier[], int, int, boolean, int, ArrayList)  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getIncrementalResults(): boolean  [API 28+]
 + getIncrementalResultsPeriodicity(): int  [API 28+]
@@ -609,20 +609,20 @@
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## PhoneNumberFormattingTextWatcher — declaration; API 1+, deprecated in 35 (3 +, 0 *, 0 ~, 2 -)
+## PhoneNumberFormattingTextWatcher — framework; API 1+, deprecated in 35 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- PhoneNumberFormattingTextWatcher()  [API 1+]
-- PhoneNumberFormattingTextWatcher(String)  [API 21+]
++ PhoneNumberFormattingTextWatcher()  [API 1+, deprecated in 35]
++ PhoneNumberFormattingTextWatcher(String)  [API 21+, deprecated in 35]
 + afterTextChanged(Editable): void  [API 1+]
 + beforeTextChanged(CharSequence, int, int, int): void  [API 1+]
 + onTextChanged(CharSequence, int, int, int): void  [API 1+]
 ```
 
-## PhoneNumberUtils — declaration; API 1+ (46 +, 0 *, 0 ~, 1 -)
+## PhoneNumberUtils — framework; API 1+ (47 +, 0 *, 0 ~, 0 -)
 
 ```
-- PhoneNumberUtils()  [API 1+]
++ PhoneNumberUtils()  [API 1+]
 + addTtsSpan(Spannable, int, int): void [static]  [API 23+]
 + areSamePhoneNumber(String, String, String): boolean [static]  [API 31+]
 + calledPartyBCDFragmentToString(byte[], int, int): String [static]  [API 1+, deprecated in 28]
@@ -671,38 +671,38 @@
 + toaFromString(String): int [static]  [API 1+]
 ```
 
-## PhoneStateListener — declaration; API 1+, deprecated in 31 (21 +, 0 *, 0 ~, 1 -)
+## PhoneStateListener — framework; API 1+, deprecated in 31 (22 +, 0 *, 0 ~, 0 -)
 
 ```
-+ PhoneStateListener()  [API 1+]
-- PhoneStateListener(Executor)  [API 29+]
-+ onActiveDataSubscriptionIdChanged(int): void  [API 29+]
-+ onBarringInfoChanged(BarringInfo): void  [API 30+]
-+ onCallDisconnectCauseChanged(int, int): void  [API 30+]
-+ onCallForwardingIndicatorChanged(boolean): void  [API 1+]
-+ onCallStateChanged(int, String): void  [API 1+]
-+ onCellInfoChanged(List): void  [API 17+]
-+ onCellLocationChanged(CellLocation): void  [API 1+]
-+ onDataActivity(int): void  [API 1+]
-+ onDataConnectionStateChanged(int): void  [API 1+]
-+ onDataConnectionStateChanged(int, int): void  [API 7+]
-+ onDisplayInfoChanged(TelephonyDisplayInfo): void  [API 30+]
-+ onEmergencyNumberListChanged(Map): void  [API 31+]
-+ onImsCallDisconnectCauseChanged(ImsReasonInfo): void  [API 30+]
-+ onMessageWaitingIndicatorChanged(boolean): void  [API 1+]
-+ onPreciseDataConnectionStateChanged(PreciseDataConnectionState): void  [API 30+]
-+ onRegistrationFailed(CellIdentity, String, int, int, int): void  [API 30+]
-+ onServiceStateChanged(ServiceState): void  [API 1+]
++ PhoneStateListener()  [API 1+, deprecated in 31]
++ PhoneStateListener(Executor)  [API 29+, deprecated in 31]
++ onActiveDataSubscriptionIdChanged(int): void  [API 29+, deprecated in 31]
++ onBarringInfoChanged(BarringInfo): void  [API 30+, deprecated in 31]
++ onCallDisconnectCauseChanged(int, int): void  [API 30+, deprecated in 31]
++ onCallForwardingIndicatorChanged(boolean): void  [API 1+, deprecated in 31]
++ onCallStateChanged(int, String): void  [API 1+, deprecated in 31]
++ onCellInfoChanged(List): void  [API 17+, deprecated in 31]
++ onCellLocationChanged(CellLocation): void  [API 1+, deprecated in 31]
++ onDataActivity(int): void  [API 1+, deprecated in 31]
++ onDataConnectionStateChanged(int): void  [API 1+, deprecated in 31]
++ onDataConnectionStateChanged(int, int): void  [API 7+, deprecated in 31]
++ onDisplayInfoChanged(TelephonyDisplayInfo): void  [API 30+, deprecated in 31]
++ onEmergencyNumberListChanged(Map): void  [API 31+, deprecated in 31]
++ onImsCallDisconnectCauseChanged(ImsReasonInfo): void  [API 30+, deprecated in 31]
++ onMessageWaitingIndicatorChanged(boolean): void  [API 1+, deprecated in 31]
++ onPreciseDataConnectionStateChanged(PreciseDataConnectionState): void  [API 30+, deprecated in 31]
++ onRegistrationFailed(CellIdentity, String, int, int, int): void  [API 30+, deprecated in 31]
++ onServiceStateChanged(ServiceState): void  [API 1+, deprecated in 31]
 + onSignalStrengthChanged(int): void  [API 1+, deprecated in 15]
-+ onSignalStrengthsChanged(SignalStrength): void  [API 7+]
-+ onUserMobileDataStateChanged(boolean): void  [API 28+]
++ onSignalStrengthsChanged(SignalStrength): void  [API 7+, deprecated in 31]
++ onUserMobileDataStateChanged(boolean): void  [API 28+, deprecated in 31]
 ```
 
-## PhysicalChannelConfig — declaration; API 31+ (15 +, 0 *, 0 ~, 0 -)
+## PhysicalChannelConfig — framework; API 31+ (14 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 31+]
-+ describeContents(): int  [API 31+]
++ CREATOR [field]  [API 31+]
+~ describeContents(): int  [API 31+]
 + equals(Object): boolean  [API 31+]
 + getBand(): int  [API 31+]
 + getCellBandwidthDownlinkKhz(): int  [API 31+]
@@ -719,11 +719,11 @@
 + writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## PreciseDataConnectionState — declaration; API 30+ (13 +, 0 *, 0 ~, 0 -)
+## PreciseDataConnectionState — framework; API 30+ (12 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-+ describeContents(): int  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
 + equals(Object): boolean  [API 30+]
 + getApnSetting(): ApnSetting  [API 30+]
 + getId(): int  [API 31+]
@@ -738,12 +738,12 @@
 + writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## RadioAccessSpecifier — declaration; API 28+ (8 +, 0 *, 0 ~, 1 -)
+## RadioAccessSpecifier — framework; API 28+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
-- RadioAccessSpecifier(int, int[], int[])  [API 28+]
-+ describeContents(): int  [API 28+]
++ CREATOR [field]  [API 28+]
++ RadioAccessSpecifier(int, int[], int[])  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getBands(): int[]  [API 28+]
 + getChannels(): int[]  [API 28+]
@@ -753,47 +753,47 @@
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## ServiceState — declaration; API 1+ (20 +, 7 *, 0 ~, 2 -)
+## ServiceState — framework; API 1+ (28 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 1+]
-* ServiceState()  [API 1+]
-- ServiceState(Parcel)  [API 1+, deprecated in 29]
-- ServiceState(ServiceState)  [API 1+]
++ CREATOR [field]  [API 1+]
++ ServiceState()  [API 1+]
++ ServiceState(Parcel)  [API 1+, deprecated in 29]
++ ServiceState(ServiceState)  [API 1+]
 + copyFrom(ServiceState): void  [API 1+]
-+ describeContents(): int  [API 1+]
+~ describeContents(): int  [API 1+]
 + equals(Object): boolean  [API 1+]
 + getCdmaNetworkId(): int  [API 28+]
 + getCdmaSystemId(): int  [API 28+]
 + getCellBandwidths(): int[]  [API 28+]
 + getChannelNumber(): int  [API 28+]
 + getDuplexMode(): int  [API 28+]
-* getIsManualSelection(): boolean  [API 1+]
++ getIsManualSelection(): boolean  [API 1+]
 + getNetworkRegistrationInfoList(): List  [API 30+]
 + getOperatorAlphaLong(): String  [API 1+]
 + getOperatorAlphaShort(): String  [API 1+]
 + getOperatorNumeric(): String  [API 1+]
-* getRoaming(): boolean  [API 1+]
-* getState(): int  [API 1+]
++ getRoaming(): boolean  [API 1+]
++ getState(): int  [API 1+]
 + hashCode(): int  [API 1+]
 + isSearching(): boolean  [API 30+]
 + isUsingNonTerrestrialNetwork(): boolean  [API 35+]
-* setIsManualSelection(boolean): void  [API 1+]
++ setIsManualSelection(boolean): void  [API 1+]
 + setOperatorName(String, String, String): void  [API 1+]
-* setRoaming(boolean): void  [API 1+]
-* setState(int): void  [API 1+]
++ setRoaming(boolean): void  [API 1+]
++ setState(int): void  [API 1+]
 + setStateOff(): void  [API 1+]
 + setStateOutOfService(): void  [API 1+]
 + toString(): String  [API 1+]
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## SignalStrength — declaration; API 7+ (17 +, 0 *, 0 ~, 1 -)
+## SignalStrength — framework; API 7+ (17 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- SignalStrength(SignalStrength)  [API 31+]
-+ describeContents(): int  [API 7+]
++ CREATOR [field]  [API 30+]
++ SignalStrength(SignalStrength)  [API 31+]
+~ describeContents(): int  [API 7+]
 + equals(Object): boolean  [API 7+]
 + getCdmaDbm(): int  [API 7+, deprecated in 29]
 + getCdmaEcio(): int  [API 7+, deprecated in 29]
@@ -957,12 +957,12 @@
 + toString(): String  [API 4+]
 ```
 
-## SubscriptionInfo — declaration; API 22+ (29 +, 0 *, 0 ~, 0 -)
+## SubscriptionInfo — framework; API 22+ (28 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 22+]
++ CREATOR [field]  [API 22+]
 + createIconBitmap(Context): Bitmap  [API 22+]
-+ describeContents(): int  [API 22+]
+~ describeContents(): int  [API 22+]
 + equals(Object): boolean  [API 22+]
 + getCardId(): int  [API 29+]
 + getCarrierId(): int  [API 29+]
@@ -1059,37 +1059,37 @@
 + onSubscriptionsChanged(): void  [API 22+]
 ```
 
-## SubscriptionPlan — declaration; API 28+ (10 +, 3 *, 0 ~, 0 -)
+## SubscriptionPlan — framework; API 28+ (12 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 28+]
++ CREATOR [field]  [API 28+]
 + cycleIterator(): Iterator  [API 28+]
-+ describeContents(): int  [API 28+]
+~ describeContents(): int  [API 28+]
 + equals(Object): boolean  [API 28+]
 + getDataLimitBehavior(): int  [API 28+]
 + getDataLimitBytes(): long  [API 28+]
 + getDataUsageBytes(): long  [API 28+]
 + getDataUsageTime(): long  [API 28+]
-* getNetworkTypes(): int[]  [API 30+]
-* getSummary(): CharSequence  [API 28+]
-* getTitle(): CharSequence  [API 28+]
++ getNetworkTypes(): int[]  [API 30+]
++ getSummary(): CharSequence  [API 28+]
++ getTitle(): CharSequence  [API 28+]
 + hashCode(): int  [API 28+]
 + toString(): String  [API 28+]
 + writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## SubscriptionPlan.Builder — declaration; API 28+ (5 +, 4 *, 0 ~, 0 -)
+## SubscriptionPlan.Builder — framework; API 28+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-* build(): SubscriptionPlan  [API 28+]
++ build(): SubscriptionPlan  [API 28+]
 + createNonrecurring(ZonedDateTime, ZonedDateTime): SubscriptionPlan.Builder [static]  [API 28+]
 + createRecurring(ZonedDateTime, Period): SubscriptionPlan.Builder [static]  [API 28+]
 + resetNetworkTypes(): SubscriptionPlan.Builder  [API 30+]
 + setDataLimit(long, int): SubscriptionPlan.Builder  [API 28+]
 + setDataUsage(long, long): SubscriptionPlan.Builder  [API 28+]
-* setNetworkTypes(int[]): SubscriptionPlan.Builder  [API 30+]
-* setSummary(CharSequence): SubscriptionPlan.Builder  [API 28+]
-* setTitle(CharSequence): SubscriptionPlan.Builder  [API 28+]
++ setNetworkTypes(int[]): SubscriptionPlan.Builder  [API 30+]
++ setSummary(CharSequence): SubscriptionPlan.Builder  [API 28+]
++ setTitle(CharSequence): SubscriptionPlan.Builder  [API 28+]
 ```
 
 ## TelephonyCallback — declaration; API 31+ (1 +, 0 *, 0 ~, 0 -)
@@ -1224,11 +1224,11 @@
 + onUserMobileDataStateChanged(boolean): void  [API 31+]
 ```
 
-## TelephonyDisplayInfo — declaration; API 30+ (8 +, 0 *, 0 ~, 0 -)
+## TelephonyDisplayInfo — framework; API 30+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-+ describeContents(): int  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
 + equals(Object): boolean  [API 30+]
 + getNetworkType(): int  [API 30+]
 + getOverrideNetworkType(): int  [API 30+]
@@ -1238,167 +1238,167 @@
 + writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## TelephonyManager — framework; API 1+ (1 +, 0 *, 16 ~, 127 -)
+## TelephonyManager — framework; API 1+ (139 +, 0 *, 5 ~, 0 -)
 
 ```
-- EXTRA_STATE_IDLE [field]  [API 3+]
-- EXTRA_STATE_OFFHOOK [field]  [API 3+]
-- EXTRA_STATE_RINGING [field]  [API 3+]
-- canChangeDtmfToneLength(): boolean  [API 23+]
-- clearSignalStrengthUpdateRequest(SignalStrengthUpdateRequest): void  [API 31+]
-- createForPhoneAccountHandle(PhoneAccountHandle): TelephonyManager  [API 26+]
-- createForSubscriptionId(int): TelephonyManager  [API 24+]
-- doesSwitchMultiSimConfigTriggerReboot(): boolean  [API 29+]
-- getActiveModemCount(): int  [API 30+]
-- getAllCellInfo(): List  [API 17+]
-- getAllowedNetworkTypesForReason(int): long  [API 33+]
-- getCallComposerStatus(): int  [API 31+]
-~ getCallState(): int  [API 1+, deprecated in 31]
-- getCallStateForSubscription(): int  [API 31+]
-- getCardIdForDefaultEuicc(): int  [API 29+]
-- getCarrierConfig(): PersistableBundle  [API 26+]
-- getCarrierIdFromSimMccMnc(): int  [API 29+]
-- getCarrierRestrictionStatus(Executor, Consumer): void  [API 34+]
-- getCellLocation(): CellLocation  [API 1+, deprecated in 26]
-- getDataActivity(): int  [API 1+]
-- getDataNetworkType(): int  [API 24+]
-~ getDataState(): int  [API 1+]
++ EXTRA_STATE_IDLE [field]  [API 3+]
++ EXTRA_STATE_OFFHOOK [field]  [API 3+]
++ EXTRA_STATE_RINGING [field]  [API 3+]
++ canChangeDtmfToneLength(): boolean  [API 23+]
++ clearSignalStrengthUpdateRequest(SignalStrengthUpdateRequest): void  [API 31+]
++ createForPhoneAccountHandle(PhoneAccountHandle): TelephonyManager  [API 26+]
++ createForSubscriptionId(int): TelephonyManager  [API 24+]
++ doesSwitchMultiSimConfigTriggerReboot(): boolean  [API 29+]
++ getActiveModemCount(): int  [API 30+]
++ getAllCellInfo(): List  [API 17+]
++ getAllowedNetworkTypesForReason(int): long  [API 33+]
++ getCallComposerStatus(): int  [API 31+]
++ getCallState(): int  [API 1+, deprecated in 31]
++ getCallStateForSubscription(): int  [API 31+]
++ getCardIdForDefaultEuicc(): int  [API 29+]
++ getCarrierConfig(): PersistableBundle  [API 26+]
++ getCarrierIdFromSimMccMnc(): int  [API 29+]
++ getCarrierRestrictionStatus(Executor, Consumer): void  [API 34+]
++ getCellLocation(): CellLocation  [API 1+, deprecated in 26]
++ getDataActivity(): int  [API 1+]
++ getDataNetworkType(): int  [API 24+]
++ getDataState(): int  [API 1+]
 + getDeviceId(): String  [API 1+, deprecated in 26]
-- getDeviceId(int): String  [API 23+, deprecated in 26]
-~ getDeviceSoftwareVersion(): String  [API 1+]
-- getEmergencyNumberList(): Map  [API 29+]
-- getEmergencyNumberList(int): Map  [API 29+]
-- getEquivalentHomePlmns(): List  [API 31+]
-- getForbiddenPlmns(): String[]  [API 26+]
-- getGroupIdLevel1(): String  [API 18+]
-- getIccAuthentication(int, int, String): String  [API 24+]
-- getImei(): String  [API 26+]
-- getImei(int): String  [API 26+]
-~ getLine1Number(): String  [API 1+, deprecated in 33]
-- getManualNetworkSelectionPlmn(): String  [API 30+]
-- getManufacturerCode(): String  [API 29+]
-- getManufacturerCode(int): String  [API 29+]
-- getMaximumCallComposerPictureSize(): long [static]  [API 31+]
-- getMeid(): String  [API 26+]
-- getMeid(int): String  [API 26+]
-- getMmsUAProfUrl(): String  [API 19+]
-- getMmsUserAgent(): String  [API 19+]
-- getNai(): String  [API 28+]
-- getNeighboringCellInfo(): List  [API 3-28, removed in 29, deprecated in 23]
-~ getNetworkCountryIso(): String  [API 1+]
-- getNetworkCountryIso(int): String  [API 30+]
-~ getNetworkOperator(): String  [API 1+]
-~ getNetworkOperatorName(): String  [API 1+]
-- getNetworkSelectionMode(): int  [API 30+]
-- getNetworkSlicingConfiguration(Executor, OutcomeReceiver): void  [API 31+]
-- getNetworkSpecifier(): String  [API 26+]
-~ getNetworkType(): int  [API 1+, deprecated in 30]
-- getPhoneAccountHandle(): PhoneAccountHandle  [API 31+]
-- getPhoneCount(): int  [API 23+, deprecated in 30]
-~ getPhoneType(): int  [API 1+]
-- getPreferredOpportunisticDataSubscription(): int  [API 29+]
-- getPrimaryImei(): String  [API 34+]
-- getServiceState(): ServiceState  [API 26+]
-- getServiceState(int): ServiceState  [API 33+]
-- getSignalStrength(): SignalStrength  [API 28+]
-- getSimCarrierId(): int  [API 28+]
-- getSimCarrierIdName(): CharSequence  [API 28+]
-~ getSimCountryIso(): String  [API 1+]
-~ getSimOperator(): String  [API 1+]
-~ getSimOperatorName(): String  [API 1+]
-~ getSimSerialNumber(): String  [API 1+]
-- getSimSpecificCarrierId(): int  [API 29+]
-- getSimSpecificCarrierIdName(): CharSequence  [API 29+]
-~ getSimState(): int  [API 1+]
-- getSimState(int): int  [API 26+]
-~ getSubscriberId(): String  [API 1+]
-- getSubscriptionId(): int  [API 30+]
-- getSubscriptionId(PhoneAccountHandle): int  [API 30+]
-- getSupportedModemCount(): int  [API 30+]
-- getSupportedRadioAccessFamily(): long  [API 33+]
-- getTypeAllocationCode(): String  [API 29+]
-- getTypeAllocationCode(int): String  [API 29+]
-- getUiccCardsInfo(): List  [API 29+]
-- getVisualVoicemailPackageName(): String  [API 26+]
-- getVoiceMailAlphaTag(): String  [API 1+]
-- getVoiceMailNumber(): String  [API 1+]
-- getVoiceNetworkType(): int  [API 24+]
-- getVoicemailRingtoneUri(PhoneAccountHandle): Uri  [API 24+]
-- hasCarrierPrivileges(): boolean  [API 22+]
-- hasIccCard(): boolean  [API 5+]
-- iccCloseLogicalChannel(int): boolean  [API 21+]
-- iccExchangeSimIO(int, int, int, int, int, String): byte[]  [API 21+]
-- iccOpenLogicalChannel(String): IccOpenLogicalChannelResponse  [API 21+, deprecated in 26]
-- iccOpenLogicalChannel(String, int): IccOpenLogicalChannelResponse  [API 26+]
-- iccTransmitApduBasicChannel(int, int, int, int, int, String): String  [API 21+]
-- iccTransmitApduLogicalChannel(int, int, int, int, int, int, String): String  [API 21+]
-- isConcurrentVoiceAndDataSupported(): boolean  [API 26+]
-- isDataCapable(): boolean  [API 31+]
-- isDataConnectionAllowed(): boolean  [API 31+]
-- isDataEnabled(): boolean  [API 26+]
-- isDataEnabledForReason(int): boolean  [API 31+]
-- isDataRoamingEnabled(): boolean  [API 29+]
-- isDeviceSmsCapable(): boolean  [API 35+]
-- isDeviceVoiceCapable(): boolean  [API 35+]
-- isEmergencyNumber(String): boolean  [API 29+]
-- isHearingAidCompatibilitySupported(): boolean  [API 23+]
-- isManualNetworkSelectionAllowed(): boolean  [API 30+]
-- isModemEnabledForSlot(int): boolean  [API 30+]
-- isMultiSimSupported(): int  [API 29+]
-~ isNetworkRoaming(): boolean  [API 1+]
-- isPremiumCapabilityAvailableForPurchase(int): boolean  [API 34+]
-- isRadioInterfaceCapabilitySupported(String): boolean  [API 31+]
-- isRttSupported(): boolean  [API 29+]
-- isSmsCapable(): boolean  [API 21+, deprecated in 35]
-- isTtyModeSupported(): boolean  [API 23+, deprecated in 28]
-- isVoiceCapable(): boolean  [API 22+, deprecated in 35]
-- isVoicemailVibrationEnabled(PhoneAccountHandle): boolean  [API 24+]
-- isWorldPhone(): boolean  [API 23+]
-- listen(PhoneStateListener, int): void  [API 1+, deprecated in 31]
-- purchasePremiumCapability(int, Executor, Consumer): void  [API 34+]
-- rebootModem(): void  [API 33+]
-- registerTelephonyCallback(Executor, TelephonyCallback): void  [API 31+]
-- registerTelephonyCallback(int, Executor, TelephonyCallback): void  [API 33+]
-- requestCellInfoUpdate(Executor, TelephonyManager.CellInfoCallback): void  [API 29+]
-- requestNetworkScan(NetworkScanRequest, Executor, TelephonyScanManager.NetworkScanCallback): NetworkScan  [API 28+]
-- requestNetworkScan(int, NetworkScanRequest, Executor, TelephonyScanManager.NetworkScanCallback): NetworkScan  [API 33+]
-- sendDialerSpecialCode(String): void  [API 26+]
-- sendEnvelopeWithStatus(String): String  [API 21+]
-- sendUssdRequest(String, TelephonyManager.UssdResponseCallback, Handler): void  [API 26+]
-- sendVisualVoicemailSms(String, int, String, PendingIntent): void  [API 26+]
-- setAllowedNetworkTypesForReason(int, long): void  [API 33+]
-- setCallComposerStatus(int): void  [API 31+]
-- setDataEnabled(boolean): void  [API 26+, deprecated in 31]
-- setDataEnabledForReason(int, boolean): void  [API 31+]
-- setForbiddenPlmns(List): int  [API 30+]
-- setLine1NumberForDisplay(String, String): boolean  [API 22+, deprecated in 33]
-- setNetworkSelectionModeAutomatic(): void  [API 28+]
-- setNetworkSelectionModeManual(String, boolean): boolean  [API 28+]
-- setNetworkSelectionModeManual(String, boolean, int): boolean  [API 30+]
-- setOperatorBrandOverride(String): boolean  [API 22+]
-- setPreferredNetworkTypeToGlobal(): boolean  [API 22+]
-- setPreferredOpportunisticDataSubscription(int, boolean, Executor, Consumer): void  [API 29+]
-- setSignalStrengthUpdateRequest(SignalStrengthUpdateRequest): void  [API 31+]
-- setVisualVoicemailSmsFilterSettings(VisualVoicemailSmsFilterSettings): void  [API 26+]
-- setVoiceMailNumber(String, String): boolean  [API 22+]
-- setVoicemailRingtoneUri(PhoneAccountHandle, Uri): void  [API 26+, deprecated in 28]
-- setVoicemailVibrationEnabled(PhoneAccountHandle, boolean): void  [API 26+, deprecated in 28]
-- switchMultiSimConfig(int): void  [API 29+]
-- unregisterTelephonyCallback(TelephonyCallback): void  [API 31+]
-- updateAvailableNetworks(List, Executor, Consumer): void  [API 29+]
-- uploadCallComposerPicture(InputStream, String, Executor, OutcomeReceiver): void  [API 31+]
-- uploadCallComposerPicture(Path, String, Executor, OutcomeReceiver): void  [API 31+]
++ getDeviceId(int): String  [API 23+, deprecated in 26]
++ getDeviceSoftwareVersion(): String  [API 1+]
++ getEmergencyNumberList(): Map  [API 29+]
++ getEmergencyNumberList(int): Map  [API 29+]
++ getEquivalentHomePlmns(): List  [API 31+]
++ getForbiddenPlmns(): String[]  [API 26+]
++ getGroupIdLevel1(): String  [API 18+]
++ getIccAuthentication(int, int, String): String  [API 24+]
++ getImei(): String  [API 26+]
++ getImei(int): String  [API 26+]
++ getLine1Number(): String  [API 1+, deprecated in 33]
++ getManualNetworkSelectionPlmn(): String  [API 30+]
++ getManufacturerCode(): String  [API 29+]
++ getManufacturerCode(int): String  [API 29+]
+~ getMaximumCallComposerPictureSize(): long [static]  [API 31+]
++ getMeid(): String  [API 26+]
++ getMeid(int): String  [API 26+]
++ getMmsUAProfUrl(): String  [API 19+]
++ getMmsUserAgent(): String  [API 19+]
++ getNai(): String  [API 28+]
++ getNeighboringCellInfo(): List  [API 3-28, removed in 29, deprecated in 23]
++ getNetworkCountryIso(): String  [API 1+]
++ getNetworkCountryIso(int): String  [API 30+]
++ getNetworkOperator(): String  [API 1+]
++ getNetworkOperatorName(): String  [API 1+]
++ getNetworkSelectionMode(): int  [API 30+]
+~ getNetworkSlicingConfiguration(Executor, OutcomeReceiver): void  [API 31+]
++ getNetworkSpecifier(): String  [API 26+]
++ getNetworkType(): int  [API 1+, deprecated in 30]
++ getPhoneAccountHandle(): PhoneAccountHandle  [API 31+]
++ getPhoneCount(): int  [API 23+, deprecated in 30]
++ getPhoneType(): int  [API 1+]
++ getPreferredOpportunisticDataSubscription(): int  [API 29+]
++ getPrimaryImei(): String  [API 34+]
++ getServiceState(): ServiceState  [API 26+]
++ getServiceState(int): ServiceState  [API 33+]
++ getSignalStrength(): SignalStrength  [API 28+]
++ getSimCarrierId(): int  [API 28+]
++ getSimCarrierIdName(): CharSequence  [API 28+]
++ getSimCountryIso(): String  [API 1+]
++ getSimOperator(): String  [API 1+]
++ getSimOperatorName(): String  [API 1+]
++ getSimSerialNumber(): String  [API 1+]
++ getSimSpecificCarrierId(): int  [API 29+]
++ getSimSpecificCarrierIdName(): CharSequence  [API 29+]
++ getSimState(): int  [API 1+]
++ getSimState(int): int  [API 26+]
++ getSubscriberId(): String  [API 1+]
++ getSubscriptionId(): int  [API 30+]
++ getSubscriptionId(PhoneAccountHandle): int  [API 30+]
++ getSupportedModemCount(): int  [API 30+]
++ getSupportedRadioAccessFamily(): long  [API 33+]
++ getTypeAllocationCode(): String  [API 29+]
++ getTypeAllocationCode(int): String  [API 29+]
++ getUiccCardsInfo(): List  [API 29+]
++ getVisualVoicemailPackageName(): String  [API 26+]
++ getVoiceMailAlphaTag(): String  [API 1+]
++ getVoiceMailNumber(): String  [API 1+]
++ getVoiceNetworkType(): int  [API 24+]
++ getVoicemailRingtoneUri(PhoneAccountHandle): Uri  [API 24+]
++ hasCarrierPrivileges(): boolean  [API 22+]
++ hasIccCard(): boolean  [API 5+]
++ iccCloseLogicalChannel(int): boolean  [API 21+, deprecated in 30]
++ iccExchangeSimIO(int, int, int, int, int, String): byte[]  [API 21+, deprecated in 30]
++ iccOpenLogicalChannel(String): IccOpenLogicalChannelResponse  [API 21+, deprecated in 26]
++ iccOpenLogicalChannel(String, int): IccOpenLogicalChannelResponse  [API 26+, deprecated in 30]
++ iccTransmitApduBasicChannel(int, int, int, int, int, String): String  [API 21+, deprecated in 30]
++ iccTransmitApduLogicalChannel(int, int, int, int, int, int, String): String  [API 21+, deprecated in 30]
++ isConcurrentVoiceAndDataSupported(): boolean  [API 26+]
++ isDataCapable(): boolean  [API 31+]
++ isDataConnectionAllowed(): boolean  [API 31+]
++ isDataEnabled(): boolean  [API 26+]
++ isDataEnabledForReason(int): boolean  [API 31+]
++ isDataRoamingEnabled(): boolean  [API 29+]
++ isDeviceSmsCapable(): boolean  [API 35+]
++ isDeviceVoiceCapable(): boolean  [API 35+]
++ isEmergencyNumber(String): boolean  [API 29+]
++ isHearingAidCompatibilitySupported(): boolean  [API 23+]
++ isManualNetworkSelectionAllowed(): boolean  [API 30+]
++ isModemEnabledForSlot(int): boolean  [API 30+]
++ isMultiSimSupported(): int  [API 29+]
++ isNetworkRoaming(): boolean  [API 1+]
++ isPremiumCapabilityAvailableForPurchase(int): boolean  [API 34+]
++ isRadioInterfaceCapabilitySupported(String): boolean  [API 31+]
++ isRttSupported(): boolean  [API 29+]
++ isSmsCapable(): boolean  [API 21+, deprecated in 35]
++ isTtyModeSupported(): boolean  [API 23+, deprecated in 28]
++ isVoiceCapable(): boolean  [API 22+, deprecated in 35]
++ isVoicemailVibrationEnabled(PhoneAccountHandle): boolean  [API 24+]
++ isWorldPhone(): boolean  [API 23+]
+~ listen(PhoneStateListener, int): void  [API 1+, deprecated in 31]
++ purchasePremiumCapability(int, Executor, Consumer): void  [API 34+]
++ rebootModem(): void  [API 33+]
++ registerTelephonyCallback(Executor, TelephonyCallback): void  [API 31+]
++ registerTelephonyCallback(int, Executor, TelephonyCallback): void  [API 33+]
++ requestCellInfoUpdate(Executor, TelephonyManager.CellInfoCallback): void  [API 29+]
++ requestNetworkScan(NetworkScanRequest, Executor, TelephonyScanManager.NetworkScanCallback): NetworkScan  [API 28+]
++ requestNetworkScan(int, NetworkScanRequest, Executor, TelephonyScanManager.NetworkScanCallback): NetworkScan  [API 33+]
+~ sendDialerSpecialCode(String): void  [API 26+]
++ sendEnvelopeWithStatus(String): String  [API 21+, deprecated in 30]
++ sendUssdRequest(String, TelephonyManager.UssdResponseCallback, Handler): void  [API 26+]
++ sendVisualVoicemailSms(String, int, String, PendingIntent): void  [API 26+]
++ setAllowedNetworkTypesForReason(int, long): void  [API 33+]
++ setCallComposerStatus(int): void  [API 31+]
++ setDataEnabled(boolean): void  [API 26+, deprecated in 31]
++ setDataEnabledForReason(int, boolean): void  [API 31+]
++ setForbiddenPlmns(List): int  [API 30+]
++ setLine1NumberForDisplay(String, String): boolean  [API 22+, deprecated in 33]
++ setNetworkSelectionModeAutomatic(): void  [API 28+]
++ setNetworkSelectionModeManual(String, boolean): boolean  [API 28+]
++ setNetworkSelectionModeManual(String, boolean, int): boolean  [API 30+]
++ setOperatorBrandOverride(String): boolean  [API 22+]
++ setPreferredNetworkTypeToGlobal(): boolean  [API 22+]
++ setPreferredOpportunisticDataSubscription(int, boolean, Executor, Consumer): void  [API 29+]
++ setSignalStrengthUpdateRequest(SignalStrengthUpdateRequest): void  [API 31+]
++ setVisualVoicemailSmsFilterSettings(VisualVoicemailSmsFilterSettings): void  [API 26+]
++ setVoiceMailNumber(String, String): boolean  [API 22+]
++ setVoicemailRingtoneUri(PhoneAccountHandle, Uri): void  [API 26+, deprecated in 28]
++ setVoicemailVibrationEnabled(PhoneAccountHandle, boolean): void  [API 26+, deprecated in 28]
++ switchMultiSimConfig(int): void  [API 29+]
+~ unregisterTelephonyCallback(TelephonyCallback): void  [API 31+]
++ updateAvailableNetworks(List, Executor, Consumer): void  [API 29+]
++ uploadCallComposerPicture(InputStream, String, Executor, OutcomeReceiver): void  [API 31+]
++ uploadCallComposerPicture(Path, String, Executor, OutcomeReceiver): void  [API 31+]
 ```
 
-## TelephonyManager.CallComposerException — declaration; API 31+ (2 +, 0 *, 0 ~, 1 -)
+## TelephonyManager.CallComposerException — framework; API 31+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- CallComposerException(int, IOException)  [API 31+]
++ CallComposerException(int, IOException)  [API 31+]
 + getErrorCode(): int  [API 31+]
 + getIOException(): IOException  [API 31+]
 ```
 
-## TelephonyManager.CellInfoCallback — declaration; API 29+ (3 +, 0 *, 0 ~, 0 -)
+## TelephonyManager.CellInfoCallback — framework; API 29+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + CellInfoCallback()  [API 29+]
@@ -1406,17 +1406,17 @@
 + onError(int, Throwable): void  [API 29+]
 ```
 
-## TelephonyManager.ModemErrorException — declaration; API 31+ (0 +, 0 *, 0 ~, 0 -)
+## TelephonyManager.ModemErrorException — framework; API 31+ (0 +, 0 *, 0 ~, 0 -)
 
-## TelephonyManager.NetworkSlicingException — declaration; API 31+ (1 +, 0 *, 0 ~, 0 -)
+## TelephonyManager.NetworkSlicingException — framework; API 31+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + toString(): String  [API 31+]
 ```
 
-## TelephonyManager.TimeoutException — declaration; API 31+ (0 +, 0 *, 0 ~, 0 -)
+## TelephonyManager.TimeoutException — framework; API 31+ (0 +, 0 *, 0 ~, 0 -)
 
-## TelephonyManager.UssdResponseCallback — declaration; API 26+ (3 +, 0 *, 0 ~, 0 -)
+## TelephonyManager.UssdResponseCallback — framework; API 26+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + UssdResponseCallback()  [API 26+]
@@ -1439,11 +1439,11 @@
 + onResults(List): void  [API 28+]
 ```
 
-## UiccCardInfo — declaration; API 29+ (14 +, 0 *, 0 ~, 0 -)
+## UiccCardInfo — framework; API 29+ (13 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-+ describeContents(): int  [API 29+]
++ CREATOR [field]  [API 29+]
+~ describeContents(): int  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getCardId(): int  [API 29+]
 + getEid(): String  [API 29+]
@@ -1459,11 +1459,11 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## UiccPortInfo — declaration; API 33+ (9 +, 0 *, 0 ~, 0 -)
+## UiccPortInfo — framework; API 33+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
 + equals(Object): boolean  [API 33+]
 + getIccId(): String  [API 33+]
 + getLogicalSlotIndex(): int  [API 33+]
@@ -1474,10 +1474,10 @@
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## VisualVoicemailService — declaration; API 26+ (5 +, 0 *, 0 ~, 1 -)
+## VisualVoicemailService — framework; API 26+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- VisualVoicemailService()  [API 26+]
++ VisualVoicemailService()  [API 26+]
 + onBind(Intent): IBinder  [API 26+]
 + onCellServiceConnected(VisualVoicemailService.VisualVoicemailTask, PhoneAccountHandle): void  [API 26+]
 + onSimRemoved(VisualVoicemailService.VisualVoicemailTask, PhoneAccountHandle): void  [API 26+]
@@ -1485,7 +1485,7 @@
 + onStopped(VisualVoicemailService.VisualVoicemailTask): void  [API 26+]
 ```
 
-## VisualVoicemailService.VisualVoicemailTask — declaration; API 26+ (3 +, 0 *, 0 ~, 0 -)
+## VisualVoicemailService.VisualVoicemailTask — framework; API 26+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(Object): boolean  [API 26+]
@@ -1493,11 +1493,11 @@
 + hashCode(): int  [API 26+]
 ```
 
-## VisualVoicemailSms — declaration; API 26+ (6 +, 0 *, 0 ~, 0 -)
+## VisualVoicemailSms — framework; API 26+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 26+]
-+ describeContents(): int  [API 26+]
++ CREATOR [field]  [API 26+]
+~ describeContents(): int  [API 26+]
 + getFields(): Bundle  [API 26+]
 + getMessageBody(): String  [API 26+]
 + getPhoneAccountHandle(): PhoneAccountHandle  [API 26+]
@@ -1505,22 +1505,22 @@
 + writeToParcel(Parcel, int): void  [API 26+]
 ```
 
-## VisualVoicemailSmsFilterSettings — declaration; API 26+ (3 +, 0 *, 0 ~, 0 -)
+## VisualVoicemailSmsFilterSettings — framework; API 26+ (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 26+]
-- clientPrefix [field]  [API 26+]
-+ describeContents(): int  [API 26+]
-- destinationPort [field]  [API 26+]
-- originatingNumbers [field]  [API 26+]
++ CREATOR [field]  [API 26+]
++ clientPrefix [field]  [API 26+]
+~ describeContents(): int  [API 26+]
++ destinationPort [field]  [API 26+]
++ originatingNumbers [field]  [API 26+]
 + toString(): String  [API 26+]
 + writeToParcel(Parcel, int): void  [API 26+]
 ```
 
-## VisualVoicemailSmsFilterSettings.Builder — declaration; API 26+ (4 +, 0 *, 0 ~, 1 -)
+## VisualVoicemailSmsFilterSettings.Builder — framework; API 26+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 26+]
++ Builder()  [API 26+]
 + build(): VisualVoicemailSmsFilterSettings  [API 26+]
 + setClientPrefix(String): VisualVoicemailSmsFilterSettings.Builder  [API 26+]
 + setDestinationPort(int): VisualVoicemailSmsFilterSettings.Builder  [API 26+]

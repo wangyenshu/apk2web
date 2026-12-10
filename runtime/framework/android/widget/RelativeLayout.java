@@ -36,6 +36,7 @@ public class RelativeLayout extends ViewGroup {
 
   public RelativeLayout(Context c) { super(c); }
   public RelativeLayout(Context c, AttributeSet a) { this(c, a, 0); }
+  public RelativeLayout(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public RelativeLayout(Context c, AttributeSet a, int d) {
     super(c, a, d);
     if (a instanceof Attrs) {
@@ -400,6 +401,13 @@ public class RelativeLayout extends ViewGroup {
   }
 
   public static class LayoutParams extends ViewGroup.MarginLayoutParams {
+    /** (debugging) a description of these parameters */
+    public String debug(String output) {
+      return output + "ViewGroup.LayoutParams={width=" + size(width) + ", height=" + size(height) + "}";
+    }
+    private static String size(int s) { return s == MATCH_PARENT ? "match-parent" : s == WRAP_CONTENT ? "wrap-content" : String.valueOf(s); }
+    /** the anchor (a view id, or TRUE) of a rule, or 0 */
+    public int getRule(int verb) { return mRules[verb]; }
     final int[] mRules = new int[VERB_COUNT];
     int mLeft, mTop, mRight, mBottom;
     public boolean alignWithParent;
@@ -488,4 +496,5 @@ public class RelativeLayout extends ViewGroup {
       Node(View v) { view = v; }
     }
   }
+  public int getIgnoreGravity() { return mIgnoreGravity; }
 }

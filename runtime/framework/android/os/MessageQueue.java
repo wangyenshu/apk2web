@@ -5,6 +5,8 @@ public final class MessageQueue {
   public interface IdleHandler { boolean queueIdle(); }
   Message head;
   boolean quitting;
+  /** quitSafely: the messages already due still run, then the loop ends */
+  boolean quitSafely;
   /** like ViewRootImpl's sync barrier: while a traversal is pending only asynchronous messages run */
   boolean barrier;
   long barrierWhen;
@@ -40,7 +42,8 @@ public final class MessageQueue {
     while (true) {
       IdleHandler[] toRun = null;
       synchronized (this) {
-        if (quitting) return null;
+        if (quitting && (!quitSafely || head == null)) return null;
+        if (!fdListeners.isEmpty()) pollFileDescriptors();   // as nativePollOnce: the descriptors each turn
         long now = SystemClock.uptimeMillis();
         Message prev = null, m = head;
         // messages queued before the barrier still run; later synchronous ones wait for the traversal
@@ -53,8 +56,10 @@ public final class MessageQueue {
         if (!ranIdle && !idle.isEmpty() && (m == null || m.when > now)) toRun = idle.toArray(new IdleHandler[0]);
         else {
           try {
-            if (m == null) wait();
-            else wait(Math.max(1, m.when - now));
+            // with descriptor listeners, look at the descriptors again soon (their writers do not wake the queue)
+            long wait = m == null ? (fdListeners.isEmpty() ? 0 : 16) : Math.max(1, m.when - now);
+            if (!fdListeners.isEmpty()) wait = Math.min(wait, 16);
+            if (wait == 0) wait(); else wait(wait);
           } catch (InterruptedException e) { return null; }
           ranIdle = false;
           continue;
@@ -108,5 +113,125 @@ public final class MessageQueue {
       return b.toString();
     }
   }
-  void quit() { synchronized (this) { quitting = true; notifyAll(); } }
+  void quit() { quit(false); }
+
+  /** ends the loop: everything pending is dropped, or (safe) only what is not yet due */
+  void quit(boolean safe) {
+    synchronized (this) {
+      if (quitting) return;
+      quitting = true;
+      quitSafely = safe;
+      if (safe) {
+        long now = SystemClock.uptimeMillis();
+        Message prev = null, p = head;
+        while (p != null && p.when <= now) { prev = p; p = p.next; }
+        if (prev == null) head = null; else prev.next = null;
+      } else {
+        head = null;
+      }
+      notifyAll();
+    }
+  }
+
+  /** whether nothing is due now */
+  public boolean isIdle() {
+    synchronized (this) {
+      long now = SystemClock.uptimeMillis();
+      return head == null || now < head.when;
+    }
+  }
+
+  // ---------------------------------------------------------------- descriptor events
+
+  /** what a descriptor's listener hears: it can read, write, or the descriptor failed */
+  public interface OnFileDescriptorEventListener {
+    int EVENT_INPUT = 1 << 0;
+    int EVENT_OUTPUT = 1 << 1;
+    int EVENT_ERROR = 1 << 2;
+    /** returns the events it still wants (0: no more) */
+    int onFileDescriptorEvents(a2w.jdk.FileDescriptor fd, int events);
+  }
+
+  private static final class FdRecord {
+    final a2w.jdk.FileDescriptor fd;
+    int events;
+    OnFileDescriptorEventListener listener;
+    FdRecord(a2w.jdk.FileDescriptor fd, int events, OnFileDescriptorEventListener listener) { this.fd = fd; this.events = events; this.listener = listener; }
+  }
+  private final java.util.ArrayList<FdRecord> fdListeners = new java.util.ArrayList<>();
+
+  /** the listener hears (on this queue's thread) when the descriptor is ready for the events; 0 events removes it */
+  public void addOnFileDescriptorEventListener(a2w.jdk.FileDescriptor fd, int events, OnFileDescriptorEventListener listener) {
+    if (fd == null) throw new IllegalArgumentException("fd must not be null");
+    if (listener == null) throw new IllegalArgumentException("listener must not be null");
+    synchronized (this) {
+      updateOnFileDescriptorEventListenerLocked(fd, events, listener);
+      notifyAll();
+    }
+  }
+
+  public void removeOnFileDescriptorEventListener(a2w.jdk.FileDescriptor fd) {
+    if (fd == null) throw new IllegalArgumentException("fd must not be null");
+    synchronized (this) { updateOnFileDescriptorEventListenerLocked(fd, 0, null); }
+  }
+
+  private void updateOnFileDescriptorEventListenerLocked(a2w.jdk.FileDescriptor fd, int events, OnFileDescriptorEventListener listener) {
+    for (int i = 0; i < fdListeners.size(); i++) {
+      if (fdListeners.get(i).fd == fd) {
+        if (events == 0) fdListeners.remove(i);
+        else { fdListeners.get(i).events = events; fdListeners.get(i).listener = listener; }
+        return;
+      }
+    }
+    if (events != 0) fdListeners.add(new FdRecord(fd, events, listener));
+  }
+
+  /** polls the descriptors without waiting and calls the listeners of those ready (called with the queue locked) */
+  private boolean pollFileDescriptors() {
+    FdRecord[] records = fdListeners.toArray(new FdRecord[0]);
+    android.system.StructPollfd[] fds = new android.system.StructPollfd[records.length];
+    for (int i = 0; i < records.length; i++) {
+      fds[i] = new android.system.StructPollfd();
+      fds[i].fd = records[i].fd;
+      int ev = 0;
+      if ((records[i].events & OnFileDescriptorEventListener.EVENT_INPUT) != 0) ev |= android.system.OsConstants.POLLIN;
+      if ((records[i].events & OnFileDescriptorEventListener.EVENT_OUTPUT) != 0) ev |= android.system.OsConstants.POLLOUT;
+      fds[i].events = (short) ev;
+    }
+    try {
+      if (android.system.Os.poll(fds, 0) <= 0) return false;
+    } catch (android.system.ErrnoException e) {
+      return false;
+    }
+    boolean ran = false;
+    for (int i = 0; i < records.length; i++) {
+      int re = fds[i].revents, events = 0;
+      if ((re & (android.system.OsConstants.POLLIN | android.system.OsConstants.POLLHUP)) != 0) events |= OnFileDescriptorEventListener.EVENT_INPUT;
+      if ((re & android.system.OsConstants.POLLOUT) != 0) events |= OnFileDescriptorEventListener.EVENT_OUTPUT;
+      if ((re & (android.system.OsConstants.POLLERR | android.system.OsConstants.POLLNVAL)) != 0) events |= OnFileDescriptorEventListener.EVENT_ERROR;
+      events &= records[i].events | OnFileDescriptorEventListener.EVENT_ERROR;
+      if (events == 0) continue;
+      ran = true;
+      int next;
+      try {
+        next = records[i].listener.onFileDescriptorEvents(records[i].fd, events);
+        if (next != 0) next |= OnFileDescriptorEventListener.EVENT_ERROR;
+      } catch (Throwable t) {
+        a2w.Host.uncaught(t);
+        next = 0;
+      }
+      if (next != records[i].events) updateOnFileDescriptorEventListenerLocked(records[i].fd, next, records[i].listener);
+    }
+    return ran;
+  }
+
+  /** Looper.dump */
+  void dump(android.util.Printer pw, String prefix) {
+    synchronized (this) {
+      long now = SystemClock.uptimeMillis();
+      int n = 0;
+      for (Message p = head; p != null; p = p.next, n++) pw.println(prefix + "Message " + n + ": " + p.toString(now));
+      pw.println(prefix + "(Total messages: " + n + ", polling=false, quitting=" + quitting + ")");
+    }
+  }
 }

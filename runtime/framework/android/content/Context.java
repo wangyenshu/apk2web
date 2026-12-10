@@ -14,6 +14,107 @@ import a2w.jdk.FileInputStream;
 import java.io.FileOutputStream;
 
 public abstract class Context {
+  // service names and other constants
+  public static final String ACCESSIBILITY_SERVICE = "accessibility";
+  public static final String APPWIDGET_SERVICE = "appwidget";
+  public static final String APP_OPS_SERVICE = "appops";
+  /** @hide the country detector (android.location.CountryDetector) */
+  public static final String COUNTRY_DETECTOR = "country_detector";
+  public static final String APP_SEARCH_SERVICE = "app_search";
+  public static final String BATTERY_SERVICE = "batterymanager";
+  public static final int BIND_ABOVE_CLIENT = 8;
+  public static final int BIND_ADJUST_WITH_ACTIVITY = 128;
+  public static final int BIND_ALLOW_ACTIVITY_STARTS = 512;
+  public static final int BIND_ALLOW_OOM_MANAGEMENT = 16;
+  public static final int BIND_EXTERNAL_SERVICE = -2147483648;
+  public static final long BIND_EXTERNAL_SERVICE_LONG = 4611686018427387904l;
+  public static final int BIND_IMPORTANT = 64;
+  public static final int BIND_INCLUDE_CAPABILITIES = 4096;
+  public static final int BIND_NOT_PERCEPTIBLE = 256;
+  public static final int BIND_PACKAGE_ISOLATED_PROCESS = 16384;
+  public static final int BIND_SHARED_ISOLATED_PROCESS = 8192;
+  public static final int BIND_WAIVE_PRIORITY = 32;
+  public static final String BIOMETRIC_SERVICE = "biometric";
+  public static final String BLOB_STORE_SERVICE = "blob_store";
+  public static final String BLUETOOTH_SERVICE = "bluetooth";
+  public static final String BUGREPORT_SERVICE = "bugreport";
+  public static final String CAMERA_SERVICE = "camera";
+  public static final String CAPTIONING_SERVICE = "captioning";
+  public static final String CARRIER_CONFIG_SERVICE = "carrier_config";
+  public static final String COMPANION_DEVICE_SERVICE = "companiondevice";
+  public static final String CONNECTIVITY_DIAGNOSTICS_SERVICE = "connectivity_diagnostics";
+  public static final String CONSUMER_IR_SERVICE = "consumer_ir";
+  public static final String CONTACT_KEYS_SERVICE = "contact_keys";
+  public static final String CREDENTIAL_SERVICE = "credential";
+  public static final String CROSS_PROFILE_APPS_SERVICE = "crossprofileapps";
+  public static final int DEVICE_ID_DEFAULT = 0;
+  public static final int DEVICE_ID_INVALID = -1;
+  public static final String DEVICE_LOCK_SERVICE = "device_lock";
+  public static final String DEVICE_POLICY_SERVICE = "device_policy";
+  public static final String DISPLAY_HASH_SERVICE = "display_hash";
+  public static final String DISPLAY_SERVICE = "display";
+  public static final String DOMAIN_VERIFICATION_SERVICE = "domain_verification";
+  public static final String DROPBOX_SERVICE = "dropbox";
+  public static final String EUICC_SERVICE = "euicc";
+  public static final String FILE_INTEGRITY_SERVICE = "file_integrity";
+  public static final String FINGERPRINT_SERVICE = "fingerprint";
+  public static final String GAME_SERVICE = "game";
+  public static final String GRAMMATICAL_INFLECTION_SERVICE = "grammatical_inflection";
+  public static final String HARDWARE_PROPERTIES_SERVICE = "hardware_properties";
+  public static final String HEALTHCONNECT_SERVICE = "healthconnect";
+  /** @hide */
+  public static final String SLICE_SERVICE = "slice";
+  /** (hidden) the speech recognition manager (RecognitionServiceManager) */
+  public static final String SPEECH_RECOGNITION_SERVICE = "speech_recognition";
+  public static final String INPUT_SERVICE = "input";
+  public static final String IPSEC_SERVICE = "ipsec";
+  public static final String JOB_SCHEDULER_SERVICE = "jobscheduler";
+  public static final String LAUNCHER_APPS_SERVICE = "launcherapps";
+  public static final String LOCALE_SERVICE = "locale";
+  public static final String MEDIA_COMMUNICATION_SERVICE = "media_communication";
+  public static final String MEDIA_METRICS_SERVICE = "media_metrics";
+  public static final String MEDIA_PROJECTION_SERVICE = "media_projection";
+  public static final String MEDIA_ROUTER_SERVICE = "media_router";
+  public static final String MEDIA_SESSION_SERVICE = "media_session";
+  public static final String MIDI_SERVICE = "midi";
+  public static final int MODE_ENABLE_WRITE_AHEAD_LOGGING = 8;
+  public static final int MODE_NO_LOCALIZED_COLLATORS = 16;
+  public static final String NETWORK_STATS_SERVICE = "netstats";
+  public static final String NFC_SERVICE = "nfc";
+  public static final String NSD_SERVICE = "servicediscovery";
+  public static final String OVERLAY_SERVICE = "overlay";
+  public static final String PEOPLE_SERVICE = "people";
+  public static final String PERFORMANCE_HINT_SERVICE = "performance_hint";
+  public static final String PERSISTENT_DATA_BLOCK_SERVICE = "persistent_data_block";
+  public static final String PRINT_SERVICE = "print";
+  public static final String PROFILING_SERVICE = "profiling";
+  public static final int RECEIVER_EXPORTED = 2;
+  public static final int RECEIVER_NOT_EXPORTED = 4;
+  public static final int RECEIVER_VISIBLE_TO_INSTANT_APPS = 1;
+  public static final String RESTRICTIONS_SERVICE = "restrictions";
+  public static final String ROLE_SERVICE = "role";
+  public static final String SECURITY_STATE_SERVICE = "security_state";
+  public static final String SHORTCUT_SERVICE = "shortcut";
+  public static final String STATUS_BAR_SERVICE = "statusbar";
+  public static final String STORAGE_STATS_SERVICE = "storagestats";
+  public static final String SYSTEM_HEALTH_SERVICE = "systemhealth";
+  public static final String TELECOM_SERVICE = "telecom";
+  public static final String TELEPHONY_IMS_SERVICE = "telephony_ims";
+  public static final String TELEPHONY_SUBSCRIPTION_SERVICE = "telephony_subscription_service";
+  public static final String TEXT_CLASSIFICATION_SERVICE = "textclassification";
+  public static final String TEXT_SERVICES_MANAGER_SERVICE = "textservices";
+  public static final String TV_INPUT_SERVICE = "tv_input";
+  public static final String TV_INTERACTIVE_APP_SERVICE = "tv_interactive_app";
+  public static final String USAGE_STATS_SERVICE = "usagestats";
+  public static final String USB_SERVICE = "usb";
+  public static final String USER_SERVICE = "user";
+  public static final String VIBRATOR_MANAGER_SERVICE = "vibrator_manager";
+  public static final String VIRTUAL_DEVICE_SERVICE = "virtualdevice";
+  public static final String VPN_MANAGEMENT_SERVICE = "vpn_management";
+  public static final String WIFI_AWARE_SERVICE = "wifiaware";
+  public static final String WIFI_P2P_SERVICE = "wifip2p";
+  public static final String WIFI_RTT_RANGING_SERVICE = "wifirtt";
+
   public static final int MODE_PRIVATE = 0, MODE_WORLD_READABLE = 1, MODE_WORLD_WRITEABLE = 2, MODE_APPEND = 0x8000, MODE_MULTI_PROCESS = 4;
   public static final int BIND_AUTO_CREATE = 1, BIND_DEBUG_UNBIND = 2, BIND_NOT_FOREGROUND = 4, CONTEXT_INCLUDE_CODE = 1, CONTEXT_IGNORE_SECURITY = 2, CONTEXT_RESTRICTED = 4;
   public static final String ACTIVITY_SERVICE = "activity", ALARM_SERVICE = "alarm", AUDIO_SERVICE = "audio", CLIPBOARD_SERVICE = "clipboard",
@@ -58,6 +159,10 @@ public abstract class Context {
   public boolean moveDatabaseFrom(Context source, String name) { return false; }
   public abstract void startActivity(Intent intent);
   public void startActivity(Intent intent, Bundle options) { startActivity(intent); }
+  /** @hide the device's one user */
+  public void startActivityAsUser(Intent intent, android.os.UserHandle user) { startActivity(intent); }
+  /** @hide */
+  public void startActivityAsUser(Intent intent, Bundle options, android.os.UserHandle userId) { startActivity(intent, options); }
   public void startActivities(Intent[] intents) { for (Intent i : intents) startActivity(i); }
   public abstract void sendBroadcast(Intent intent);
   // ---- broadcasts (a2w.Broadcasts; permissions are always held, users are the one user)
@@ -123,14 +228,23 @@ public abstract class Context {
   public ContextParams getParams() { return null; }
   public Context createContextForSplit(String splitName) throws PackageManager.NameNotFoundException { return this; }
   public Context createDeviceContext(int deviceId) { return this; }
-  public Context createWindowContext(android.view.Display display, int type, Bundle options) { return this; }
-  public AttributionSource getAttributionSource() { return null; }
+  public Context createWindowContext(android.view.Display display, int type, Bundle options) {
+    if (display == null) throw new IllegalArgumentException("Display must not be null");
+    return new a2w.DisplayContext(this, display, type);
+  }
+  /** the app's own attribution source (its uid, pid and package; its attribution tag, if any) */
+  public AttributionSource getAttributionSource() {
+    return new AttributionSource.Builder(android.os.Process.myUid()).setPid(android.os.Process.myPid()).setPackageName(getPackageName())
+        .setAttributionTag(getAttributionTag()).setDeviceId(getDeviceId()).build();
+  }
   public void registerDeviceIdChangeListener(java.util.concurrent.Executor executor, java.util.function.IntConsumer listener) {
     java.util.Objects.requireNonNull(executor); java.util.Objects.requireNonNull(listener);   // (the device never changes)
   }
   public void unregisterDeviceIdChangeListener(java.util.function.IntConsumer listener) { java.util.Objects.requireNonNull(listener); }
   public Context createWindowContext(int type, android.os.Bundle options) { return this; }
   public String getOpPackageName() { return getPackageName(); }
+  /** @hide whether resources of other packages may be loaded (always for the app's own context) */
+  public boolean canLoadUnsafeResources() { return true; }
   public String getAttributionTag() { return null; }
   public int getDeviceId() { return 0; }
   public boolean isUiContext() { return this instanceof android.app.Activity; }
@@ -207,6 +321,7 @@ public abstract class Context {
       case "android.credentials.CredentialManager": return "credential";
       case "android.view.autofill.AutofillManager": return "autofill";
       case "android.view.translation.TranslationManager": return "translation";
+      case "android.view.translation.UiTranslationManager": return "ui_translation";
       case "android.appwidget.AppWidgetManager": return "appwidget";
       case "android.app.usage.NetworkStatsManager": return "netstats";
       case "android.view.textclassifier.TextClassificationManager": return "textclassification";
@@ -223,6 +338,7 @@ public abstract class Context {
       case "android.security.FileIntegrityManager": return "file_integrity";
       case "android.net.IpSecManager": return "ipsec";
       case "android.net.VpnManager": return "vpn_management";
+      case "android.net.vcn.VcnManager": return "vcn_management";
       case "android.app.appsearch.AppSearchManager": return "app_search";
       case "android.media.MediaCommunicationManager": return "media_communication";
       case "android.media.metrics.MediaMetricsManager": return "media_metrics";
@@ -237,6 +353,7 @@ public abstract class Context {
       case "android.media.tv.interactive.TvInteractiveAppManager": return "tv_interactive_app";
       case "android.companion.virtual.VirtualDeviceManager": return "virtualdevice";
       case "android.health.connect.HealthConnectManager": return "healthconnect";
+      case "android.app.slice.SliceManager": return SLICE_SERVICE;
       case "android.app.SearchManager": return "search";
       case "android.os.VibratorManager": return "vibrator_manager";
       case "android.hardware.fingerprint.FingerprintManager": return "fingerprint";
@@ -335,8 +452,26 @@ public abstract class Context {
   public abstract Context createPackageContext(String pkg, int flags) throws PackageManager.NameNotFoundException;
   /** the configuration never changes on the page: the context itself (ContextWrapper asks its base) */
   public Context createConfigurationContext(android.content.res.Configuration c) { return this; }
-  public Context createDisplayContext(android.view.Display d) { return this; }
+  /** a context whose windows go on the display (a virtual display's are drawn into its surface) */
+  public Context createDisplayContext(android.view.Display d) {
+    if (d == null) throw new IllegalArgumentException("display must not be null");
+    return d.getDisplayId() == android.view.Display.DEFAULT_DISPLAY ? this : new a2w.DisplayContext(this, d, -1);
+  }
   public Context createDeviceProtectedStorageContext() { return this; }
+  /** (hidden) the credential protected storage is the app's storage */
+  public Context createCredentialProtectedStorageContext() { return this; }
+  /** (hidden) the file of the named preferences (shared_prefs/NAME.xml) */
+  public java.io.File getSharedPreferencesPath(String name) { return new java.io.File(new java.io.File(getDataDir(), "shared_prefs"), name + ".xml"); }
+  /** (hidden) */
+  public java.io.File getSharedPrefsFile(String name) { return getSharedPreferencesPath(name); }
+  /** (hidden) reads the preferences again from their files */
+  public void reloadSharedPreferences() {}
+  /** (hidden) the backup manager */
+  public static final String BACKUP_SERVICE = "backup";
+  /** (hidden) the theme resource of a themed context (ContextThemeWrapper); 0 for others */
+  public int getThemeResId() { return 0; }
+  /** (hidden) a context for the user: this one (a single user) */
+  public Context createContextAsUser(android.os.UserHandle user, int flags) { return this; }
   public boolean isRestricted() { return false; }
 
   public final CharSequence getText(int id) { return getResources().getText(id); }
@@ -348,4 +483,15 @@ public abstract class Context {
   public final TypedArray obtainStyledAttributes(AttributeSet set, int[] attrs, int defStyleAttr, int defStyleRes) { return getTheme().obtainStyledAttributes(set, attrs, defStyleAttr, defStyleRes); }
   public void registerComponentCallbacks(ComponentCallbacks cb) {}
   public void unregisterComponentCallbacks(ComponentCallbacks cb) {}
+  /** @hide the user the context runs as (the device's one user) */
+  public android.os.UserHandle getUser() { return android.os.Process.myUserHandle(); }
+  /** @hide */
+  public int getUserId() { return android.os.UserHandle.myUserId(); }
+  /** @hide another package's context for a user: the device has the one */
+  public Context createPackageContextAsUser(String packageName, int flags, android.os.UserHandle user) throws PackageManager.NameNotFoundException {
+    if (user != null && user.getIdentifier() != 0 && user.getIdentifier() != android.os.UserHandle.USER_CURRENT) {
+      throw new PackageManager.NameNotFoundException("No user " + user.getIdentifier());
+    }
+    return createPackageContext(packageName, flags);
+  }
 }

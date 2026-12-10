@@ -6,6 +6,8 @@ import org.teavm.jso.JSExport;
 public final class Main {
   private Main() {}
   static Thread mainThread;
+  /** the thread the app's main looper runs on */
+  public static Thread mainThread() { return mainThread; }
   /** the page's callbacks run as the main thread; returns the thread to resume afterwards */
   private static Thread asMain() { Thread t = Thread.currentThread(); FiberSupport.resume(mainThread); return t; }
   public static void main(String[] args) {
@@ -20,12 +22,16 @@ public final class Main {
         {"line.separator", "\n"}, {"file.encoding", "UTF-8"}, {"user.dir", "/"}, {"user.home", ""}, {"user.name", "u0_a42"},
         {"java.io.tmpdir", "/data/data/" + pkg + "/cache"}, {"java.home", "/system"}, {"java.class.path", "."},
         {"http.agent", "Dalvik/2.1.0 (Linux; U; Android " + android.os.Build.VERSION.RELEASE + "; apk2web)"},
-        {"android.icu.library.version", "0"}};
+        {"android.icu.library.version", "0"}, {"a2w.page.url", Host.pageUrl()}};
     for (String[] p : props) System.setProperty(p[0], p[1]);
     String loc = Host.config("locale");
     if (loc != null) {
       String[] p = loc.split("_");
       java.util.Locale.setDefault(p.length > 1 ? new java.util.Locale(p[0], p[1]) : new java.util.Locale(p[0]));
+      // the app's own locales (LocaleManager.setApplicationLocales), the first of which hw.js picked
+      android.os.LocaleList app = AppSettings.appLocales();
+      if (!app.isEmpty() && app.get(0).getLanguage().equals(java.util.Locale.getDefault().getLanguage())) android.os.LocaleList.setDefault(app);
+      else if (app.isEmpty()) AppSettings.sStartLocales = android.os.LocaleList.getDefault();
     }
     Looper.prepareMainLooper();
     try {
@@ -60,7 +66,29 @@ public final class Main {
   @JSExport public static void onAudio(int id, int event) { Thread t = asMain(); try { Events.onAudio(id, event); } finally { FiberSupport.resume(t); } }
   @JSExport public static void onResize() { Thread t = asMain(); try { Events.onResize(); } finally { FiberSupport.resume(t); } }
   @JSExport public static String webJsCall(int id, String name, String method, String args) { Thread t = asMain(); try { return android.webkit.WebView.jsCall(id, name, method, args); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onMotion(double ax, double ay, double az, double lx, double ly, double lz, double rx, double ry, double rz, double interval, double time, int angle) {
+    Thread t = asMain(); try { Events.onMotion(ax, ay, az, lx, ly, lz, rx, ry, rz, interval, time, angle); } finally { FiberSupport.resume(t); }
+  }
+  @JSExport public static void onOrientation(double alpha, double beta, double gamma, boolean absolute, double accuracy, double time, int angle) {
+    Thread t = asMain(); try { Events.onOrientation(alpha, beta, gamma, absolute, accuracy, time, angle); } finally { FiberSupport.resume(t); }
+  }
+  @JSExport public static void onLocation(int id, double lat, double lon, double alt, double acc, double altAcc, double heading, double speed, double time) {
+    Thread t = asMain(); try { Events.onLocation(id, lat, lon, alt, acc, altAcc, heading, speed, time); } finally { FiberSupport.resume(t); }
+  }
+  @JSExport public static void onLocationError(int id, int code, String message) { Thread t = asMain(); try { Events.onLocationError(id, code, message); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onNetwork() { Thread t = asMain(); try { Events.onNetwork(); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onNotification(String key, int event) { Thread t = asMain(); try { Events.onNotification(key, event); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onSpeech(int id, int kind, String data) { Thread t = asMain(); try { WebSpeech.event(id, kind, data); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onTts(int id, int kind, int a, int b) { Thread t = asMain(); try { Events.onTts(id, kind, a, b); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onLocationState() { Thread t = asMain(); try { Events.onLocationState(); } finally { FiberSupport.resume(t); } }
   @JSExport public static void onWeb(int id, int event, String url) { Thread t = asMain(); try { Events.onWeb(id, event, url); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onWebConsole(int id, int level, String message, String source, int line) { Thread t = asMain(); try { Events.onWebConsole(id, level, message, source, line); } finally { FiberSupport.resume(t); } }
+  @JSExport public static String webDialog(int id, int kind, String message, String def) { Thread t = asMain(); try { return android.webkit.WebView.dialog(id, kind, message, def); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void webGeolocation(int id, int request) { Thread t = asMain(); try { Events.onWebGeolocation(id, request); } finally { FiberSupport.resume(t); } }
+  @JSExport public static String webCookie(int id) { Thread t = asMain(); try { return android.webkit.WebView.cookie(id); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void webSetCookie(int id, String value) { Thread t = asMain(); try { android.webkit.WebView.setCookie(id, value); } finally { FiberSupport.resume(t); } }
+  @JSExport public static boolean webShouldOverride(int id, String url) { Thread t = asMain(); try { return android.webkit.WebView.shouldOverride(id, url); } finally { FiberSupport.resume(t); } }
+  @JSExport public static void onWebPort(int port, String data, String ports) { Thread t = asMain(); try { Events.onWebPort(port, data, ports); } finally { FiberSupport.resume(t); } }
 
   // ---- JNI services for the native libraries (library_jni.js)
   @JSExport public static int jniFindClass(String name) { return Jni.findClass(name); }

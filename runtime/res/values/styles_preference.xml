@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preference styles of AOSP's core/res/res/values/styles.xml and styles_material.xml (Apache License 2.0), for
+     every theme (the platform's Holo and legacy themes have their own looks of the same rows). -->
+<resources>
+    <style name="Preference">
+        <item name="android:layout">@android:layout/preference</item>
+    </style>
+    <style name="Preference.Material" parent="@android:style/Preference">
+        <item name="android:layout">@android:layout/preference_material</item>
+    </style>
+    <style name="Preference.Material.Information" parent="@android:style/Preference.Material">
+        <item name="android:layout">@android:layout/preference_information_material</item>
+        <item name="android:enabled">false</item>
+        <item name="android:shouldDisableView">false</item>
+    </style>
+    <style name="Preference.Material.Category" parent="@android:style/Preference.Material">
+        <item name="android:layout">@android:layout/preference_category_material</item>
+        <item name="android:shouldDisableView">false</item>
+        <item name="android:selectable">false</item>
+    </style>
+    <style name="Preference.Material.CheckBoxPreference" parent="@android:style/Preference.Material">
+        <item name="android:widgetLayout">@android:layout/preference_widget_checkbox</item>
+    </style>
+    <style name="Preference.Material.SwitchPreference" parent="@android:style/Preference.Material">
+        <item name="android:widgetLayout">@android:layout/preference_widget_switch</item>
+        <item name="android:switchTextOn">ON</item>
+        <item name="android:switchTextOff">OFF</item>
+    </style>
+    <style name="Preference.Material.PreferenceScreen" parent="@android:style/Preference.Material" />
+    <style name="Preference.Material.DialogPreference" parent="@android:style/Preference.Material">
+        <item name="android:positiveButtonText">@android:string/ok</item>
+        <item name="android:negativeButtonText">@android:string/cancel</item>
+    </style>
+    <style name="Preference.Material.DialogPreference.YesNoPreference" parent="@android:style/Preference.Material.DialogPreference">
+        <item name="android:positiveButtonText">@android:string/yes</item>
+        <item name="android:negativeButtonText">@android:string/no</item>
+    </style>
+    <style name="Preference.Material.DialogPreference.EditTextPreference" parent="@android:style/Preference.Material.DialogPreference">
+        <item name="android:dialogLayout">@android:layout/preference_dialog_edittext</item>
+    </style>
+    <style name="Preference.Material.RingtonePreference" parent="@android:style/Preference.Material">
+        <item name="android:ringtoneType">ringtone</item>
+        <item name="android:showSilent">true</item>
+        <item name="android:showDefault">true</item>
+    </style>
+    <style name="PreferenceFragment">
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+    <style name="PreferenceFragment.Material" parent="@android:style/PreferenceFragment">
+        <item name="android:layout">@android:layout/preference_list_fragment</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+</resources>

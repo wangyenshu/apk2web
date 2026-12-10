@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Binds a list of maps to views: each "from" key's value goes to the view with the matching "to" id. */
-public class SimpleAdapter extends BaseAdapter implements Filterable {
+public class SimpleAdapter extends BaseAdapter implements Filterable, ThemedSpinnerAdapter {
   public interface ViewBinder { boolean setViewValue(View view, Object data, String textRepresentation); }
   private final List<? extends Map<String, ?>> data;
   private final int resource;
@@ -25,7 +25,19 @@ public class SimpleAdapter extends BaseAdapter implements Filterable {
   public Object getItem(int p) { return data.get(p); }
   public long getItemId(int p) { return p; }
   public View getView(int p, View convert, ViewGroup parent) { return make(p, convert, parent, resource); }
-  @Override public View getDropDownView(int p, View convert, ViewGroup parent) { return make(p, convert, parent, dropDownResource); }
+  @Override public View getDropDownView(int p, View convert, ViewGroup parent) {
+    if (dropDownInflater == null) return make(p, convert, parent, dropDownResource);
+    View v = convert != null ? convert : dropDownInflater.inflate(dropDownResource, parent, false);
+    return make(p, v, parent, dropDownResource);
+  }
+  // the drop-down views' theme (ThemedSpinnerAdapter)
+  private LayoutInflater dropDownInflater;
+  private android.content.res.Resources.Theme dropDownTheme;
+  public void setDropDownViewTheme(android.content.res.Resources.Theme theme) {
+    dropDownTheme = theme;
+    dropDownInflater = theme == null ? null : LayoutInflater.from(new android.view.ContextThemeWrapper(inflater.getContext(), theme));
+  }
+  public android.content.res.Resources.Theme getDropDownViewTheme() { return dropDownTheme; }
   public void setDropDownViewResource(int r) { dropDownResource = r; }
   private View make(int p, View convert, ViewGroup parent, int res) {
     View v = convert != null ? convert : inflater.inflate(res, parent, false);

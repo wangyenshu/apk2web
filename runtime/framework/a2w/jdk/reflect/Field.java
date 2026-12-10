@@ -8,7 +8,7 @@ import java.lang.reflect.Modifier;
  * java.lang.reflect.Field for the fields the linker registered (a2w.gen.Reflect: those of the classes an app can
  * name, and its R classes); reads and writes go through generated code by id. static final constants carry their value.
  */
-public final class Field extends AccessibleObject {
+public final class Field extends AccessibleObject implements java.lang.reflect.Member {
   private final Class<?> decl, type;
   private final String name;
   private final int modifiers, id;
@@ -124,5 +124,14 @@ public final class Field extends AccessibleObject {
   public boolean isEnumConstant() { return (modifiers & 0x4000) != 0; }
   @Override public boolean equals(Object o) { return o instanceof Field f && f.decl == decl && f.name.equals(name); }
   @Override public int hashCode() { return decl.getName().hashCode() ^ name.hashCode(); }
-  @Override public String toString() { return Modifier.toString(modifiers) + " " + type.getName() + " " + decl.getName() + "." + name; }
+  /** "private static final int com.x.Y.f" */
+  @Override public String toString() {
+    int mod = getModifiers();
+    return (mod == 0 ? "" : Modifier.toString(mod) + " ") + type.getTypeName() + " " + decl.getTypeName() + "." + name;
+  }
+  /** with the field's generic type: "private java.util.List<java.lang.String> com.x.Y.names" */
+  public String toGenericString() {
+    int mod = getModifiers();
+    return (mod == 0 ? "" : Modifier.toString(mod) + " ") + getGenericType().getTypeName() + " " + decl.getTypeName() + "." + name;
+  }
 }

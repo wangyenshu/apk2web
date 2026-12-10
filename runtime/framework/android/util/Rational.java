@@ -1,4 +1,4 @@
-// Ported from AOSP platform/frameworks/base@cc8bb19595c6 core/java/android/util/Rational.java (Apache License 2.0); annotations removed.
+// Ported from AOSP platform/frameworks/base@cc8bb19595c6 core/java/android/util/Rational.java (Apache License 2.0); annotations removed; a2w.jdk.io for the serialization classes.
 /*
  * Copyright (C) 2013 The Android Open Source Project
  *
@@ -21,7 +21,7 @@ import static com.android.internal.util.Preconditions.checkNotNull;
 import android.os.Build;
 
 import java.io.IOException;
-import java.io.InvalidObjectException;
+import a2w.jdk.io.InvalidObjectException;
 
 /**
  * <p>An immutable data type representation a rational number.</p>
@@ -516,7 +516,7 @@ public final class Rational extends Number implements Comparable<Rational> {
      *
      * @throws InvalidObjectException if the invariants were violated
      */
-    private void readObject(java.io.ObjectInputStream in)
+    private void readObject(a2w.jdk.io.ObjectInputStream in)
             throws IOException, ClassNotFoundException {
         in.defaultReadObject();
 

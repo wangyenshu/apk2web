@@ -697,7 +697,7 @@
 + reset(): void  [API 1+]
 ```
 
-## DelayQueue — framework (a2w.jdk.util.concurrent.DelayQueue); API 1+ (19 +, 0 *, 1 ~, 0 -)
+## DelayQueue — framework (a2w.jdk.util.concurrent.DelayQueue); API 1+ (18 +, 0 *, 1 ~, 0 -)
 
 ```
 + DelayQueue()  [API 1+]
@@ -714,7 +714,6 @@
 + poll(long, TimeUnit): Delayed  [API 1+]
 + put(Delayed): void  [API 1+]
 ~ remainingCapacity(): int  [API 1+]
-+ remove(): Delayed  [API 36+]
 + remove(Object): boolean  [API 1+]
 + size(): int  [API 1+]
 + take(): Delayed  [API 1+]
@@ -736,11 +735,11 @@
 + exchange(Object, long, TimeUnit): Object  [API 1+]
 ```
 
-## ExecutionException — TeaVM class library; API 1+ (2 +, 0 *, 0 ~, 2 -)
+## ExecutionException — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- ExecutionException()  [API 1+]
-- ExecutionException(String)  [API 1+]
++ ExecutionException()  [API 1+]
++ ExecutionException(String)  [API 1+]
 + ExecutionException(String, Throwable)  [API 1+]
 + ExecutionException(Throwable)  [API 1+]
 ```
@@ -780,11 +779,11 @@
 + submit(Runnable, Object): Future  [API 1+]
 ```
 
-## Executors — framework (a2w.jdk.util.concurrent.Executors); API 1+ (18 +, 0 *, 0 ~, 4 -)
+## Executors — framework (a2w.jdk.util.concurrent.Executors); API 1+ (22 +, 0 *, 0 ~, 0 -)
 
 ```
-- callable(PrivilegedAction): Callable [static]  [API 1+]
-- callable(PrivilegedExceptionAction): Callable [static]  [API 1+]
++ callable(PrivilegedAction): Callable [static]  [API 1+]
++ callable(PrivilegedExceptionAction): Callable [static]  [API 1+]
 + callable(Runnable): Callable [static]  [API 1+]
 + callable(Runnable, Object): Callable [static]  [API 1+]
 + defaultThreadFactory(): ThreadFactory [static]  [API 1+]
@@ -800,17 +799,17 @@
 + newSingleThreadScheduledExecutor(ThreadFactory): ScheduledExecutorService [static]  [API 1+]
 + newWorkStealingPool(): ExecutorService [static]  [API 24+]
 + newWorkStealingPool(int): ExecutorService [static]  [API 24+]
-- privilegedCallable(Callable): Callable [static]  [API 1+, deprecated in 34]
-- privilegedCallableUsingCurrentClassLoader(Callable): Callable [static]  [API 1+, deprecated in 34]
++ privilegedCallable(Callable): Callable [static]  [API 1+, deprecated in 34]
++ privilegedCallableUsingCurrentClassLoader(Callable): Callable [static]  [API 1+, deprecated in 34]
 + privilegedThreadFactory(): ThreadFactory [static]  [API 1+, deprecated in 34]
 + unconfigurableExecutorService(ExecutorService): ExecutorService [static]  [API 1+]
 + unconfigurableScheduledExecutorService(ScheduledExecutorService): ScheduledExecutorService [static]  [API 1+]
 ```
 
-## Flow — TeaVM class library; API 30+ (0 +, 0 *, 0 ~, 1 -)
+## Flow — TeaVM class library; API 30+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- defaultBufferSize(): int [static]  [API 30+]
++ defaultBufferSize(): int [static]  [API 30+]
 ```
 
 ## Flow.Processor — TeaVM class library; API 30+ (0 +, 0 *, 0 ~, 0 -)
@@ -837,7 +836,7 @@
 + request(long): void  [API 30+]
 ```
 
-## ForkJoinPool — framework (a2w.jdk.util.concurrent.ForkJoinPool); API 21+ (44 +, 0 *, 1 ~, 0 -)
+## ForkJoinPool — framework (a2w.jdk.util.concurrent.ForkJoinPool); API 21+ (41 +, 0 *, 1 ~, 0 -)
 
 ```
 + ForkJoinPool()  [API 21+]
@@ -851,7 +850,6 @@
 + drainTasksTo(Collection): int  [API 21+]
 + execute(ForkJoinTask): void  [API 21+]
 + execute(Runnable): void  [API 21+]
-+ externalSubmit(ForkJoinTask): ForkJoinTask  [API 36+]
 + getActiveThreadCount(): int  [API 21+]
 + getAsyncMode(): boolean  [API 21+]
 + getCommonPoolParallelism(): int [static]  [API 24+]
@@ -873,12 +871,10 @@
 + isShutdown(): boolean  [API 21+]
 + isTerminated(): boolean  [API 21+]
 + isTerminating(): boolean  [API 21+]
-+ lazySubmit(ForkJoinTask): ForkJoinTask  [API 36+]
 + managedBlock(ForkJoinPool.ManagedBlocker): void [static]  [API 21+]
 + newTaskFor(Callable): RunnableFuture  [API 21+]
 + newTaskFor(Runnable, Object): RunnableFuture  [API 21+]
 + pollSubmission(): ForkJoinTask  [API 21+]
-+ setParallelism(int): int  [API 36+]
 + shutdown(): void  [API 21+]
 + shutdownNow(): List  [API 21+]
 + submit(Callable): ForkJoinTask  [API 21+]
@@ -901,14 +897,13 @@
 + isReleasable(): boolean  [API 21+]
 ```
 
-## ForkJoinTask — framework (a2w.jdk.util.concurrent.ForkJoinTask); API 21+ (42 +, 0 *, 0 ~, 0 -)
+## ForkJoinTask — framework (a2w.jdk.util.concurrent.ForkJoinTask); API 21+ (39 +, 0 *, 0 ~, 0 -)
 
 ```
 + ForkJoinTask()  [API 21+]
 + adapt(Callable): ForkJoinTask [static]  [API 21+]
 + adapt(Runnable): ForkJoinTask [static]  [API 21+]
 + adapt(Runnable, Object): ForkJoinTask [static]  [API 21+]
-+ adaptInterruptible(Callable): ForkJoinTask  [API 36+]
 + cancel(boolean): boolean  [API 21+]
 + compareAndSetForkJoinTaskTag(short, short): boolean  [API 24+]
 + complete(Object): void  [API 21+]
@@ -940,45 +935,31 @@
 + quietlyComplete(): void  [API 24+]
 + quietlyInvoke(): void  [API 21+]
 + quietlyJoin(): void  [API 21+]
-+ quietlyJoin(long, TimeUnit): boolean  [API 36+]
-+ quietlyJoinUninterruptibly(long, TimeUnit): boolean  [API 36+]
 + reinitialize(): void  [API 21+]
 + setForkJoinTaskTag(short): short  [API 24+]
 + setRawResult(Object): void  [API 21+]
 + tryUnfork(): boolean  [API 21+]
 ```
 
-## ForkJoinWorkerThread — framework (a2w.jdk.util.concurrent.ForkJoinWorkerThread); API 21+ (8 +, 0 *, 0 ~, 0 -)
+## ForkJoinWorkerThread — framework (a2w.jdk.util.concurrent.ForkJoinWorkerThread); API 21+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
 + ForkJoinWorkerThread(ForkJoinPool)  [API 21+]
-+ ForkJoinWorkerThread(ThreadGroup, ForkJoinPool, boolean)  [API 36+]
 + getPool(): ForkJoinPool  [API 21+]
 + getPoolIndex(): int  [API 21+]
-+ getQueuedTaskCount(): int  [API 36+]
 + onStart(): void  [API 21+]
 + onTermination(Throwable): void  [API 21+]
 + run(): void  [API 21+]
 ```
 
-## Future — framework (a2w.jdk.util.concurrent.Future); API 1+ (8 +, 0 *, 0 ~, 0 -)
+## Future — framework (a2w.jdk.util.concurrent.Future); API 1+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
 + cancel(boolean): boolean  [API 1+]
-+ exceptionNow(): Throwable  [API 36+]
 + get(): Object  [API 1+]
 + get(long, TimeUnit): Object  [API 1+]
 + isCancelled(): boolean  [API 1+]
 + isDone(): boolean  [API 1+]
-+ resultNow(): Object  [API 36+]
-+ state(): Future.State  [API 36+]
-```
-
-## Future.State — declaration; API 36+ (2 +, 0 *, 0 ~, 0 -)
-
-```
-+ valueOf(String): Future.State  [API 36+]
-+ values(): Future.State[]  [API 36+]
 ```
 
 ## FutureTask — framework (a2w.jdk.util.concurrent.FutureTask); API 1+ (12 +, 0 *, 1 ~, 0 -)
@@ -1299,29 +1280,29 @@
 + tryAcquire(long, TimeUnit): boolean  [API 1+]
 ```
 
-## SubmissionPublisher — declaration; API 33+ (0 +, 3 *, 0 ~, 17 -)
+## SubmissionPublisher — framework (a2w.jdk.util.concurrent.SubmissionPublisher); API 33+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
-- SubmissionPublisher()  [API 33+]
-* SubmissionPublisher(Executor, int)  [API 33+]
-- SubmissionPublisher(Executor, int, BiConsumer)  [API 33+]
-- close(): void  [API 33+]
-- closeExceptionally(Throwable): void  [API 33+]
-- consume(Consumer): CompletableFuture  [API 33+]
-- estimateMaximumLag(): int  [API 33+]
-- estimateMinimumDemand(): long  [API 33+]
-- getClosedException(): Throwable  [API 33+]
-* getExecutor(): Executor  [API 33+]
-* getMaxBufferCapacity(): int  [API 33+]
-- getNumberOfSubscribers(): int  [API 33+]
-- getSubscribers(): List  [API 33+]
-- hasSubscribers(): boolean  [API 33+]
-- isClosed(): boolean  [API 33+]
-- isSubscribed(Flow.Subscriber): boolean  [API 33+]
-- offer(Object, BiPredicate): int  [API 33+]
-- offer(Object, long, TimeUnit, BiPredicate): int  [API 33+]
-- submit(Object): int  [API 33+]
-- subscribe(Flow.Subscriber): void  [API 33+]
++ SubmissionPublisher()  [API 33+]
++ SubmissionPublisher(Executor, int)  [API 33+]
++ SubmissionPublisher(Executor, int, BiConsumer)  [API 33+]
++ close(): void  [API 33+]
++ closeExceptionally(Throwable): void  [API 33+]
++ consume(Consumer): CompletableFuture  [API 33+]
++ estimateMaximumLag(): int  [API 33+]
++ estimateMinimumDemand(): long  [API 33+]
++ getClosedException(): Throwable  [API 33+]
++ getExecutor(): Executor  [API 33+]
++ getMaxBufferCapacity(): int  [API 33+]
++ getNumberOfSubscribers(): int  [API 33+]
++ getSubscribers(): List  [API 33+]
++ hasSubscribers(): boolean  [API 33+]
++ isClosed(): boolean  [API 33+]
++ isSubscribed(Flow.Subscriber): boolean  [API 33+]
++ offer(Object, BiPredicate): int  [API 33+]
++ offer(Object, long, TimeUnit, BiPredicate): int  [API 33+]
++ submit(Object): int  [API 33+]
++ subscribe(Flow.Subscriber): void  [API 33+]
 ```
 
 ## SynchronousQueue — framework (a2w.jdk.util.concurrent.SynchronousQueue); API 1+ (21 +, 0 *, 4 ~, 0 -)

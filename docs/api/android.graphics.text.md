@@ -96,32 +96,32 @@
 + setComputeLayout(boolean): MeasuredText.Builder  [API 29+]
 ```
 
-## PositionedGlyphs — declaration; API 31+ (0 +, 0 *, 0 ~, 17 -)
+## PositionedGlyphs — framework; API 31+ (17 +, 0 *, 0 ~, 0 -)
 
 ```
-- equals(Object): boolean  [API 31+]
-- getAdvance(): float  [API 31+]
-- getAscent(): float  [API 31+]
-- getDescent(): float  [API 31+]
-- getFakeBold(int): boolean  [API 35+]
-- getFakeItalic(int): boolean  [API 35+]
-- getFont(int): Font  [API 31+]
-- getGlyphId(int): int  [API 31+]
-- getGlyphX(int): float  [API 31+]
-- getGlyphY(int): float  [API 31+]
-- getItalicOverride(int): float  [API 35+]
-- getOffsetX(): float  [API 31+]
-- getOffsetY(): float  [API 31+]
-- getWeightOverride(int): float  [API 35+]
-- glyphCount(): int  [API 31+]
-- hashCode(): int  [API 31+]
-- toString(): String  [API 31+]
++ equals(Object): boolean  [API 31+]
++ getAdvance(): float  [API 31+]
++ getAscent(): float  [API 31+]
++ getDescent(): float  [API 31+]
++ getFakeBold(int): boolean  [API 35+]
++ getFakeItalic(int): boolean  [API 35+]
++ getFont(int): Font  [API 31+]
++ getGlyphId(int): int  [API 31+]
++ getGlyphX(int): float  [API 31+]
++ getGlyphY(int): float  [API 31+]
++ getItalicOverride(int): float  [API 35+]
++ getOffsetX(): float  [API 31+]
++ getOffsetY(): float  [API 31+]
++ getWeightOverride(int): float  [API 35+]
++ glyphCount(): int  [API 31+]
++ hashCode(): int  [API 31+]
++ toString(): String  [API 31+]
 ```
 
-## TextRunShaper — declaration; API 31+ (0 +, 0 *, 0 ~, 2 -)
+## TextRunShaper — framework; API 31+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- shapeTextRun(CharSequence, int, int, int, int, float, float, boolean, Paint): PositionedGlyphs [static]  [API 31+]
-- shapeTextRun(char[], int, int, int, int, float, float, boolean, Paint): PositionedGlyphs [static]  [API 31+]
++ shapeTextRun(CharSequence, int, int, int, int, float, float, boolean, Paint): PositionedGlyphs [static]  [API 31+]
++ shapeTextRun(char[], int, int, int, int, float, float, boolean, Paint): PositionedGlyphs [static]  [API 31+]
 ```
 

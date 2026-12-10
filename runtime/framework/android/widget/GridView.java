@@ -17,6 +17,7 @@ public class GridView extends AbsListView {
 
   public GridView(Context c) { this(c, null); }
   public GridView(Context c, AttributeSet a) { this(c, a, 0); }
+  public GridView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public GridView(Context c, AttributeSet a, int d) {
     super(c, a, d);
     if (a instanceof Attrs) {
@@ -161,4 +162,10 @@ public class GridView extends AbsListView {
     }
     return result;
   }
+  public int getColumnWidth() { return mColumnWidth; }
+  public int getRequestedColumnWidth() { return mRequestedColumnWidth; }
+  public int getRequestedHorizontalSpacing() { return mRequestedHorizontalSpacing; }
+  public int getGravity() { return mGravity; }
+  /** scrolls by position steps from the first visible item */
+  public void smoothScrollByOffset(int offset) { smoothScrollToPosition(Math.max(0, Math.min(getCount() - 1, getFirstVisiblePosition() + offset))); }
 }

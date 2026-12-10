@@ -80,20 +80,20 @@
 + onActionProviderVisibilityChanged(boolean): void  [API 16+]
 ```
 
-## AttachedSurfaceControl — declaration; API 31+ (2 +, 0 *, 0 ~, 6 -)
+## AttachedSurfaceControl — framework; API 31+ (2 +, 0 *, 6 ~, 0 -)
 
 ```
-- addOnBufferTransformHintChangedListener(AttachedSurfaceControl.OnBufferTransformHintChangedListener): void  [API 32+]
+~ addOnBufferTransformHintChangedListener(AttachedSurfaceControl.OnBufferTransformHintChangedListener): void  [API 32+]
 + applyTransactionOnDraw(SurfaceControl.Transaction): boolean  [API 31+]
 + buildReparentTransaction(SurfaceControl): SurfaceControl.Transaction  [API 31+]
-- getBufferTransformHint(): int  [API 32+]
-- getInputTransferToken(): InputTransferToken  [API 35+]
-- removeOnBufferTransformHintChangedListener(AttachedSurfaceControl.OnBufferTransformHintChangedListener): void  [API 32+]
-- setChildBoundingInsets(Rect): void  [API 34+]
-- setTouchableRegion(Region): void  [API 33+]
+~ getBufferTransformHint(): int  [API 32+]
+~ getInputTransferToken(): InputTransferToken  [API 35+]
+~ removeOnBufferTransformHintChangedListener(AttachedSurfaceControl.OnBufferTransformHintChangedListener): void  [API 32+]
+~ setChildBoundingInsets(Rect): void  [API 34+]
+~ setTouchableRegion(Region): void  [API 33+]
 ```
 
-## AttachedSurfaceControl.OnBufferTransformHintChangedListener — declaration; API 32+ (1 +, 0 *, 0 ~, 0 -)
+## AttachedSurfaceControl.OnBufferTransformHintChangedListener — framework; API 32+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onBufferTransformHintChanged(int): void  [API 32+]
@@ -116,20 +116,20 @@
 + doFrame(long): void  [API 16+]
 ```
 
-## Choreographer.FrameData — framework; API 33+ (1 +, 0 *, 0 ~, 2 -)
+## Choreographer.FrameData — framework; API 33+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + getFrameTimeNanos(): long  [API 33+]
-- getFrameTimelines(): Choreographer.FrameTimeline[]  [API 33+]
-- getPreferredFrameTimeline(): Choreographer.FrameTimeline  [API 33+]
++ getFrameTimelines(): Choreographer.FrameTimeline[]  [API 33+]
++ getPreferredFrameTimeline(): Choreographer.FrameTimeline  [API 33+]
 ```
 
-## Choreographer.FrameTimeline — declaration; API 33+ (0 +, 0 *, 0 ~, 3 -)
+## Choreographer.FrameTimeline — framework; API 33+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- getDeadlineNanos(): long  [API 33+]
-- getExpectedPresentationTimeNanos(): long  [API 33+]
-- getVsyncId(): long  [API 33+]
++ getDeadlineNanos(): long  [API 33+]
++ getExpectedPresentationTimeNanos(): long  [API 33+]
++ getVsyncId(): long  [API 33+]
 ```
 
 ## Choreographer.VsyncCallback — framework; API 33+ (1 +, 0 *, 0 ~, 0 -)
@@ -185,7 +185,7 @@
 
 ## ContextMenu.ContextMenuInfo — framework; API 1+ (0 +, 0 *, 0 ~, 0 -)
 
-## ContextThemeWrapper — framework; API 1+ (10 +, 0 *, 1 ~, 1 -)
+## ContextThemeWrapper — framework; API 1+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
 + ContextThemeWrapper()  [API 1+]
@@ -198,47 +198,46 @@
 + getSystemService(String): Object  [API 1+]
 + getTheme(): Resources.Theme  [API 1+]
 + onApplyThemeResource(Resources.Theme, int, boolean): void  [API 1+]
-- setTheme(Resources.Theme): void  [API 29+]
++ setTheme(Resources.Theme): void  [API 29+]
 + setTheme(int): void  [API 1+]
 ```
 
-## Display — framework; API 1+ (17 +, 0 *, 21 ~, 0 -)
+## Display — framework; API 1+ (24 +, 0 *, 13 ~, 0 -)
 
 ```
 ~ getAppVsyncOffsetNanos(): long  [API 21+]
 + getCurrentSizeRange(Point, Point): void  [API 16+]
 ~ getCutout(): DisplayCutout  [API 29+]
 ~ getDeviceProductInfo(): DeviceProductInfo  [API 31+]
-~ getDisplayId(): int  [API 1+]
-~ getFlags(): int  [API 17+]
++ getDisplayId(): int  [API 1+]
++ getFlags(): int  [API 17+]
 + getHdrCapabilities(): Display.HdrCapabilities  [API 24+]
 ~ getHdrSdrRatio(): float  [API 34+]
 + getHeight(): int  [API 1+, deprecated in 15]
-~ getHighestHdrSdrRatio(): float  [API 36+]
 + getMetrics(DisplayMetrics): void  [API 1+, deprecated in 30]
 + getMode(): Display.Mode  [API 23+]
-~ getName(): String  [API 17+]
++ getName(): String  [API 17+]
 + getOrientation(): int  [API 1+, deprecated in 15]
 + getOverlaySupport(): OverlayProperties  [API 35+]
 ~ getPixelFormat(): int  [API 1+, deprecated in 17]
 ~ getPreferredWideGamutColorSpace(): ColorSpace  [API 29+]
-~ getPresentationDeadlineNanos(): long  [API 21+]
++ getPresentationDeadlineNanos(): long  [API 21+]
 + getRealMetrics(DisplayMetrics): void  [API 17+, deprecated in 31]
 + getRealSize(Point): void  [API 17+, deprecated in 31]
 + getRectSize(Rect): void  [API 13+, deprecated in 30]
-~ getRefreshRate(): float  [API 1+]
++ getRefreshRate(): float  [API 1+]
 + getRotation(): int  [API 8+]
 ~ getRoundedCorner(int): RoundedCorner  [API 31+]
 + getShape(): DisplayShape  [API 34+]
 + getSize(Point): void  [API 13+, deprecated in 30]
-~ getState(): int  [API 20+]
++ getState(): int  [API 20+]
 + getSupportedModes(): Display.Mode[]  [API 23+]
 + getSupportedRefreshRates(): float[]  [API 21+, deprecated in 23]
 + getWidth(): int  [API 1+, deprecated in 15]
 ~ isHdr(): boolean  [API 26+]
 ~ isHdrSdrRatioAvailable(): boolean  [API 34+]
 ~ isMinimalPostProcessingSupported(): boolean  [API 30+]
-~ isValid(): boolean  [API 17+]
++ isValid(): boolean  [API 17+]
 ~ isWideColorGamut(): boolean  [API 26+]
 ~ registerHdrSdrRatioChangedListener(Executor, Consumer): void  [API 34+]
 + toString(): String  [API 1+]
@@ -277,11 +276,11 @@
 + writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## DisplayCutout — framework; API 28+ (13 +, 0 *, 0 ~, 4 -)
+## DisplayCutout — framework; API 28+ (17 +, 0 *, 0 ~, 0 -)
 
 ```
-- DisplayCutout(Insets, Rect, Rect, Rect, Rect)  [API 29+]
-- DisplayCutout(Insets, Rect, Rect, Rect, Rect, Insets)  [API 30+]
++ DisplayCutout(Insets, Rect, Rect, Rect, Rect)  [API 29+]
++ DisplayCutout(Insets, Rect, Rect, Rect, Rect, Insets)  [API 30+]
 + DisplayCutout(Rect, List)  [API 28+, deprecated in 29]
 + equals(Object): boolean  [API 28+]
 + getBoundingRectBottom(): Rect  [API 29+]
@@ -289,28 +288,28 @@
 + getBoundingRectRight(): Rect  [API 29+]
 + getBoundingRectTop(): Rect  [API 29+]
 + getBoundingRects(): List  [API 28+]
-- getCutoutPath(): Path  [API 31+]
++ getCutoutPath(): Path  [API 31+]
 + getSafeInsetBottom(): int  [API 28+]
 + getSafeInsetLeft(): int  [API 28+]
 + getSafeInsetRight(): int  [API 28+]
 + getSafeInsetTop(): int  [API 28+]
-- getWaterfallInsets(): Insets  [API 30+]
++ getWaterfallInsets(): Insets  [API 30+]
 + hashCode(): int  [API 28+]
 + toString(): String  [API 28+]
 ```
 
-## DisplayCutout.Builder — declaration; API 33+ (0 +, 0 *, 0 ~, 9 -)
+## DisplayCutout.Builder — framework; API 33+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 33+]
-- build(): DisplayCutout  [API 33+]
-- setBoundingRectBottom(Rect): DisplayCutout.Builder  [API 33+]
-- setBoundingRectLeft(Rect): DisplayCutout.Builder  [API 33+]
-- setBoundingRectRight(Rect): DisplayCutout.Builder  [API 33+]
-- setBoundingRectTop(Rect): DisplayCutout.Builder  [API 33+]
-- setCutoutPath(Path): DisplayCutout.Builder  [API 33+]
-- setSafeInsets(Insets): DisplayCutout.Builder  [API 33+]
-- setWaterfallInsets(Insets): DisplayCutout.Builder  [API 33+]
++ Builder()  [API 33+]
++ build(): DisplayCutout  [API 33+]
++ setBoundingRectBottom(Rect): DisplayCutout.Builder  [API 33+]
++ setBoundingRectLeft(Rect): DisplayCutout.Builder  [API 33+]
++ setBoundingRectRight(Rect): DisplayCutout.Builder  [API 33+]
++ setBoundingRectTop(Rect): DisplayCutout.Builder  [API 33+]
++ setCutoutPath(Path): DisplayCutout.Builder  [API 33+]
++ setSafeInsets(Insets): DisplayCutout.Builder  [API 33+]
++ setWaterfallInsets(Insets): DisplayCutout.Builder  [API 33+]
 ```
 
 ## DisplayShape — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
@@ -325,29 +324,29 @@
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## DragAndDropPermissions — declaration; API 24+ (0 +, 0 *, 0 ~, 3 -)
+## DragAndDropPermissions — framework; API 24+ (1 +, 0 *, 2 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 24+]
-- describeContents(): int  [API 24+]
-- release(): void  [API 24+]
-- writeToParcel(Parcel, int): void  [API 24+]
++ CREATOR [field]  [API 24+]
+~ describeContents(): int  [API 24+]
+~ release(): void  [API 24+]
++ writeToParcel(Parcel, int): void  [API 24+]
 ```
 
-## DragEvent — declaration; API 11+ (0 +, 0 *, 0 ~, 10 -)
+## DragEvent — framework; API 11+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 11+]
-- describeContents(): int  [API 11+]
-- getAction(): int  [API 11+]
-- getClipData(): ClipData  [API 11+]
-- getClipDescription(): ClipDescription  [API 11+]
-- getLocalState(): Object  [API 11+]
-- getResult(): boolean  [API 11+]
-- getX(): float  [API 11+]
-- getY(): float  [API 11+]
-- toString(): String  [API 11+]
-- writeToParcel(Parcel, int): void  [API 11+]
++ CREATOR [field]  [API 11+]
+~ describeContents(): int  [API 11+]
++ getAction(): int  [API 11+]
++ getClipData(): ClipData  [API 11+]
++ getClipDescription(): ClipDescription  [API 11+]
++ getLocalState(): Object  [API 11+]
++ getResult(): boolean  [API 11+]
++ getX(): float  [API 11+]
++ getY(): float  [API 11+]
++ toString(): String  [API 11+]
++ writeToParcel(Parcel, int): void  [API 11+]
 ```
 
 ## FocusFinder — framework; API 1+ (5 +, 0 *, 0 ~, 0 -)
@@ -360,22 +359,22 @@
 + getInstance(): FocusFinder [static]  [API 1+]
 ```
 
-## FrameMetrics — declaration; API 24+ (0 +, 0 *, 0 ~, 2 -)
+## FrameMetrics — framework; API 24+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- FrameMetrics(FrameMetrics)  [API 24+]
-- getMetric(int): long  [API 24+]
++ FrameMetrics(FrameMetrics)  [API 24+]
++ getMetric(int): long  [API 24+]
 ```
 
-## FrameStats — declaration; API 21+ (0 +, 0 *, 0 ~, 6 -)
+## FrameStats — framework; API 21+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- FrameStats()  [API 21+]
-- getEndTimeNano(): long  [API 21+]
-- getFrameCount(): int  [API 21+]
-- getFramePresentedTimeNano(int): long  [API 21+]
-- getRefreshPeriodNano(): long  [API 21+]
-- getStartTimeNano(): long  [API 21+]
++ FrameStats()  [API 21+]
++ getEndTimeNano(): long  [API 21+]
++ getFrameCount(): int  [API 21+]
++ getFramePresentedTimeNano(int): long  [API 21+]
++ getRefreshPeriodNano(): long  [API 21+]
++ getStartTimeNano(): long  [API 21+]
 ```
 
 ## GestureDetector — framework; API 1+ (11 +, 0 *, 0 ~, 0 -)
@@ -435,7 +434,7 @@
 + onSingleTapUp(MotionEvent): boolean  [API 1+]
 ```
 
-## Gravity — framework; API 1+ (8 +, 0 *, 0 ~, 2 -)
+## Gravity — framework; API 1+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
 + Gravity()  [API 1+]
@@ -443,8 +442,8 @@
 + apply(int, int, int, Rect, Rect, int): void [static]  [API 17+]
 + apply(int, int, int, Rect, int, int, Rect): void [static]  [API 1+]
 + apply(int, int, int, Rect, int, int, Rect, int): void [static]  [API 17+]
-- applyDisplay(int, Rect, Rect): void [static]  [API 3+]
-- applyDisplay(int, Rect, Rect, int): void [static]  [API 17+]
++ applyDisplay(int, Rect, Rect): void [static]  [API 3+]
++ applyDisplay(int, Rect, Rect, int): void [static]  [API 17+]
 + getAbsoluteGravity(int, int): int [static]  [API 14+]
 + isHorizontal(int): boolean [static]  [API 1+]
 + isVertical(int): boolean [static]  [API 1+]
@@ -452,40 +451,40 @@
 
 ## HapticFeedbackConstants — framework; API 3+ (0 +, 0 *, 0 ~, 0 -)
 
-## InflateException — framework; API 1+ (3 +, 0 *, 0 ~, 1 -)
+## InflateException — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + InflateException()  [API 1+]
 + InflateException(String)  [API 1+]
 + InflateException(String, Throwable)  [API 1+]
-- InflateException(Throwable)  [API 1+]
++ InflateException(Throwable)  [API 1+]
 ```
 
-## InputDevice — framework; API 9+ (16 +, 0 *, 8 ~, 5 -)
+## InputDevice — framework; API 9+ (22 +, 0 *, 7 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 9+]
 ~ describeContents(): int  [API 9+]
-- getBatteryState(): BatteryState  [API 31+]
++ getBatteryState(): BatteryState  [API 31+]
 ~ getControllerNumber(): int  [API 19+]
 + getDescriptor(): String  [API 16+]
 + getDevice(int): InputDevice [static]  [API 9+]
 + getDeviceIds(): int[] [static]  [API 9+]
 + getId(): int  [API 9+]
 + getKeyCharacterMap(): KeyCharacterMap  [API 9+]
-- getKeyCodeForKeyLocation(int): int  [API 33+]
++ getKeyCodeForKeyLocation(int): int  [API 33+]
 + getKeyboardType(): int  [API 9+]
-- getLightsManager(): LightsManager  [API 31+]
++ getLightsManager(): LightsManager  [API 31+]
 + getMotionRange(int): InputDevice.MotionRange  [API 9+]
 + getMotionRange(int, int): InputDevice.MotionRange  [API 12+]
 + getMotionRanges(): List  [API 12+]
 + getName(): String  [API 9+]
 ~ getProductId(): int  [API 19+]
-- getSensorManager(): SensorManager  [API 31+]
++ getSensorManager(): SensorManager  [API 31+]
 + getSources(): int  [API 9+]
 ~ getVendorId(): int  [API 19+]
-~ getVibrator(): Vibrator  [API 16+, deprecated in 31]
-- getVibratorManager(): VibratorManager  [API 31+]
++ getVibrator(): Vibrator  [API 16+, deprecated in 31]
++ getVibratorManager(): VibratorManager  [API 31+]
 + hasKeys(int[]): boolean[]  [API 19+]
 ~ hasMicrophone(): boolean  [API 23+]
 ~ isEnabled(): boolean  [API 27+]
@@ -510,16 +509,16 @@
 + isFromSource(int): boolean  [API 18+]
 ```
 
-## InputDevice.ViewBehavior — declaration; API 35+ (0 +, 0 *, 0 ~, 1 -)
+## InputDevice.ViewBehavior — framework; API 35+ (0 +, 0 *, 1 ~, 0 -)
 
 ```
-- shouldSmoothScroll(int, int): boolean  [API 35+]
+~ shouldSmoothScroll(int, int): boolean  [API 35+]
 ```
 
 ## InputEvent — framework; API 9+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 9+]
++ CREATOR [field]  [API 9+]
 ~ describeContents(): int  [API 9+]
 + getDevice(): InputDevice  [API 9+]
 + getDeviceId(): int  [API 9+]
@@ -528,13 +527,13 @@
 + isFromSource(int): boolean  [API 18+]
 ```
 
-## InputQueue — declaration; API 9+ (0 +, 0 *, 0 ~, 1 -)
+## InputQueue — framework; API 9+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- finalize(): void  [API 9+]
++ finalize(): void  [API 9+]
 ```
 
-## InputQueue.Callback — declaration; API 9+ (2 +, 0 *, 0 ~, 0 -)
+## InputQueue.Callback — framework; API 9+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + onInputQueueCreated(InputQueue): void  [API 9+]
@@ -568,10 +567,10 @@
 ## KeyCharacterMap.KeyData — framework; API 1+, deprecated in 11 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ KeyData()  [API 1+]
-+ displayLabel [field]  [API 1+]
-+ meta [field]  [API 1+]
-+ number [field]  [API 1+]
++ KeyData()  [API 1+, deprecated in 29]
++ displayLabel [field]  [API 1+, deprecated in 29]
++ meta [field]  [API 1+, deprecated in 29]
++ number [field]  [API 1+, deprecated in 29]
 ```
 
 ## KeyCharacterMap.UnavailableException — framework; API 11+ (1 +, 0 *, 0 ~, 0 -)
@@ -673,13 +672,13 @@
 + startTracking(KeyEvent, Object): void  [API 5+]
 ```
 
-## KeyboardShortcutGroup — declaration; API 24+ (0 +, 6 *, 0 ~, 1 -)
+## KeyboardShortcutGroup — framework; API 24+ (1 +, 6 *, 0 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 24+]
 * KeyboardShortcutGroup(CharSequence)  [API 24+]
 * KeyboardShortcutGroup(CharSequence, List)  [API 24+]
-- addItem(KeyboardShortcutInfo): void  [API 24+]
++ addItem(KeyboardShortcutInfo): void  [API 24+]
 * describeContents(): int  [API 24+]
 * getItems(): List  [API 24+]
 * getLabel(): CharSequence  [API 24+]
@@ -700,26 +699,26 @@
 * writeToParcel(Parcel, int): void  [API 24+]
 ```
 
-## LayoutInflater — framework; API 1+ (15 +, 0 *, 0 ~, 5 -)
+## LayoutInflater — framework; API 1+ (20 +, 0 *, 0 ~, 0 -)
 
 ```
 + LayoutInflater(Context)  [API 1+]
 + LayoutInflater(LayoutInflater, Context)  [API 1+]
 + cloneInContext(Context): LayoutInflater  [API 1+]
-- createView(Context, String, String, AttributeSet): View  [API 29+]
++ createView(Context, String, String, AttributeSet): View  [API 29+]
 + createView(String, String, AttributeSet): View  [API 1+]
 + from(Context): LayoutInflater [static]  [API 1+]
 + getContext(): Context  [API 1+]
 + getFactory(): LayoutInflater.Factory  [API 1+]
 + getFactory2(): LayoutInflater.Factory2  [API 11+]
 + getFilter(): LayoutInflater.Filter  [API 1+]
-- inflate(XmlPullParser, ViewGroup): View  [API 1+]
-- inflate(XmlPullParser, ViewGroup, boolean): View  [API 1+]
++ inflate(XmlPullParser, ViewGroup): View  [API 1+]
++ inflate(XmlPullParser, ViewGroup, boolean): View  [API 1+]
 + inflate(int, ViewGroup): View  [API 1+]
 + inflate(int, ViewGroup, boolean): View  [API 1+]
-- onCreateView(Context, View, String, AttributeSet): View  [API 29+]
++ onCreateView(Context, View, String, AttributeSet): View  [API 29+]
 + onCreateView(String, AttributeSet): View  [API 1+]
-- onCreateView(View, String, AttributeSet): View  [API 11+]
++ onCreateView(View, String, AttributeSet): View  [API 11+]
 + setFactory(LayoutInflater.Factory): void  [API 1+]
 + setFactory2(LayoutInflater.Factory2): void  [API 11+]
 + setFilter(LayoutInflater.Filter): void  [API 1+]
@@ -780,25 +779,25 @@
 + inflate(int, Menu): void  [API 1+]
 ```
 
-## MenuItem — framework; API 1+ (41 +, 0 *, 6 ~, 9 -)
+## MenuItem — framework; API 1+ (46 +, 0 *, 10 ~, 0 -)
 
 ```
 + collapseActionView(): boolean  [API 14+]
 + expandActionView(): boolean  [API 14+]
 + getActionProvider(): ActionProvider  [API 14+]
 + getActionView(): View  [API 11+]
-- getAlphabeticModifiers(): int  [API 26+]
+~ getAlphabeticModifiers(): int  [API 26+]
 + getAlphabeticShortcut(): char  [API 1+]
 ~ getContentDescription(): CharSequence  [API 26+]
 + getGroupId(): int  [API 1+]
 + getIcon(): Drawable  [API 1+]
-- getIconTintBlendMode(): BlendMode  [API 29+]
-- getIconTintList(): ColorStateList  [API 26+]
-- getIconTintMode(): PorterDuff.Mode  [API 26+]
++ getIconTintBlendMode(): BlendMode  [API 29+]
+~ getIconTintList(): ColorStateList  [API 26+]
+~ getIconTintMode(): PorterDuff.Mode  [API 26+]
 + getIntent(): Intent  [API 1+]
 + getItemId(): int  [API 1+]
 + getMenuInfo(): ContextMenu.ContextMenuInfo  [API 1+]
-- getNumericModifiers(): int  [API 26+]
+~ getNumericModifiers(): int  [API 26+]
 + getNumericShortcut(): char  [API 1+]
 + getOrder(): int  [API 1+]
 + getSubMenu(): SubMenu  [API 1+]
@@ -815,23 +814,23 @@
 + setActionView(View): MenuItem  [API 11+]
 + setActionView(int): MenuItem  [API 11+]
 + setAlphabeticShortcut(char): MenuItem  [API 1+]
-- setAlphabeticShortcut(char, int): MenuItem  [API 26+]
++ setAlphabeticShortcut(char, int): MenuItem  [API 26+]
 + setCheckable(boolean): MenuItem  [API 1+]
 + setChecked(boolean): MenuItem  [API 1+]
 ~ setContentDescription(CharSequence): MenuItem  [API 26+]
 + setEnabled(boolean): MenuItem  [API 1+]
 + setIcon(Drawable): MenuItem  [API 1+]
 + setIcon(int): MenuItem  [API 1+]
-- setIconTintBlendMode(BlendMode): MenuItem  [API 29+]
++ setIconTintBlendMode(BlendMode): MenuItem  [API 29+]
 ~ setIconTintList(ColorStateList): MenuItem  [API 26+]
 ~ setIconTintMode(PorterDuff.Mode): MenuItem  [API 26+]
 + setIntent(Intent): MenuItem  [API 1+]
 + setNumericShortcut(char): MenuItem  [API 1+]
-- setNumericShortcut(char, int): MenuItem  [API 26+]
++ setNumericShortcut(char, int): MenuItem  [API 26+]
 + setOnActionExpandListener(MenuItem.OnActionExpandListener): MenuItem  [API 14+]
 + setOnMenuItemClickListener(MenuItem.OnMenuItemClickListener): MenuItem  [API 1+]
 + setShortcut(char, char): MenuItem  [API 1+]
-- setShortcut(char, char, int, int): MenuItem  [API 26+]
++ setShortcut(char, char, int, int): MenuItem  [API 26+]
 + setShowAsAction(int): void  [API 11+]
 + setShowAsActionFlags(int): MenuItem  [API 14+]
 + setTitle(CharSequence): MenuItem  [API 1+]
@@ -954,7 +953,7 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## MotionEvent.PointerCoords — framework; API 9+ (6 +, 0 *, 0 ~, 1 -)
+## MotionEvent.PointerCoords — framework; API 9+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
 + PointerCoords()  [API 9+]
@@ -962,7 +961,7 @@
 + clear(): void  [API 12+]
 + copyFrom(MotionEvent.PointerCoords): void  [API 12+]
 + getAxisValue(int): float  [API 12+]
-- isResampled(): boolean  [API 35+]
+~ isResampled(): boolean  [API 35+]
 + orientation [field]  [API 9+]
 + pressure [field]  [API 9+]
 + setAxisValue(int, float): void  [API 12+]
@@ -988,13 +987,13 @@
 + toolType [field]  [API 14+]
 ```
 
-## MotionPredictor — declaration; API 34+ (0 +, 0 *, 0 ~, 4 -)
+## MotionPredictor — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- MotionPredictor(Context)  [API 34+]
-- isPredictionAvailable(int, int): boolean  [API 34+]
-- predict(long): MotionEvent  [API 34+]
-- record(MotionEvent): void  [API 34+]
++ MotionPredictor(Context)  [API 34+]
++ isPredictionAvailable(int, int): boolean  [API 34+]
++ predict(long): MotionEvent  [API 34+]
++ record(MotionEvent): void  [API 34+]
 ```
 
 ## OnReceiveContentListener — declaration; API 31+ (1 +, 0 *, 0 ~, 0 -)
@@ -1014,60 +1013,60 @@
 + onOrientationChanged(int): void  [API 3+]
 ```
 
-## OrientationListener — declaration; API 1+, deprecated in 3 (3 +, 0 *, 0 ~, 4 -)
+## OrientationListener — framework; API 1+, deprecated in 3 (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- OrientationListener(Context)  [API 1+]
-- OrientationListener(Context, int)  [API 3+]
-- disable(): void  [API 1+]
-- enable(): void  [API 1+]
++ OrientationListener(Context)  [API 1+, deprecated in 29]
++ OrientationListener(Context, int)  [API 3+, deprecated in 29]
++ disable(): void  [API 1+, deprecated in 29]
++ enable(): void  [API 1+, deprecated in 29]
 + onAccuracyChanged(int, int): void  [API 1+]
-+ onOrientationChanged(int): void  [API 1+]
++ onOrientationChanged(int): void  [API 1+, deprecated in 29]
 + onSensorChanged(int, float[]): void  [API 1+]
 ```
 
-## PixelCopy — declaration; API 24+ (0 +, 0 *, 0 ~, 7 -)
+## PixelCopy — framework; API 24+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- request(PixelCopy.Request, Executor, Consumer): void [static]  [API 34+]
-- request(Surface, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 24+]
-- request(Surface, Rect, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
-- request(SurfaceView, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 24+]
-- request(SurfaceView, Rect, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
-- request(Window, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
-- request(Window, Rect, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
++ request(PixelCopy.Request, Executor, Consumer): void [static]  [API 34+]
++ request(Surface, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 24+]
++ request(Surface, Rect, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
++ request(SurfaceView, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 24+]
++ request(SurfaceView, Rect, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
++ request(Window, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
++ request(Window, Rect, Bitmap, PixelCopy.OnPixelCopyFinishedListener, Handler): void [static]  [API 26+]
 ```
 
-## PixelCopy.OnPixelCopyFinishedListener — declaration; API 24+ (1 +, 0 *, 0 ~, 0 -)
+## PixelCopy.OnPixelCopyFinishedListener — framework; API 24+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onPixelCopyFinished(int): void  [API 24+]
 ```
 
-## PixelCopy.Request — declaration; API 34+ (0 +, 2 *, 0 ~, 0 -)
+## PixelCopy.Request — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-* getDestinationBitmap(): Bitmap  [API 34+]
-* getSourceRect(): Rect  [API 34+]
++ getDestinationBitmap(): Bitmap  [API 34+]
++ getSourceRect(): Rect  [API 34+]
 ```
 
-## PixelCopy.Request.Builder — declaration; API 34+ (0 +, 3 *, 0 ~, 4 -)
+## PixelCopy.Request.Builder — framework; API 34+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-* build(): PixelCopy.Request  [API 34+]
-- ofSurface(Surface): PixelCopy.Request.Builder [static]  [API 34+]
-- ofSurface(SurfaceView): PixelCopy.Request.Builder [static]  [API 34+]
-- ofWindow(View): PixelCopy.Request.Builder [static]  [API 34+]
-- ofWindow(Window): PixelCopy.Request.Builder [static]  [API 34+]
-* setDestinationBitmap(Bitmap): PixelCopy.Request.Builder  [API 34+]
-* setSourceRect(Rect): PixelCopy.Request.Builder  [API 34+]
++ build(): PixelCopy.Request  [API 34+]
++ ofSurface(Surface): PixelCopy.Request.Builder [static]  [API 34+]
++ ofSurface(SurfaceView): PixelCopy.Request.Builder [static]  [API 34+]
++ ofWindow(View): PixelCopy.Request.Builder [static]  [API 34+]
++ ofWindow(Window): PixelCopy.Request.Builder [static]  [API 34+]
++ setDestinationBitmap(Bitmap): PixelCopy.Request.Builder  [API 34+]
++ setSourceRect(Rect): PixelCopy.Request.Builder  [API 34+]
 ```
 
-## PixelCopy.Result — declaration; API 34+ (0 +, 0 *, 0 ~, 2 -)
+## PixelCopy.Result — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getBitmap(): Bitmap  [API 34+]
-- getStatus(): int  [API 34+]
++ getBitmap(): Bitmap  [API 34+]
++ getStatus(): int  [API 34+]
 ```
 
 ## PointerIcon — framework; API 24+ (6 +, 0 *, 1 ~, 0 -)
@@ -1148,34 +1147,34 @@
 + onScrollCaptureStart(ScrollCaptureSession, CancellationSignal, Runnable): void  [API 31+]
 ```
 
-## ScrollCaptureSession — declaration; API 31+ (0 +, 0 *, 0 ~, 4 -)
+## ScrollCaptureSession — framework; API 31+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- ScrollCaptureSession(Surface, Rect, Point)  [API 31+]
-- getPositionInWindow(): Point  [API 31+]
-- getScrollBounds(): Rect  [API 31+]
-- getSurface(): Surface  [API 31+]
++ ScrollCaptureSession(Surface, Rect, Point)  [API 31+]
++ getPositionInWindow(): Point  [API 31+]
++ getScrollBounds(): Rect  [API 31+]
++ getSurface(): Surface  [API 31+]
 ```
 
-## ScrollCaptureTarget — declaration; API 31+ (0 +, 2 *, 0 ~, 8 -)
+## ScrollCaptureTarget — framework; API 31+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- ScrollCaptureTarget(View, Rect, Point, ScrollCaptureCallback)  [API 31+]
-- getCallback(): ScrollCaptureCallback  [API 31+]
-- getContainingView(): View  [API 31+]
-- getHint(): int  [API 31+]
-- getLocalVisibleRect(): Rect  [API 31+]
-- getPositionInWindow(): Point  [API 31+]
-* getScrollBounds(): Rect  [API 31+]
-* setScrollBounds(Rect): void  [API 31+]
-- toString(): String  [API 31+]
-- updatePositionInWindow(): void  [API 31+]
++ ScrollCaptureTarget(View, Rect, Point, ScrollCaptureCallback)  [API 31+]
++ getCallback(): ScrollCaptureCallback  [API 31+]
++ getContainingView(): View  [API 31+]
++ getHint(): int  [API 31+]
++ getLocalVisibleRect(): Rect  [API 31+]
++ getPositionInWindow(): Point  [API 31+]
++ getScrollBounds(): Rect  [API 31+]
++ setScrollBounds(Rect): void  [API 31+]
++ toString(): String  [API 31+]
++ updatePositionInWindow(): void  [API 31+]
 ```
 
-## ScrollFeedbackProvider — declaration; API 35+ (3 +, 0 *, 0 ~, 1 -)
+## ScrollFeedbackProvider — framework; API 35+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- createProvider(View): ScrollFeedbackProvider [static]  [API 35+]
++ createProvider(View): ScrollFeedbackProvider [static]  [API 35+]
 + onScrollLimit(int, int, int, boolean): void  [API 35+]
 + onScrollProgress(int, int, int, int): void  [API 35+]
 + onSnapToItem(int, int, int): void  [API 35+]
@@ -1209,130 +1208,130 @@
 + setIcon(int): SubMenu  [API 1+]
 ```
 
-## Surface — framework; API 1+ (5 +, 0 *, 1 ~, 23 -)
+## Surface — framework; API 1+ (13 +, 0 *, 16 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 1+]
-- Surface(SurfaceControl)  [API 29+]
-- Surface(SurfaceTexture)  [API 14+]
-- clearFrameRate(): void  [API 34+]
-- describeContents(): int  [API 1+]
++ CREATOR [field]  [API 1+]
++ Surface(SurfaceControl)  [API 29+]
++ Surface(SurfaceTexture)  [API 14+]
+~ clearFrameRate(): void  [API 34+]
+~ describeContents(): int  [API 1+]
 + finalize(): void  [API 1+]
-- freeze(): void  [API 1-13, removed in 14]
-- hide(): void  [API 1-13, removed in 14]
+~ freeze(): void  [API 1-13, removed in 14]
+~ hide(): void  [API 1-13, removed in 14]
 + isValid(): boolean  [API 1+]
 + lockCanvas(Rect): Canvas  [API 1+]
-- lockHardwareCanvas(): Canvas  [API 23+]
-- readFromParcel(Parcel): void  [API 1+]
-~ release(): void  [API 14+]
-- setAlpha(float): void  [API 1-13, removed in 14]
-- setFlags(int, int): void  [API 1-13, removed in 14]
-- setFrameRate(float, int): void  [API 30+]
-- setFrameRate(float, int, int): void  [API 31+]
-- setFreezeTint(int): void  [API 1-13, removed in 14]
-- setLayer(int): void  [API 1-13, removed in 14]
-- setMatrix(float, float, float, float): void  [API 1-13, removed in 14]
-- setOrientation(int, int): void  [API 1-13, removed in 14]
-- setPosition(int, int): void  [API 1-13, removed in 14]
-- setSize(int, int): void  [API 1-13, removed in 14]
-- setTransparentRegionHint(Region): void  [API 1-13, removed in 14]
-- show(): void  [API 1-13, removed in 14]
++ lockHardwareCanvas(): Canvas  [API 23+]
++ readFromParcel(Parcel): void  [API 1+]
++ release(): void  [API 14+]
+~ setAlpha(float): void  [API 1-13, removed in 14]
+~ setFlags(int, int): void  [API 1-13, removed in 14]
++ setFrameRate(float, int): void  [API 30+]
++ setFrameRate(float, int, int): void  [API 31+]
+~ setFreezeTint(int): void  [API 1-13, removed in 14]
+~ setLayer(int): void  [API 1-13, removed in 14]
+~ setMatrix(float, float, float, float): void  [API 1-13, removed in 14]
+~ setOrientation(int, int): void  [API 1-13, removed in 14]
+~ setPosition(int, int): void  [API 1-13, removed in 14]
+~ setSize(int, int): void  [API 1-13, removed in 14]
+~ setTransparentRegionHint(Region): void  [API 1-13, removed in 14]
+~ show(): void  [API 1-13, removed in 14]
 + toString(): String  [API 1+]
-- unfreeze(): void  [API 1-13, removed in 14]
-- unlockCanvas(Canvas): void  [API 1+, deprecated in 17]
+~ unfreeze(): void  [API 1-13, removed in 14]
+~ unlockCanvas(Canvas): void  [API 1+, deprecated in 17]
 + unlockCanvasAndPost(Canvas): void  [API 1+]
-- writeToParcel(Parcel, int): void  [API 1+]
++ writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## Surface.OutOfResourcesException — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
+## Surface.OutOfResourcesException — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + OutOfResourcesException()  [API 1+]
 + OutOfResourcesException(String)  [API 1+]
 ```
 
-## SurfaceControl — declaration; API 29+ (0 +, 0 *, 0 ~, 7 -)
+## SurfaceControl — framework; API 29+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-- describeContents(): int  [API 29+]
-- finalize(): void  [API 29+]
-- isValid(): boolean  [API 29+]
-- readFromParcel(Parcel): void  [API 29+]
-- release(): void  [API 29+]
-- toString(): String  [API 29+]
-- writeToParcel(Parcel, int): void  [API 29+]
++ CREATOR [field]  [API 29+]
+~ describeContents(): int  [API 29+]
++ finalize(): void  [API 29+]
++ isValid(): boolean  [API 29+]
++ readFromParcel(Parcel): void  [API 29+]
++ release(): void  [API 29+]
++ toString(): String  [API 29+]
++ writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## SurfaceControl.Builder — declaration; API 29+ (0 +, 0 *, 0 ~, 8 -)
+## SurfaceControl.Builder — framework; API 29+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 29+]
-- build(): SurfaceControl  [API 29+]
-- setBufferSize(int, int): SurfaceControl.Builder  [API 29+]
-- setFormat(int): SurfaceControl.Builder  [API 29+]
-- setHidden(boolean): SurfaceControl.Builder  [API 33+]
-- setName(String): SurfaceControl.Builder  [API 29+]
-- setOpaque(boolean): SurfaceControl.Builder  [API 29+]
-- setParent(SurfaceControl): SurfaceControl.Builder  [API 29+]
++ Builder()  [API 29+]
++ build(): SurfaceControl  [API 29+]
++ setBufferSize(int, int): SurfaceControl.Builder  [API 29+]
++ setFormat(int): SurfaceControl.Builder  [API 29+]
++ setHidden(boolean): SurfaceControl.Builder  [API 33+]
++ setName(String): SurfaceControl.Builder  [API 29+]
++ setOpaque(boolean): SurfaceControl.Builder  [API 29+]
++ setParent(SurfaceControl): SurfaceControl.Builder  [API 29+]
 ```
 
-## SurfaceControl.Transaction — declaration; API 29+ (0 +, 0 *, 0 ~, 33 -)
+## SurfaceControl.Transaction — framework; API 29+ (32 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- Transaction()  [API 29+]
-- addTransactionCommittedListener(Executor, SurfaceControl.TransactionCommittedListener): SurfaceControl.Transaction  [API 33+]
-- addTransactionCompletedListener(Executor, Consumer): SurfaceControl.Transaction  [API 35+]
-- apply(): void  [API 29+]
-- clearFrameRate(SurfaceControl): SurfaceControl.Transaction  [API 34+]
-- clearTrustedPresentationCallback(SurfaceControl): SurfaceControl.Transaction  [API 34+, deprecated in 35]
-- close(): void  [API 29+]
-- describeContents(): int  [API 29+]
-- merge(SurfaceControl.Transaction): SurfaceControl.Transaction  [API 29+]
-- reparent(SurfaceControl, SurfaceControl): SurfaceControl.Transaction  [API 29+]
-- setAlpha(SurfaceControl, float): SurfaceControl.Transaction  [API 29+]
-- setBuffer(SurfaceControl, HardwareBuffer): SurfaceControl.Transaction  [API 33+]
-- setBuffer(SurfaceControl, HardwareBuffer, SyncFence): SurfaceControl.Transaction  [API 33+]
-- setBuffer(SurfaceControl, HardwareBuffer, SyncFence, Consumer): SurfaceControl.Transaction  [API 33+]
-- setBufferSize(SurfaceControl, int, int): SurfaceControl.Transaction  [API 29+]
-- setBufferTransform(SurfaceControl, int): SurfaceControl.Transaction  [API 33+]
-- setCrop(SurfaceControl, Rect): SurfaceControl.Transaction  [API 33+]
-- setDamageRegion(SurfaceControl, Region): SurfaceControl.Transaction  [API 33+]
-- setDataSpace(SurfaceControl, int): SurfaceControl.Transaction  [API 33+]
-- setDesiredHdrHeadroom(SurfaceControl, float): SurfaceControl.Transaction  [API 35+]
-- setDesiredPresentTimeNanos(long): SurfaceControl.Transaction  [API 35+]
-- setExtendedRangeBrightness(SurfaceControl, float, float): SurfaceControl.Transaction  [API 34+]
-- setFrameRate(SurfaceControl, float, int): SurfaceControl.Transaction  [API 30+]
-- setFrameRate(SurfaceControl, float, int, int): SurfaceControl.Transaction  [API 31+]
-- setFrameTimeline(long): SurfaceControl.Transaction  [API 35+]
-- setGeometry(SurfaceControl, Rect, Rect, int): SurfaceControl.Transaction  [API 29+, deprecated in 33]
-- setLayer(SurfaceControl, int): SurfaceControl.Transaction  [API 29+]
-- setOpaque(SurfaceControl, boolean): SurfaceControl.Transaction  [API 33+]
-- setPosition(SurfaceControl, float, float): SurfaceControl.Transaction  [API 33+]
-- setScale(SurfaceControl, float, float): SurfaceControl.Transaction  [API 33+]
-- setTrustedPresentationCallback(SurfaceControl, SurfaceControl.TrustedPresentationThresholds, Executor, Consumer): SurfaceControl.Transaction  [API 34+, deprecated in 35]
-- setVisibility(SurfaceControl, boolean): SurfaceControl.Transaction  [API 29+]
-- writeToParcel(Parcel, int): void  [API 29+]
++ CREATOR [field]  [API 30+]
++ Transaction()  [API 29+]
++ addTransactionCommittedListener(Executor, SurfaceControl.TransactionCommittedListener): SurfaceControl.Transaction  [API 33+]
++ addTransactionCompletedListener(Executor, Consumer): SurfaceControl.Transaction  [API 35+]
++ apply(): void  [API 29+]
++ clearFrameRate(SurfaceControl): SurfaceControl.Transaction  [API 34+]
++ clearTrustedPresentationCallback(SurfaceControl): SurfaceControl.Transaction  [API 34+, deprecated in 35]
++ close(): void  [API 29+]
+~ describeContents(): int  [API 29+]
++ merge(SurfaceControl.Transaction): SurfaceControl.Transaction  [API 29+]
++ reparent(SurfaceControl, SurfaceControl): SurfaceControl.Transaction  [API 29+]
++ setAlpha(SurfaceControl, float): SurfaceControl.Transaction  [API 29+]
++ setBuffer(SurfaceControl, HardwareBuffer): SurfaceControl.Transaction  [API 33+]
++ setBuffer(SurfaceControl, HardwareBuffer, SyncFence): SurfaceControl.Transaction  [API 33+]
++ setBuffer(SurfaceControl, HardwareBuffer, SyncFence, Consumer): SurfaceControl.Transaction  [API 33+]
++ setBufferSize(SurfaceControl, int, int): SurfaceControl.Transaction  [API 29+]
++ setBufferTransform(SurfaceControl, int): SurfaceControl.Transaction  [API 33+]
++ setCrop(SurfaceControl, Rect): SurfaceControl.Transaction  [API 33+]
++ setDamageRegion(SurfaceControl, Region): SurfaceControl.Transaction  [API 33+]
++ setDataSpace(SurfaceControl, int): SurfaceControl.Transaction  [API 33+]
++ setDesiredHdrHeadroom(SurfaceControl, float): SurfaceControl.Transaction  [API 35+]
++ setDesiredPresentTimeNanos(long): SurfaceControl.Transaction  [API 35+]
++ setExtendedRangeBrightness(SurfaceControl, float, float): SurfaceControl.Transaction  [API 34+]
++ setFrameRate(SurfaceControl, float, int): SurfaceControl.Transaction  [API 30+]
++ setFrameRate(SurfaceControl, float, int, int): SurfaceControl.Transaction  [API 31+]
++ setFrameTimeline(long): SurfaceControl.Transaction  [API 35+]
++ setGeometry(SurfaceControl, Rect, Rect, int): SurfaceControl.Transaction  [API 29+, deprecated in 33]
++ setLayer(SurfaceControl, int): SurfaceControl.Transaction  [API 29+]
++ setOpaque(SurfaceControl, boolean): SurfaceControl.Transaction  [API 33+]
++ setPosition(SurfaceControl, float, float): SurfaceControl.Transaction  [API 33+]
++ setScale(SurfaceControl, float, float): SurfaceControl.Transaction  [API 33+]
++ setTrustedPresentationCallback(SurfaceControl, SurfaceControl.TrustedPresentationThresholds, Executor, Consumer): SurfaceControl.Transaction  [API 34+, deprecated in 35]
++ setVisibility(SurfaceControl, boolean): SurfaceControl.Transaction  [API 29+]
++ writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## SurfaceControl.TransactionCommittedListener — declaration; API 33+ (1 +, 0 *, 0 ~, 0 -)
+## SurfaceControl.TransactionCommittedListener — framework; API 33+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onTransactionCommitted(): void  [API 33+]
 ```
 
-## SurfaceControl.TransactionStats — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## SurfaceControl.TransactionStats — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getLatchTimeNanos(): long  [API 35+]
-- getPresentFence(): SyncFence  [API 35+]
++ getLatchTimeNanos(): long  [API 35+]
++ getPresentFence(): SyncFence  [API 35+]
 ```
 
-## SurfaceControl.TrustedPresentationThresholds — declaration; API 34+, deprecated in 35 (0 +, 0 *, 0 ~, 1 -)
+## SurfaceControl.TrustedPresentationThresholds — framework; API 34+, deprecated in 35 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- TrustedPresentationThresholds(float, float, int)  [API 34+]
++ TrustedPresentationThresholds(float, float, int)  [API 34+, deprecated in 35]
 ```
 
 ## SurfaceControlInputReceiver — declaration; API 35+ (1 +, 0 *, 0 ~, 0 -)
@@ -1341,36 +1340,36 @@
 + onInputEvent(InputEvent): boolean  [API 35+]
 ```
 
-## SurfaceControlViewHost — declaration; API 30+ (0 +, 0 *, 0 ~, 9 -)
+## SurfaceControlViewHost — framework; API 30+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- SurfaceControlViewHost(Context, Display, IBinder)  [API 30+]
-- SurfaceControlViewHost(Context, Display, InputTransferToken)  [API 35+]
-- finalize(): void  [API 30+]
-- getSurfacePackage(): SurfaceControlViewHost.SurfacePackage  [API 30+]
-- getView(): View  [API 30+]
-- relayout(int, int): void  [API 30+]
-- release(): void  [API 30+]
-- setView(View, int, int): void  [API 30+]
-- transferTouchGestureToHost(): boolean  [API 34+, deprecated in 35]
++ SurfaceControlViewHost(Context, Display, IBinder)  [API 30+]
++ SurfaceControlViewHost(Context, Display, InputTransferToken)  [API 35+]
++ finalize(): void  [API 30+]
++ getSurfacePackage(): SurfaceControlViewHost.SurfacePackage  [API 30+]
++ getView(): View  [API 30+]
++ relayout(int, int): void  [API 30+]
++ release(): void  [API 30+]
++ setView(View, int, int): void  [API 30+]
++ transferTouchGestureToHost(): boolean  [API 34+, deprecated in 35]
 ```
 
-## SurfaceControlViewHost.SurfacePackage — declaration; API 30+ (0 +, 0 *, 0 ~, 9 -)
+## SurfaceControlViewHost.SurfacePackage — framework; API 30+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- SurfacePackage(SurfaceControlViewHost.SurfacePackage)  [API 31+]
-- describeContents(): int  [API 30+]
-- getInputTransferToken(): InputTransferToken  [API 35+]
-- getSurfaceControl(): SurfaceControl  [API 34+]
-- notifyConfigurationChanged(Configuration): void  [API 33+]
-- notifyDetachedFromWindow(): void  [API 33+]
-- release(): void  [API 30+]
-- toString(): String  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
++ SurfacePackage(SurfaceControlViewHost.SurfacePackage)  [API 31+]
+~ describeContents(): int  [API 30+]
++ getInputTransferToken(): InputTransferToken  [API 35+]
++ getSurfaceControl(): SurfaceControl  [API 34+]
++ notifyConfigurationChanged(Configuration): void  [API 33+]
++ notifyDetachedFromWindow(): void  [API 33+]
++ release(): void  [API 30+]
++ toString(): String  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## SurfaceHolder — framework; API 1+ (13 +, 0 *, 0 ~, 1 -)
+## SurfaceHolder — framework; API 1+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
 + addCallback(SurfaceHolder.Callback): void  [API 1+]
@@ -1379,7 +1378,7 @@
 + isCreating(): boolean  [API 1+]
 + lockCanvas(): Canvas  [API 1+]
 + lockCanvas(Rect): Canvas  [API 1+]
-- lockHardwareCanvas(): Canvas  [API 26+]
++ lockHardwareCanvas(): Canvas  [API 26+]
 + removeCallback(SurfaceHolder.Callback): void  [API 1+]
 + setFixedSize(int, int): void  [API 1+]
 + setFormat(int): void  [API 1+]
@@ -1404,28 +1403,28 @@
 + surfaceDestroyed(SurfaceHolder): void  [API 1+]
 ```
 
-## SurfaceHolder.Callback2 — declaration; API 9+ (1 +, 0 *, 0 ~, 1 -)
+## SurfaceHolder.Callback2 — framework; API 9+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + surfaceRedrawNeeded(SurfaceHolder): void  [API 9+]
-- surfaceRedrawNeededAsync(SurfaceHolder, Runnable): void  [API 26+]
++ surfaceRedrawNeededAsync(SurfaceHolder, Runnable): void  [API 26+]
 ```
 
-## SurfaceView — framework; API 1+ (16 +, 0 *, 4 ~, 8 -)
+## SurfaceView — framework; API 1+ (24 +, 0 *, 4 ~, 0 -)
 
 ```
 + SurfaceView(Context)  [API 1+]
 + SurfaceView(Context, AttributeSet)  [API 1+]
 + SurfaceView(Context, AttributeSet, int)  [API 1+]
-- SurfaceView(Context, AttributeSet, int, int)  [API 21+]
-- applyTransactionToFrame(SurfaceControl.Transaction): void  [API 34+]
++ SurfaceView(Context, AttributeSet, int, int)  [API 21+]
++ applyTransactionToFrame(SurfaceControl.Transaction): void  [API 34+]
 ~ dispatchDraw(Canvas): void  [API 1+]
 + draw(Canvas): void  [API 1+]
 + gatherTransparentRegion(Region): boolean  [API 1+]
 + getHolder(): SurfaceHolder  [API 1+]
-- getHostToken(): IBinder  [API 30+, deprecated in 35]
++ getHostToken(): IBinder  [API 30+, deprecated in 35]
 + getImportantForAccessibility(): int  [API 1+]
-- getSurfaceControl(): SurfaceControl  [API 29+]
++ getSurfaceControl(): SurfaceControl  [API 29+]
 ~ hasOverlappingRendering(): boolean  [API 1+]
 + onAttachedToWindow(): void  [API 1+]
 + onDetachedFromWindow(): void  [API 1+]
@@ -1434,52 +1433,52 @@
 + onSetAlpha(int): boolean  [API 1+]
 + onWindowVisibilityChanged(int): void  [API 1+]
 + setAlpha(float): void  [API 1+]
-- setChildSurfacePackage(SurfaceControlViewHost.SurfacePackage): void  [API 30+]
++ setChildSurfacePackage(SurfaceControlViewHost.SurfacePackage): void  [API 30+]
 + setClipBounds(Rect): void  [API 1+]
-- setDesiredHdrHeadroom(float): void  [API 35+]
-- setSecure(boolean): void  [API 17+]
-- setSurfaceLifecycle(int): void  [API 34+]
++ setDesiredHdrHeadroom(float): void  [API 35+]
++ setSecure(boolean): void  [API 17+]
++ setSurfaceLifecycle(int): void  [API 34+]
 + setVisibility(int): void  [API 1+]
 ~ setZOrderMediaOverlay(boolean): void  [API 5+]
 ~ setZOrderOnTop(boolean): void  [API 5+]
 ```
 
-## TextureView — declaration; API 14+ (0 +, 0 *, 0 ~, 30 -)
+## TextureView — framework; API 14+ (28 +, 0 *, 2 ~, 0 -)
 
 ```
-- TextureView(Context)  [API 14+]
-- TextureView(Context, AttributeSet)  [API 14+]
-- TextureView(Context, AttributeSet, int)  [API 14+]
-- TextureView(Context, AttributeSet, int, int)  [API 21+]
-- buildLayer(): void  [API 14+]
-- draw(Canvas): void  [API 14+]
-- getBitmap(): Bitmap  [API 14+]
-- getBitmap(Bitmap): Bitmap  [API 14+]
-- getBitmap(int, int): Bitmap  [API 14+]
-- getLayerType(): int  [API 14+]
-- getSurfaceTexture(): SurfaceTexture  [API 14+]
-- getSurfaceTextureListener(): TextureView.SurfaceTextureListener  [API 14+]
-- getTransform(Matrix): Matrix  [API 14+]
-- isAvailable(): boolean  [API 14+]
-- isOpaque(): boolean  [API 14+]
-- lockCanvas(): Canvas  [API 14+]
-- lockCanvas(Rect): Canvas  [API 14+]
-- onAttachedToWindow(): void  [API 14+]
-- onDraw(Canvas): void  [API 14+]
-- onSizeChanged(int, int, int, int): void  [API 14+]
-- onVisibilityChanged(View, int): void  [API 14+]
-- setBackgroundDrawable(Drawable): void  [API 14+]
-- setForeground(Drawable): void  [API 14+]
-- setLayerPaint(Paint): void  [API 14+]
-- setLayerType(int, Paint): void  [API 14+]
-- setOpaque(boolean): void  [API 14+]
-- setSurfaceTexture(SurfaceTexture): void  [API 16+]
-- setSurfaceTextureListener(TextureView.SurfaceTextureListener): void  [API 14+]
-- setTransform(Matrix): void  [API 14+]
-- unlockCanvasAndPost(Canvas): void  [API 14+]
++ TextureView(Context)  [API 14+]
++ TextureView(Context, AttributeSet)  [API 14+]
++ TextureView(Context, AttributeSet, int)  [API 14+]
++ TextureView(Context, AttributeSet, int, int)  [API 21+]
+~ buildLayer(): void  [API 14+]
++ draw(Canvas): void  [API 14+]
++ getBitmap(): Bitmap  [API 14+]
++ getBitmap(Bitmap): Bitmap  [API 14+]
++ getBitmap(int, int): Bitmap  [API 14+]
+~ getLayerType(): int  [API 14+]
++ getSurfaceTexture(): SurfaceTexture  [API 14+]
++ getSurfaceTextureListener(): TextureView.SurfaceTextureListener  [API 14+]
++ getTransform(Matrix): Matrix  [API 14+]
++ isAvailable(): boolean  [API 14+]
++ isOpaque(): boolean  [API 14+]
++ lockCanvas(): Canvas  [API 14+]
++ lockCanvas(Rect): Canvas  [API 14+]
++ onAttachedToWindow(): void  [API 14+]
++ onDraw(Canvas): void  [API 14+]
++ onSizeChanged(int, int, int, int): void  [API 14+]
++ onVisibilityChanged(View, int): void  [API 14+]
++ setBackgroundDrawable(Drawable): void  [API 14+]
++ setForeground(Drawable): void  [API 14+]
++ setLayerPaint(Paint): void  [API 14+]
++ setLayerType(int, Paint): void  [API 14+]
++ setOpaque(boolean): void  [API 14+]
++ setSurfaceTexture(SurfaceTexture): void  [API 16+]
++ setSurfaceTextureListener(TextureView.SurfaceTextureListener): void  [API 14+]
++ setTransform(Matrix): void  [API 14+]
++ unlockCanvasAndPost(Canvas): void  [API 14+]
 ```
 
-## TextureView.SurfaceTextureListener — declaration; API 14+ (4 +, 0 *, 0 ~, 0 -)
+## TextureView.SurfaceTextureListener — framework; API 14+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + onSurfaceTextureAvailable(SurfaceTexture, int, int): void  [API 14+]
@@ -1488,16 +1487,16 @@
 + onSurfaceTextureUpdated(SurfaceTexture): void  [API 14+]
 ```
 
-## TouchDelegate — framework; API 1+ (2 +, 0 *, 0 ~, 2 -)
+## TouchDelegate — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + TouchDelegate(Rect, View)  [API 1+]
-- getTouchDelegateInfo(): AccessibilityNodeInfo.TouchDelegateInfo  [API 29+]
++ getTouchDelegateInfo(): AccessibilityNodeInfo.TouchDelegateInfo  [API 29+]
 + onTouchEvent(MotionEvent): boolean  [API 1+]
-- onTouchExplorationHoverEvent(MotionEvent): boolean  [API 29+]
++ onTouchExplorationHoverEvent(MotionEvent): boolean  [API 29+]
 ```
 
-## VelocityTracker — framework; API 1+ (11 +, 0 *, 0 ~, 3 -)
+## VelocityTracker — framework; API 1+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
 + addMovement(MotionEvent): void  [API 1+]
@@ -1505,66 +1504,66 @@
 + computeCurrentVelocity(int): void  [API 1+]
 + computeCurrentVelocity(int, float): void  [API 4+]
 + finalize(): void  [API 1+]
-- getAxisVelocity(int): float  [API 34+]
-- getAxisVelocity(int, int): float  [API 34+]
++ getAxisVelocity(int): float  [API 34+]
++ getAxisVelocity(int, int): float  [API 34+]
 + getXVelocity(): float  [API 1+]
 + getXVelocity(int): float  [API 8+]
 + getYVelocity(): float  [API 1+]
 + getYVelocity(int): float  [API 8+]
-- isAxisSupported(int): boolean  [API 34+]
++ isAxisSupported(int): boolean  [API 34+]
 + obtain(): VelocityTracker [static]  [API 1+]
 + recycle(): void  [API 1+]
 ```
 
-## VerifiedInputEvent — declaration; API 30+ (0 +, 0 *, 0 ~, 8 -)
+## VerifiedInputEvent — framework; API 30+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-- getDeviceId(): int  [API 30+]
-- getDisplayId(): int  [API 30+]
-- getEventTimeNanos(): long  [API 30+]
-- getSource(): int  [API 30+]
-- hashCode(): int  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getDeviceId(): int  [API 30+]
++ getDisplayId(): int  [API 30+]
++ getEventTimeNanos(): long  [API 30+]
++ getSource(): int  [API 30+]
++ hashCode(): int  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## VerifiedKeyEvent — declaration; API 30+ (0 +, 0 *, 0 ~, 11 -)
+## VerifiedKeyEvent — framework; API 30+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-- getAction(): int  [API 30+]
-- getDownTimeNanos(): long  [API 30+]
-- getFlag(int): Boolean  [API 30+]
-- getKeyCode(): int  [API 30+]
-- getMetaState(): int  [API 30+]
-- getRepeatCount(): int  [API 30+]
-- getScanCode(): int  [API 30+]
-- hashCode(): int  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getAction(): int  [API 30+]
++ getDownTimeNanos(): long  [API 30+]
++ getFlag(int): Boolean  [API 30+]
++ getKeyCode(): int  [API 30+]
++ getMetaState(): int  [API 30+]
++ getRepeatCount(): int  [API 30+]
++ getScanCode(): int  [API 30+]
++ hashCode(): int  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## VerifiedMotionEvent — declaration; API 30+ (0 +, 0 *, 0 ~, 11 -)
+## VerifiedMotionEvent — framework; API 30+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 30+]
-- describeContents(): int  [API 30+]
-- equals(Object): boolean  [API 30+]
-- getActionMasked(): int  [API 30+]
-- getButtonState(): int  [API 30+]
-- getDownTimeNanos(): long  [API 30+]
-- getFlag(int): Boolean  [API 30+]
-- getMetaState(): int  [API 30+]
-- getRawX(): float  [API 30+]
-- getRawY(): float  [API 30+]
-- hashCode(): int  [API 30+]
-- writeToParcel(Parcel, int): void  [API 30+]
++ CREATOR [field]  [API 30+]
+~ describeContents(): int  [API 30+]
++ equals(Object): boolean  [API 30+]
++ getActionMasked(): int  [API 30+]
++ getButtonState(): int  [API 30+]
++ getDownTimeNanos(): long  [API 30+]
++ getFlag(int): Boolean  [API 30+]
++ getMetaState(): int  [API 30+]
++ getRawX(): float  [API 30+]
++ getRawY(): float  [API 30+]
++ hashCode(): int  [API 30+]
++ writeToParcel(Parcel, int): void  [API 30+]
 ```
 
-## View — framework; API 1+ (577 +, 0 *, 109 ~, 7 -)
+## View — framework; API 1+ (604 +, 0 *, 89 ~, 0 -)
 
 ```
 + ALPHA [field]  [API 14+]
@@ -1641,7 +1640,7 @@
 ~ canResolveTextDirection(): boolean  [API 19+]
 ~ canScrollHorizontally(int): boolean  [API 14+]
 ~ canScrollVertically(int): boolean  [API 14+]
-~ cancelDragAndDrop(): void  [API 24+]
++ cancelDragAndDrop(): void  [API 24+]
 + cancelLongPress(): void  [API 1+]
 + cancelPendingInputEvents(): void  [API 19+]
 ~ checkInputConnectionProxy(View): boolean  [API 3+]
@@ -1712,14 +1711,14 @@
 + findOnBackInvokedDispatcher(): OnBackInvokedDispatcher  [API 33+]
 + findViewById(int): View  [API 1+]
 + findViewWithTag(Object): View  [API 1+]
-~ findViewsWithText(ArrayList, CharSequence, int): void  [API 14+]
++ findViewsWithText(ArrayList, CharSequence, int): void  [API 14+]
 ~ fitSystemWindows(Rect): boolean  [API 1+, deprecated in 20]
 + fitsSystemWindows(): boolean  [API 14-15, removed in 16]
 + focusSearch(int): View  [API 1+]
 ~ forceHasOverlappingRendering(boolean): void  [API 24+]
 + forceLayout(): void  [API 1+]
 + gatherTransparentRegion(Region): boolean  [API 31+]
-- generateDisplayHash(String, Rect, Executor, DisplayHashResultCallback): void  [API 31+]
++ generateDisplayHash(String, Rect, Executor, DisplayHashResultCallback): void  [API 31+]
 + generateViewId(): int [static]  [API 17+]
 + getAccessibilityClassName(): CharSequence  [API 23+]
 + getAccessibilityDelegate(): View.AccessibilityDelegate  [API 29+]
@@ -1751,9 +1750,9 @@
 + getCameraDistance(): float  [API 16+]
 + getClipBounds(): Rect  [API 18+]
 + getClipBounds(Rect): boolean  [API 23+]
-~ getClipToOutline(): boolean  [API 21+]
++ getClipToOutline(): boolean  [API 21+]
 + getContentCaptureSession(): ContentCaptureSession  [API 29+]
-~ getContentDescription(): CharSequence  [API 4+]
++ getContentDescription(): CharSequence  [API 4+]
 + getContentSensitivity(): int  [API 35+]
 + getContext(): Context  [API 1+]
 ~ getContextMenuInfo(): ContextMenu.ContextMenuInfo  [API 1+]
@@ -1803,7 +1802,7 @@
 + getKeepScreenOn(): boolean  [API 1+]
 + getKeyDispatcherState(): KeyEvent.DispatcherState  [API 5+]
 + getLabelFor(): int  [API 17+]
-~ getLayerType(): int  [API 11+]
++ getLayerType(): int  [API 11+]
 ~ getLayoutDirection(): int  [API 17+]
 + getLayoutParams(): ViewGroup.LayoutParams  [API 1+]
 + getLeft(): int  [API 1+]
@@ -1832,7 +1831,7 @@
 + getOutlineProvider(): ViewOutlineProvider  [API 21+]
 + getOutlineSpotShadowColor(): int  [API 28+]
 + getOverScrollMode(): int  [API 9+]
-- getOverlay(): ViewOverlay  [API 18+]
++ getOverlay(): ViewOverlay  [API 18+]
 + getPaddingBottom(): int  [API 1+]
 + getPaddingEnd(): int  [API 17+]
 + getPaddingLeft(): int  [API 1+]
@@ -1854,7 +1853,7 @@
 + getRight(): int  [API 1+]
 + getRightFadingEdgeStrength(): float  [API 1+]
 ~ getRightPaddingOffset(): int  [API 2+]
-- getRootSurfaceControl(): AttachedSurfaceControl  [API 31+]
++ getRootSurfaceControl(): AttachedSurfaceControl  [API 31+]
 + getRootView(): View  [API 1+]
 + getRootWindowInsets(): WindowInsets  [API 23+]
 + getRotation(): float  [API 11+]
@@ -1873,7 +1872,7 @@
 ~ getSolidColor(): int  [API 1+]
 + getSourceLayoutResId(): int  [API 29+]
 + getStateDescription(): CharSequence  [API 30+]
-~ getStateListAnimator(): StateListAnimator  [API 21+]
++ getStateListAnimator(): StateListAnimator  [API 21+]
 + getSuggestedMinimumHeight(): int  [API 1+]
 + getSuggestedMinimumWidth(): int  [API 1+]
 + getSystemGestureExclusionRects(): List  [API 29+]
@@ -1888,7 +1887,7 @@
 ~ getTopPaddingOffset(): int  [API 2+]
 + getTouchDelegate(): TouchDelegate  [API 1+]
 + getTouchables(): ArrayList  [API 1+]
-~ getTransitionAlpha(): float  [API 29+]
++ getTransitionAlpha(): float  [API 29+]
 + getTransitionName(): String  [API 21+]
 + getTranslationX(): float  [API 11+]
 + getTranslationY(): float  [API 11+]
@@ -1904,8 +1903,8 @@
 + getVisibility(): int  [API 1+]
 + getWidth(): int  [API 1+]
 + getWindowAttachCount(): int  [API 1+]
-- getWindowId(): WindowId  [API 18+]
-- getWindowInsetsController(): WindowInsetsController  [API 30+]
++ getWindowId(): WindowId  [API 18+]
++ getWindowInsetsController(): WindowInsetsController  [API 30+]
 ~ getWindowSystemUiVisibility(): int  [API 16+, deprecated in 30]
 + getWindowToken(): IBinder  [API 1+]
 + getWindowVisibility(): int  [API 1+]
@@ -1921,16 +1920,16 @@
 + hasOnLongClickListeners(): boolean  [API 30+]
 ~ hasOverlappingRendering(): boolean  [API 16+]
 + hasPointerCapture(): boolean  [API 26+]
-~ hasTransientState(): boolean  [API 16+]
++ hasTransientState(): boolean  [API 16+]
 + hasWindowFocus(): boolean  [API 1+]
 + inflate(Context, int, ViewGroup): View [static]  [API 1+]
-- initializeFadingEdge(TypedArray): void  [API 1-20, removed in 21]
-- initializeScrollbars(TypedArray): void  [API 1-20, removed in 21]
+~ initializeFadingEdge(TypedArray): void  [API 1-20, removed in 21]
+~ initializeScrollbars(TypedArray): void  [API 1-20, removed in 21]
 + invalidate(): void  [API 1+]
 + invalidate(Rect): void  [API 1+, deprecated in 28]
 + invalidate(int, int, int, int): void  [API 1+, deprecated in 28]
 + invalidateDrawable(Drawable): void  [API 1+]
-~ invalidateOutline(): void  [API 21+]
++ invalidateOutline(): void  [API 21+]
 + isAccessibilityDataSensitive(): boolean  [API 34+]
 ~ isAccessibilityFocused(): boolean  [API 21+]
 + isAccessibilityHeading(): boolean  [API 28+]
@@ -1989,7 +1988,7 @@
 ~ isVerticalFadingEdgeEnabled(): boolean  [API 1+]
 + isVerticalScrollBarEnabled(): boolean  [API 1+]
 + isVisibleToUserForAutofill(int): boolean  [API 28+]
-~ jumpDrawablesToCurrentState(): void  [API 11+]
++ jumpDrawablesToCurrentState(): void  [API 11+]
 + keyboardNavigationClusterSearch(View, int): View  [API 26+]
 + layout(int, int, int, int): void  [API 1+]
 + measure(int, int): void  [API 1+]
@@ -2065,8 +2064,8 @@
 + performClick(): boolean  [API 1+]
 + performContextClick(): boolean  [API 23+]
 + performContextClick(float, float): boolean  [API 24+]
-~ performHapticFeedback(int): boolean  [API 3+]
-~ performHapticFeedback(int, int): boolean  [API 3+]
++ performHapticFeedback(int): boolean  [API 3+]
++ performHapticFeedback(int, int): boolean  [API 3+]
 + performLongClick(): boolean  [API 1+]
 + performLongClick(float, float): boolean  [API 24+]
 + performReceiveContent(ContentInfo): ContentInfo  [API 31+]
@@ -2110,7 +2109,7 @@
 + scheduleDrawable(Drawable, Runnable, long): void  [API 1+]
 + scrollBy(int, int): void  [API 1+]
 + scrollTo(int, int): void  [API 1+]
-~ sendAccessibilityEvent(int): void  [API 1+]
++ sendAccessibilityEvent(int): void  [API 1+]
 + sendAccessibilityEventUnchecked(AccessibilityEvent): void  [API 1+]
 + setAccessibilityDataSensitive(int): void  [API 34+]
 + setAccessibilityDelegate(View.AccessibilityDelegate): void  [API 14+]
@@ -2140,9 +2139,9 @@
 + setCameraDistance(float): void  [API 12+]
 + setClickable(boolean): void  [API 1+]
 + setClipBounds(Rect): void  [API 18+]
-~ setClipToOutline(boolean): void  [API 21+]
++ setClipToOutline(boolean): void  [API 21+]
 + setContentCaptureSession(ContentCaptureSession): void  [API 29+]
-~ setContentDescription(CharSequence): void  [API 4+]
++ setContentDescription(CharSequence): void  [API 4+]
 + setContentSensitivity(int): void  [API 35+]
 + setContextClickable(boolean): void  [API 23+]
 + setDefaultFocusHighlightEnabled(boolean): void  [API 26+]
@@ -2186,7 +2185,7 @@
 + setKeyboardNavigationCluster(boolean): void  [API 26+]
 + setLabelFor(int): void  [API 17+]
 + setLayerPaint(Paint): void  [API 17+]
-~ setLayerType(int, Paint): void  [API 11+]
++ setLayerType(int, Paint): void  [API 11+]
 ~ setLayoutDirection(int): void  [API 17+]
 + setLayoutParams(ViewGroup.LayoutParams): void  [API 1+]
 + setLeft(int): void  [API 11+]
@@ -2207,7 +2206,7 @@
 + setOnClickListener(View.OnClickListener): void  [API 1+]
 + setOnContextClickListener(View.OnContextClickListener): void  [API 23+]
 + setOnCreateContextMenuListener(View.OnCreateContextMenuListener): void  [API 1+]
-~ setOnDragListener(View.OnDragListener): void  [API 11+]
++ setOnDragListener(View.OnDragListener): void  [API 11+]
 + setOnFocusChangeListener(View.OnFocusChangeListener): void  [API 1+]
 + setOnGenericMotionListener(View.OnGenericMotionListener): void  [API 12+]
 + setOnHoverListener(View.OnHoverListener): void  [API 14+]
@@ -2218,7 +2217,7 @@
 ~ setOnSystemUiVisibilityChangeListener(View.OnSystemUiVisibilityChangeListener): void  [API 11+, deprecated in 30]
 + setOnTouchListener(View.OnTouchListener): void  [API 1+]
 + setOutlineAmbientShadowColor(int): void  [API 28+]
-~ setOutlineProvider(ViewOutlineProvider): void  [API 21+]
++ setOutlineProvider(ViewOutlineProvider): void  [API 21+]
 + setOutlineSpotShadowColor(int): void  [API 28+]
 + setOverScrollMode(int): void  [API 9+]
 + setPadding(int, int, int, int): void  [API 1+]
@@ -2257,7 +2256,7 @@
 + setSelected(boolean): void  [API 1+]
 + setSoundEffectsEnabled(boolean): void  [API 1+]
 + setStateDescription(CharSequence): void  [API 30+]
-~ setStateListAnimator(StateListAnimator): void  [API 21+]
++ setStateListAnimator(StateListAnimator): void  [API 21+]
 + setSystemGestureExclusionRects(List): void  [API 29+]
 ~ setSystemUiVisibility(int): void  [API 11+, deprecated in 30]
 + setTag(Object): void  [API 1+]
@@ -2267,7 +2266,7 @@
 + setTooltipText(CharSequence): void  [API 26+]
 + setTop(int): void  [API 11+]
 + setTouchDelegate(TouchDelegate): void  [API 1+]
-~ setTransitionAlpha(float): void  [API 29+]
++ setTransitionAlpha(float): void  [API 29+]
 + setTransitionName(String): void  [API 21+]
 + setTransitionVisibility(int): void  [API 29+]
 + setTranslationX(float): void  [API 11+]
@@ -2292,7 +2291,7 @@
 + startActionMode(ActionMode.Callback, int): ActionMode  [API 23+]
 + startAnimation(Animation): void  [API 1+]
 + startDrag(ClipData, View.DragShadowBuilder, Object, int): boolean  [API 11+, deprecated in 24]
-~ startDragAndDrop(ClipData, View.DragShadowBuilder, Object, int): boolean  [API 24+]
++ startDragAndDrop(ClipData, View.DragShadowBuilder, Object, int): boolean  [API 24+]
 + startNestedScroll(int): boolean  [API 21+]
 + stopNestedScroll(): void  [API 21+]
 + toString(): String  [API 1+]
@@ -2300,26 +2299,26 @@
 + transformMatrixToLocal(Matrix): void  [API 29+]
 + unscheduleDrawable(Drawable): void  [API 1+]
 + unscheduleDrawable(Drawable, Runnable): void  [API 1+]
-~ updateDragShadow(View.DragShadowBuilder): void  [API 24+]
++ updateDragShadow(View.DragShadowBuilder): void  [API 24+]
 + verifyDrawable(Drawable): boolean  [API 1+]
 ~ willNotCacheDrawing(): boolean  [API 1+, deprecated in 28]
 + willNotDraw(): boolean  [API 1+]
 ```
 
-## View.AccessibilityDelegate — framework; API 14+ (5 +, 0 *, 5 ~, 1 -)
+## View.AccessibilityDelegate — framework; API 14+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
 + AccessibilityDelegate()  [API 14+]
-- addExtraDataToAccessibilityNodeInfo(View, AccessibilityNodeInfo, String, Bundle): void  [API 26+]
-~ dispatchPopulateAccessibilityEvent(View, AccessibilityEvent): boolean  [API 14+]
++ addExtraDataToAccessibilityNodeInfo(View, AccessibilityNodeInfo, String, Bundle): void  [API 26+]
++ dispatchPopulateAccessibilityEvent(View, AccessibilityEvent): boolean  [API 14+]
 ~ getAccessibilityNodeProvider(View): AccessibilityNodeProvider  [API 16+]
 + onInitializeAccessibilityEvent(View, AccessibilityEvent): void  [API 14+]
 + onInitializeAccessibilityNodeInfo(View, AccessibilityNodeInfo): void  [API 14+]
 + onPopulateAccessibilityEvent(View, AccessibilityEvent): void  [API 14+]
 + onRequestSendAccessibilityEvent(ViewGroup, View, AccessibilityEvent): boolean  [API 14+]
-~ performAccessibilityAction(View, int, Bundle): boolean  [API 16+]
-~ sendAccessibilityEvent(View, int): void  [API 14+]
-~ sendAccessibilityEventUnchecked(View, AccessibilityEvent): void  [API 14+]
++ performAccessibilityAction(View, int, Bundle): boolean  [API 16+]
++ sendAccessibilityEvent(View, int): void  [API 14+]
++ sendAccessibilityEventUnchecked(View, AccessibilityEvent): void  [API 14+]
 ```
 
 ## View.BaseSavedState — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
@@ -2389,10 +2388,10 @@
 + onCreateContextMenu(ContextMenu, View, ContextMenu.ContextMenuInfo): void  [API 1+]
 ```
 
-## View.OnDragListener — framework; API 11+ (0 +, 0 *, 0 ~, 1 -)
+## View.OnDragListener — framework; API 11+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- onDrag(View, DragEvent): boolean  [API 11+]
++ onDrag(View, DragEvent): boolean  [API 11+]
 ```
 
 ## View.OnFocusChangeListener — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -2425,11 +2424,11 @@
 + onLayoutChange(View, int, int, int, int, int, int, int, int): void  [API 11+]
 ```
 
-## View.OnLongClickListener — framework; API 1+ (1 +, 0 *, 0 ~, 1 -)
+## View.OnLongClickListener — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + onLongClick(View): boolean  [API 1+]
-- onLongClickUseDefaultHapticFeedback(View): boolean  [API 34+]
++ onLongClickUseDefaultHapticFeedback(View): boolean  [API 34+]
 ```
 
 ## View.OnScrollChangeListener — framework; API 23+ (1 +, 0 *, 0 ~, 0 -)
@@ -2441,7 +2440,7 @@
 ## View.OnSystemUiVisibilityChangeListener — framework; API 11+, deprecated in 30 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-+ onSystemUiVisibilityChange(int): void  [API 11+]
++ onSystemUiVisibilityChange(int): void  [API 11+, deprecated in 30]
 ```
 
 ## View.OnTouchListener — framework; API 1+ (1 +, 0 *, 0 ~, 0 -)
@@ -2456,10 +2455,10 @@
 + onUnhandledKeyEvent(View, KeyEvent): boolean  [API 28+]
 ```
 
-## ViewAnimationUtils — declaration; API 21+ (0 +, 0 *, 0 ~, 1 -)
+## ViewAnimationUtils — framework; API 21+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- createCircularReveal(View, int, int, float, float): Animator [static]  [API 21+]
++ createCircularReveal(View, int, int, float, float): Animator [static]  [API 21+]
 ```
 
 ## ViewConfiguration — framework; API 1+ (23 +, 0 *, 25 ~, 0 -)
@@ -2515,26 +2514,26 @@
 ~ shouldShowMenuShortcutsWhenKeyboardPresent(): boolean  [API 28+]
 ```
 
-## ViewDebug — declaration; API 1+ (0 +, 0 *, 0 ~, 8 -)
+## ViewDebug — framework; API 1+ (2 +, 0 *, 6 ~, 0 -)
 
 ```
-- ViewDebug()  [API 1+]
-- dumpCapturedView(String, Object): void [static]  [API 3+]
-- startHierarchyTracing(String, View): void [static]  [API 1+, deprecated in 16]
-- startRecyclerTracing(String, View): void [static]  [API 1+, deprecated in 16]
-- stopHierarchyTracing(): void [static]  [API 1+, deprecated in 16]
-- stopRecyclerTracing(): void [static]  [API 1+, deprecated in 16]
-- trace(View, ViewDebug.HierarchyTraceType): void [static]  [API 1+, deprecated in 16]
-- trace(View, ViewDebug.RecyclerTraceType, int[]): void [static]  [API 1+, deprecated in 16]
++ ViewDebug()  [API 1+]
++ dumpCapturedView(String, Object): void [static]  [API 3+]
+~ startHierarchyTracing(String, View): void [static]  [API 1+, deprecated in 16]
+~ startRecyclerTracing(String, View): void [static]  [API 1+, deprecated in 16]
+~ stopHierarchyTracing(): void [static]  [API 1+, deprecated in 16]
+~ stopRecyclerTracing(): void [static]  [API 1+, deprecated in 16]
+~ trace(View, ViewDebug.HierarchyTraceType): void [static]  [API 1+, deprecated in 16]
+~ trace(View, ViewDebug.RecyclerTraceType, int[]): void [static]  [API 1+, deprecated in 16]
 ```
 
-## ViewDebug.CapturedViewProperty — declaration; API 3+ (1 +, 0 *, 0 ~, 0 -)
+## ViewDebug.CapturedViewProperty — framework; API 3+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + retrieveReturn(): boolean  [API 3+]
 ```
 
-## ViewDebug.ExportedProperty — declaration; API 1+ (9 +, 0 *, 0 ~, 0 -)
+## ViewDebug.ExportedProperty — framework; API 1+ (9 +, 0 *, 0 ~, 0 -)
 
 ```
 + category(): String  [API 9+]
@@ -2548,7 +2547,7 @@
 + resolveId(): boolean  [API 1+]
 ```
 
-## ViewDebug.FlagToString — declaration; API 4+ (4 +, 0 *, 0 ~, 0 -)
+## ViewDebug.FlagToString — framework; API 4+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + equals(): int  [API 4+]
@@ -2557,49 +2556,49 @@
 + outputIf(): boolean  [API 4+]
 ```
 
-## ViewDebug.HierarchyTraceType — declaration; API 1+, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## ViewDebug.HierarchyTraceType — framework; API 1+, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ BUILD_CACHE [field]  [API 1+]
-+ DRAW [field]  [API 1+]
-+ INVALIDATE [field]  [API 1+]
-+ INVALIDATE_CHILD [field]  [API 1+]
-+ INVALIDATE_CHILD_IN_PARENT [field]  [API 1+]
-+ ON_LAYOUT [field]  [API 1+]
-+ ON_MEASURE [field]  [API 1+]
-+ REQUEST_LAYOUT [field]  [API 1+]
++ BUILD_CACHE [field]  [API 1+, deprecated in 29]
++ DRAW [field]  [API 1+, deprecated in 29]
++ INVALIDATE [field]  [API 1+, deprecated in 29]
++ INVALIDATE_CHILD [field]  [API 1+, deprecated in 29]
++ INVALIDATE_CHILD_IN_PARENT [field]  [API 1+, deprecated in 29]
++ ON_LAYOUT [field]  [API 1+, deprecated in 29]
++ ON_MEASURE [field]  [API 1+, deprecated in 29]
++ REQUEST_LAYOUT [field]  [API 1+, deprecated in 29]
 + valueOf(String): ViewDebug.HierarchyTraceType [static]  [API 1+]
 + values(): ViewDebug.HierarchyTraceType[] [static]  [API 1+]
 ```
 
-## ViewDebug.IntToString — declaration; API 1+ (2 +, 0 *, 0 ~, 0 -)
+## ViewDebug.IntToString — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + from(): int  [API 1+]
 + to(): String  [API 1+]
 ```
 
-## ViewDebug.RecyclerTraceType — declaration; API 1+, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## ViewDebug.RecyclerTraceType — framework; API 1+, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-+ BIND_VIEW [field]  [API 1+]
-+ MOVE_FROM_ACTIVE_TO_SCRAP_HEAP [field]  [API 1+]
-+ MOVE_TO_SCRAP_HEAP [field]  [API 1+]
-+ NEW_VIEW [field]  [API 1+]
-+ RECYCLE_FROM_ACTIVE_HEAP [field]  [API 1+]
-+ RECYCLE_FROM_SCRAP_HEAP [field]  [API 1+]
++ BIND_VIEW [field]  [API 1+, deprecated in 29]
++ MOVE_FROM_ACTIVE_TO_SCRAP_HEAP [field]  [API 1+, deprecated in 29]
++ MOVE_TO_SCRAP_HEAP [field]  [API 1+, deprecated in 29]
++ NEW_VIEW [field]  [API 1+, deprecated in 29]
++ RECYCLE_FROM_ACTIVE_HEAP [field]  [API 1+, deprecated in 29]
++ RECYCLE_FROM_SCRAP_HEAP [field]  [API 1+, deprecated in 29]
 + valueOf(String): ViewDebug.RecyclerTraceType [static]  [API 1+]
 + values(): ViewDebug.RecyclerTraceType[] [static]  [API 1+]
 ```
 
-## ViewGroup — framework; API 1+ (167 +, 0 *, 22 ~, 3 -)
+## ViewGroup — framework; API 1+ (176 +, 0 *, 16 ~, 0 -)
 
 ```
 + ViewGroup(Context)  [API 1+]
 + ViewGroup(Context, AttributeSet)  [API 1+]
 + ViewGroup(Context, AttributeSet, int)  [API 1+]
 + ViewGroup(Context, AttributeSet, int, int)  [API 21+]
-~ addChildrenForAccessibility(ArrayList): void  [API 1+]
++ addChildrenForAccessibility(ArrayList): void  [API 1+]
 ~ addExtraDataToAccessibilityNodeInfo(AccessibilityNodeInfo, String, Bundle): void  [API 1+]
 + addFocusables(ArrayList, int, int): void  [API 1+]
 + addKeyboardNavigationClusters(Collection, int): void  [API 1+]
@@ -2669,10 +2668,10 @@
 + dispatchWindowVisibilityChanged(int): void  [API 1+]
 + drawChild(Canvas, View, long): boolean  [API 1+]
 + drawableStateChanged(): void  [API 1+]
-~ endViewTransition(View): void  [API 11+]
++ endViewTransition(View): void  [API 11+]
 + findFocus(): View  [API 1+]
 + findOnBackInvokedDispatcherForChild(View, View): OnBackInvokedDispatcher  [API 1+]
-~ findViewsWithText(ArrayList, CharSequence, int): void  [API 1+]
++ findViewsWithText(ArrayList, CharSequence, int): void  [API 1+]
 + focusSearch(View, int): View  [API 1+]
 + focusableViewAvailable(View): void  [API 1+]
 + gatherTransparentRegion(Region): boolean  [API 1+]
@@ -2696,11 +2695,11 @@
 + getLayoutMode(): int  [API 18+]
 + getLayoutTransition(): LayoutTransition  [API 11+]
 + getNestedScrollAxes(): int  [API 21+]
-- getOverlay(): ViewGroupOverlay  [API 18+]
++ getOverlay(): ViewGroupOverlay  [API 18+]
 ~ getPersistentDrawingCache(): int  [API 1+, deprecated in 28]
 + getTouchscreenBlocksFocus(): boolean  [API 21+]
 + hasFocus(): boolean  [API 1+]
-~ hasTransientState(): boolean  [API 1+]
++ hasTransientState(): boolean  [API 1+]
 + indexOfChild(View): int  [API 1+]
 + invalidateChild(View, Rect): void  [API 1+]
 + invalidateChildInParent(int[], Rect): ViewParent  [API 1+]
@@ -2711,7 +2710,7 @@
 + isLayoutSuppressed(): boolean  [API 29+]
 + isMotionEventSplittingEnabled(): boolean  [API 11+]
 + isTransitionGroup(): boolean  [API 21+]
-~ jumpDrawablesToCurrentState(): void  [API 1+]
++ jumpDrawablesToCurrentState(): void  [API 1+]
 + layout(int, int, int, int): void  [API 1+]
 + measureChild(View, int, int): void  [API 1+]
 + measureChildWithMargins(View, int, int, int, int): void  [API 1+]
@@ -2754,8 +2753,8 @@
 + requestFocus(int, Rect): boolean  [API 1+]
 + requestSendAccessibilityEvent(View, AccessibilityEvent): boolean  [API 1+]
 ~ requestTransparentRegion(View): void  [API 1+]
-- resetResolvedLayoutDirection(): void  [API 14-15, removed in 16]
-- resetResolvedTextDirection(): void  [API 14-15, removed in 16]
++ resetResolvedLayoutDirection(): void  [API 14-15, removed in 16]
++ resetResolvedTextDirection(): void  [API 14-15, removed in 16]
 + restoreDefaultFocus(): boolean  [API 1+]
 + scheduleLayoutAnimation(): void  [API 1+]
 + setAddStatesFromChildren(boolean): void  [API 1+]
@@ -2784,7 +2783,7 @@
 + startActionModeForChild(View, ActionMode.Callback): ActionMode  [API 1+]
 + startActionModeForChild(View, ActionMode.Callback, int): ActionMode  [API 1+]
 + startLayoutAnimation(): void  [API 1+]
-~ startViewTransition(View): void  [API 11+]
++ startViewTransition(View): void  [API 11+]
 + suppressLayout(boolean): void  [API 29+]
 + updateViewLayout(View, ViewGroup.LayoutParams): void  [API 1+]
 ```
@@ -2802,7 +2801,7 @@
 + width [field]  [API 1+]
 ```
 
-## ViewGroup.MarginLayoutParams — framework; API 1+ (9 +, 0 *, 1 ~, 3 -)
+## ViewGroup.MarginLayoutParams — framework; API 1+ (12 +, 0 *, 1 ~, 0 -)
 
 ```
 + MarginLayoutParams(Context, AttributeSet)  [API 1+]
@@ -2810,14 +2809,14 @@
 + MarginLayoutParams(ViewGroup.MarginLayoutParams)  [API 1+]
 + MarginLayoutParams(int, int)  [API 1+]
 + bottomMargin [field]  [API 1+]
-- getLayoutDirection(): int  [API 17+]
++ getLayoutDirection(): int  [API 17+]
 + getMarginEnd(): int  [API 17+]
 + getMarginStart(): int  [API 17+]
-- isMarginRelative(): boolean  [API 17+]
++ isMarginRelative(): boolean  [API 17+]
 + leftMargin [field]  [API 1+]
 ~ resolveLayoutDirection(int): void  [API 1+]
 + rightMargin [field]  [API 1+]
-- setLayoutDirection(int): void  [API 17+]
++ setLayoutDirection(int): void  [API 17+]
 + setMarginEnd(int): void  [API 17+]
 + setMarginStart(int): void  [API 17+]
 + setMargins(int, int, int, int): void  [API 1+]
@@ -2831,11 +2830,11 @@
 + onChildViewRemoved(View, View): void  [API 1+]
 ```
 
-## ViewGroupOverlay — declaration; API 18+ (0 +, 0 *, 0 ~, 2 -)
+## ViewGroupOverlay — framework; API 18+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- add(View): void  [API 18+]
-- remove(View): void  [API 18+]
++ add(View): void  [API 18+]
++ remove(View): void  [API 18+]
 ```
 
 ## ViewManager — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
@@ -2856,12 +2855,12 @@
 + getOutline(View, Outline): void  [API 21+]
 ```
 
-## ViewOverlay — declaration; API 18+ (0 +, 0 *, 0 ~, 3 -)
+## ViewOverlay — framework; API 18+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- add(Drawable): void  [API 18+]
-- clear(): void  [API 18+]
-- remove(Drawable): void  [API 18+]
++ add(Drawable): void  [API 18+]
++ clear(): void  [API 18+]
++ remove(Drawable): void  [API 18+]
 ```
 
 ## ViewParent — framework; API 1+ (28 +, 0 *, 18 ~, 0 -)
@@ -2957,20 +2956,20 @@
 + zBy(float): ViewPropertyAnimator  [API 21+]
 ```
 
-## ViewStructure — declaration; API 23+ (50 +, 0 *, 0 ~, 12 -)
+## ViewStructure — framework; API 23+ (53 +, 0 *, 9 ~, 0 -)
 
 ```
-- ViewStructure()  [API 23+]
++ ViewStructure()  [API 23+]
 + addChildCount(int): int  [API 23+]
 + asyncCommit(): void  [API 23+]
 + asyncNewChild(int): ViewStructure  [API 23+]
-- clearCredentialManagerRequest(): void  [API 35+]
+~ clearCredentialManagerRequest(): void  [API 35+]
 + getAutofillId(): AutofillId  [API 26+]
 + getChildCount(): int  [API 23+]
 + getExtras(): Bundle  [API 23+]
 + getHint(): CharSequence  [API 23+]
-- getPendingCredentialCallback(): OutcomeReceiver  [API 35+]
-- getPendingCredentialRequest(): GetCredentialRequest  [API 35+]
+~ getPendingCredentialCallback(): OutcomeReceiver  [API 35+]
+~ getPendingCredentialRequest(): GetCredentialRequest  [API 35+]
 + getText(): CharSequence  [API 23+]
 + getTextSelectionEnd(): int  [API 23+]
 + getTextSelectionStart(): int  [API 23+]
@@ -3000,23 +2999,23 @@
 + setFocusable(boolean): void  [API 23+]
 + setFocused(boolean): void  [API 23+]
 + setHint(CharSequence): void  [API 23+]
-- setHintIdEntry(String): void  [API 30+]
++ setHintIdEntry(String): void  [API 30+]
 + setHtmlInfo(ViewStructure.HtmlInfo): void  [API 26+]
 + setId(int, String, String, String): void  [API 23+]
-- setImportantForAutofill(int): void  [API 28+]
+~ setImportantForAutofill(int): void  [API 28+]
 + setInputType(int): void  [API 26+]
 + setLocaleList(LocaleList): void  [API 26+]
 + setLongClickable(boolean): void  [API 23+]
-- setMaxTextEms(int): void  [API 28+]
-- setMaxTextLength(int): void  [API 28+]
-- setMinTextEms(int): void  [API 28+]
+~ setMaxTextEms(int): void  [API 28+]
+~ setMaxTextLength(int): void  [API 28+]
+~ setMinTextEms(int): void  [API 28+]
 + setOpaque(boolean): void  [API 26+]
-- setPendingCredentialRequest(GetCredentialRequest, OutcomeReceiver): void  [API 35+]
-- setReceiveContentMimeTypes(String[]): void  [API 31+]
+~ setPendingCredentialRequest(GetCredentialRequest, OutcomeReceiver): void  [API 35+]
+~ setReceiveContentMimeTypes(String[]): void  [API 31+]
 + setSelected(boolean): void  [API 23+]
 + setText(CharSequence): void  [API 23+]
 + setText(CharSequence, int, int): void  [API 23+]
-- setTextIdEntry(String): void  [API 28+]
++ setTextIdEntry(String): void  [API 28+]
 + setTextLines(int[], int[]): void  [API 23+]
 + setTextStyle(float, int, int, int): void  [API 23+]
 + setTransformation(Matrix): void  [API 23+]
@@ -3024,7 +3023,7 @@
 + setWebDomain(String): void  [API 26+]
 ```
 
-## ViewStructure.HtmlInfo — declaration; API 26+ (3 +, 0 *, 0 ~, 0 -)
+## ViewStructure.HtmlInfo — framework; API 26+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + HtmlInfo()  [API 26+]
@@ -3032,7 +3031,7 @@
 + getTag(): String  [API 26+]
 ```
 
-## ViewStructure.HtmlInfo.Builder — declaration; API 26+ (3 +, 0 *, 0 ~, 0 -)
+## ViewStructure.HtmlInfo.Builder — framework; API 26+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + Builder()  [API 26+]
@@ -3040,13 +3039,13 @@
 + build(): ViewStructure.HtmlInfo  [API 26+]
 ```
 
-## ViewStub — framework; API 1+ (14 +, 0 *, 2 ~, 1 -)
+## ViewStub — framework; API 1+ (15 +, 0 *, 2 ~, 0 -)
 
 ```
 + ViewStub(Context)  [API 1+]
 + ViewStub(Context, AttributeSet)  [API 1+]
 + ViewStub(Context, AttributeSet, int)  [API 1+]
-- ViewStub(Context, AttributeSet, int, int)  [API 21+]
++ ViewStub(Context, AttributeSet, int, int)  [API 21+]
 + ViewStub(Context, int)  [API 1+]
 ~ dispatchDraw(Canvas): void  [API 1+]
 ~ draw(Canvas): void  [API 1+]
@@ -3068,7 +3067,7 @@
 + onInflate(ViewStub, View): void  [API 1+]
 ```
 
-## ViewTreeObserver — framework; API 1+ (19 +, 0 *, 0 ~, 8 -)
+## ViewTreeObserver — framework; API 1+ (27 +, 0 *, 0 ~, 0 -)
 
 ```
 + addOnDrawListener(ViewTreeObserver.OnDrawListener): void  [API 16+]
@@ -3076,28 +3075,28 @@
 + addOnGlobalLayoutListener(ViewTreeObserver.OnGlobalLayoutListener): void  [API 1+]
 + addOnPreDrawListener(ViewTreeObserver.OnPreDrawListener): void  [API 1+]
 + addOnScrollChangedListener(ViewTreeObserver.OnScrollChangedListener): void  [API 3+]
-- addOnSystemGestureExclusionRectsChangedListener(Consumer): void  [API 29+]
++ addOnSystemGestureExclusionRectsChangedListener(Consumer): void  [API 29+]
 + addOnTouchModeChangeListener(ViewTreeObserver.OnTouchModeChangeListener): void  [API 1+]
-- addOnWindowAttachListener(ViewTreeObserver.OnWindowAttachListener): void  [API 18+]
++ addOnWindowAttachListener(ViewTreeObserver.OnWindowAttachListener): void  [API 18+]
 + addOnWindowFocusChangeListener(ViewTreeObserver.OnWindowFocusChangeListener): void  [API 18+]
-- addOnWindowVisibilityChangeListener(ViewTreeObserver.OnWindowVisibilityChangeListener): void  [API 34+]
++ addOnWindowVisibilityChangeListener(ViewTreeObserver.OnWindowVisibilityChangeListener): void  [API 34+]
 + dispatchOnDraw(): void  [API 16+]
 + dispatchOnGlobalLayout(): void  [API 1+]
 + dispatchOnPreDraw(): boolean  [API 1+]
 + isAlive(): boolean  [API 1+]
-- registerFrameCommitCallback(Runnable): void  [API 29+]
++ registerFrameCommitCallback(Runnable): void  [API 29+]
 + removeGlobalOnLayoutListener(ViewTreeObserver.OnGlobalLayoutListener): void  [API 1+, deprecated in 16]
 + removeOnDrawListener(ViewTreeObserver.OnDrawListener): void  [API 16+]
 + removeOnGlobalFocusChangeListener(ViewTreeObserver.OnGlobalFocusChangeListener): void  [API 1+]
 + removeOnGlobalLayoutListener(ViewTreeObserver.OnGlobalLayoutListener): void  [API 16+]
 + removeOnPreDrawListener(ViewTreeObserver.OnPreDrawListener): void  [API 1+]
 + removeOnScrollChangedListener(ViewTreeObserver.OnScrollChangedListener): void  [API 3+]
-- removeOnSystemGestureExclusionRectsChangedListener(Consumer): void  [API 29+]
++ removeOnSystemGestureExclusionRectsChangedListener(Consumer): void  [API 29+]
 + removeOnTouchModeChangeListener(ViewTreeObserver.OnTouchModeChangeListener): void  [API 1+]
-- removeOnWindowAttachListener(ViewTreeObserver.OnWindowAttachListener): void  [API 18+]
++ removeOnWindowAttachListener(ViewTreeObserver.OnWindowAttachListener): void  [API 18+]
 + removeOnWindowFocusChangeListener(ViewTreeObserver.OnWindowFocusChangeListener): void  [API 18+]
-- removeOnWindowVisibilityChangeListener(ViewTreeObserver.OnWindowVisibilityChangeListener): void  [API 34+]
-- unregisterFrameCommitCallback(Runnable): boolean  [API 29+]
++ removeOnWindowVisibilityChangeListener(ViewTreeObserver.OnWindowVisibilityChangeListener): void  [API 34+]
++ unregisterFrameCommitCallback(Runnable): boolean  [API 29+]
 ```
 
 ## ViewTreeObserver.OnDrawListener — framework; API 16+ (1 +, 0 *, 0 ~, 0 -)
@@ -3149,13 +3148,13 @@
 + onWindowFocusChanged(boolean): void  [API 18+]
 ```
 
-## ViewTreeObserver.OnWindowVisibilityChangeListener — declaration; API 34+ (1 +, 0 *, 0 ~, 0 -)
+## ViewTreeObserver.OnWindowVisibilityChangeListener — framework; API 34+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onWindowVisibilityChanged(int): void  [API 34+]
 ```
 
-## Window — framework; API 1+ (118 +, 0 *, 33 ~, 0 -)
+## Window — framework; API 1+ (120 +, 0 *, 31 ~, 0 -)
 
 ```
 + Window(Context)  [API 1+]
@@ -3192,7 +3191,7 @@
 + getOnBackInvokedDispatcher(): OnBackInvokedDispatcher  [API 33+]
 + getReenterTransition(): Transition  [API 21+]
 + getReturnTransition(): Transition  [API 21+]
-~ getRootSurfaceControl(): AttachedSurfaceControl  [API 31+]
++ getRootSurfaceControl(): AttachedSurfaceControl  [API 31+]
 + getSharedElementEnterTransition(): Transition  [API 21+]
 + getSharedElementExitTransition(): Transition  [API 21+]
 + getSharedElementReenterTransition(): Transition  [API 21+]
@@ -3226,7 +3225,7 @@
 + performPanelIdentifierAction(int, int, int): boolean  [API 1+]
 ~ performPanelShortcut(int, int, KeyEvent, int): boolean  [API 1+]
 ~ registerScrollCaptureCallback(ScrollCaptureCallback): void  [API 31+]
-~ removeOnFrameMetricsAvailableListener(Window.OnFrameMetricsAvailableListener): void  [API 24+]
++ removeOnFrameMetricsAvailableListener(Window.OnFrameMetricsAvailableListener): void  [API 24+]
 + requestFeature(int): boolean  [API 1+]
 + requireViewById(int): View  [API 28+]
 + restoreHierarchyState(Bundle): void  [API 1+]
@@ -3353,41 +3352,41 @@
 + onRestrictedCaptionAreaChanged(Rect): void  [API 24+]
 ```
 
-## WindowAnimationFrameStats — declaration; API 21+, deprecated in 34 (0 +, 0 *, 0 ~, 3 -)
+## WindowAnimationFrameStats — framework; API 21+, deprecated in 34 (2 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 21+]
-- describeContents(): int  [API 21+]
-- toString(): String  [API 21+]
-- writeToParcel(Parcel, int): void  [API 21+]
++ CREATOR [field]  [API 21+, deprecated in 34]
+~ describeContents(): int  [API 21+]
++ toString(): String  [API 21+]
++ writeToParcel(Parcel, int): void  [API 21+]
 ```
 
-## WindowContentFrameStats — declaration; API 21+ (0 +, 0 *, 0 ~, 5 -)
+## WindowContentFrameStats — framework; API 21+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 21+]
-- describeContents(): int  [API 21+]
-- getFramePostedTimeNano(int): long  [API 21+]
-- getFrameReadyTimeNano(int): long  [API 21+]
-- toString(): String  [API 21+]
-- writeToParcel(Parcel, int): void  [API 21+]
++ CREATOR [field]  [API 21+]
+~ describeContents(): int  [API 21+]
++ getFramePostedTimeNano(int): long  [API 21+]
++ getFrameReadyTimeNano(int): long  [API 21+]
++ toString(): String  [API 21+]
++ writeToParcel(Parcel, int): void  [API 21+]
 ```
 
-## WindowId — declaration; API 18+ (0 +, 0 *, 0 ~, 8 -)
+## WindowId — framework; API 18+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 18+]
-- describeContents(): int  [API 18+]
-- equals(Object): boolean  [API 18+]
-- hashCode(): int  [API 18+]
-- isFocused(): boolean  [API 18+]
-- registerFocusObserver(WindowId.FocusObserver): void  [API 18+]
-- toString(): String  [API 18+]
-- unregisterFocusObserver(WindowId.FocusObserver): void  [API 18+]
-- writeToParcel(Parcel, int): void  [API 18+]
++ CREATOR [field]  [API 18+]
+~ describeContents(): int  [API 18+]
++ equals(Object): boolean  [API 18+]
++ hashCode(): int  [API 18+]
++ isFocused(): boolean  [API 18+]
++ registerFocusObserver(WindowId.FocusObserver): void  [API 18+]
++ toString(): String  [API 18+]
++ unregisterFocusObserver(WindowId.FocusObserver): void  [API 18+]
++ writeToParcel(Parcel, int): void  [API 18+]
 ```
 
-## WindowId.FocusObserver — declaration; API 18+ (3 +, 0 *, 0 ~, 0 -)
+## WindowId.FocusObserver — framework; API 18+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + FocusObserver()  [API 18+]
@@ -3395,7 +3394,7 @@
 + onFocusLost(WindowId): void  [API 18+]
 ```
 
-## WindowInsets — framework; API 20+ (29 +, 0 *, 4 ~, 6 -)
+## WindowInsets — framework; API 20+ (36 +, 0 *, 3 ~, 0 -)
 
 ```
 + CONSUMED [field]  [API 30+]
@@ -3404,16 +3403,16 @@
 + consumeStableInsets(): WindowInsets  [API 21+, deprecated in 30]
 + consumeSystemWindowInsets(): WindowInsets  [API 20+, deprecated in 30]
 + equals(Object): boolean  [API 20+]
-- getBoundingRects(int): List  [API 35+]
-- getBoundingRectsIgnoringVisibility(int): List  [API 35+]
++ getBoundingRects(int): List  [API 35+]
++ getBoundingRectsIgnoringVisibility(int): List  [API 35+]
 ~ getDisplayCutout(): DisplayCutout  [API 28+]
-- getDisplayShape(): DisplayShape  [API 34+]
-- getFrame(): Size  [API 35+]
++ getDisplayShape(): DisplayShape  [API 34+]
++ getFrame(): Size  [API 35+]
 + getInsets(int): Insets  [API 30+]
 + getInsetsIgnoringVisibility(int): Insets  [API 30+]
 + getMandatorySystemGestureInsets(): Insets  [API 29+, deprecated in 30]
-- getPrivacyIndicatorBounds(): Rect  [API 31+]
-- getRoundedCorner(int): RoundedCorner  [API 31+]
++ getPrivacyIndicatorBounds(): Rect  [API 31+]
++ getRoundedCorner(int): RoundedCorner  [API 31+]
 + getStableInsetBottom(): int  [API 21+, deprecated in 30]
 + getStableInsetLeft(): int  [API 21+, deprecated in 30]
 + getStableInsetRight(): int  [API 21+, deprecated in 30]
@@ -3434,33 +3433,33 @@
 + inset(int, int, int, int): WindowInsets  [API 29+]
 + isConsumed(): boolean  [API 21+]
 ~ isRound(): boolean  [API 20+]
-~ isVisible(int): boolean  [API 30+]
++ isVisible(int): boolean  [API 30+]
 + replaceSystemWindowInsets(Rect): WindowInsets  [API 21+, deprecated in 29]
 + replaceSystemWindowInsets(int, int, int, int): WindowInsets  [API 20+, deprecated in 29]
 + toString(): String  [API 20+]
 ```
 
-## WindowInsets.Builder — framework; API 29+ (7 +, 0 *, 5 ~, 6 -)
+## WindowInsets.Builder — framework; API 29+ (14 +, 0 *, 4 ~, 0 -)
 
 ```
 + Builder()  [API 29+]
 + Builder(WindowInsets)  [API 29+]
 + build(): WindowInsets  [API 29+]
-- setBoundingRects(int, List): WindowInsets.Builder  [API 35+]
-- setBoundingRectsIgnoringVisibility(int, List): WindowInsets.Builder  [API 35+]
++ setBoundingRects(int, List): WindowInsets.Builder  [API 35+]
++ setBoundingRectsIgnoringVisibility(int, List): WindowInsets.Builder  [API 35+]
 ~ setDisplayCutout(DisplayCutout): WindowInsets.Builder  [API 29+]
-- setDisplayShape(DisplayShape): WindowInsets.Builder  [API 34+]
-- setFrame(int, int): WindowInsets.Builder  [API 35+]
++ setDisplayShape(DisplayShape): WindowInsets.Builder  [API 34+]
++ setFrame(int, int): WindowInsets.Builder  [API 35+]
 + setInsets(int, Insets): WindowInsets.Builder  [API 30+]
 + setInsetsIgnoringVisibility(int, Insets): WindowInsets.Builder  [API 30+]
 ~ setMandatorySystemGestureInsets(Insets): WindowInsets.Builder  [API 29+, deprecated in 30]
-- setPrivacyIndicatorBounds(Rect): WindowInsets.Builder  [API 31+]
-- setRoundedCorner(int, RoundedCorner): WindowInsets.Builder  [API 31+]
++ setPrivacyIndicatorBounds(Rect): WindowInsets.Builder  [API 31+]
++ setRoundedCorner(int, RoundedCorner): WindowInsets.Builder  [API 31+]
 + setStableInsets(Insets): WindowInsets.Builder  [API 29+, deprecated in 30]
 ~ setSystemGestureInsets(Insets): WindowInsets.Builder  [API 29+, deprecated in 30]
 + setSystemWindowInsets(Insets): WindowInsets.Builder  [API 29+, deprecated in 30]
 ~ setTappableElementInsets(Insets): WindowInsets.Builder  [API 29+, deprecated in 30]
-~ setVisible(int, boolean): WindowInsets.Builder  [API 30+]
++ setVisible(int, boolean): WindowInsets.Builder  [API 30+]
 ```
 
 ## WindowInsets.Side — framework; API 30+ (0 +, 0 *, 1 ~, 0 -)
@@ -3484,39 +3483,39 @@
 ~ tappableElement(): int [static]  [API 30+]
 ```
 
-## WindowInsetsAnimation — declaration; API 30+ (0 +, 8 *, 0 ~, 1 -)
+## WindowInsetsAnimation — framework; API 30+ (1 +, 8 *, 0 ~, 0 -)
 
 ```
 * WindowInsetsAnimation(int, Interpolator, long)  [API 30+]
 * getAlpha(): float  [API 30+]
 * getDurationMillis(): long  [API 30+]
 * getFraction(): float  [API 30+]
-- getInterpolatedFraction(): float  [API 30+]
++ getInterpolatedFraction(): float  [API 30+]
 * getInterpolator(): Interpolator  [API 30+]
 * getTypeMask(): int  [API 30+]
 * setAlpha(float): void  [API 30+]
 * setFraction(float): void  [API 30+]
 ```
 
-## WindowInsetsAnimation.Bounds — declaration; API 30+ (0 +, 4 *, 0 ~, 1 -)
+## WindowInsetsAnimation.Bounds — framework; API 30+ (1 +, 4 *, 0 ~, 0 -)
 
 ```
 * Bounds(Insets, Insets)  [API 30+]
 * getLowerBound(): Insets  [API 30+]
 * getUpperBound(): Insets  [API 30+]
-- inset(Insets): WindowInsetsAnimation.Bounds  [API 30+]
++ inset(Insets): WindowInsetsAnimation.Bounds  [API 30+]
 * toString(): String  [API 30+]
 ```
 
-## WindowInsetsAnimation.Callback — declaration; API 30+ (3 +, 0 *, 0 ~, 3 -)
+## WindowInsetsAnimation.Callback — framework; API 30+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- Callback(int)  [API 30+]
-- getDispatchMode(): int  [API 30+]
++ Callback(int)  [API 30+]
++ getDispatchMode(): int  [API 30+]
 + onEnd(WindowInsetsAnimation): void  [API 30+]
 + onPrepare(WindowInsetsAnimation): void  [API 30+]
 + onProgress(WindowInsets, List): WindowInsets  [API 30+]
-- onStart(WindowInsetsAnimation, WindowInsetsAnimation.Bounds): WindowInsetsAnimation.Bounds  [API 30+]
++ onStart(WindowInsetsAnimation, WindowInsetsAnimation.Bounds): WindowInsetsAnimation.Bounds  [API 30+]
 ```
 
 ## WindowInsetsAnimationControlListener — declaration; API 30+ (3 +, 0 *, 0 ~, 0 -)
@@ -3527,7 +3526,7 @@
 + onReady(WindowInsetsAnimationController, int): void  [API 30+]
 ```
 
-## WindowInsetsAnimationController — declaration; API 30+ (10 +, 0 *, 0 ~, 1 -)
+## WindowInsetsAnimationController — framework; API 30+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
 + finish(boolean): void  [API 30+]
@@ -3539,7 +3538,7 @@
 + getTypes(): int  [API 30+]
 + isCancelled(): boolean  [API 30+]
 + isFinished(): boolean  [API 30+]
-- isReady(): boolean  [API 30+]
++ isReady(): boolean  [API 30+]
 + setInsetsAndAlpha(Insets, float, float): void  [API 30+]
 ```
 
@@ -3563,7 +3562,7 @@
 + onControllableInsetsChanged(WindowInsetsController, int): void  [API 30+]
 ```
 
-## WindowManager — framework; API 1+ (6 +, 0 *, 10 ~, 2 -)
+## WindowManager — framework; API 1+ (6 +, 0 *, 12 ~, 0 -)
 
 ```
 + addCrossWindowBlurEnabledListener(Consumer): void  [API 31+]
@@ -3574,9 +3573,9 @@
 + getDefaultDisplay(): Display  [API 1+, deprecated in 30]
 + getMaximumWindowMetrics(): WindowMetrics  [API 30+]
 ~ isCrossWindowBlurEnabled(): boolean  [API 31+]
-- registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl, Choreographer, SurfaceControlInputReceiver): InputTransferToken  [API 35+]
+~ registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl, Choreographer, SurfaceControlInputReceiver): InputTransferToken  [API 35+]
 ~ registerTrustedPresentationListener(IBinder, TrustedPresentationThresholds, Executor, Consumer): void  [API 35+]
-- registerUnbatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl, Looper, SurfaceControlInputReceiver): InputTransferToken  [API 35+]
+~ registerUnbatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl, Looper, SurfaceControlInputReceiver): InputTransferToken  [API 35+]
 ~ removeCrossWindowBlurEnabledListener(Consumer): void  [API 31+]
 ~ removeProposedRotationListener(IntConsumer): void  [API 34+]
 ~ removeScreenRecordingCallback(Consumer): void  [API 35+]
@@ -3640,7 +3639,7 @@
 + packageName [field]  [API 1+]
 + preferMinimalPostProcessing [field]  [API 30+]
 + preferredDisplayModeId [field]  [API 23+]
-+ preferredRefreshRate [field]  [API 21+]
++ preferredRefreshRate [field]  [API 21+, deprecated in 23]
 + rotationAnimation [field]  [API 18+]
 + screenBrightness [field]  [API 3+]
 + screenOrientation [field]  [API 3+]

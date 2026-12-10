@@ -119,4 +119,9 @@ public class TableLayout extends LinearLayout {
     public LayoutParams(ViewGroup.LayoutParams p) { super(p); width = MATCH_PARENT; }
     public LayoutParams(MarginLayoutParams s) { super(s); width = MATCH_PARENT; }
   }
+  public boolean isShrinkAllColumns() { return mShrinkAllColumns; }
+  public boolean isStretchAllColumns() { return mStretchAllColumns; }
+  public boolean isColumnCollapsed(int columnIndex) { return mCollapsedColumns.get(columnIndex); }
+  public boolean isColumnShrinkable(int columnIndex) { return mShrinkAllColumns || mShrinkableColumns.get(columnIndex); }
+  public boolean isColumnStretchable(int columnIndex) { return mStretchAllColumns || mStretchableColumns.get(columnIndex); }
 }

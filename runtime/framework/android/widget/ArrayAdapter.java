@@ -39,7 +39,9 @@ public class ArrayAdapter<T> extends BaseAdapter implements Filterable, ThemedSp
   @Override public View getDropDownView(int p, View c, ViewGroup parent) { return create(p, c, parent, mDropDownResource); }
   public static ArrayAdapter<CharSequence> createFromResource(Context context, int textArrayResId, int textViewResId) {
     CharSequence[] strings = context.getResources().getTextArray(textArrayResId);
-    return new ArrayAdapter<>(context, textViewResId, 0, new ArrayList<>(Arrays.asList(strings)));
+    ArrayAdapter<CharSequence> a = new ArrayAdapter<>(context, textViewResId, 0, new ArrayList<>(Arrays.asList(strings)));
+    a.mObjectsFromResources = true;
+    return a;
   }
   public void addAll(T... items) { Collections.addAll(mObjects, items); if (mNotifyOnChange) notifyDataSetChanged(); }
   public int getDropDownViewResource() { return mDropDownResource; }
@@ -72,5 +74,15 @@ public class ArrayAdapter<T> extends BaseAdapter implements Filterable, ThemedSp
       }
     };
     return mFilter;
+  }
+  boolean mObjectsFromResources;
+  /** the options set, else the items when they came from resources (an array of strings) */
+  @Override public CharSequence[] getAutofillOptions() {
+    CharSequence[] explicit = super.getAutofillOptions();
+    if (explicit != null) return explicit;
+    if (!mObjectsFromResources || mObjects == null || mObjects.isEmpty()) return null;
+    CharSequence[] options = new CharSequence[mObjects.size()];
+    mObjects.toArray(options);
+    return options;
   }
 }

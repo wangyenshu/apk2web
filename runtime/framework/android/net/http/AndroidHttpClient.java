@@ -42,7 +42,19 @@ public final class AndroidHttpClient implements HttpClient {
   @Override public <T> T execute(HttpUriRequest request, ResponseHandler<? extends T> h, HttpContext context) throws IOException { return delegate.execute(request, h, context); }
   @Override public <T> T execute(HttpHost target, HttpRequest request, ResponseHandler<? extends T> h) throws IOException { return delegate.execute(target, request, h); }
   @Override public <T> T execute(HttpHost target, HttpRequest request, ResponseHandler<? extends T> h, HttpContext context) throws IOException { return delegate.execute(target, request, h, context); }
-  public static AbstractHttpEntity getCompressedEntity(byte[] data, android.content.ContentResolver resolver) throws IOException { return new ByteArrayEntity(data); }
+  /** the smallest body getCompressedEntity compresses (Settings' sync_min_gzip_bytes is gone: the default) */
+  public static long getMinGzipSize(android.content.ContentResolver resolver) { return DEFAULT_SYNC_MIN_GZIP_BYTES; }
+  /** a body gzipped when it is at least getMinGzipSize bytes, as AOSP's */
+  public static AbstractHttpEntity getCompressedEntity(byte[] data, android.content.ContentResolver resolver) throws IOException {
+    if (data.length < getMinGzipSize(resolver)) return new ByteArrayEntity(data);
+    java.io.ByteArrayOutputStream arr = new java.io.ByteArrayOutputStream();
+    try (java.util.zip.GZIPOutputStream zipper = new java.util.zip.GZIPOutputStream(arr)) {
+      zipper.write(data);
+    }
+    AbstractHttpEntity entity = new ByteArrayEntity(arr.toByteArray());
+    entity.setContentEncoding("gzip");
+    return entity;
+  }
   public static void modifyRequestToAcceptGzipResponse(HttpRequest request) { request.addHeader("Accept-Encoding", "gzip"); }
   public static InputStream getUngzippedContent(HttpEntity entity) throws IOException {
     InputStream in = entity.getContent();

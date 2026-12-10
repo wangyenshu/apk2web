@@ -9,6 +9,9 @@
     <dimen name="notification_large_icon_height">64dp</dimen>
     <dimen name="system_app_widget_background_radius">16dp</dimen>
     <dimen name="system_app_widget_inner_radius">8dp</dimen>
+    <!-- device controls' thumbnails (AOSP core/res/res/values/dimens.xml) -->
+    <dimen name="controls_thumbnail_image_max_height">140dp</dimen>
+    <dimen name="controls_thumbnail_image_max_width">280dp</dimen>
     <integer name="config_shortAnimTime">200</integer>
     <integer name="config_mediumAnimTime">400</integer>
     <integer name="config_longAnimTime">500</integer>
@@ -46,4 +49,6 @@
     <string-array name="postalAddressTypes"><item>Home</item><item>Work</item><item>Other</item><item>Custom</item></string-array>
     <string-array name="organizationTypes"><item>Work</item><item>Other</item><item>Custom</item></string-array>
     <string-array name="imProtocols"><item>AIM</item><item>Windows Live</item><item>Yahoo</item><item>Skype</item><item>QQ</item><item>Google Talk</item><item>ICQ</item><item>Jabber</item></string-array>
+    <!-- PreferenceActivity's two panes (AOSP core/res/res/values/bools.xml; values-sw720dp: true) -->
+    <bool name="preferences_prefer_dual_pane">false</bool>
 </resources>

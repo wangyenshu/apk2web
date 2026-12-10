@@ -32,4 +32,5 @@ public class BulletSpan implements LeadingMarginSpan, android.text.ParcelableSpa
   @Override public int getSpanTypeId() { return 8; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeInt(gap); dest.writeInt(wantColor ? 1 : 0); dest.writeInt(color); dest.writeInt(radius); }
+  @Override public String toString() { return "BulletSpan{" + "gapWidth=" + getGapWidth() + ", bulletRadius=" + getBulletRadius() + ", color=" + String.format("%08X", getColor()) + '}'; }
 }

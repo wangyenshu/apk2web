@@ -42,7 +42,7 @@
 ## GetTopicsResponse.Builder — declaration; API 34+ (0 +, 3 *, 0 ~, 0 -)
 
 ```
-* Builder(List)  [API 34+, deprecated in 36]
+* Builder(List)  [API 34+, deprecated in 35]
 * Builder(List, List)  [API 35+]
 * build(): GetTopicsResponse  [API 34+]
 ```

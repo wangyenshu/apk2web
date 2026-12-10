@@ -9,33 +9,33 @@
 + AllocationLimitError(String)  [API 1-8, removed in 9]
 ```
 
-## ApplicationRuntime — declaration; API 34+ (0 +, 0 *, 0 ~, 1 -)
+## ApplicationRuntime — framework; API 34+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- getBaseApkOptimizationInfo(): DexFile.OptimizationInfo [static]  [API 34+]
++ getBaseApkOptimizationInfo(): DexFile.OptimizationInfo [static]  [API 34+]
 ```
 
-## BaseDexClassLoader — framework; API 14+ (4 +, 0 *, 0 ~, 3 -)
+## BaseDexClassLoader — framework; API 14+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + BaseDexClassLoader(String, File, String, ClassLoader)  [API 14+]
 + findClass(String): Class  [API 14+]
 + findLibrary(String): String  [API 14+]
-- findResource(String): URL  [API 14+]
-- findResources(String): Enumeration  [API 14+]
-- getPackage(String): Package  [API 14+]
++ findResource(String): URL  [API 14+]
++ findResources(String): Enumeration  [API 14+]
++ getPackage(String): Package  [API 14+]
 + toString(): String  [API 14+]
 ```
 
-## DelegateLastClassLoader — declaration; API 27+ (0 +, 0 *, 0 ~, 6 -)
+## DelegateLastClassLoader — framework; API 27+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- DelegateLastClassLoader(String, ClassLoader)  [API 27+]
-- DelegateLastClassLoader(String, String, ClassLoader)  [API 27+]
-- DelegateLastClassLoader(String, String, ClassLoader, boolean)  [API 29+]
-- getResource(String): URL  [API 27+]
-- getResources(String): Enumeration  [API 27+]
-- loadClass(String, boolean): Class  [API 27+]
++ DelegateLastClassLoader(String, ClassLoader)  [API 27+]
++ DelegateLastClassLoader(String, String, ClassLoader)  [API 27+]
++ DelegateLastClassLoader(String, String, ClassLoader, boolean)  [API 29+]
++ getResource(String): URL  [API 27+]
++ getResources(String): Enumeration  [API 27+]
++ loadClass(String, boolean): Class  [API 27+]
 ```
 
 ## DexClassLoader — framework; API 3+ (1 +, 0 *, 0 ~, 0 -)
@@ -44,35 +44,35 @@
 + DexClassLoader(String, String, String, ClassLoader)  [API 3+]
 ```
 
-## DexFile — framework; API 1+ (8 +, 0 *, 2 ~, 0 -)
+## DexFile — framework; API 1+, deprecated in 26 (8 +, 0 *, 2 ~, 0 -)
 
 ```
 + DexFile(File)  [API 1+, deprecated in 26]
 + DexFile(String)  [API 1+, deprecated in 26]
-~ close(): void  [API 1+, deprecated in 26]
-+ entries(): Enumeration  [API 1+, deprecated in 26]
+~ close(): void  [API 1+, deprecated in 29]
++ entries(): Enumeration  [API 1+, deprecated in 29]
 + finalize(): void  [API 1+]
-+ getName(): String  [API 1+, deprecated in 26]
-~ isDexOptNeeded(String): boolean [static]  [API 1+, deprecated in 26]
-+ loadClass(String, ClassLoader): Class  [API 1+, deprecated in 26]
++ getName(): String  [API 1+, deprecated in 29]
+~ isDexOptNeeded(String): boolean [static]  [API 1+, deprecated in 29]
++ loadClass(String, ClassLoader): Class  [API 1+, deprecated in 29]
 + loadDex(String, String, int): DexFile [static]  [API 3+, deprecated in 26]
 + toString(): String  [API 1+]
 ```
 
-## DexFile.OptimizationInfo — declaration; API 34+ (0 +, 0 *, 0 ~, 3 -)
+## DexFile.OptimizationInfo — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- isFullyCompiled(): boolean  [API 34+]
-- isOptimized(): boolean  [API 34+]
-- isVerified(): boolean  [API 34+]
++ isFullyCompiled(): boolean  [API 34+]
++ isOptimized(): boolean  [API 34+]
++ isVerified(): boolean  [API 34+]
 ```
 
-## InMemoryDexClassLoader — framework; API 26+ (2 +, 0 *, 0 ~, 1 -)
+## InMemoryDexClassLoader — framework; API 26+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + InMemoryDexClassLoader(ByteBuffer, ClassLoader)  [API 26+]
 + InMemoryDexClassLoader(ByteBuffer[], ClassLoader)  [API 27+]
-- InMemoryDexClassLoader(ByteBuffer[], String, ClassLoader)  [API 29+]
++ InMemoryDexClassLoader(ByteBuffer[], String, ClassLoader)  [API 29+]
 ```
 
 ## PathClassLoader — framework; API 1+ (2 +, 0 *, 0 ~, 0 -)
@@ -162,14 +162,14 @@
 - getThreadStackTrace(Thread): StackTraceElement[]  [API 1-8, removed in 9]
 ```
 
-## ZipPathValidator — declaration; API 34+ (0 +, 0 *, 0 ~, 2 -)
+## ZipPathValidator — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- clearCallback(): void [static]  [API 34+]
-- setCallback(ZipPathValidator.Callback): void [static]  [API 34+]
++ clearCallback(): void [static]  [API 34+]
++ setCallback(ZipPathValidator.Callback): void [static]  [API 34+]
 ```
 
-## ZipPathValidator.Callback — declaration; API 34+ (1 +, 0 *, 0 ~, 0 -)
+## ZipPathValidator.Callback — framework; API 34+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onZipEntryAccess(String): void  [API 34+]

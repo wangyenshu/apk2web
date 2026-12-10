@@ -12,12 +12,12 @@ public final class BluetoothClass implements android.os.Parcelable {
   public BluetoothClass(a2w.Hidden hidden) { }
   @a2w.Absent public int describeContents() { return 0; }
   @a2w.Absent public boolean doesClassMatch(int profile) { return false; }
-  @a2w.Absent public boolean equals(java.lang.Object o) { return false; }
+  public boolean equals(java.lang.Object o) { return this == o; }
   @a2w.Absent public int getDeviceClass() { return 0; }
   @a2w.Absent public int getMajorDeviceClass() { return 0; }
   @a2w.Absent public boolean hasService(int service) { return false; }
-  @a2w.Absent public int hashCode() { return 0; }
-  @a2w.Absent public java.lang.String toString() { return null; }
+  public int hashCode() { return System.identityHashCode(this); }
+  public java.lang.String toString() { return getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(this)); }
   @a2w.Absent public void writeToParcel(android.os.Parcel out, int flags) {  }
 
   @a2w.Generated

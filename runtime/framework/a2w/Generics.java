@@ -86,6 +86,29 @@ public final class Generics {
     } catch (RuntimeException e) { return null; }
   }
 
+  /** a method or constructor signature: {type parameters, parameter types, return type, exception types}, or null */
+  public static Object[] executable(Class<?> owner, GenericDeclaration decl, String sig) {
+    if (sig == null) return null;
+    try {
+      Parser p = new Parser(sig, owner);
+      TypeVariable<?>[] own = p.formals(decl);
+      p.scope = own;
+      p.expect('(');
+      ArrayList<Type> ps = new ArrayList<>();
+      while (p.peek() != ')') ps.add(p.type());
+      p.expect(')');
+      Type ret = p.type();
+      ArrayList<Type> ex = new ArrayList<>();
+      while (!p.done() && p.peek() == '^') { p.i++; ex.add(p.type()); }
+      return new Object[] {own, ps.toArray(new Type[0]), ret, ex.toArray(new Type[0])};
+    } catch (RuntimeException e) {
+      Host.log(5, "W/apk2web: bad generic signature of " + owner.getName() + " member: " + sig);
+      return null;
+    }
+  }
+  /** a type as getTypeName names it (an array of classes as "T[]") */
+  public static String typeName(Type t) { return t.getTypeName(); }
+
   // ---------------------------------------------------------------- the signature grammar (JVMS 4.7.9.1)
   static final class Parser {
     final String s;

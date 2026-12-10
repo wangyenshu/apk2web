@@ -1,12 +1,225 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// Ported from AOSP platform/frameworks/base@cc8bb19595c6 core/java/android/view/textclassifier/TextClassificationManager.java (Apache License 2.0); annotations removed.
+/*
+ * Copyright (C) 2017 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package android.view.textclassifier;
 
+import android.content.Context;
+import android.os.Build;
+
+import com.android.internal.util.IndentingPrintWriter;
+
+import java.util.Objects;
+
+/**
+ * Interface to the text classification service.
+ */
+
 public final class TextClassificationManager {
-  /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
-  public TextClassificationManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public android.view.textclassifier.TextClassifier createTextClassificationSession(android.view.textclassifier.TextClassificationContext classificationContext) { a2w.Stubs.hit("android.view.textclassifier.TextClassificationManager.createTextClassificationSession"); return null; }
-  @a2w.NotImplemented public android.view.textclassifier.TextClassifier getTextClassifier() { a2w.Stubs.hit("android.view.textclassifier.TextClassificationManager.getTextClassifier"); return null; }
-  @a2w.NotImplemented public void setTextClassificationSessionFactory(android.view.textclassifier.TextClassificationSessionFactory factory) { a2w.Stubs.hit("android.view.textclassifier.TextClassificationManager.setTextClassificationSessionFactory"); }
-  @a2w.NotImplemented public void setTextClassifier(android.view.textclassifier.TextClassifier textClassifier) { a2w.Stubs.hit("android.view.textclassifier.TextClassificationManager.setTextClassifier"); }
+
+    private static final String LOG_TAG = TextClassifier.LOG_TAG;
+
+    private static final TextClassificationConstants sDefaultSettings =
+            new TextClassificationConstants();
+
+    private final Object mLock = new Object();
+    private final TextClassificationSessionFactory mDefaultSessionFactory =
+            classificationContext -> new TextClassificationSession(
+                    classificationContext, getTextClassifier());
+
+    private final Context mContext;
+
+
+
+    private TextClassifier mCustomTextClassifier;
+
+    private TextClassificationSessionFactory mSessionFactory;
+
+    private TextClassificationConstants mSettings;
+
+    /** @hide */
+    /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
+    public TextClassificationManager(a2w.Hidden hidden) {
+        this(a2w.ActivityThread.baseContext());
+    }
+
+    public TextClassificationManager(Context context) {
+        mContext = Objects.requireNonNull(context);
+        mSessionFactory = mDefaultSessionFactory;
+    }
+
+    /**
+     * Returns the text classifier that was set via {@link #setTextClassifier(TextClassifier)}.
+     * If this is null, this method returns a default text classifier (i.e. either the system text
+     * classifier if one exists, or a local text classifier running in this process.)
+     * <p>
+     * Note that requests to the TextClassifier may be handled in an OEM-provided process rather
+     * than in the calling app's process.
+     *
+     * @see #setTextClassifier(TextClassifier)
+     */
+
+    public TextClassifier getTextClassifier() {
+        synchronized (mLock) {
+            if (mCustomTextClassifier != null) {
+                return mCustomTextClassifier;
+            } else if (getSettings().isSystemTextClassifierEnabled()) {
+                return getSystemTextClassifier(SystemTextClassifier.SYSTEM);
+            } else {
+                return getLocalTextClassifier();
+            }
+        }
+    }
+
+    /**
+     * Sets the text classifier.
+     * Set to null to use the system default text classifier.
+     * Set to {@link TextClassifier#NO_OP} to disable text classifier features.
+     */
+    public void setTextClassifier(TextClassifier textClassifier) {
+        synchronized (mLock) {
+            mCustomTextClassifier = textClassifier;
+        }
+    }
+
+    /**
+     * Returns a specific type of text classifier.
+     * If the specified text classifier cannot be found, this returns {@link TextClassifier#NO_OP}.
+     *
+     * @see TextClassifier#LOCAL
+     * @see TextClassifier#SYSTEM
+     * @see TextClassifier#DEFAULT_SYSTEM
+     * @hide
+     */
+
+    public TextClassifier getTextClassifier(int type) {
+        switch (type) {
+            case TextClassifier.LOCAL:
+                return getLocalTextClassifier();
+            default:
+                return getSystemTextClassifier(type);
+        }
+    }
+
+    private TextClassificationConstants getSettings() {
+        synchronized (mLock) {
+            if (mSettings == null) {
+                mSettings = new TextClassificationConstants();
+            }
+            return mSettings;
+        }
+    }
+
+    /**
+     * Call this method to start a text classification session with the given context.
+     * A session is created with a context helping the classifier better understand
+     * what the user needs and consists of queries and feedback events. The queries
+     * are directly related to providing useful functionality to the user and the events
+     * are a feedback loop back to the classifier helping it learn and better serve
+     * future queries.
+     *
+     * <p> All interactions with the returned classifier are considered part of a single
+     * session and are logically grouped. For example, when a text widget is focused
+     * all user interactions around text editing (selection, editing, etc) can be
+     * grouped together to allow the classifier get better.
+     *
+     * @param classificationContext The context in which classification would occur
+     *
+     * @return An instance to perform classification in the given context
+     */
+
+    public TextClassifier createTextClassificationSession(
+            TextClassificationContext classificationContext) {
+        Objects.requireNonNull(classificationContext);
+        final TextClassifier textClassifier =
+                mSessionFactory.createTextClassificationSession(classificationContext);
+        Objects.requireNonNull(textClassifier, "Session Factory should never return null");
+        return textClassifier;
+    }
+
+    /**
+     * @see #createTextClassificationSession(TextClassificationContext, TextClassifier)
+     * @hide
+     */
+    public TextClassifier createTextClassificationSession(
+            TextClassificationContext classificationContext, TextClassifier textClassifier) {
+        Objects.requireNonNull(classificationContext);
+        Objects.requireNonNull(textClassifier);
+        return new TextClassificationSession(classificationContext, textClassifier);
+    }
+
+    /**
+     * Sets a TextClassificationSessionFactory to be used to create session-aware TextClassifiers.
+     *
+     * @param factory the textClassification session factory. If this is null, the default factory
+     *      will be used.
+     */
+    public void setTextClassificationSessionFactory(
+            TextClassificationSessionFactory factory) {
+        synchronized (mLock) {
+            if (factory != null) {
+                mSessionFactory = factory;
+            } else {
+                mSessionFactory = mDefaultSessionFactory;
+            }
+        }
+    }
+
+    /** @hide */
+    private TextClassifier getSystemTextClassifier(int type) {
+        synchronized (mLock) {
+            if (getSettings().isSystemTextClassifierEnabled()) {
+                Log.d(LOG_TAG, "Initializing SystemTextClassifier, type = "
+                        + TextClassifier.typeToString(type));
+                // (a2w: the page's own classifier, a2w.PageTextClassifier, stands in for the service's)
+                return new SystemTextClassifier(
+                        mContext,
+                        getSettings(),
+                        /* useDefault= */ type == TextClassifier.DEFAULT_SYSTEM);
+            }
+            return TextClassifier.NO_OP;
+        }
+    }
+
+    /**
+     * Returns a local textclassifier, which is running in this process.
+     */
+
+    private TextClassifier getLocalTextClassifier() {
+        Log.d(LOG_TAG, "Local text-classifier not supported. Returning a no-op text-classifier.");
+        return TextClassifier.NO_OP;
+    }
+
+    /** @hide **/
+    public void dump(IndentingPrintWriter pw) {
+        getSystemTextClassifier(TextClassifier.DEFAULT_SYSTEM).dump(pw);
+        getSystemTextClassifier(TextClassifier.SYSTEM).dump(pw);
+        getSettings().dump(pw);
+    }
+
+    /** @hide */
+    public static TextClassificationConstants getSettings(Context context) {
+        Objects.requireNonNull(context);
+        final TextClassificationManager tcm =
+                context.getSystemService(TextClassificationManager.class);
+        if (tcm != null) {
+            return tcm.getSettings();
+        } else {
+            // Use default settings if there is no tcm.
+            return sDefaultSettings;
+        }
+    }
 }

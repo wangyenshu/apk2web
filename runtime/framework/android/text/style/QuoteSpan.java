@@ -5,6 +5,9 @@ import android.graphics.Paint;
 import android.text.Layout;
 
 public class QuoteSpan implements LeadingMarginSpan, android.text.ParcelableSpan {
+  public static final int STANDARD_COLOR = -16776961;
+  public static final int STANDARD_GAP_WIDTH_PX = 2;
+  public static final int STANDARD_STRIPE_WIDTH_PX = 2;
   private final int color, stripe, gap;
   public QuoteSpan() { this(0xff0000ff); }
   public QuoteSpan(int color) { this(color, 2, 2); }
@@ -26,4 +29,5 @@ public class QuoteSpan implements LeadingMarginSpan, android.text.ParcelableSpan
   @Override public int getSpanTypeId() { return 9; }
   @Override public int describeContents() { return 0; }
   @Override public void writeToParcel(android.os.Parcel dest, int flags) { dest.writeInt(color); dest.writeInt(stripe); dest.writeInt(gap); }
+  @Override public String toString() { return "QuoteSpan{" + "color=" + String.format("#%08X", getColor()) + ", stripeWidth=" + getStripeWidth() + ", gapWidth=" + getGapWidth() + '}'; }
 }
