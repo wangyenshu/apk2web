@@ -138,7 +138,10 @@ Generated per app (`jp.Gen`), split over companion classes to stay within class-
   reflection) when the app asks for them, and its synthetic classes for `Class.isSynthetic`. dex2jar writes the
   EnclosingMethod attribute only for anonymous classes; `D2jPatch` makes it write a local class's too. Registered
   methods and constructors carry their return type, access flags, declared exceptions, generic signature and (an
-  annotation element's) default value, and their parameters' annotations when the app reads annotations.
+  annotation element's) default value, and their parameters' annotations when the app reads annotations. An annotation
+  value that a dex file holds as a bare element where the element type is an array (d8 from build-tools 37 writes
+  `@Target(TYPE)` so on the `LambdaMethod` annotation type it adds for lambdas) gets its array in the linker, by the
+  types the annotation declares; TeaVM's reflection data would otherwise not validate.
 * Method handles (`a2w.jdk.lang.invoke`): lookups find methods, constructors and fields in the reflection tables (the
   linker registers the members named next to the lookup calls, a JDK class's public methods of that name included);
   a handle does its work on boxed arguments, and `asType`, `invoke` and `explicitCastArguments` convert them by the

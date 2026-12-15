@@ -41,6 +41,15 @@ jobs:
           bash tests/jnitest/build.sh "$AJ" "$BT" "$LEGACY"
       - name: Convert it
         run: python3 apk2web.py tests/jnitest/jnitest.apk _site --work _build
+      - name: Keep the logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jnitest-logs
+          path: |
+            _build/link-report.txt
+            _build/teavm.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jnitest-site

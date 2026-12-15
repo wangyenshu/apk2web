@@ -1432,11 +1432,51 @@ public class Link {
       "java/lang/ClassLoader.getSystemClassLoader()Ljava/lang/ClassLoader;", "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;",
       "java/security/SecureRandom.getInstance(Ljava/lang/String;)Ljava/security/SecureRandom;",
       "java/nio/file/Files.readAttributes(Ljava/nio/file/Path;Ljava/lang/Class;[Ljava/nio/file/LinkOption;)Ljava/nio/file/attribute/BasicFileAttributes;");
+  /**
+   * An annotation element of an array type can come out of a dex file holding a bare element: d8 from build-tools 37
+   * gives the annotation types it adds (com.android.tools.r8.annotations.LambdaMethod, on lambda classes) a
+   * {@code @Target(TYPE)} with no array around TYPE. The JVM would report a type mismatch; TeaVM puts the element where
+   * its reflection data wants the array and emits wasm that does not validate. Such values get their array here, by the
+   * element types the annotation declares (annotations of unknown types are left as they are).
+   */
+  void arrayAnnotationValues(ClassNode cn) {
+    arrayAnnotationValues(cn.visibleAnnotations);
+    arrayAnnotationValues(cn.invisibleAnnotations);
+    for (FieldNode f : cn.fields) { arrayAnnotationValues(f.visibleAnnotations); arrayAnnotationValues(f.invisibleAnnotations); }
+    for (MethodNode m : cn.methods) {
+      arrayAnnotationValues(m.visibleAnnotations);
+      arrayAnnotationValues(m.invisibleAnnotations);
+      if (m.visibleParameterAnnotations != null) for (List<AnnotationNode> l : m.visibleParameterAnnotations) arrayAnnotationValues(l);
+      if (m.invisibleParameterAnnotations != null) for (List<AnnotationNode> l : m.invisibleParameterAnnotations) arrayAnnotationValues(l);
+      if (m.annotationDefault != null) m.annotationDefault = arrayAnnotationValue(m.annotationDefault, Type.getReturnType(m.desc));
+    }
+  }
+  void arrayAnnotationValues(List<AnnotationNode> l) { if (l != null) for (AnnotationNode a : l) arrayAnnotationValues(a); }
+  void arrayAnnotationValues(AnnotationNode a) {
+    if (a.values == null) return;
+    CI t = world.get(Type.getType(a.desc).getInternalName());
+    for (int i = 0; i + 1 < a.values.size(); i += 2) {
+      String name = (String) a.values.get(i);
+      Type type = null;
+      if (t != null) for (String k : t.methods.keySet()) if (k.startsWith(name + "()")) type = Type.getReturnType(k.substring(name.length()));
+      a.values.set(i + 1, arrayAnnotationValue(a.values.get(i + 1), type));
+    }
+  }
+  /** v with an array around it when the element type is an array and v is not one; nested annotations likewise */
+  Object arrayAnnotationValue(Object v, Type type) {
+    if (v instanceof AnnotationNode n) arrayAnnotationValues(n);
+    if (v instanceof List<?> l) for (Object o : l) if (o instanceof AnnotationNode n) arrayAnnotationValues(n);
+    if (type == null || type.getSort() != Type.ARRAY || v instanceof List) return v;
+    List<Object> l = new ArrayList<>();
+    l.add(v);
+    return l;
+  }
   /** new RandomAccessFile(f, "rw") must create a missing file (TeaVM's throws FileNotFoundException); a FileOutputStream
    *  remembers its file (getFD, getChannel) */
   static final Set<String> FIXED_CTORS = Set.of("java/io/RandomAccessFile", "java/io/FileOutputStream");
   void patchClass(CI c) {
     ClassNode cn = c.node;
+    arrayAnnotationValues(cn);
     for (MethodNode m : cn.methods) {
       if ((m.access & Opcodes.ACC_NATIVE) != 0) bridgeNative(cn, m);
       if (m.instructions == null) continue;
