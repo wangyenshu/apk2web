@@ -50,8 +50,14 @@ public final class ActivityThread {
     Voice.sync();   // the app's digital assistant the user picked (bound by the system on a device)
     NotificationListeners.sync();   // the app's notification listeners the user gave access (bound by the system on a device)
     Intent launch = base.getPackageManager().getLaunchIntentForPackage(base.getPackageName());
-    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    startActivity(null, launch, -1, false, null);
+    if (launch != null) {
+      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      startActivity(null, launch, -1, false, null);
+    } else if (!Wallpapers.startWithoutLauncher()) {
+      // (a live wallpaper app shows its wallpaper's preview, as the picker would)
+      android.util.Log.w("ActivityThread", "The app has no launcher activity");
+    }
+    Wallpapers.started();
   }
 
   /** the manifest's content providers, created before Application.onCreate as on a device */
@@ -248,6 +254,7 @@ public final class ActivityThread {
       }
     }
     ComponentName c = intent.getComponent();
+    if (a2w.gms.Gms.targets(intent)) { a2w.gms.Gms.startActivity(from, intent, requestCode); return; }   // Google Play services' and the Play Store's
     if (Accounts.isChooser(intent)) { Accounts.chooseTypeAndAccount(from, intent, requestCode); return; }   // the platform's account chooser
     if (MediaProvider.isRequest(intent)) { MediaProvider.request(from, intent, requestCode); return; }   // MediaStore's write/trash/delete prompts
     if (MediaProjectionService.isRequest(intent)) { MediaProjectionService.request(from, intent, requestCode); return; }   // the screen capture consent
@@ -260,6 +267,7 @@ public final class ActivityThread {
     if (SliceService.isRequest(intent)) { SliceService.request(from, intent, requestCode); return; }   // SystemUI's slice permission prompt
     if (ControlsService.isPanelRequest(intent)) { ControlsService.showPanel(from, intent); return; }   // SystemUI's device controls
     if (Dreams.isRequest(intent)) { Dreams.request(from, intent, requestCode); return; }   // Settings' screen saver screen
+    if (Wallpapers.isRequest(intent)) { Wallpapers.request(from, intent, requestCode); return; }   // the live wallpaper picker
     if (Imes.isRequest(intent)) { Imes.request(from, intent, requestCode); return; }   // Settings' input method screens
     if (Autofills.isRequest(intent)) { Autofills.request(from, intent, requestCode); return; }   // Settings' autofill service request
     if (Voice.isRequest(intent)) { Voice.request(from, intent, requestCode); return; }   // Settings' assistant screen
@@ -643,6 +651,7 @@ public final class ActivityThread {
   // ---------------------------------------------------------------- broadcasts & services
   static void broadcast(Context c, Intent intent) {
     if (ControlsService.isAddRequest(intent)) { ControlsService.requestAdd(intent); return; }   // SystemUI's ControlsRequestReceiver
+    if (a2w.gms.Gms.targets(intent)) { a2w.gms.Gms.broadcast(c, intent); return; }   // Google Play services' receivers
     Broadcasts.send(c, intent);
   }
 
@@ -691,6 +700,7 @@ public final class ActivityThread {
     if (r.jobs == 0) maybeDestroy(r);
   }
   static ComponentName startService(Context c, Intent s) {
+    if (a2w.gms.Gms.targets(s)) return a2w.gms.Gms.startService(c, s);   // Google Play services (a2w.gms)
     String cls = Intents.resolveOne(Intents.SERVICES, s);
     if (cls == null) { Log.w(TAG, "Unable to start service " + s + ": not found"); return null; }
     Intent in = Intents.explicit(s, cls);
@@ -723,6 +733,7 @@ public final class ActivityThread {
     return false;
   }
   static boolean bindService(Context c, Intent s, ServiceConnection conn) {
+    if (a2w.gms.Gms.targets(s)) return a2w.gms.Gms.bind(s, conn);   // Google Play services (a2w.gms)
     String cls = Intents.resolveOne(Intents.SERVICES, s);
     if (cls == null) { Log.w(TAG, "Unable to bind service " + s + ": not found"); return false; }
     Intent in = Intents.explicit(s, cls);
@@ -743,6 +754,7 @@ public final class ActivityThread {
     return true;
   }
   static void unbindService(ServiceConnection conn) {
+    if (a2w.gms.Gms.unbind(conn)) return;
     Running r = connections.remove(conn);
     if (r == null) return;
     r.conns.remove(conn);

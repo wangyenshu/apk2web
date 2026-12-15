@@ -315,17 +315,17 @@
 + writeToParcel(Parcel, int): void  [API 5+]
 ```
 
-## IPackageInstallObserver — declaration; API 1-3, removed in 4 (1 +, 0 *, 0 ~, 0 -)
+## IPackageInstallObserver — framework; API 1-3, removed in 4 (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + packageInstalled(String, int): void  [API 1-3, removed in 4]
 ```
 
-## IPackageInstallObserver.Stub — declaration; API 1-3, removed in 4 (0 +, 0 *, 0 ~, 2 -)
+## IPackageInstallObserver.Stub — framework; API 1-3, removed in 4 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- Stub()  [API 1-3, removed in 4]
-- asInterface(IBinder): IPackageInstallObserver  [API 1-3, removed in 4]
++ Stub()  [API 1-3, removed in 4]
++ asInterface(IBinder): IPackageInstallObserver  [API 1-3, removed in 4]
 ```
 
 ## InstallSourceInfo — framework; API 30+ (6 +, 0 *, 2 ~, 0 -)
@@ -804,7 +804,7 @@
 + compare(PackageItemInfo, PackageItemInfo): int  [API 1+]
 ```
 
-## PackageManager — framework; API 1+ (131 +, 0 *, 29 ~, 2 -)
+## PackageManager — framework; API 1+ (133 +, 0 *, 29 ~, 0 -)
 
 ```
 + PackageManager()  [API 1+, deprecated in 31]
@@ -917,8 +917,8 @@
 + hasSigningCertificate(int, byte[], int): boolean  [API 28+]
 + hasSystemFeature(String): boolean  [API 5+]
 + hasSystemFeature(String, int): boolean  [API 24+]
-- installPackage(Uri): void  [API 1-3, removed in 4]
-- installPackage(Uri, IPackageInstallObserver, int): void  [API 1-3, removed in 4]
++ installPackage(Uri): void  [API 1-3, removed in 4]
++ installPackage(Uri, IPackageInstallObserver, int): void  [API 1-3, removed in 4]
 + isAppArchivable(String): boolean  [API 35+]
 ~ isAutoRevokeWhitelisted(): boolean  [API 30+]
 ~ isAutoRevokeWhitelisted(String): boolean  [API 30+]

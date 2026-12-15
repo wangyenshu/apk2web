@@ -4,6 +4,8 @@ package android.view;
 public final class ViewHooks {
   private ViewHooks() {}
   public static void setParent(View v, ViewParent p) { v.mParent = p; }
+  /** a SurfaceView's holder callbacks, in the order they were added */
+  public static SurfaceHolder.Callback[] surfaceCallbacks(SurfaceView v) { return v.mCallbacks.toArray(new SurfaceHolder.Callback[0]); }
   public static void attach(View v, View.AttachInfo info) { v.dispatchAttachedToWindow(info, View.VISIBLE); }
   public static void detach(View v) { v.dispatchDetachedFromWindow(); }
   public static View.AttachInfo attachInfo(View v) { return v.mAttachInfo; }

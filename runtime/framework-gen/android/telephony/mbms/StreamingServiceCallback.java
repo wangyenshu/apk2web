@@ -7,7 +7,7 @@ public class StreamingServiceCallback {
   public static final int SIGNAL_STRENGTH_UNAVAILABLE = -1;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public StreamingServiceCallback(a2w.Hidden hidden) { }
-  public StreamingServiceCallback() { this((a2w.Hidden) null); }
+  public StreamingServiceCallback() { super(); }
   public void onBroadcastSignalStrengthUpdated(int signalStrength) { }
   public void onError(int errorCode, java.lang.String message) { }
   public void onMediaDescriptionUpdated() { }

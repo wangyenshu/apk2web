@@ -40,7 +40,8 @@ public final class PersistableBundle extends BaseBundle implements Cloneable, Pa
     return b;
   }
   @Override public int describeContents() { return 0; }
-  @Override public void writeToParcel(Parcel p, int flags) { writeMap(p); }
+  /** (as Parcel.writeBundle: a marker, then the map; CREATOR reads it, as AIDL's generated code pairs them) */
+  @Override public void writeToParcel(Parcel p, int flags) { p.writeInt(1); writeMap(p); }
   @Override public String toString() { return "PersistableBundle[" + map + "]"; }
 
   // ---- storage: XML (<pbundle> with <int name= value=/>, <string name=>text</string>, arrays as <int-array>...)

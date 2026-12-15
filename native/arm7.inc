@@ -126,7 +126,7 @@ static uint32_t tpidrurw;
 static uint32_t cp15_read(Cpu *c, int crn, int opc1, int crm, int opc2) {
   if (crn == 13 && crm == 0 && opc1 == 0) {
     if (opc2 == 3) {   // TPIDRURO: the thread's TLS area (bionic keeps its slots there)
-      if (!c->tls) { c->tls = GA(calloc(1, 4096)); }
+      if (!c->tls) c->tls = elf_tls_area(c->thread);   // (a thread's is made when it starts)
       return c->tls;
     }
     if (opc2 == 2) return tpidrurw;

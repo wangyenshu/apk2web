@@ -76,6 +76,18 @@ final class GLBridge {
     if (nameOff + k < name.length) name[nameOff + k] = 0;
     if (length != null) length[lengthOff] = k;
   }
+  /** API 8-20's overloads whose name parameter was a byte: the name has nowhere to go, its length does */
+  static void activeInfoByte(boolean uniform, int p, int i, int bufsize, java.nio.IntBuffer length, java.nio.IntBuffer size,
+      java.nio.IntBuffer type) {
+    String n = activeInfo(uniform, p, i, size, type);
+    int k = Math.max(0, Math.min((n == null ? "" : n).getBytes(java.nio.charset.StandardCharsets.UTF_8).length, bufsize - 1));
+    if (length != null) length.put(length.position(), k);
+  }
+  static void shaderSourceByte(int shader, int bufsize, java.nio.IntBuffer length) {
+    String s = GLES20.glGetShaderSource(shader);
+    int k = Math.max(0, Math.min((s == null ? "" : s).getBytes(java.nio.charset.StandardCharsets.UTF_8).length, bufsize - 1));
+    if (length != null) length.put(length.position(), k);
+  }
   static void shaderSourceC(int shader, int bufsize, int[] length, int lengthOff, byte[] source, int sourceOff) {
     String s = GLES20.glGetShaderSource(shader);
     byte[] b = (s == null ? "" : s).getBytes(java.nio.charset.StandardCharsets.UTF_8);

@@ -24,7 +24,7 @@ public final class SipSession {
   public static class Listener {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Listener(a2w.Hidden hidden) { }
-    public Listener() { this((a2w.Hidden) null); }
+    public Listener() { super(); }
     public void onCallBusy(android.net.sip.SipSession session) { }
     public void onCallChangeFailed(android.net.sip.SipSession session, int errorCode, java.lang.String errorMessage) { }
     public void onCallEnded(android.net.sip.SipSession session) { }

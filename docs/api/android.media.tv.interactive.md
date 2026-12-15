@@ -2,12 +2,12 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AppLinkInfo — declaration; API 33+ (5 +, 0 *, 0 ~, 1 -)
+## AppLinkInfo — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- AppLinkInfo(String, String, String)  [API 33+]
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
++ AppLinkInfo(String, String, String)  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
 + getComponentName(): ComponentName  [API 33+]
 + getUri(): Uri  [API 33+]
 + toString(): String  [API 33+]
@@ -36,10 +36,10 @@
 + onTvInteractiveAppServiceStateChanged(String, int, int, int): void  [API 33+]
 ```
 
-## TvInteractiveAppService — declaration; API 33+ (6 +, 0 *, 0 ~, 1 -)
+## TvInteractiveAppService — declaration; API 33+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- TvInteractiveAppService()  [API 33+]
++ TvInteractiveAppService()  [API 33+]
 + notifyStateChanged(int, int, int): void  [API 33+]
 + onAppLinkCommand(Bundle): void  [API 33+]
 + onBind(Intent): IBinder  [API 33+]
@@ -48,10 +48,10 @@
 + onUnregisterAppLinkInfo(AppLinkInfo): void  [API 33+]
 ```
 
-## TvInteractiveAppService.Session — declaration; API 33+ (82 +, 0 *, 0 ~, 1 -)
+## TvInteractiveAppService.Session — declaration; API 33+ (83 +, 0 *, 0 ~, 0 -)
 
 ```
-- Session(Context)  [API 33+]
++ Session(Context)  [API 33+]
 + isMediaViewEnabled(): boolean  [API 33+]
 + layoutSurface(int, int, int, int): void  [API 33+]
 + notifyAdBufferReady(AdBuffer): void  [API 34+]
@@ -136,12 +136,12 @@
 + setVideoBounds(Rect): void  [API 33+]
 ```
 
-## TvInteractiveAppServiceInfo — declaration; API 33+ (6 +, 0 *, 0 ~, 1 -)
+## TvInteractiveAppServiceInfo — framework; API 33+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-- TvInteractiveAppServiceInfo(Context, ComponentName)  [API 33+]
-+ describeContents(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ TvInteractiveAppServiceInfo(Context, ComponentName)  [API 33+]
+~ describeContents(): int  [API 33+]
 + getCustomSupportedTypes(): List  [API 34+]
 + getId(): String  [API 33+]
 + getServiceInfo(): ServiceInfo  [API 33+]
@@ -149,12 +149,12 @@
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TvInteractiveAppView — declaration; API 33+ (42 +, 0 *, 0 ~, 3 -)
+## TvInteractiveAppView — declaration; API 33+ (45 +, 0 *, 0 ~, 0 -)
 
 ```
-- TvInteractiveAppView(Context)  [API 33+]
-- TvInteractiveAppView(Context, AttributeSet)  [API 33+]
-- TvInteractiveAppView(Context, AttributeSet, int)  [API 33+]
++ TvInteractiveAppView(Context)  [API 33+]
++ TvInteractiveAppView(Context, AttributeSet)  [API 33+]
++ TvInteractiveAppView(Context, AttributeSet, int)  [API 33+]
 + clearCallback(): void  [API 33+]
 + clearOnUnhandledInputEventListener(): void  [API 33+]
 + createBiInteractiveApp(Uri, Bundle): void  [API 33+]

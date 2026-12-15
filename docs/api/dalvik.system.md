@@ -96,47 +96,47 @@
 + StaleDexCacheError(String)  [API 1-8, removed in 9]
 ```
 
-## TemporaryDirectory — declaration; API 1-8, removed in 9 (0 +, 0 *, 0 ~, 3 -)
+## TemporaryDirectory — framework; API 1-8, removed in 9 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- TemporaryDirectory()  [API 1-8, removed in 9]
-- setUpDirectory(File): void  [API 1-8, removed in 9]
-- setUpDirectory(String): void  [API 1-8, removed in 9]
++ TemporaryDirectory()  [API 1-8, removed in 9]
++ setUpDirectory(File): void  [API 1-8, removed in 9]
++ setUpDirectory(String): void  [API 1-8, removed in 9]
 ```
 
-## TouchDex — declaration; API 1-8, removed in 9 (0 +, 0 *, 0 ~, 3 -)
+## TouchDex — framework; API 1-8, removed in 9 (1 +, 0 *, 2 ~, 0 -)
 
 ```
-- TouchDex()  [API 1-8, removed in 9]
-- main(String[]): void  [API 1-8, removed in 9]
-- start(String): int  [API 1-8, removed in 9]
++ TouchDex()  [API 1-8, removed in 9]
+~ main(String[]): void  [API 1-8, removed in 9]
+~ start(String): int  [API 1-8, removed in 9]
 ```
 
-## VMDebug — declaration; API 1-8, removed in 9 (0 +, 0 *, 0 ~, 22 -)
+## VMDebug — framework; API 1-8, removed in 9 (11 +, 0 *, 11 ~, 0 -)
 
 ```
-- dumpHprofData(String): void  [API 3-8, removed in 9]
-- getAllocCount(int): int  [API 1-8, removed in 9]
-- getInstructionCount(int[]): void  [API 1-8, removed in 9]
-- getLoadedClassCount(): int  [API 1-8, removed in 9]
-- isDebuggerConnected(): boolean  [API 1-8, removed in 9]
-- isDebuggingEnabled(): boolean  [API 3-8, removed in 9]
-- lastDebuggerActivity(): long  [API 1-8, removed in 9]
-- printLoadedClasses(int): void  [API 1-8, removed in 9]
-- resetAllocCount(int): void  [API 1-8, removed in 9]
-- resetInstructionCount(): void  [API 1-8, removed in 9]
-- setAllocationLimit(int): int  [API 1-8, removed in 9]
-- setGlobalAllocationLimit(int): int  [API 1-8, removed in 9]
-- startAllocCounting(): void  [API 1-8, removed in 9]
-- startEmulatorTracing(): void  [API 1-8, removed in 9]
-- startInstructionCounting(): void  [API 1-8, removed in 9]
-- startMethodTracing(): void  [API 1-8, removed in 9]
-- startMethodTracing(String, int, int): void  [API 1-8, removed in 9]
-- stopAllocCounting(): void  [API 1-8, removed in 9]
-- stopEmulatorTracing(): void  [API 1-8, removed in 9]
-- stopInstructionCounting(): void  [API 1-8, removed in 9]
-- stopMethodTracing(): void  [API 1-8, removed in 9]
-- threadCpuTimeNanos(): long  [API 1-8, removed in 9]
++ dumpHprofData(String): void  [API 3-8, removed in 9]
+~ getAllocCount(int): int  [API 1-8, removed in 9]
++ getInstructionCount(int[]): void  [API 1-8, removed in 9]
++ getLoadedClassCount(): int  [API 1-8, removed in 9]
++ isDebuggerConnected(): boolean  [API 1-8, removed in 9]
+~ isDebuggingEnabled(): boolean  [API 3-8, removed in 9]
+~ lastDebuggerActivity(): long  [API 1-8, removed in 9]
++ printLoadedClasses(int): void  [API 1-8, removed in 9]
+~ resetAllocCount(int): void  [API 1-8, removed in 9]
+~ resetInstructionCount(): void  [API 1-8, removed in 9]
+~ setAllocationLimit(int): int  [API 1-8, removed in 9]
+~ setGlobalAllocationLimit(int): int  [API 1-8, removed in 9]
++ startAllocCounting(): void  [API 1-8, removed in 9]
+~ startEmulatorTracing(): void  [API 1-8, removed in 9]
+~ startInstructionCounting(): void  [API 1-8, removed in 9]
++ startMethodTracing(): void  [API 1-8, removed in 9]
++ startMethodTracing(String, int, int): void  [API 1-8, removed in 9]
++ stopAllocCounting(): void  [API 1-8, removed in 9]
+~ stopEmulatorTracing(): void  [API 1-8, removed in 9]
+~ stopInstructionCounting(): void  [API 1-8, removed in 9]
++ stopMethodTracing(): void  [API 1-8, removed in 9]
++ threadCpuTimeNanos(): long  [API 1-8, removed in 9]
 ```
 
 ## VMRuntime — framework; API 1-8, removed in 9 (4 +, 0 *, 4 ~, 0 -)
@@ -152,14 +152,14 @@
 + setTargetHeapUtilization(float): float  [API 1-8, removed in 9]
 ```
 
-## VMStack — declaration; API 1-8, removed in 9 (0 +, 0 *, 0 ~, 5 -)
+## VMStack — framework; API 1-8, removed in 9 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- VMStack()  [API 1-8, removed in 9]
-- getCallingClassLoader(): ClassLoader  [API 1-8, removed in 9]
-- getCallingClassLoader2(): ClassLoader  [API 1-8, removed in 9]
-- getClasses(int, boolean): Class[]  [API 1-8, removed in 9]
-- getThreadStackTrace(Thread): StackTraceElement[]  [API 1-8, removed in 9]
++ VMStack()  [API 1-8, removed in 9]
++ getCallingClassLoader(): ClassLoader  [API 1-8, removed in 9]
++ getCallingClassLoader2(): ClassLoader  [API 1-8, removed in 9]
++ getClasses(int, boolean): Class[]  [API 1-8, removed in 9]
++ getThreadStackTrace(Thread): StackTraceElement[]  [API 1-8, removed in 9]
 ```
 
 ## ZipPathValidator — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
@@ -175,13 +175,13 @@
 + onZipEntryAccess(String): void  [API 34+]
 ```
 
-## Zygote — declaration; API 1-8, removed in 9 (0 +, 0 *, 0 ~, 5 -)
+## Zygote — framework; API 1-8, removed in 9 (0 +, 0 *, 5 ~, 0 -)
 
 ```
-- fork(): int  [API 1-8, removed in 9]
-- forkAndSpecialize(int, int, int[], boolean, int[][]): int  [API 1-8, removed in 9]
-- forkAndSpecialize(int, int, int[], int, int[][]): int  [API 3-8, removed in 9]
-- forkSystemServer(int, int, int[], boolean, int[][]): int  [API 1-8, removed in 9]
-- forkSystemServer(int, int, int[], int, int[][]): int  [API 3-8, removed in 9]
+~ fork(): int  [API 1-8, removed in 9]
+~ forkAndSpecialize(int, int, int[], boolean, int[][]): int  [API 1-8, removed in 9]
+~ forkAndSpecialize(int, int, int[], int, int[][]): int  [API 3-8, removed in 9]
+~ forkSystemServer(int, int, int[], boolean, int[][]): int  [API 1-8, removed in 9]
+~ forkSystemServer(int, int, int[], int, int[][]): int  [API 3-8, removed in 9]
 ```
 

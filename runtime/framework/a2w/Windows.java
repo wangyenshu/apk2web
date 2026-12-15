@@ -144,7 +144,8 @@ public final class Windows {
   static boolean systemLayer(int type) {
     // (the starting window covers the activity it is for until that one draws)
     return (type >= WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW && type != WindowManager.LayoutParams.TYPE_QS_DIALOG
-        && type != WindowManager.LayoutParams.TYPE_DREAM) || type == WindowManager.LayoutParams.TYPE_APPLICATION_STARTING;
+        && type != WindowManager.LayoutParams.TYPE_DREAM && type != WindowManager.LayoutParams.TYPE_WALLPAPER)
+        || type == WindowManager.LayoutParams.TYPE_APPLICATION_STARTING;
   }
   /** group: the activity window this window belongs to (dialogs), or null for a new top-level window */
   public static ViewRoot add(View v, WindowManager.LayoutParams p, ViewRoot group) { return add(v, p, group, Display.DEFAULT_DISPLAY); }
@@ -172,6 +173,10 @@ public final class Windows {
       // only the dream manager's token (the dream going on) adds these
       throw new WindowManager.BadTokenException("Unable to add window -- token " + p.token + " is not valid; is your activity running?");
     }
+    if (p.type == WindowManager.LayoutParams.TYPE_WALLPAPER && !Wallpapers.isWindowToken(p.token)) {
+      // only the wallpaper manager's tokens (the wallpaper going on, a preview) add these
+      throw new WindowManager.BadTokenException("Unable to add window -- token " + p.token + " is not valid; is your activity running?");
+    }
     if (p.type == WindowManager.LayoutParams.TYPE_QS_DIALOG && !Shade.isWindowToken(p.token)) {
       // only the shade's token (a tile's click) adds these
       throw new WindowManager.BadTokenException("Unable to add window -- token " + p.token + " is not valid; is your activity running?");
@@ -191,9 +196,12 @@ public final class Windows {
         if (last >= 0) idx = Math.min(idx, last + 1);
       }
     }
+    // the wallpaper is under every window (a preview of one is over the app)
+    if (p.type == WindowManager.LayoutParams.TYPE_WALLPAPER && !Wallpapers.isPreviewToken(p.token)) idx = 0;
     roots.add(idx, r);
     r.attach();
     scheduleFrame(true);
+    Wallpapers.windowsChanged();
     return r;
   }
   public static void update(View v, WindowManager.LayoutParams p) {
@@ -201,6 +209,7 @@ public final class Windows {
     if (r == null) throw new IllegalArgumentException("View not attached to window manager");
     r.lp.copyFrom(p);
     r.requestLayout();
+    Wallpapers.windowsChanged();
   }
   /** the windows added with a token that is no longer valid (a disconnected accessibility service's) go away */
   public static void removeToken(android.os.IBinder token) {
@@ -233,10 +242,16 @@ public final class Windows {
       for (ViewRoot o : new ArrayList<>(roots)) if (o.group == r) { roots.remove(o); o.detach(); if (focusRoot == o) focusRoot = null; }
     }
     scheduleFrame(true);
+    Wallpapers.windowsChanged();
   }
   public static void setVisible(View v, boolean vis) {
     ViewRoot r = find(v);
-    if (r != null && r.visible != vis) { r.visible = vis; r.requestLayout(); scheduleFrame(true); }
+    if (r != null && r.visible != vis) {
+      r.visible = vis;
+      r.requestLayout();
+      scheduleFrame(true);
+      if (r.lp.type != WindowManager.LayoutParams.TYPE_WALLPAPER) Wallpapers.windowsChanged();
+    }
   }
   public static ViewRoot rootOf(View v) { return find(v); }
   static String debugState() {
@@ -505,6 +520,10 @@ public final class Windows {
         s.recycle();
       }
       if (!taken) try { r.view.dispatchTouchEvent(e); } catch (Throwable th) { Host.uncaught(th); }
+      // a window that shows the wallpaper shares its touches with it (the input dispatcher's duplicate to wallpaper)
+      if (!taken && (r.lp.flags & WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER) != 0) {
+        try { Wallpapers.touch(e, r.x, r.y); } catch (Throwable th) { Host.uncaught(th); }
+      }
     }
     samples.clear();
     if (idx >= 0) { px[idx] = x; py[idx] = y; }

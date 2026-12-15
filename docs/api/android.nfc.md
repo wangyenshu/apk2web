@@ -16,7 +16,7 @@
 * writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## FormatException — declaration; API 9+ (3 +, 0 *, 0 ~, 0 -)
+## FormatException — framework; API 9+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + FormatException()  [API 9+]
@@ -24,54 +24,54 @@
 + FormatException(String, Throwable)  [API 16+]
 ```
 
-## NdefMessage — declaration; API 9+ (7 +, 2 *, 0 ~, 2 -)
+## NdefMessage — framework; API 9+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 9+]
-- NdefMessage(NdefRecord, NdefRecord[])  [API 16+]
-* NdefMessage(NdefRecord[])  [API 9+]
-- NdefMessage(byte[])  [API 9+]
-+ describeContents(): int  [API 9+]
++ CREATOR [field]  [API 9+]
++ NdefMessage(NdefRecord, NdefRecord[])  [API 16+]
++ NdefMessage(NdefRecord[])  [API 9+]
++ NdefMessage(byte[])  [API 9+]
+~ describeContents(): int  [API 9+]
 + equals(Object): boolean  [API 9+]
 + getByteArrayLength(): int  [API 16+]
-* getRecords(): NdefRecord[]  [API 9+]
++ getRecords(): NdefRecord[]  [API 9+]
 + hashCode(): int  [API 9+]
 + toByteArray(): byte[]  [API 9+]
 + toString(): String  [API 9+]
 + writeToParcel(Parcel, int): void  [API 9+]
 ```
 
-## NdefRecord — declaration; API 9+ (9 +, 10 *, 0 ~, 1 -)
+## NdefRecord — framework; API 9+ (19 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 9+]
-- NdefRecord(byte[])  [API 9+, deprecated in 16]
-* NdefRecord(short, byte[], byte[], byte[])  [API 9+]
-- RTD_ALTERNATIVE_CARRIER [field]  [API 9+]
-- RTD_HANDOVER_CARRIER [field]  [API 9+]
-- RTD_HANDOVER_REQUEST [field]  [API 9+]
-- RTD_HANDOVER_SELECT [field]  [API 9+]
-- RTD_SMART_POSTER [field]  [API 9+]
-- RTD_TEXT [field]  [API 9+]
-- RTD_URI [field]  [API 9+]
++ NdefRecord(byte[])  [API 9+, deprecated in 16]
++ NdefRecord(short, byte[], byte[], byte[])  [API 9+]
++ RTD_ALTERNATIVE_CARRIER [field]  [API 9+]
++ RTD_HANDOVER_CARRIER [field]  [API 9+]
++ RTD_HANDOVER_REQUEST [field]  [API 9+]
++ RTD_HANDOVER_SELECT [field]  [API 9+]
++ RTD_SMART_POSTER [field]  [API 9+]
++ RTD_TEXT [field]  [API 9+]
++ RTD_URI [field]  [API 9+]
 + createApplicationRecord(String): NdefRecord [static]  [API 14+]
 + createExternal(String, String, byte[]): NdefRecord [static]  [API 16+]
 + createMime(String, byte[]): NdefRecord [static]  [API 16+]
 + createTextRecord(String, String): NdefRecord [static]  [API 21+]
 + createUri(String): NdefRecord [static]  [API 14+]
 + createUri(Uri): NdefRecord [static]  [API 14+]
-* describeContents(): int  [API 9+]
-* equals(Object): boolean  [API 9+]
-* getId(): byte[]  [API 9+]
-* getPayload(): byte[]  [API 9+]
-* getTnf(): short  [API 9+]
-* getType(): byte[]  [API 9+]
-* hashCode(): int  [API 9+]
+~ describeContents(): int  [API 9+]
++ equals(Object): boolean  [API 9+]
++ getId(): byte[]  [API 9+]
++ getPayload(): byte[]  [API 9+]
++ getTnf(): short  [API 9+]
++ getType(): byte[]  [API 9+]
++ hashCode(): int  [API 9+]
 + toByteArray(): byte[]  [API 9+, deprecated in 16]
 + toMimeType(): String  [API 16+]
-* toString(): String  [API 9+]
++ toString(): String  [API 9+]
 + toUri(): Uri  [API 16+]
-* writeToParcel(Parcel, int): void  [API 9+]
++ writeToParcel(Parcel, int): void  [API 9+]
 ```
 
 ## NfcAdapter — declaration; API 9+ (27 +, 0 *, 0 ~, 0 -)
@@ -149,12 +149,12 @@
 * writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## NfcEvent — declaration; API 14+ (0 +, 0 *, 0 ~, 0 -)
+## NfcEvent — framework; API 14+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- nfcAdapter [field]  [API 14+]
-- peerLlcpMajorVersion [field]  [API 23+]
-- peerLlcpMinorVersion [field]  [API 23+]
++ nfcAdapter [field]  [API 14+]
++ peerLlcpMajorVersion [field]  [API 23+]
++ peerLlcpMinorVersion [field]  [API 23+]
 ```
 
 ## NfcManager — framework; API 10+ (1 +, 0 *, 0 ~, 0 -)
@@ -163,11 +163,11 @@
 + getDefaultAdapter(): NfcAdapter  [API 10+]
 ```
 
-## Tag — declaration; API 10+ (5 +, 0 *, 0 ~, 0 -)
+## Tag — framework; API 10+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 10+]
-+ describeContents(): int  [API 10+]
++ CREATOR [field]  [API 10+]
+~ describeContents(): int  [API 10+]
 + getId(): byte[]  [API 10+]
 + getTechList(): String[]  [API 10+]
 + toString(): String  [API 10+]

@@ -99,6 +99,14 @@ public class DrmManagerClient implements AutoCloseable {
          * conveyed, such as the information type and message.
          */
         public void onEvent(DrmManagerClient client, DrmEvent event);
+
+        /**
+         * (API 11) The event with its attributes: listeners written for API 11 implement this one. The client calls
+         * it; unless overridden it calls {@link #onEvent(DrmManagerClient, DrmEvent)}.
+         */
+        default void onEvent(DrmManagerClient client, DrmEvent event, java.util.HashMap<String, Object> attributes) {
+            onEvent(client, event);
+        }
     }
 
     /**
@@ -169,7 +177,7 @@ public class DrmManagerClient implements AutoCloseable {
                 return;
             }
             if (null != mOnEventListener && null != event) {
-                mOnEventListener.onEvent(DrmManagerClient.this, event);
+                mOnEventListener.onEvent(DrmManagerClient.this, event, event.attributes());
             }
             if (null != mOnErrorListener && null != error) {
                 mOnErrorListener.onError(DrmManagerClient.this, error);

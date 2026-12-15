@@ -12,7 +12,7 @@ public abstract class AdvertisingSetCallback {
   public static final int ADVERTISE_SUCCESS = 0;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public AdvertisingSetCallback(a2w.Hidden hidden) { }
-  public AdvertisingSetCallback() { this((a2w.Hidden) null); }
+  public AdvertisingSetCallback() { super(); }
   public void onAdvertisingDataSet(android.bluetooth.le.AdvertisingSet advertisingSet, int status) { }
   public void onAdvertisingEnabled(android.bluetooth.le.AdvertisingSet advertisingSet, boolean enable, int status) { }
   public void onAdvertisingParametersUpdated(android.bluetooth.le.AdvertisingSet advertisingSet, int txPower, int status) { }

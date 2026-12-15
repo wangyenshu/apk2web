@@ -54,6 +54,9 @@ public class DrmEvent {
 
     private HashMap<String, Object> mAttributes = new HashMap<String, Object>();
 
+    /** the attributes (for API 11's three-argument OnEventListener.onEvent) */
+    HashMap<String, Object> attributes() { return mAttributes; }
+
     /**
      * Creates a <code>DrmEvent</code> object with the specified parameters.
      *

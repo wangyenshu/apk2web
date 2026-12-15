@@ -96,8 +96,9 @@ public final class Bundle extends BaseBundle implements Parcelable, Cloneable {
   public IBinder getBinder(String key) { Object o = map.get(key); return o instanceof IBinder ? (IBinder) o : null; }
 
   @Override public int describeContents() { return hasFileDescriptors() ? Parcelable.CONTENTS_FILE_DESCRIPTOR : 0; }
-  @Override public void writeToParcel(Parcel p, int flags) { writeMap(p); }
-  public void readFromParcel(Parcel p) { map.clear(); readMap(p, loader); }
+  /** (as Parcel.writeBundle: a marker, then the map; CREATOR reads it, as AIDL's generated code pairs them) */
+  @Override public void writeToParcel(Parcel p, int flags) { p.writeInt(1); writeMap(p); }
+  public void readFromParcel(Parcel p) { map.clear(); if (p.readInt() >= 0) readMap(p, loader); }
   @Override public String toString() { return "Bundle[" + map + "]"; }
   /** @hide the bundle may be unparcelled without class checks (all of the app's here): the same bundle */
   public static Bundle setDefusable(Bundle bundle, boolean defusable) { return bundle; }

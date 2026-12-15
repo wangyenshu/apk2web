@@ -5,7 +5,9 @@
 
 APP is an APK; several APKs (a base APK and its splits), or a directory of them; a split APK set (.apks from
 bundletool or SAI, .xapk from APKPure, .apkm from APKMirror, a .zip of APKs); or an Android App Bundle (.aab). APK
-expansion files (.obb) can be given too, as inputs or with --obb; XAPKs carry theirs.
+expansion files (.obb) can be given too, as inputs or with --obb; XAPKs carry theirs. The certificate the package is
+signed with is the app's signature on the page. Apps that use Google Play services or Firebase get microG's Google
+Play services (--gms, --no-gms).
 
 Pipeline (see README.md):
   1. apktool decodes the manifest and resources; build_res.py resolves them for the target device -> res.json
@@ -18,7 +20,7 @@ Pipeline (see README.md):
   6. the site is assembled: page, runtime, app.wasm, res.json, the APK itself (assets, drawables), the ARM emulator and
      the native libraries
 
-Needs JDK 17+, Maven, Python 3; Emscripten for the ARM emulator (only when the app has native code and no prebuilt
+Needs JDK 21+, Maven, Python 3; Emscripten for the ARM emulator (only when the app has native code and no prebuilt
 emulator is available).
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
@@ -32,7 +34,7 @@ SQLJS_SHA512 = 'HNdo5+2eSTEm7iLcfXUd2mjZX3Oe+5mJ0uDgIpirS7gSLHhZIw9kWDWxNcDVeFGE
 SQLJS_FILES = ('sql-wasm-browser.js', 'sql-wasm-browser.wasm')
 BINARYEN_VERSION = '133'
 # split APKs and app bundles: APKEditor merges a base APK and its splits into one APK; bundletool builds the
-# universal APK of an Android App Bundle
+# universal APK of an Android App Bundle (and its asset packs, merged the same way)
 APKEDITOR_VERSION = '1.4.5'
 APKEDITOR_SHA256 = '71999a1f28cf6b457aff17c139436349cd6ea30d75a0f9cd52f07bd52e21897b'
 BUNDLETOOL_VERSION = '1.18.1'
@@ -41,8 +43,10 @@ BINARYEN_SHA256 = '2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37
 # the WebAssembly features TeaVM's wasm-gc output uses (binaryen must not add newer encodings)
 WASM_FEATURES = ['--enable-gc', '--enable-reference-types', '--enable-exception-handling', '--enable-bulk-memory',
                  '--enable-nontrapping-float-to-int', '--enable-sign-ext', '--enable-mutable-globals', '--enable-multivalue']
-ABIS = ('armeabi-v7a', 'armeabi')   # what the emulator runs (ARMv7-A with VFP and NEON; ARMv5TE), best first
-EMU_ABIS = {'armeabi-v7a': 'full', 'armeabi': 'full'}
+# what the emulator runs, best first: 32-bit ARM (ARMv7-A with VFP and NEON; ARMv5TE), then AArch64 (ARMv8.0-A with
+# Advanced SIMD, CRC32, AES/SHA and atomics). An app with both gets its 32-bit libraries (--abi chooses).
+ABIS = ('armeabi-v7a', 'armeabi', 'arm64-v8a')
+EMU_ABIS = {'armeabi-v7a': 'full', 'armeabi': 'full', 'arm64-v8a': 'full'}
 
 
 def log(*a):
@@ -83,7 +87,9 @@ class Build:
         self.a = a
         self.inputs = [os.path.abspath(x) for x in a.inputs]
         self.apk = None   # the one APK the pipeline works on (prepare_input)
+        self.signed = []   # the given packages whose signatures name the app's certificate (prepare_input)
         self.obbs = [os.path.abspath(x) for x in a.obb or []]
+        self.fused = []   # the feature modules and asset packs merged into the APK (prepare_input)
         self.out = os.path.abspath(a.out)
         self.work = os.path.abspath(a.work or os.path.join(self.out + '.build'))
         self.cache = os.path.abspath(a.cache or os.path.join(ROOT, '.cache'))
@@ -95,6 +101,8 @@ class Build:
             try: mem = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES')
             except (ValueError, OSError, AttributeError): mem = 0
             if mem: os.environ['MAVEN_OPTS'] = (os.environ.get('MAVEN_OPTS', '') + ' -Xmx%dm' % max(1024, mem * 7 // 10 >> 20)).strip()
+        # and a deeper stack than the default: TeaVM's analyses recurse along long call chains (Play's libraries')
+        if '-Xss' not in os.environ.get('MAVEN_OPTS', ''): os.environ['MAVEN_OPTS'] = (os.environ.get('MAVEN_OPTS', '') + ' -Xss64m').strip()
 
     def w(self, *p): return os.path.join(self.work, *p)
 
@@ -129,7 +137,7 @@ class Build:
     # ------------------------------------------------------------ input formats
     def prepare_input(self):
         """turns what was given into one APK (self.apk) and a list of expansion files (self.obbs): split APKs are
-        merged, an app bundle becomes its universal APK"""
+        merged; an app bundle becomes its universal APK and the asset packs that leaves out, merged"""
         d = self.w('input')
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
@@ -146,9 +154,11 @@ class Build:
                 for f in sorted(os.listdir(x)):
                     if f.lower().endswith(('.apk', '.obb', '.apks', '.xapk', '.apkm', '.aab')): take(os.path.join(x, f))
             else: take(x)
+        self.signed = bundles + apks   # (a bundle's APKs carry the converter's key, the bundle its own)
         if bundles:
             if len(bundles) > 1 or apks: raise SystemExit('give one app bundle (.aab), without APKs')
-            apks = [self.universal_apk(bundles[0])]
+            apks = []
+            self.bundle_apks(bundles[0], os.path.join(d, 'bundle'), lambda p, n=None: apks.append(p))
         if not apks: raise SystemExit('no APK in the input')
         apks = choose_splits(apks)
         if len(apks) == 1:
@@ -160,11 +170,16 @@ class Build:
             log('merging %d split APKs: %s' % (len(apks), ', '.join(os.path.basename(a) for a in apks)))
             self.apk = self.w('merged.apk')
             run(['java', '-jar', self.apkeditor(), 'm', '-f', '-i', split_dir, '-o', self.apk], quiet=True)
+            # their modules (features, asset packs), which Google's Play libraries then find installed
+            names = [apk_split_name(a) for a in apks]
+            self.fused = sorted({n for n in names if n and not n.startswith('config.') and '.config.' not in n})
+            if self.fused: log('modules merged into the APK: ' + ', '.join(self.fused))
         if self.obbs: log('expansion files: ' + ', '.join(os.path.basename(o) for o in self.obbs))
 
-    def unpack_set(self, path, d, take):
+    def unpack_set(self, path, d, take, splits=False):
         """a split APK set. bundletool's .apks: its universal APK if it has one, else what bundletool hands a device
-        like the emulated one (a standalone APK if the set has those, else the splits of every module and language).
+        like the emulated one (a standalone APK if the set has those, else the splits of every module and language;
+        with splits, the splits when there are any).
         XAPK (APKs and Android/obb/...), APKM or any other zip of APKs: all its APKs and expansion files"""
         os.makedirs(d, exist_ok=True)
         with zipfile.ZipFile(path) as z:
@@ -172,9 +187,11 @@ class Build:
                 raise SystemExit('%s is encrypted (older APKMirror .apkm files are; current ones are not)' % path)
             names = [n for n in z.namelist() if not n.endswith('/')]
             if 'toc.pb' in names and 'universal.apk' not in names:
-                standalone = any(n.startswith('standalones/') for n in names)
+                standalone = any(n.startswith('standalones/') for n in names) and not (splits and any(n.startswith('splits/') for n in names))
                 dpi = int((self.a.screen or '@240').split('@')[-1] or 240)
-                for abis in (['armeabi-v7a', 'armeabi'], ['arm64-v8a'], ['x86_64', 'x86']):
+                specs = [['armeabi-v7a', 'armeabi'], ['arm64-v8a'], ['x86_64', 'x86']]
+                if self.a.abi: specs.insert(0, [self.a.abi])   # --abi: that one's splits first
+                for abis in specs:
                     spec = os.path.join(d, 'device.json')
                     json.dump({'supportedAbis': abis, 'supportedLocales': LANGUAGES, 'screenDensity': dpi,
                                'sdkVersion': 19 if standalone else 30}, open(spec, 'w'))
@@ -193,16 +210,46 @@ class Build:
                 with z.open(n) as src, open(dest, 'wb') as f: shutil.copyfileobj(src, f)
                 take(dest, n)
 
-    def universal_apk(self, aab):
-        """bundletool's universal APK of an app bundle: every module and install-time asset pack in one APK"""
-        out = self.w('input', 'universal.apks')
-        ks = os.path.join(self.cache, 'apk2web-debug.keystore')   # bundletool signs what it builds; any key does
+    def bundle_apks(self, aab, d, take):
+        """an app bundle's APKs: its universal APK (every module and install-time asset pack, all its resources) and
+        the asset packs a universal APK leaves out (on-demand and fast-follow ones, from the bundle's APKs for a device
+        like the emulated one), to be merged"""
+        universal = self.universal_apk(aab)
+        take(universal)
+        with zipfile.ZipFile(aab) as z: names = z.namelist()
+        modules = {n.split('/')[0] for n in names if n.endswith('/manifest/AndroidManifest.xml')}
+        def asset_pack(m):   # a module of assets, without code or resources
+            own = [n for n in names if n.startswith(m + '/')]
+            return any(n.startswith(m + '/assets/') for n in own) and not any(n.startswith((m + '/dex/', m + '/resources.pb')) for n in own)
+        if not any(asset_pack(m) for m in modules): return
+        with zipfile.ZipFile(universal) as z: have = set(z.namelist())
+        out = self.w('input', 'bundle.apks')
+        log('building the asset packs of', os.path.basename(aab))
+        run(['java', '-jar', self.bundletool(), 'build-apks', '--bundle=' + aab, '--output=' + out, '--overwrite'] + self.bundle_key(),
+            quiet=True)
+        found = []
+        self.unpack_set(out, d, lambda p, n=None: found.append(p), splits=True)
+        for p in found:
+            n = apk_split_name(p)
+            if not n or n.startswith('config.') or '.config.' in n or not is_asset_pack(p): continue
+            with zipfile.ZipFile(p) as z:
+                if all(e in have for e in z.namelist() if e.startswith('assets/')): continue   # (install-time: in the universal APK)
+            take(p)
+
+    def bundle_key(self):
+        """bundletool signs what it builds; any key does"""
+        ks = os.path.join(self.cache, 'apk2web-debug.keystore')
         if not os.path.exists(ks):
             run(['keytool', '-genkeypair', '-keystore', ks, '-storepass', 'android', '-keypass', 'android', '-alias', 'apk2web',
                  '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=apk2web'], quiet=True)
+        return ['--ks=' + ks, '--ks-pass=pass:android', '--ks-key-alias=apk2web', '--key-pass=pass:android']
+
+    def universal_apk(self, aab):
+        """bundletool's universal APK of an app bundle: every module and install-time asset pack in one APK"""
+        out = self.w('input', 'universal.apks')
         log('building the universal APK of', os.path.basename(aab))
         run(['java', '-jar', self.bundletool(), 'build-apks', '--bundle=' + aab, '--output=' + out, '--mode=universal',
-             '--overwrite', '--ks=' + ks, '--ks-pass=pass:android', '--ks-key-alias=apk2web', '--key-pass=pass:android'], quiet=True)
+             '--overwrite'] + self.bundle_key(), quiet=True)
         apk = self.w('input', 'universal.apk')
         with zipfile.ZipFile(out) as z, open(apk, 'wb') as f: f.write(z.read('universal.apk'))
         return apk
@@ -338,7 +385,7 @@ class Build:
         lst = self.w('fw-sources.txt')
         open(lst, 'w').write('\n'.join(srcs))
         cp = os.pathsep.join([deps['classlib']] + deps['jso'] + deps['platform'] + deps['bundled'])
-        run(['javac', '-nowarn', '-Xmaxerrs', '1000', '-encoding', 'UTF-8', '--release', '17', '-cp', cp, '-d', tmp, '@' + lst])
+        run(['javac', '-nowarn', '-Xmaxerrs', '1000', '-encoding', 'UTF-8', '--release', '21', '-cp', cp, '-d', tmp, '@' + lst])
         shutil.rmtree(os.path.join(tmp, 'a2w', 'gen'))   # the linker generates the real ones
         os.replace(tmp, out)
         return out
@@ -353,13 +400,18 @@ class Build:
                     log('warning: the emulator runs %s code only in part' % abi)
                 return abi, [os.path.join(lib, abi, f) for f in have[abi]]
         if any(have.values()):
-            log('warning: native libraries only for %s: no ARM build the emulator can run; native methods will throw '
-                'UnsatisfiedLinkError' % ', '.join(k for k, v in have.items() if v))
+            there = ', '.join(k for k, v in have.items() if v)
+            if self.a.abi: log('warning: --abi %s: the APK has no libraries for it, only for %s; native methods will throw '
+                               'UnsatisfiedLinkError' % (self.a.abi, there))
+            else: log('warning: native libraries only for %s: no ARM build the emulator can run; native methods will '
+                      'throw UnsatisfiedLinkError' % there)
         return None, []
 
     def asset_libs(self):
-        """ARM libraries an app carries outside lib/ (loaded by its own code, e.g. from assets): their strings name
-        the Java members native code uses"""
+        """libraries for the page's ABI that an app carries outside lib/ (loaded by its own code, e.g. from assets):
+        their strings name the Java members native code uses. AArch64 ones for an arm64-v8a page, else 32-bit ARM ones
+        (an app may carry both, and the page runs one)"""
+        want = (2, 183) if getattr(self, 'abi', None) == 'arm64-v8a' else (1, 40)
         out = []
         root = os.path.join(self.w('apk'), 'assets')
         for dp, _, fs in os.walk(root):
@@ -368,8 +420,38 @@ class Build:
                 try:
                     with open(p, 'rb') as h: head = h.read(20)
                 except OSError: continue
-                if head[:4] == b'\x7fELF' and head[4] == 1 and head[18] == 40: out.append(p)
+                if head[:4] == b'\x7fELF' and (head[4], head[18]) == want: out.append(p)
         return sorted(out)
+
+    def android_libs(self):
+        """[the runtime's libandroid] when the app uses it (32-bit ARM or AArch64, as the app's libraries are)"""
+        a = getattr(self, 'android_so', None)
+        return [a] if a else []
+
+    def libandroid(self, elfs):
+        """the runtime's libandroid (native/libandroid), when the app's libraries use what it implements (a native
+        activity, the looper, input queues, assets, native windows, the configuration, sensors, the choreographer,
+        OpenSL ES and AAudio, the camera and image readers, media codecs, extractors, muxers and DRM, also loaded with dlopen
+        as audio libraries like Oboe and FMOD do): its prebuilt when that matches its sources, else built with clang (or, without clang, the prebuilt
+        anyway)"""
+        a64 = getattr(self, 'abi', None) == 'arm64-v8a'   # (the page's ABI: its libraries and asset libraries are that one's)
+        name = 'liba2wandroid64.so' if a64 else 'liba2wandroid.so'
+        pre = os.path.join(LIBANDROID, name)
+        if not elfs or not os.path.exists(pre): return None
+        if not set().union(*(elf_imports(p) for p in elfs)) & elf_imports(pre, True) and not any(elf_mentions(p, DLOPEN_LIBS) for p in elfs):
+            return None
+        key = libandroid_hash()
+        stamp = os.path.join(LIBANDROID, 'SOURCE_HASH')
+        if os.path.exists(stamp) and open(stamp).read().strip() == key: return pre
+        built = os.path.join(self.cache, 'libandroid-' + key, name)
+        if os.path.exists(built): return built
+        if not shutil.which('clang'):
+            log('warning: native/libandroid changed since its prebuilt was built and there is no clang: using it anyway')
+            return pre
+        os.makedirs(os.path.dirname(built), exist_ok=True)
+        run(['bash', os.path.join(LIBANDROID, 'build.sh'), built + '.tmp'] + (['arm64'] if a64 else []))
+        os.replace(built + '.tmp', built)
+        return built
 
     def managed_strings(self):
         """Unity's C# scripts reach Java by name (AndroidJavaClass("com.x.Plugin").CallStatic("init")): the string
@@ -409,7 +491,7 @@ class Build:
         aj = self.android_jar()
         if aj: cmd += ['--android', aj]
         for t in deps['templates']: cmd += ['--template', t]
-        for s in sos + self.asset_libs() + self.managed_strings(): cmd += ['--so', s]   # strings for the JNI tables
+        for s in sos + self.asset_libs() + self.managed_strings() + self.android_libs(): cmd += ['--so', s]   # strings for the JNI tables
         for p in self.a.drop or []: cmd += ['--drop', p.replace('.', '/').rstrip('/') + '/']
         for p in self.a.keep or []: cmd += ['--keep', p.replace('.', '/').rstrip('/') + '/']
         run(cmd)
@@ -582,10 +664,20 @@ class Build:
                 shutil.copy(o, os.path.join(out, 'obb', n))
                 names.append(n)
             config['obb'] = names
+        cert = next(filter(None, (signing_certificate(p) for p in self.signed or [self.apk])), None)
+        if cert:   # the app's certificate: PackageManager's signatures (apps check them, and so do Google's APIs)
+            config['signature'], config['signatureScheme'] = cert[0].hex(), cert[1]
+        if self.gms():   # Google Play services, as microG provides them (a2w.gms)
+            config['gms'] = True
+        if self.fused:   # (as bundletool's standalone APKs name them: com.android.dynamic.apk.fused.modules)
+            config['fusedModules'] = ','.join(['base'] + self.fused)
         web = self.web_assets(out)
         if web: config['webAssets'] = web
-        if sos:   # what the libraries import, also those the app links itself (e.g. from its assets)
-            elfs = sos + self.asset_libs()
+        if self.android_libs():   # libandroid, which the page loads before the app's libraries
+            shutil.copy(self.android_so, os.path.join(out, 'libandroid.so'))   # (the build for the app's ABI)
+            config['androidLib'] = True
+        if sos:   # what the libraries import, also those the app links itself (e.g. from its assets), and libandroid
+            elfs = sos + self.asset_libs() + self.android_libs()
             config['imports'] = sorted(set().union(*(elf_imports(p) for p in elfs)) - set().union(*(elf_imports(p, True) for p in elfs)))
         json.dump(config, open(os.path.join(out, 'config.json'), 'w'), ensure_ascii=False, indent=1)
         idx = os.path.join(out, 'index.html')
@@ -593,6 +685,11 @@ class Build:
         h = h.replace('<!--icon-->', '<link rel="icon" href="%s">' % icon if icon else '')
         open(idx, 'w', encoding='utf-8').write(h)
         shutil.copy(os.path.join(link_out, 'link-report.txt'), os.path.join(self.work, 'link-report.txt'))
+
+    def gms(self):
+        """whether the page has Google Play services: when the app uses their client libraries or Firebase's"""
+        if self.a.gms is not None: return self.a.gms
+        return any(self.uses(self.jars, p) for p in (b'com/google/android/gms/', b'com/google/firebase/'))
 
     def web_assets(self, out):
         """HTML pages in the assets (a WebView's file:///android_asset/ pages, Cordova's www/): the folders that hold
@@ -628,6 +725,9 @@ class Build:
         fw = self.framework(deps)
         self.patched_teavm(deps)
         abi, sos = self.native_libs(d) if not self.a.no_native else (None, [])
+        self.abi = abi
+        self.android_so = self.libandroid(sos + self.asset_libs()) if sos else None
+        if self.android_so: log('libandroid: the app\'s libraries use it (native activity, looper, input, assets, windows, sensors, OpenSL ES, AAudio, camera, media)')
         missing = self.w('missing.txt')
         open(missing, 'w').close()
         wasm = None
@@ -695,26 +795,193 @@ def choose_splits(apks):
     return [p for p in apks if not found[p] or found[p] & runnable or package_has_code(p)]
 
 
+def apk_split_name(p):
+    """an APK's split name (its manifest's split attribute; None for a base APK), from the binary manifest"""
+    import struct
+    try:
+        with zipfile.ZipFile(p) as z: b = z.read('AndroidManifest.xml')
+    except (OSError, KeyError, zipfile.BadZipFile): return None
+    strings, pos = [], 8
+    while pos + 8 <= len(b):
+        kind, hsize, size = struct.unpack_from('<HHI', b, pos)
+        if size < 8: return None
+        if kind == 0x0001:   # the string pool
+            count, _, flags, start = struct.unpack_from('<IIII', b, pos + 8)
+            utf8 = flags & 0x100
+            for i in range(count):
+                o = pos + start + struct.unpack_from('<I', b, pos + hsize + 4 * i)[0]
+                if utf8:
+                    o += 2 if b[o] & 0x80 else 1   # (the length in characters)
+                    n = b[o]
+                    if n & 0x80: n, o = (n & 0x7f) << 8 | b[o + 1], o + 2
+                    else: o += 1
+                    strings.append(b[o:o + n].decode('utf-8', 'replace'))
+                else:
+                    n = struct.unpack_from('<H', b, o)[0]
+                    if n & 0x8000: n, o = (n & 0x7fff) << 16 | struct.unpack_from('<H', b, o + 2)[0], o + 4
+                    else: o += 2
+                    strings.append(b[o:o + 2 * n].decode('utf-16-le', 'replace'))
+        elif kind == 0x0102:   # the first start tag: <manifest>, its attributes
+            ext = pos + hsize
+            astart, asize, count = struct.unpack_from('<HHH', b, ext + 8)
+            for i in range(count):
+                a = ext + astart + i * asize
+                _, name, raw = struct.unpack_from('<iii', b, a)
+                if 0 <= name < len(strings) and strings[name] == 'split' and 0 <= raw < len(strings): return strings[raw]
+            return None
+        pos += size
+    return None
+
+
+def is_asset_pack(p):
+    """whether an APK is an asset pack's: assets, without code or resources"""
+    with zipfile.ZipFile(p) as z: names = z.namelist()
+    return any(n.startswith('assets/') for n in names) and not any(n.endswith('.dex') or n == 'resources.arsc' for n in names)
+
+
 def package_has_code(p):
     with zipfile.ZipFile(p) as z: return any(n.endswith('.dex') for n in z.namelist())
 
 
+LIBANDROID = os.path.join(ROOT, 'native', 'libandroid')
+
+
+def libandroid_hash():
+    """native/libandroid's sources (android.c, audio.c, the interface ids, its headers, build.sh), as its SOURCE_HASH
+    records them"""
+    h = hashlib.sha256()
+    files = ['android.c', 'audio.c', 'sl_iids.inc', 'camera.c', 'camera_tags.inc', 'media.c', 'media_keys.inc', 'build.sh'] + sorted(os.path.relpath(os.path.join(b, f), LIBANDROID)
+                                               for b, _, fs in os.walk(os.path.join(LIBANDROID, 'include')) for f in fs)
+    for f in files:
+        h.update(f.encode()); h.update(open(os.path.join(LIBANDROID, f), 'rb').read())
+    return h.hexdigest()[:16]
+
+
+# ------------------------------------------------------------ APK signatures
+def signing_certificate(path):
+    """the certificate (DER) a package is signed with and the scheme that has it (SigningInfo: 1 JAR, 2 or 3 the APK
+    signing block): v2 first (with key rotation it is the original key's, which PackageInfo.signatures shows), then
+    v3, then the JAR signature's PKCS #7 block (META-INF/*.RSA, .DSA, .EC; also an app bundle's). None if unsigned."""
+    try:
+        with open(path, 'rb') as f: data = f.read()
+    except OSError:
+        return None
+    block = apk_signing_block(data)
+    for scheme, ids in ((2, (0x7109871a,)), (3, (0xf05368c0, 0x1b93ad61))):
+        for i in ids:
+            if i in block:
+                c = signing_block_certificate(block[i])
+                if c: return c, scheme
+    try:
+        with zipfile.ZipFile(path) as z:
+            for n in sorted(z.namelist()):
+                if re.match(r'^META-INF/[^/]+\.(RSA|DSA|EC)$', n, re.I):
+                    c = pkcs7_certificate(z.read(n))
+                    if c: return c, 1
+    except zipfile.BadZipFile:
+        pass
+    return None
+
+
+def apk_signing_block(data):
+    """the APK signing block's pairs (id -> value), found before the central directory; {} without one"""
+    import struct
+    eocd = data.rfind(b'PK\x05\x06', max(0, len(data) - 65557))
+    if eocd < 0 or eocd + 22 > len(data): return {}
+    cd = struct.unpack_from('<I', data, eocd + 16)[0]
+    if cd < 32 or cd > len(data) or data[cd - 16:cd] != b'APK Sig Block 42': return {}
+    size = struct.unpack_from('<Q', data, cd - 24)[0]
+    start = cd - size - 8
+    if start < 0 or struct.unpack_from('<Q', data, start)[0] != size: return {}
+    pairs, pos = {}, start + 8
+    while pos + 12 <= cd - 24:
+        n = struct.unpack_from('<Q', data, pos)[0]
+        if n < 4 or pos + 8 + n > cd - 24: break
+        pairs[struct.unpack_from('<I', data, pos + 8)[0]] = data[pos + 12:pos + 8 + n]
+        pos += 8 + n
+    return pairs
+
+
+def signing_block_certificate(value):
+    """the first signer's first certificate in a v2/v3 block value: signers[0] > signed data > certificates[0]"""
+    import struct
+    def seq(b, pos):   # a u32 length-prefixed field: (contents, next position)
+        if pos + 4 > len(b): raise ValueError
+        n = struct.unpack_from('<I', b, pos)[0]
+        if pos + 4 + n > len(b): raise ValueError
+        return b[pos + 4:pos + 4 + n], pos + 4 + n
+    try:
+        signers, _ = seq(value, 0)
+        signer, _ = seq(signers, 0)
+        signed, _ = seq(signer, 0)
+        _digests, pos = seq(signed, 0)
+        certs, _ = seq(signed, pos)
+        cert, _ = seq(certs, 0)
+        return cert or None
+    except ValueError:
+        return None
+
+
+def pkcs7_certificate(der):
+    """the first certificate of a PKCS #7 SignedData (ContentInfo > [0] > SignedData > [0] IMPLICIT certificates)"""
+    def tlv(b, pos):   # (tag, contents start, end)
+        if pos + 2 > len(b): raise ValueError
+        tag, n, pos = b[pos], b[pos + 1], pos + 2
+        if n & 0x80:
+            k = n & 0x7f
+            if k == 0 or k > 4 or pos + k > len(b): raise ValueError
+            n, pos = int.from_bytes(b[pos:pos + k], 'big'), pos + k
+        if pos + n > len(b): raise ValueError
+        return tag, pos, pos + n
+    try:
+        tag, s, e = tlv(der, 0)   # ContentInfo
+        tag, s, _ = tlv(der, tlv(der, s)[2])   # (the content type) [0] EXPLICIT
+        tag, s, e = tlv(der, s)   # SignedData
+        pos = s
+        while pos < e:
+            tag, cs, ce = tlv(der, pos)
+            if tag == 0xA0:   # certificates
+                t, s2, e2 = tlv(der, cs)
+                return der[cs:e2] if t == 0x30 else None
+            pos = ce
+    except ValueError:
+        pass
+    return None
+
+
+# libraries and functions apps reach through dlopen and dlsym (Oboe, FMOD, camera and media wrappers), which their imports do not show
+DLOPEN_LIBS = (b'libaaudio.so', b'libOpenSLES.so', b'AAudioStreamBuilder_openStream', b'slCreateEngine', b'libcamera2ndk.so',
+               b'libmediandk.so', b'ACameraManager_create', b'AImageReader_new', b'AMediaCodec_createDecoderByType', b'AMediaExtractor_new')
+
+
+def elf_mentions(path, needles):
+    """whether a library's bytes hold one of the strings (names it dlopens or looks up with dlsym)"""
+    try: b = open(path, 'rb').read()
+    except OSError: return False
+    return any(n in b for n in needles)
+
+
 def elf_imports(path, defined=False):
-    """names a 32-bit ARM ELF library imports (undefined dynamic symbols), or with defined=True those it exports"""
+    """names an ELF library (32- or 64-bit) imports (undefined dynamic symbols), or with defined=True those it exports"""
     import struct
     try: b = open(path, 'rb').read()
     except OSError: return set()
-    if b[:4] != b'\x7fELF' or b[4] != 1: return set()
-    shoff, = struct.unpack_from('<I', b, 32)
-    shentsize, shnum = struct.unpack_from('<HH', b, 46)
+    if b[:4] != b'\x7fELF' or b[4] not in (1, 2): return set()
+    is64 = b[4] == 2
+    shoff, = struct.unpack_from('<Q' if is64 else '<I', b, 40 if is64 else 32)
+    shentsize, shnum = struct.unpack_from('<HH', b, 58 if is64 else 46)
     out = set()
     try:
-        secs = [struct.unpack_from('<IIIIIIIIII', b, shoff + i * shentsize) for i in range(shnum)]
+        # section headers as (name, type, flags, addr, offset, size, link, ...); symbols as (name, info, shndx)
+        if is64: secs = [(lambda t: (t[0], t[1], t[2], t[3], t[4], t[5], t[6]))(struct.unpack_from('<IIQQQQII', b, shoff + i * shentsize)) for i in range(shnum)]
+        else: secs = [struct.unpack_from('<IIIIIIIIII', b, shoff + i * shentsize) for i in range(shnum)]
+        esz = 24 if is64 else 16
         for sec in secs:
             if sec[1] != 11: continue   # SHT_DYNSYM
             strtab = secs[sec[6]]
-            for k in range(1, sec[5] // 16):
-                name, _, _, info, _, shndx = struct.unpack_from('<IIIBBH', b, sec[4] + 16 * k)
+            for k in range(1, sec[5] // esz):
+                if is64: name, info, _, shndx = struct.unpack_from('<IBBH', b, sec[4] + esz * k)
+                else: name, _, _, info, _, shndx = struct.unpack_from('<IIIBBH', b, sec[4] + esz * k)
                 if bool(shndx) != defined or (info >> 4) not in (1, 2) or not name: continue
                 o = strtab[4] + name
                 n = b[o:b.index(b'\0', o)].decode('ascii', 'replace')
@@ -807,8 +1074,12 @@ def main():
     p.add_argument('--screen', help='WIDTHxHEIGHT@DPI (default 800x480@240, turned to the app orientation)')
     p.add_argument('--orientation', choices=('land', 'port'), help='default: from the manifest, else portrait')
     p.add_argument('--sdk', type=int, help='API level the app sees (default: its minSdkVersion, at least 19)')
-    p.add_argument('--abi', choices=ABIS, help='native library ABI to use (default: the best one present)')
+    p.add_argument('--abi', choices=ABIS, help='native library ABI to use (default: the best one present, 32-bit ARM first)')
     p.add_argument('--no-native', action='store_true', help='ignore native libraries')
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--gms', dest='gms', action='store_true', default=None,
+                   help='give the app Google Play services (microG\'s; default: when it uses them or Firebase)')
+    g.add_argument('--no-gms', dest='gms', action='store_false', help='no Google Play services, as on a device without them')
     p.add_argument('--android-jar', help='android.jar for the shapes of SDK classes (default: newest in $ANDROID_HOME)')
     p.add_argument('--drop', action='append', help='package whose classes are replaced by no-op stubs (repeatable)')
     p.add_argument('--keep', action='append', help='package to keep although it is on the default SDK drop list')

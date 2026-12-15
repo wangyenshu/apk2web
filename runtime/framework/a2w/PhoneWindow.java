@@ -12,6 +12,7 @@ public class PhoneWindow extends Window {
   public final class DecorView extends FrameLayout {
     DecorView(Context c) { super(c); }
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+      if (toInputQueue(e, 0)) return true;
       // Back ends a primary action mode first
       if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && mPrimaryActionMode != null) {
         if (e.getAction() == KeyEvent.ACTION_UP) mPrimaryActionMode.finish();
@@ -23,10 +24,12 @@ public class PhoneWindow extends Window {
     @Override public ActionMode startActionMode(ActionMode.Callback callback) { return startActionModeForChild(this, callback, ActionMode.TYPE_PRIMARY); }
     @Override public ActionMode startActionMode(ActionMode.Callback callback, int type) { return startActionModeForChild(this, callback, type); }
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
+      if (toInputQueue(e, 1)) return true;
       Callback cb = getCallback();
       return cb != null ? cb.dispatchTouchEvent(e) : super.dispatchTouchEvent(e);
     }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+      if (toInputQueue(e, 2)) return true;
       Callback cb = getCallback();
       return cb != null ? cb.dispatchGenericMotionEvent(e) : super.dispatchGenericMotionEvent(e);
     }
@@ -104,6 +107,8 @@ public class PhoneWindow extends Window {
     WindowManager.LayoutParams a = getAttributes();
     if (mIsFloating) { a.width = ViewGroup.LayoutParams.WRAP_CONTENT; a.height = ViewGroup.LayoutParams.WRAP_CONTENT; }
     if ("true".equals(dim)) { a.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND; a.dimAmount = Values.parseFloat(dimAmount, 0.6f); }
+    // the wallpaper behind the window (Theme.Wallpaper and the like)
+    if ("true".equals(t.get("a", "windowShowWallpaper"))) a.flags |= WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER;
     a.format = mIsFloating || mIsTranslucent ? PixelFormat.TRANSLUCENT : PixelFormat.OPAQUE;
   }
   /** the window features the theme asks for (the platform action bar), unless the app requested its own */
@@ -191,11 +196,74 @@ public class PhoneWindow extends Window {
   /** adds the decor to the window manager (activities: on first resume; dialogs: on show) */
   public void show(ViewRoot group) {
     installDecor();
-    if (mRoot == null) { mRoot = Windows.add(mDecor, getAttributes(), group, Windows.displayOf(getContext())); mRoot.window = this; }
+    if (mRoot == null) {
+      mRoot = Windows.add(mDecor, getAttributes(), group, Windows.displayOf(getContext()));
+      mRoot.window = this;
+      inputQueueAttached();
+    }
     setVisible(true);
   }
   public void hide() { setVisible(false); }
-  public void remove() { if (mRoot != null) { if (mDecor.getParent() != null) Windows.remove(mDecor); mRoot = null; } }
+  public void remove() {
+    if (mRoot != null) {
+      inputQueueDetached();
+      if (mDecor.getParent() != null) Windows.remove(mDecor);
+      mRoot = null;
+    }
+  }
+
+  // ---------------------------------------------------------------- a native activity's window
+  // (Window.takeSurface, takeInputQueue): its surface and its input events are native code's
+  InputQueue.Callback mTakeInputQueueCallback;
+  NativeSurfaceView mTakenSurface;
+  InputQueue mInputQueue;
+  boolean mRedispatching;
+  @Override public void takeSurface(SurfaceHolder.Callback2 callback) {
+    installDecor();
+    if (mTakenSurface != null) { mDecor.removeView(mTakenSurface); mTakenSurface = null; }
+    if (callback == null) return;
+    mTakenSurface = new NativeSurfaceView(getContext(), this, callback);
+    mDecor.addView(mTakenSurface, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+  }
+  @Override public void takeInputQueue(InputQueue.Callback callback) {
+    mTakeInputQueueCallback = callback;
+    if (mRoot != null) { inputQueueDetached(); inputQueueAttached(); }
+  }
+  /** the window was added: the taker gets its input queue (as the view root makes it) */
+  void inputQueueAttached() {
+    if (mTakeInputQueueCallback == null || mInputQueue != null) return;
+    mInputQueue = new InputQueue();
+    mTakeInputQueueCallback.onInputQueueCreated(mInputQueue);
+  }
+  void inputQueueDetached() {
+    InputQueue q = mInputQueue;
+    if (q == null) return;
+    mInputQueue = null;
+    if (mTakeInputQueueCallback != null) mTakeInputQueueCallback.onInputQueueDestroyed(q);
+    q.dispose();
+  }
+  /** an event reaching the decor goes to the input queue (kind: 0 key, 1 touch, 2 generic motion); one native code
+   *  does not handle comes back through the decor afterwards, as the view root's later input stages see it */
+  boolean toInputQueue(InputEvent e, int kind) {
+    if (mInputQueue == null || mRedispatching) return false;
+    InputEvent copy = e instanceof KeyEvent ? new KeyEvent((KeyEvent) e) : MotionEvent.obtain((MotionEvent) e);
+    mInputQueue.sendInputEvent(copy, new Object[] {copy, kind}, true, (token, handled) -> {
+      Object[] t = (Object[]) token;
+      if (handled || mDecor == null) return;
+      mRedispatching = true;
+      try {
+        int k = (Integer) t[1];
+        if (k == 0) mDecor.dispatchKeyEvent((KeyEvent) t[0]);
+        else if (k == 1) mDecor.dispatchTouchEvent((MotionEvent) t[0]);
+        else mDecor.dispatchGenericMotionEvent((MotionEvent) t[0]);
+      } finally {
+        mRedispatching = false;
+      }
+    });
+    return true;
+  }
+  /** the native activity's window surface, if native code took it */
+  public NativeSurfaceView takenSurface() { return mTakenSurface; }
   public ViewRoot root() { return mRoot; }
   // ---------------------------------------------------------------- action modes
   ActionMode mPrimaryActionMode, mFloatingActionMode;

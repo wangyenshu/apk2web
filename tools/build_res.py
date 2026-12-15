@@ -414,7 +414,7 @@ def deref_strings(arr, strings):
 
 
 for k, arr in base['arrays'].items(): base['arrays'][k] = deref_strings(arr, base['strings'])
-for loc, v in locales.items():
+for v in locales.values():
     for k, arr in v['arrays'].items(): v['arrays'][k] = deref_strings(arr, v['strings'] or base['strings'])
 
 # ---------------------------------------------------------------- files
@@ -566,6 +566,17 @@ def meta_of(e):
     return out
 
 
+def props_of(e):
+    """<property> elements (PackageManager.Property): name -> ['r', reference] or ['v', value]"""
+    out = {}
+    for m in e.findall('property'):
+        if m.get(A + 'resource') is not None:
+            out[m.get(A + 'name')] = ['r', m.get(A + 'resource')]
+        else:
+            out[m.get(A + 'name')] = ['v', meta_value(m.get(A + 'value')) if m.get(A + 'value') is not None else '']
+    return out
+
+
 def filters(x):
     """intent filters: actions, categories, data schemes/hosts/paths and MIME types"""
     out = []
@@ -588,7 +599,7 @@ for a in app.findall('activity'):
                        'orientation': a.get(A + 'screenOrientation') or '',
                        'label': resval(a.get(A + 'label')), 'config': a.get(A + 'configChanges') or '',
                        'actions': sorted({x.get(A + 'name') for f in a.findall('intent-filter') for x in f.findall('action')}),
-                       'filters': filters(a), 'meta': meta_of(a),
+                       'filters': filters(a), 'meta': meta_of(a), 'props': props_of(a),
                        'parent': cname(a.get(A + 'parentActivityName')) if a.get(A + 'parentActivityName') else None,
                        'attrs': attrs_of(a)})
 for al in app.findall('activity-alias'):
@@ -608,7 +619,8 @@ def comp(tag):
         out.append({'name': cname(x.get(A + 'name')),
                     'actions': sorted({y.get(A + 'name') for f in x.findall('intent-filter') for y in f.findall('action')}),
                     'filters': filters(x), 'enabled': x.get(A + 'enabled') != 'false',
-                    'authorities': x.get(A + 'authorities') or '', 'meta': meta_of(x), 'attrs': attrs_of(x)})
+                    'authorities': x.get(A + 'authorities') or '', 'meta': meta_of(x), 'props': props_of(x),
+                    'attrs': attrs_of(x)})
     return out
 
 
@@ -639,7 +651,7 @@ out = {
     'arrays': base['arrays'], 'plurals': base['plurals'], 'styles': base['styles'], 'attrs': base['attrs'],
     'integers': base['integers'], 'bools': base['bools'], 'dimens': base['dimens'], 'fractions': base['fractions'],
     'drawables': drawables, 'layouts': layouts, 'anims': anims, 'raws': raws, 'xmls': xmls, 'fonts': fonts,
-    'meta': meta, 'activities': activities, 'components': components,
+    'meta': meta, 'props': props_of(app), 'activities': activities, 'components': components,
     'appTheme': app.get(A + 'theme') or '', 'appLabel': resval(app.get(A + 'label')), 'icon': icon_file,
     'appLabelRef': app.get(A + 'label') or '', 'appIconRef': icon,
     'version': version, 'minSdk': min_sdk, 'targetSdk': target_sdk,

@@ -6,7 +6,7 @@ package android.net.sip;
 public class SipAudioCall {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public SipAudioCall(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public SipAudioCall(android.content.Context context, android.net.sip.SipProfile localProfile) { this((a2w.Hidden) null); a2w.Stubs.hit("android.net.sip.SipAudioCall.<init>"); }
+  @a2w.Absent public SipAudioCall(android.content.Context context, android.net.sip.SipProfile localProfile) { this((a2w.Hidden) null); }
   @a2w.Absent public void answerCall(int timeout) throws android.net.sip.SipException {  }
   @a2w.Absent public void attachCall(android.net.sip.SipSession session, java.lang.String sessionDescription) throws android.net.sip.SipException {  }
   @a2w.Absent public void close() {  }
@@ -32,7 +32,7 @@ public class SipAudioCall {
   public static class Listener {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Listener(a2w.Hidden hidden) { }
-    public Listener() { this((a2w.Hidden) null); }
+    public Listener() { super(); }
     public void onCallBusy(android.net.sip.SipAudioCall call) { }
     public void onCallEnded(android.net.sip.SipAudioCall call) { }
     public void onCallEstablished(android.net.sip.SipAudioCall call) { }

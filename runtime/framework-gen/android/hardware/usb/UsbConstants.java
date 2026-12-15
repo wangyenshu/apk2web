@@ -39,5 +39,5 @@ public final class UsbConstants {
   public static final int USB_TYPE_VENDOR = 64;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public UsbConstants(a2w.Hidden hidden) { }
-  public UsbConstants() { this((a2w.Hidden) null); }
+  public UsbConstants() { super(); }
 }

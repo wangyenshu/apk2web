@@ -15,7 +15,7 @@ public abstract class Conference extends android.telecom.Conferenceable {
   /** (state of the property ringbackRequested, not part of the API) */ public boolean a2w$ringbackRequested;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public Conference(a2w.Hidden hidden) { super((a2w.Hidden) null); }
-  @a2w.NotImplemented public Conference(android.telecom.PhoneAccountHandle phoneAccount) { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.Conference.<init>"); }
+  @a2w.Absent public Conference(android.telecom.PhoneAccountHandle phoneAccount) { this((a2w.Hidden) null); }
   @a2w.Absent public final boolean addConnection(android.telecom.Connection connection) { return false; }
   @a2w.Absent public static android.telecom.Conference createFailedConference(android.telecom.DisconnectCause disconnectCause, android.telecom.PhoneAccountHandle phoneAccount) { return null; }
   @a2w.Absent public final void destroy() {  }

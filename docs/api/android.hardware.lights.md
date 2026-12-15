@@ -2,11 +2,11 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## Light — declaration; API 31+ (11 +, 0 *, 0 ~, 0 -)
+## Light — framework; API 31+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 31+]
-+ describeContents(): int  [API 31+]
++ CREATOR [field]  [API 31+]
+~ describeContents(): int  [API 31+]
 + equals(Object): boolean  [API 31+]
 + getId(): int  [API 31+]
 + getName(): String  [API 31+]
@@ -19,24 +19,24 @@
 + writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## LightState — declaration; API 31+ (0 +, 5 *, 0 ~, 0 -)
+## LightState — framework; API 31+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 31+]
-* describeContents(): int  [API 31+]
-* getColor(): int  [API 31+]
-* getPlayerId(): int  [API 31+]
-* toString(): String  [API 31+]
-* writeToParcel(Parcel, int): void  [API 31+]
+~ describeContents(): int  [API 31+]
++ getColor(): int  [API 31+]
++ getPlayerId(): int  [API 31+]
++ toString(): String  [API 31+]
++ writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## LightState.Builder — declaration; API 31+ (0 +, 4 *, 0 ~, 0 -)
+## LightState.Builder — framework; API 31+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 31+]
-* build(): LightState  [API 31+]
-* setColor(int): LightState.Builder  [API 31+]
-* setPlayerId(int): LightState.Builder  [API 31+]
++ Builder()  [API 31+]
++ build(): LightState  [API 31+]
++ setColor(int): LightState.Builder  [API 31+]
++ setPlayerId(int): LightState.Builder  [API 31+]
 ```
 
 ## LightsManager — framework; API 31+ (3 +, 0 *, 0 ~, 0 -)
@@ -54,7 +54,7 @@
 + requestLights(LightsRequest): void  [API 31+]
 ```
 
-## LightsRequest — declaration; API 31+ (3 +, 0 *, 0 ~, 0 -)
+## LightsRequest — framework; API 31+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + getLightStates(): List  [API 31+]
@@ -62,10 +62,10 @@
 + getLightsAndStates(): Map  [API 31+]
 ```
 
-## LightsRequest.Builder — declaration; API 31+ (3 +, 0 *, 0 ~, 1 -)
+## LightsRequest.Builder — framework; API 31+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder()  [API 31+]
++ Builder()  [API 31+]
 + addLight(Light, LightState): LightsRequest.Builder  [API 31+]
 + build(): LightsRequest  [API 31+]
 + clearLight(Light): LightsRequest.Builder  [API 31+]

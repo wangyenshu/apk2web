@@ -13,7 +13,7 @@ public abstract class TvInputService extends android.app.Service {
   public static final java.lang.String SERVICE_META_DATA = "android.media.tv.input";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TvInputService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public TvInputService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvInputService.<init>"); }
+  public TvInputService() { super(); }
   @a2w.Absent public final android.os.IBinder onBind(android.content.Intent intent) { return null; }
   @a2w.Absent public android.media.tv.TvInputService.RecordingSession onCreateRecordingSession(java.lang.String inputId) { return null; }
   @a2w.Absent public android.media.tv.TvInputService.RecordingSession onCreateRecordingSession(java.lang.String inputId, java.lang.String sessionId) { return null; }
@@ -25,7 +25,7 @@ public abstract class TvInputService extends android.app.Service {
   public static abstract class HardwareSession extends android.media.tv.TvInputService.Session {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public HardwareSession(a2w.Hidden hidden) { super((a2w.Hidden) null); }
-    @a2w.NotImplemented public HardwareSession(android.content.Context context) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvInputService.HardwareSession.<init>"); }
+    @a2w.Absent public HardwareSession(android.content.Context context) { this((a2w.Hidden) null); }
     public abstract java.lang.String getHardwareInputId();
     public void onHardwareVideoAvailable() { }
     public void onHardwareVideoUnavailable(int reason) { }
@@ -36,7 +36,7 @@ public abstract class TvInputService extends android.app.Service {
   public static abstract class RecordingSession {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public RecordingSession(a2w.Hidden hidden) { }
-    @a2w.NotImplemented public RecordingSession(android.content.Context context) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvInputService.RecordingSession.<init>"); }
+    @a2w.Absent public RecordingSession(android.content.Context context) { this((a2w.Hidden) null); }
     @a2w.Absent public void notifyError(int error) {  }
     @a2w.Absent public void notifyRecordingStopped(android.net.Uri recordedProgramUri) {  }
     @a2w.Absent public void notifyTuned(android.net.Uri channelUri) {  }
@@ -55,7 +55,7 @@ public abstract class TvInputService extends android.app.Service {
   public static abstract class Session implements android.view.KeyEvent.Callback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Session(a2w.Hidden hidden) { }
-    @a2w.NotImplemented public Session(android.content.Context context) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvInputService.Session.<init>"); }
+    @a2w.Absent public Session(android.content.Context context) { this((a2w.Hidden) null); }
     @a2w.Absent public void layoutSurface(int left, int top, int right, int bottom) {  }
     @a2w.Absent public void notifyAdBufferConsumed(android.media.tv.AdBuffer buffer) {  }
     @a2w.Absent public void notifyAdResponse(android.media.tv.AdResponse response) {  }

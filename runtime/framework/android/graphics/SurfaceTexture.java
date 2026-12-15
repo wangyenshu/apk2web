@@ -195,7 +195,7 @@ public class SurfaceTexture {
       wait = mLastPost + 16 - now;
       mLastPost = Math.max(now, mLastPost + 16);
     }
-    if (Looper.myLooper() != Looper.getMainLooper() && wait > 0) {
+    if (Looper.myLooper() != Looper.getMainLooper() && wait > 0 && !a2w.Host.inNative()) {
       try { Thread.sleep(wait); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
   }

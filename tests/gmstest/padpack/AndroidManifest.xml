@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The test bundle's asset pack: on-demand, as games deliver large assets with Play Asset Delivery. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:dist="http://schemas.android.com/apk/distribution"
+    package="com.a2w.gmstest" split="padpack">
+  <dist:module dist:type="asset-pack">
+    <dist:fusing dist:include="true" />
+    <dist:delivery>
+      <dist:on-demand />
+    </dist:delivery>
+  </dist:module>
+</manifest>

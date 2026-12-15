@@ -33,10 +33,10 @@
 + onMonitoringSystemChange(int, boolean, Location): void  [API 18-20, removed in 21]
 ```
 
-## GeofenceHardwareRequest — declaration; API 18-20, removed in 21 (4 +, 9 *, 0 ~, 0 -)
+## GeofenceHardwareRequest — declaration; API 18-20, removed in 21 (5 +, 8 *, 0 ~, 0 -)
 
 ```
-* GeofenceHardwareRequest()  [API 18-20, removed in 21]
++ GeofenceHardwareRequest()  [API 18-20, removed in 21]
 + createCircularGeofence(double, double, double): GeofenceHardwareRequest  [API 18-20, removed in 21]
 * getLastTransition(): int  [API 18-20, removed in 21]
 + getLatitude(): double  [API 18-20, removed in 21]

@@ -336,7 +336,45 @@ public final class FileChannelImpl extends FileChannel {
     return l;
   }
 
+  /** read-write mappings made by this channel, written back when it closes */
+  private ArrayList<Mappings.Mapping> mappings;
+
+  @Override public ByteBuffer map(MapMode mode, long position, long size) throws IOException {
+    ensureOpen();
+    if (mode == null) throw new NullPointerException("Mode is null");
+    if (mode != MapMode.READ_ONLY && !writable) throw new NonWritableChannelException();
+    if (!readable) throw new NonReadableChannelException();
+    if (position < 0L) throw new IllegalArgumentException("Negative position");
+    if (size < 0L) throw new IllegalArgumentException("Negative size");
+    if (position + size < 0) throw new IllegalArgumentException("Position + size overflow");
+    if (size > Integer.MAX_VALUE) throw new IllegalArgumentException("Size exceeds Integer.MAX_VALUE");
+    if (store.size() < position + size) {
+      if (!writable) throw new IOException("Channel not open for writing - cannot extend file to required size");
+      store.truncate(position + size);
+      store.force();
+    }
+    byte[] data = new byte[(int) size];
+    for (int done = 0; done < data.length; ) {
+      int n = store.readAt(position + done, data, done, data.length - done);
+      if (n < 0) break;
+      done += n;
+    }
+    ByteBuffer b = ByteBuffer.wrap(data);
+    if (mode == MapMode.READ_ONLY) return b.asReadOnlyBuffer();
+    if (mode == MapMode.READ_WRITE) {
+      Mappings.Mapping m = Mappings.add(data, store, store.path(), position);
+      synchronized (this) {
+        if (mappings == null) mappings = new ArrayList<>();
+        mappings.add(m);
+      }
+    }
+    return b;   // (PRIVATE: changes stay in the buffer)
+  }
+
   @Override protected void implCloseChannel() throws IOException {
+    ArrayList<Mappings.Mapping> ms;
+    synchronized (this) { ms = mappings; mappings = null; }
+    if (ms != null) for (Mappings.Mapping m : ms) m.closing();
     String p = store.path();
     if (p != null) {
       synchronized (LOCKS) {

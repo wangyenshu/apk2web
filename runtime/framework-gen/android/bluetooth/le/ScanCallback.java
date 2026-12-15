@@ -12,7 +12,7 @@ public abstract class ScanCallback {
   public static final int SCAN_FAILED_SCANNING_TOO_FREQUENTLY = 6;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public ScanCallback(a2w.Hidden hidden) { }
-  public ScanCallback() { this((a2w.Hidden) null); }
+  public ScanCallback() { super(); }
   public void onBatchScanResults(java.util.List<android.bluetooth.le.ScanResult> results) { }
   public void onScanFailed(int errorCode) { }
   public void onScanResult(int callbackType, android.bluetooth.le.ScanResult result) { }

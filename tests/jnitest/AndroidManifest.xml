@@ -111,6 +111,16 @@
     <service android:name=".TestControlsProvider" android:permission="android.permission.BIND_CONTROLS" android:exported="true">
       <intent-filter><action android:name="android.service.controls.ControlsProviderService" /></intent-filter>
     </service>
+    <activity android:name=".WallpaperActivity" android:theme="@android:style/Theme.Wallpaper.NoTitleBar" android:exported="false" />
+    <!-- a TV input service: the last gaps check builds its TvInputInfo -->
+    <service android:name=".TestTvInputService" android:exported="true" android:permission="android.permission.BIND_TV_INPUT">
+      <intent-filter><action android:name="android.media.tv.TvInputService" /></intent-filter>
+      <meta-data android:name="android.media.tv.input" android:resource="@xml/tv_input" />
+    </service>
+    <!-- the native activity check: native code (libnatest.so) with the NDK's native_app_glue -->
+    <activity android:name="android.app.NativeActivity" android:exported="false" android:screenOrientation="portrait">
+      <meta-data android:name="android.app.lib_name" android:value="natest" />
+    </activity>
     <service android:name=".TestWallpaperService" android:permission="android.permission.BIND_WALLPAPER" android:exported="true">
       <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
       <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper" />
@@ -132,6 +142,16 @@
         android:exported="true" android:label="Test Vault">
       <intent-filter><action android:name="android.service.credentials.CredentialProviderService" /></intent-filter>
       <meta-data android:name="android.credentials.provider" android:resource="@xml/credential_provider" />
+    </service>
+    <service android:name=".TestMidiService" android:permission="android.permission.BIND_MIDI_DEVICE_SERVICE"
+        android:exported="true">
+      <intent-filter><action android:name="android.media.midi.MidiDeviceService" /></intent-filter>
+      <meta-data android:name="android.media.midi.MidiDeviceService" android:resource="@xml/midi_device" />
+    </service>
+    <service android:name=".TestMidiUmpService" android:permission="android.permission.BIND_MIDI_DEVICE_SERVICE"
+        android:exported="true">
+      <intent-filter><action android:name="android.media.midi.MidiUmpDeviceService" /></intent-filter>
+      <property android:name="android.media.midi.MidiUmpDeviceService" android:resource="@xml/midi_ump_device" />
     </service>
     <service android:name=".TestAutofillService" android:permission="android.permission.BIND_AUTOFILL_SERVICE" android:exported="false"
         android:label="@string/autofill_label">

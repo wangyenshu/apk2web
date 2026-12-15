@@ -6,6 +6,6 @@ package android.telephony.mbms;
 public class DownloadProgressListener {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public DownloadProgressListener(a2w.Hidden hidden) { }
-  public DownloadProgressListener() { this((a2w.Hidden) null); }
+  public DownloadProgressListener() { super(); }
   public void onProgressUpdated(android.telephony.mbms.DownloadRequest request, android.telephony.mbms.FileInfo fileInfo, int currentDownloadSize, int fullDownloadSize, int currentDecodedSize, int fullDecodedSize) { }
 }

@@ -16,7 +16,7 @@ public interface RegistrationManager {
   public static class RegistrationCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public RegistrationCallback(a2w.Hidden hidden) { }
-    public RegistrationCallback() { this((a2w.Hidden) null); }
+    public RegistrationCallback() { super(); }
     public void onRegistered(int imsTransportType) { }
     public void onRegistered(android.telephony.ims.ImsRegistrationAttributes attributes) { }
     public void onRegistering(int imsTransportType) { }

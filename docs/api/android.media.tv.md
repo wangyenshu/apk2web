@@ -2,12 +2,12 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## AdBuffer — declaration; API 34+ (9 +, 0 *, 0 ~, 1 -)
+## AdBuffer — framework; API 34+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- AdBuffer(int, String, SharedMemory, int, int, long, int)  [API 34+]
-- CREATOR [field]  [API 34+]
-+ describeContents(): int  [API 34+]
++ AdBuffer(int, String, SharedMemory, int, int, long, int)  [API 34+]
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
 + getFlags(): int  [API 34+]
 + getId(): int  [API 34+]
 + getLength(): int  [API 34+]
@@ -18,13 +18,13 @@
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## AdRequest — declaration; API 33+ (11 +, 0 *, 0 ~, 2 -)
+## AdRequest — framework; API 33+ (12 +, 0 *, 1 ~, 0 -)
 
 ```
-- AdRequest(int, int, ParcelFileDescriptor, long, long, long, String, Bundle)  [API 33+]
-- AdRequest(int, int, Uri, long, long, long, Bundle)  [API 34+]
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
++ AdRequest(int, int, ParcelFileDescriptor, long, long, long, String, Bundle)  [API 33+]
++ AdRequest(int, int, Uri, long, long, long, Bundle)  [API 34+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
 + getEchoIntervalMillis(): long  [API 33+]
 + getFileDescriptor(): ParcelFileDescriptor  [API 33+]
 + getId(): int  [API 33+]
@@ -37,12 +37,12 @@
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## AdResponse — declaration; API 33+ (5 +, 0 *, 0 ~, 1 -)
+## AdResponse — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- AdResponse(int, int, long)  [API 33+]
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
++ AdResponse(int, int, long)  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
 + getElapsedTimeMillis(): long  [API 33+]
 + getId(): int  [API 33+]
 + getResponseType(): int  [API 33+]
@@ -61,201 +61,201 @@
 * writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## BroadcastInfoRequest — declaration; API 33+ (3 +, 2 *, 0 ~, 0 -)
+## BroadcastInfoRequest — framework; API 33+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
-* getOption(): int  [API 33+]
-* getRequestId(): int  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
++ getOption(): int  [API 33+]
++ getRequestId(): int  [API 33+]
 + getType(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## BroadcastInfoResponse — declaration; API 33+ (3 +, 3 *, 0 ~, 0 -)
+## BroadcastInfoResponse — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
-* getRequestId(): int  [API 33+]
-* getResponseResult(): int  [API 33+]
-* getSequence(): int  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
++ getRequestId(): int  [API 33+]
++ getResponseResult(): int  [API 33+]
++ getSequence(): int  [API 33+]
 + getType(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## CommandRequest — declaration; API 33+ (2 +, 5 *, 0 ~, 0 -)
+## CommandRequest — framework; API 33+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* CommandRequest(int, int, String, String, String, String)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getArgumentType(): String  [API 33+]
-* getArguments(): String  [API 33+]
-* getName(): String  [API 33+]
-* getNamespace(): String  [API 33+]
++ CREATOR [field]  [API 33+]
++ CommandRequest(int, int, String, String, String, String)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getArgumentType(): String  [API 33+]
++ getArguments(): String  [API 33+]
++ getName(): String  [API 33+]
++ getNamespace(): String  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## CommandResponse — declaration; API 33+ (2 +, 3 *, 0 ~, 0 -)
+## CommandResponse — framework; API 33+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* CommandResponse(int, int, int, String, String)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getResponse(): String  [API 33+]
-* getResponseType(): String  [API 33+]
++ CREATOR [field]  [API 33+]
++ CommandResponse(int, int, int, String, String)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getResponse(): String  [API 33+]
++ getResponseType(): String  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## DsmccRequest — declaration; API 33+ (2 +, 2 *, 0 ~, 0 -)
+## DsmccRequest — framework; API 33+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* DsmccRequest(int, int, Uri)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getUri(): Uri  [API 33+]
++ CREATOR [field]  [API 33+]
++ DsmccRequest(int, int, Uri)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getUri(): Uri  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## DsmccResponse — declaration; API 33+ (6 +, 2 *, 0 ~, 2 -)
+## DsmccResponse — framework; API 33+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* DsmccResponse(int, int, int, ParcelFileDescriptor)  [API 33+]
-- DsmccResponse(int, int, int, boolean, List)  [API 33+]
-- DsmccResponse(int, int, int, int[], String[])  [API 33+]
-+ describeContents(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ DsmccResponse(int, int, int, ParcelFileDescriptor)  [API 33+]
++ DsmccResponse(int, int, int, boolean, List)  [API 33+]
++ DsmccResponse(int, int, int, int[], String[])  [API 33+]
+~ describeContents(): int  [API 33+]
 + getBiopMessageType(): String  [API 33+]
 + getChildList(): List  [API 33+]
-* getFile(): ParcelFileDescriptor  [API 33+]
++ getFile(): ParcelFileDescriptor  [API 33+]
 + getStreamEventIds(): int[]  [API 33+]
 + getStreamEventNames(): String[]  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## PesRequest — declaration; API 33+ (2 +, 3 *, 0 ~, 0 -)
+## PesRequest — framework; API 33+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* PesRequest(int, int, int, int)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getStreamId(): int  [API 33+]
-* getTsPid(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ PesRequest(int, int, int, int)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getStreamId(): int  [API 33+]
++ getTsPid(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## PesResponse — declaration; API 33+ (2 +, 2 *, 0 ~, 0 -)
+## PesResponse — framework; API 33+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* PesResponse(int, int, int, String)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getSharedFilterToken(): String  [API 33+]
++ CREATOR [field]  [API 33+]
++ PesResponse(int, int, int, String)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getSharedFilterToken(): String  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## SectionRequest — declaration; API 33+ (2 +, 4 *, 0 ~, 0 -)
+## SectionRequest — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* SectionRequest(int, int, int, int, int)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getTableId(): int  [API 33+]
-* getTsPid(): int  [API 33+]
-* getVersion(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ SectionRequest(int, int, int, int, int)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getTableId(): int  [API 33+]
++ getTsPid(): int  [API 33+]
++ getVersion(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## SectionResponse — declaration; API 33+ (2 +, 4 *, 0 ~, 0 -)
+## SectionResponse — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* SectionResponse(int, int, int, int, int, Bundle)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getSessionData(): Bundle  [API 33+]
-* getSessionId(): int  [API 33+]
-* getVersion(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ SectionResponse(int, int, int, int, int, Bundle)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getSessionData(): Bundle  [API 33+]
++ getSessionId(): int  [API 33+]
++ getVersion(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## StreamEventRequest — declaration; API 33+ (2 +, 3 *, 0 ~, 0 -)
+## StreamEventRequest — framework; API 33+ (4 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* StreamEventRequest(int, int, Uri, String)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getEventName(): String  [API 33+]
-* getTargetUri(): Uri  [API 33+]
++ CREATOR [field]  [API 33+]
++ StreamEventRequest(int, int, Uri, String)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getEventName(): String  [API 33+]
++ getTargetUri(): Uri  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## StreamEventResponse — declaration; API 33+ (2 +, 4 *, 0 ~, 0 -)
+## StreamEventResponse — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* StreamEventResponse(int, int, int, int, long, byte[])  [API 33+]
-+ describeContents(): int  [API 33+]
-* getData(): byte[]  [API 33+]
-* getEventId(): int  [API 33+]
-* getNptMillis(): long  [API 33+]
++ CREATOR [field]  [API 33+]
++ StreamEventResponse(int, int, int, int, long, byte[])  [API 33+]
+~ describeContents(): int  [API 33+]
++ getData(): byte[]  [API 33+]
++ getEventId(): int  [API 33+]
++ getNptMillis(): long  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TableRequest — declaration; API 33+ (2 +, 4 *, 0 ~, 0 -)
+## TableRequest — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* TableRequest(int, int, int, int, int)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getTableId(): int  [API 33+]
-* getTableName(): int  [API 33+]
-* getVersion(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ TableRequest(int, int, int, int, int)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getTableId(): int  [API 33+]
++ getTableName(): int  [API 33+]
++ getVersion(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TableResponse — declaration; API 33+ (2 +, 6 *, 0 ~, 0 -)
+## TableResponse — framework; API 33+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* TableResponse(int, int, int, Uri, int, int)  [API 33+, deprecated in 34]
-+ describeContents(): int  [API 33+]
-* getSize(): int  [API 33+]
-* getTableByteArray(): byte[]  [API 34+]
-* getTableSharedMemory(): SharedMemory  [API 34+]
-* getTableUri(): Uri  [API 33+]
-* getVersion(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ TableResponse(int, int, int, Uri, int, int)  [API 33+, deprecated in 34]
+~ describeContents(): int  [API 33+]
++ getSize(): int  [API 33+]
++ getTableByteArray(): byte[]  [API 34+]
++ getTableSharedMemory(): SharedMemory  [API 34+]
++ getTableUri(): Uri  [API 33+]
++ getVersion(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TableResponse.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
+## TableResponse.Builder — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder(int, int, int, int, int)  [API 34+]
-* build(): TableResponse  [API 34+]
-* setTableByteArray(byte[]): TableResponse.Builder  [API 34+]
-* setTableSharedMemory(SharedMemory): TableResponse.Builder  [API 34+]
-* setTableUri(Uri): TableResponse.Builder  [API 34+]
++ Builder(int, int, int, int, int)  [API 34+]
++ build(): TableResponse  [API 34+]
++ setTableByteArray(byte[]): TableResponse.Builder  [API 34+]
++ setTableSharedMemory(SharedMemory): TableResponse.Builder  [API 34+]
++ setTableUri(Uri): TableResponse.Builder  [API 34+]
 ```
 
-## TimelineRequest — declaration; API 33+ (2 +, 4 *, 0 ~, 0 -)
+## TimelineRequest — framework; API 33+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* TimelineRequest(int, int, int)  [API 33+]
-* TimelineRequest(int, int, int, String)  [API 34+]
-+ describeContents(): int  [API 33+]
-* getIntervalMillis(): int  [API 33+]
-* getSelector(): String  [API 34+]
++ CREATOR [field]  [API 33+]
++ TimelineRequest(int, int, int)  [API 33+]
++ TimelineRequest(int, int, int, String)  [API 34+]
+~ describeContents(): int  [API 33+]
++ getIntervalMillis(): int  [API 33+]
++ getSelector(): String  [API 34+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TimelineResponse — declaration; API 33+ (7 +, 0 *, 0 ~, 1 -)
+## TimelineResponse — framework; API 33+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-- TimelineResponse(int, int, int, String, int, int, long, long)  [API 33+]
-+ describeContents(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ TimelineResponse(int, int, int, String, int, int, long, long)  [API 33+]
+~ describeContents(): int  [API 33+]
 + getSelector(): Uri  [API 33+]
 + getTicks(): long  [API 33+]
 + getUnitsPerSecond(): int  [API 33+]
@@ -264,30 +264,30 @@
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TsRequest — declaration; API 33+ (2 +, 2 *, 0 ~, 0 -)
+## TsRequest — framework; API 33+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* TsRequest(int, int, int)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getTsPid(): int  [API 33+]
++ CREATOR [field]  [API 33+]
++ TsRequest(int, int, int)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getTsPid(): int  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TsResponse — declaration; API 33+ (2 +, 2 *, 0 ~, 0 -)
+## TsResponse — framework; API 33+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-* TsResponse(int, int, int, String)  [API 33+]
-+ describeContents(): int  [API 33+]
-* getSharedFilterToken(): String  [API 33+]
++ CREATOR [field]  [API 33+]
++ TsResponse(int, int, int, String)  [API 33+]
+~ describeContents(): int  [API 33+]
++ getSharedFilterToken(): String  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## TvContentRating — declaration; API 21+ (10 +, 0 *, 0 ~, 0 -)
+## TvContentRating — framework; API 21+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- UNRATED [field]  [API 23+]
++ UNRATED [field]  [API 23+]
 + contains(TvContentRating): boolean  [API 24+]
 + createRating(String, String, String, String[]): TvContentRating [static]  [API 21+]
 + equals(Object): boolean  [API 21+]
@@ -300,7 +300,7 @@
 + unflattenFromString(String): TvContentRating [static]  [API 21+]
 ```
 
-## TvContract — declaration; API 21+ (22 +, 0 *, 0 ~, 0 -)
+## TvContract — framework; API 21+ (22 +, 0 *, 0 ~, 0 -)
 
 ```
 + buildChannelLogoUri(Uri): Uri [static]  [API 21+]
@@ -327,30 +327,30 @@
 + requestChannelBrowsable(Context, long): void [static]  [API 26+]
 ```
 
-## TvContract.BaseTvColumns — declaration; API 21+ (0 +, 0 *, 0 ~, 0 -)
+## TvContract.BaseTvColumns — framework; API 21+ (0 +, 0 *, 0 ~, 0 -)
 
-## TvContract.Channels — declaration; API 21+ (1 +, 0 *, 0 ~, 0 -)
+## TvContract.Channels — framework; API 21+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- CONTENT_URI [field]  [API 21+]
++ CONTENT_URI [field]  [API 21+]
 + getVideoResolution(String): String [static]  [API 21+]
 ```
 
-## TvContract.Channels.Logo — declaration; API 21+ (0 +, 0 *, 0 ~, 0 -)
+## TvContract.Channels.Logo — framework; API 21+ (0 +, 0 *, 0 ~, 0 -)
 
-## TvContract.PreviewPrograms — declaration; API 26+ (0 +, 0 *, 0 ~, 0 -)
-
-```
-- CONTENT_URI [field]  [API 26+]
-```
-
-## TvContract.Programs — declaration; API 21+ (0 +, 0 *, 0 ~, 0 -)
+## TvContract.PreviewPrograms — framework; API 26+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- CONTENT_URI [field]  [API 21+]
++ CONTENT_URI [field]  [API 26+]
 ```
 
-## TvContract.Programs.Genres — declaration; API 21+ (3 +, 0 *, 0 ~, 0 -)
+## TvContract.Programs — framework; API 21+ (0 +, 0 *, 0 ~, 0 -)
+
+```
++ CONTENT_URI [field]  [API 21+]
+```
+
+## TvContract.Programs.Genres — framework; API 21+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
 + decode(String): String[] [static]  [API 21+]
@@ -358,33 +358,33 @@
 + isCanonical(String): boolean [static]  [API 24+]
 ```
 
-## TvContract.RecordedPrograms — declaration; API 24+ (0 +, 0 *, 0 ~, 0 -)
+## TvContract.RecordedPrograms — framework; API 24+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- CONTENT_URI [field]  [API 24+]
++ CONTENT_URI [field]  [API 24+]
 ```
 
-## TvContract.WatchNextPrograms — declaration; API 26+ (0 +, 0 *, 0 ~, 0 -)
+## TvContract.WatchNextPrograms — framework; API 26+ (0 +, 0 *, 0 ~, 0 -)
 
 ```
-- CONTENT_URI [field]  [API 26+]
++ CONTENT_URI [field]  [API 26+]
 ```
 
-## TvInputInfo — declaration; API 21+ (18 +, 2 *, 0 ~, 0 -)
+## TvInputInfo — framework; API 21+ (18 +, 0 *, 2 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 21+]
++ CREATOR [field]  [API 21+]
 + canPauseRecording(): boolean  [API 31+]
 + canRecord(): boolean  [API 24+]
-+ createSettingsIntent(): Intent  [API 21+, deprecated in 26]
+~ createSettingsIntent(): Intent  [API 21+, deprecated in 26]
 + createSetupIntent(): Intent  [API 21+]
-+ describeContents(): int  [API 21+]
+~ describeContents(): int  [API 21+]
 + equals(Object): boolean  [API 21+]
-* getExtras(): Bundle  [API 24+]
++ getExtras(): Bundle  [API 24+]
 + getId(): String  [API 21+]
 + getParentId(): String  [API 21+]
 + getServiceInfo(): ServiceInfo  [API 21+]
-* getTunerCount(): int  [API 24+]
++ getTunerCount(): int  [API 24+]
 + getType(): int  [API 21+]
 + hashCode(): int  [API 21+]
 + isHidden(Context): boolean  [API 24+]
@@ -396,15 +396,15 @@
 + writeToParcel(Parcel, int): void  [API 21+]
 ```
 
-## TvInputInfo.Builder — declaration; API 24+ (2 +, 3 *, 0 ~, 1 -)
+## TvInputInfo.Builder — framework; API 24+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(Context, ComponentName)  [API 24+]
-* build(): TvInputInfo  [API 24+]
++ Builder(Context, ComponentName)  [API 24+]
++ build(): TvInputInfo  [API 24+]
 + setCanPauseRecording(boolean): TvInputInfo.Builder  [API 31+]
 + setCanRecord(boolean): TvInputInfo.Builder  [API 24+]
-* setExtras(Bundle): TvInputInfo.Builder  [API 24+]
-* setTunerCount(int): TvInputInfo.Builder  [API 24+]
++ setExtras(Bundle): TvInputInfo.Builder  [API 24+]
++ setTunerCount(int): TvInputInfo.Builder  [API 24+]
 ```
 
 ## TvInputManager — framework; API 21+ (9 +, 0 *, 0 ~, 0 -)
@@ -432,10 +432,10 @@
 + onTvInputInfoUpdated(TvInputInfo): void  [API 24+]
 ```
 
-## TvInputService — declaration; API 21+ (6 +, 0 *, 0 ~, 1 -)
+## TvInputService — declaration; API 21+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- TvInputService()  [API 21+]
++ TvInputService()  [API 21+]
 + onBind(Intent): IBinder  [API 21+]
 + onCreateRecordingSession(String): TvInputService.RecordingSession  [API 24+]
 + onCreateRecordingSession(String, String): TvInputService.RecordingSession  [API 30+]
@@ -444,20 +444,20 @@
 + onCreateSession(String, String, AttributionSource): TvInputService.Session  [API 34+]
 ```
 
-## TvInputService.HardwareSession — declaration; API 21+ (4 +, 0 *, 0 ~, 1 -)
+## TvInputService.HardwareSession — declaration; API 21+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- HardwareSession(Context)  [API 21+]
++ HardwareSession(Context)  [API 21+]
 + getHardwareInputId(): String  [API 21+]
 + onHardwareVideoAvailable(): void  [API 21+]
 + onHardwareVideoUnavailable(int): void  [API 21+]
 + onSetSurface(Surface): boolean  [API 21+]
 ```
 
-## TvInputService.RecordingSession — declaration; API 24+ (12 +, 0 *, 0 ~, 1 -)
+## TvInputService.RecordingSession — declaration; API 24+ (13 +, 0 *, 0 ~, 0 -)
 
 ```
-- RecordingSession(Context)  [API 24+]
++ RecordingSession(Context)  [API 24+]
 + notifyError(int): void  [API 24+]
 + notifyRecordingStopped(Uri): void  [API 24+]
 + notifyTuned(Uri): void  [API 24+]
@@ -472,10 +472,10 @@
 + onTune(Uri, Bundle): void  [API 24+]
 ```
 
-## TvInputService.Session — declaration; API 21+ (57 +, 0 *, 0 ~, 1 -)
+## TvInputService.Session — declaration; API 21+ (58 +, 0 *, 0 ~, 0 -)
 
 ```
-- Session(Context)  [API 21+]
++ Session(Context)  [API 21+]
 + layoutSurface(int, int, int, int): void  [API 23+]
 + notifyAdBufferConsumed(AdBuffer): void  [API 34+]
 + notifyAdResponse(AdResponse): void  [API 33+]
@@ -535,10 +535,10 @@
 + setOverlayViewEnabled(boolean): void  [API 21+]
 ```
 
-## TvRecordingClient — declaration; API 24+ (12 +, 0 *, 0 ~, 1 -)
+## TvRecordingClient — declaration; API 24+ (13 +, 0 *, 0 ~, 0 -)
 
 ```
-- TvRecordingClient(Context, String, TvRecordingClient.RecordingCallback, Handler)  [API 24+]
++ TvRecordingClient(Context, String, TvRecordingClient.RecordingCallback, Handler)  [API 24+]
 + pauseRecording(): void  [API 31+]
 + pauseRecording(Bundle): void  [API 31+]
 + release(): void  [API 24+]
@@ -564,17 +564,17 @@
 + onTuned(Uri): void  [API 24+]
 ```
 
-## TvRecordingInfo — declaration; API 34+ (14 +, 4 *, 0 ~, 1 -)
+## TvRecordingInfo — framework; API 34+ (18 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- TvRecordingInfo(String, long, long, int, String, String, long, long, Uri, Uri, List, Uri, long, long)  [API 34+]
-+ describeContents(): int  [API 34+]
++ CREATOR [field]  [API 34+]
++ TvRecordingInfo(String, long, long, int, String, String, long, long, Uri, Uri, List, Uri, long, long)  [API 34+]
+~ describeContents(): int  [API 34+]
 + getChannelUri(): Uri  [API 34+]
 + getContentRatings(): List  [API 34+]
-* getDescription(): String  [API 34+]
++ getDescription(): String  [API 34+]
 + getEndPaddingMillis(): long  [API 34+]
-* getName(): String  [API 34+]
++ getName(): String  [API 34+]
 + getProgramUri(): Uri  [API 34+]
 + getRecordingDurationMillis(): long  [API 34+]
 + getRecordingId(): String  [API 34+]
@@ -584,8 +584,8 @@
 + getScheduledDurationMillis(): long  [API 34+]
 + getScheduledStartTimeMillis(): long  [API 34+]
 + getStartPaddingMillis(): long  [API 34+]
-* setDescription(String): void  [API 34+]
-* setName(String): void  [API 34+]
++ setDescription(String): void  [API 34+]
++ setName(String): void  [API 34+]
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
@@ -638,12 +638,12 @@
 * setVideoWidth(int): TvTrackInfo.Builder  [API 21+]
 ```
 
-## TvView — declaration; API 21+ (40 +, 0 *, 0 ~, 3 -)
+## TvView — declaration; API 21+ (43 +, 0 *, 0 ~, 0 -)
 
 ```
-- TvView(Context)  [API 21+]
-- TvView(Context, AttributeSet)  [API 21+]
-- TvView(Context, AttributeSet, int)  [API 21+]
++ TvView(Context)  [API 21+]
++ TvView(Context, AttributeSet)  [API 21+]
++ TvView(Context, AttributeSet, int)  [API 21+]
 + dispatchDraw(Canvas): void  [API 21+]
 + dispatchGenericMotionEvent(MotionEvent): boolean  [API 21+]
 + dispatchKeyEvent(KeyEvent): boolean  [API 21+]

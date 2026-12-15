@@ -24,7 +24,6 @@ def tokens(src):
 
 def parse(src):
     t = tokens(src)
-    i = 0
 
     def value(i):
         # after '{': a table (key '{' ...), or a list of strings/words

@@ -8,6 +8,6 @@ public abstract class OffHostApduService extends android.app.Service {
   public static final java.lang.String SERVICE_META_DATA = "android.nfc.cardemulation.off_host_apdu_service";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public OffHostApduService(a2w.Hidden hidden) { super(); }
-  public OffHostApduService() { this((a2w.Hidden) null); }
+  public OffHostApduService() { super(); }
   public abstract android.os.IBinder onBind(android.content.Intent p0);
 }

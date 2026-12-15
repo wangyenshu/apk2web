@@ -6,7 +6,7 @@ package android.hardware.location;
 public abstract class GeofenceHardwareCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public GeofenceHardwareCallback(a2w.Hidden hidden) { }
-  public GeofenceHardwareCallback() { this((a2w.Hidden) null); }
+  public GeofenceHardwareCallback() { super(); }
   public void onGeofenceAdd(int geofenceId, int status) { }
   public void onGeofencePause(int geofenceId, int status) { }
   public void onGeofenceRemove(int geofenceId, int status) { }

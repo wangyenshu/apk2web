@@ -47,7 +47,7 @@ final class RandomWrapper extends java.util.Random {
     @Override public java.util.stream.DoubleStream doubles(double origin, double bound) { return generator.doubles(origin, bound); }
 
     /** Random.from */
-    static java.util.Random from(RandomGenerator generator) {
+    static java.util.Random wrap(RandomGenerator generator) {
         if (generator == null) throw new NullPointerException();
         if (generator instanceof java.util.Random) return (java.util.Random) generator;
         return new RandomWrapper(generator);

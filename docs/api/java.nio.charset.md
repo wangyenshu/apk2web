@@ -91,10 +91,10 @@
 + unmappableCharacterAction(): CodingErrorAction  [API 1+]
 ```
 
-## CoderMalfunctionError — TeaVM class library; API 1+ (0 +, 0 *, 0 ~, 1 -)
+## CoderMalfunctionError — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- CoderMalfunctionError(Exception)  [API 1+]
++ CoderMalfunctionError(Exception)  [API 1+]
 ```
 
 ## CoderResult — TeaVM class library; API 1+ (10 +, 0 *, 0 ~, 0 -)

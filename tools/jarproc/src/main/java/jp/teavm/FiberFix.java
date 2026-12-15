@@ -14,6 +14,8 @@ import org.teavm.model.ValueType;
 import org.teavm.model.FieldReference;
 import org.teavm.model.MethodDescriptor;
 import org.teavm.model.Variable;
+import org.teavm.model.instructions.CastInstruction;
+import org.teavm.model.instructions.ConstructInstruction;
 import org.teavm.model.instructions.ExitInstruction;
 import org.teavm.model.instructions.GetFieldInstruction;
 import org.teavm.model.instructions.InvocationType;
@@ -37,6 +39,9 @@ import org.teavm.model.instructions.PutFieldInstruction;
  * so the runtime can make a thread current.</li>
  * <li>TeaVM's charset table (Charset.forName) gets the usual aliases ("UTF8", "ASCII", "latin1"...) from
  * a2w.CharsetAliases.</li>
+ * <li>a2w.jdk.Privileged reaches members TeaVM's class library keeps private (PrintWriter's error flag, for
+ * PrintWriter.clearError; URLDecoder's constructor) through stand-in classes, a2w.jdk.Privileged$java_io_PrintWriter
+ * for java.io.PrintWriter: its allocations, constructor calls, field accesses and casts become the real class's.</li>
  * </ul>
  */
 public class FiberFix implements ClassHolderTransformer {
@@ -57,6 +62,27 @@ public class FiberFix implements ClassHolderTransformer {
       if (!fixed) System.err.println("apk2web: warning: Fiber.suspend has an unexpected shape (left as it is)");
     } else if (cls.getName().equals("a2w.FiberSupport")) {
       redirect(cls, SET_CURRENT, SET_CURRENT_THREAD);
+    } else if (cls.getName().equals("a2w.jdk.Privileged")) {
+      // members TeaVM's class library keeps private, reached through stand-in classes of the same shape
+      for (MethodHolder m : cls.getMethods()) {
+        Program p = m.getProgram();
+        if (p == null) continue;
+        for (BasicBlock b : p.getBasicBlocks())
+          for (Instruction insn : b) {
+            if (insn instanceof PutFieldInstruction put && put.getField().getClassName().startsWith(STAND_IN)) {
+              put.setField(new FieldReference(standsFor(put.getField().getClassName()), put.getField().getFieldName()));
+            } else if (insn instanceof GetFieldInstruction get && get.getField().getClassName().startsWith(STAND_IN)) {
+              get.setField(new FieldReference(standsFor(get.getField().getClassName()), get.getField().getFieldName()));
+            } else if (insn instanceof CastInstruction cast && cast.getTargetType() instanceof ValueType.Object o
+                && o.getClassName().startsWith(STAND_IN)) {
+              cast.setTargetType(ValueType.object(standsFor(o.getClassName())));
+            } else if (insn instanceof ConstructInstruction c && c.getType().startsWith(STAND_IN)) {
+              c.setType(standsFor(c.getType()));
+            } else if (insn instanceof InvokeInstruction inv && inv.getMethod().getClassName().startsWith(STAND_IN)) {
+              inv.setMethod(new MethodReference(standsFor(inv.getMethod().getClassName()), inv.getMethod().getDescriptor()));
+            }
+          }
+      }
     } else if (cls.getName().equals("java.nio.charset.Charset$Charsets")) {
       MethodHolder clinit = cls.getMethod(new MethodDescriptor("<clinit>", ValueType.VOID));
       Program p = clinit == null ? null : clinit.getProgram();
@@ -79,6 +105,10 @@ public class FiberFix implements ClassHolderTransformer {
       }
     }
   }
+
+  private static final String STAND_IN = "a2w.jdk.Privileged$";
+  /** a2w.jdk.Privileged$java_io_PrintWriter -> java.io.PrintWriter */
+  private static String standsFor(String standIn) { return standIn.substring(STAND_IN.length()).replace('_', '.'); }
 
   private static void redirect(ClassHolder cls, MethodReference from, MethodReference to) {
     for (MethodHolder m : cls.getMethods()) {

@@ -1234,6 +1234,21 @@ public class GLES20 {
     js336_glViewport(a0, a1, a2, a3);
   }
 
+  /** (API 8-20) the overload whose name was a byte, which cannot hold it: the lengths and types are returned */
+  public static void glGetActiveAttrib(int a0, int a1, int a2, java.nio.IntBuffer a3, java.nio.IntBuffer a4, java.nio.IntBuffer a5, byte a6) {
+    GLBridge.activeInfoByte(false, a0, a1, a2, a3, a4, a5);
+  }
+
+  /** (API 8-20) the overload whose name was a byte, which cannot hold it: the lengths and types are returned */
+  public static void glGetActiveUniform(int a0, int a1, int a2, java.nio.IntBuffer a3, java.nio.IntBuffer a4, java.nio.IntBuffer a5, byte a6) {
+    GLBridge.activeInfoByte(true, a0, a1, a2, a3, a4, a5);
+  }
+
+  /** (API 8-20) the overload whose source was a byte, which cannot hold it: the length is returned */
+  public static void glGetShaderSource(int a0, int a1, java.nio.IntBuffer a2, byte a3) {
+    GLBridge.shaderSourceByte(a0, a1, a2);
+  }
+
   @JSBody(params = {"a0"}, script = "HW.GLES.activeTexture(a0);")
   private static native void js154_glActiveTexture(int a0);
 

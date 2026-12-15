@@ -22,7 +22,7 @@ async function createEmu(moduleArg = {}) {
 // before the code. Then that object will be used in the code, and you
 // can continue to use Module afterwards as well.
 // Determine the runtime environment we are in. You can customize this by
-// setting the ENVIRONMENT setting at compile time (see settings.js).
+// setting the ENVIRONMENT setting at compile time.
 // Attempt to auto-detect the environment
 var ENVIRONMENT_IS_WEB = !!globalThis.window;
 
@@ -157,10 +157,12 @@ var err = console.error.bind(console);
 //    site/build/text/docs/api_reference/preamble.js.txt
 // You can also build docs locally as HTML or other formats in site/
 // An online HTML version (which may be of a different version of Emscripten)
-//    is up at http://kripken.github.io/emscripten-site/docs/api_reference/preamble.js.html
+//    is up at https://emscripten.org/docs/api_reference/preamble.js.html
 var wasmBinary;
 
 // Wasm globals
+var wasmModule;
+
 //========================================
 // Runtime essentials
 //========================================
@@ -232,7 +234,7 @@ function initRuntime() {
   if (!Module["noFSInit"] && !FS.initialized) FS.init();
   TTY.init();
   // End ATINITS hooks
-  wasmExports["Ka"]();
+  wasmExports["Na"]();
   // Begin ATPOSTCTORS hooks
   FS.ignorePermissions = false;
 }
@@ -349,14 +351,6 @@ async function createWasm() {
     updateMemoryViews();
     return wasmExports;
   }
-  // Prefer streaming instantiation if available.
-  function receiveInstantiationResult(result) {
-    // 'result' is a ResultObject object which has both the module and instance.
-    // receiveInstance() will swap in the exports (to Module.asm) so they can be called
-    // TODO: Due to Closure regression https://github.com/google/closure-compiler/issues/3193, the above line no longer optimizes out down to the following line.
-    // When the regression is fixed, can restore the above PTHREADS-enabled path.
-    return receiveInstance(result["instance"]);
-  }
   var info = getWasmImports();
   // User shell pages can write their own Module.instantiateWasm = function(imports, successCallback) callback
   // to manually instantiate the Wasm module themselves. This allows pages to
@@ -367,13 +361,16 @@ async function createWasm() {
   var instantiateWasm = Module["instantiateWasm"];
   if (instantiateWasm) {
     return new Promise(resolve => {
-      instantiateWasm(info, inst => resolve(receiveInstance(inst)));
+      instantiateWasm(info, (inst, mod) => {
+        wasmModule = mod;
+        resolve(receiveInstance(inst));
+      });
     });
   }
   wasmBinaryFile ??= findWasmBinary();
   var result = await instantiateAsync(wasmBinary, wasmBinaryFile, info);
-  var exports = receiveInstantiationResult(result);
-  return exports;
+  wasmModule = result.module;
+  return receiveInstance(result.instance);
 }
 
 // end include: preamble.js
@@ -400,6 +397,50 @@ var onPostRuns = [];
 var onPreRuns = [];
 
 var noExitRuntime = true;
+
+const EACCES = 2;
+
+const EAGAIN = 6;
+
+const EBADF = 8;
+
+const EBUSY = 10;
+
+const EEXIST = 20;
+
+const EFBIG = 22;
+
+const EINVAL = 28;
+
+const EIO = 29;
+
+const EISDIR = 31;
+
+const ELOOP = 32;
+
+const EMFILE = 33;
+
+const EMLINK = 34;
+
+const ENODEV = 43;
+
+const ENOENT = 44;
+
+const ENOMEM = 48;
+
+const ENOSYS = 52;
+
+const ENOTDIR = 54;
+
+const ENOTEMPTY = 55;
+
+const ENOTTY = 59;
+
+const EPERM = 63;
+
+const ESPIPE = 70;
+
+const EXDEV = 75;
 
 const FS_MAX_OPEN_FDS = 4096;
 
@@ -666,22 +707,40 @@ var FS_fileDataToTypedArray = data => {
   return data;
 };
 
+const S_IRUGO = 292;
+
+const S_IWUGO = 146;
+
+const S_IXUGO = 73;
+
 var FS_getMode = (canRead, canWrite) => {
   var mode = 0;
-  if (canRead) mode |= 292 | 73;
-  if (canWrite) mode |= 146;
+  if (canRead) mode |= S_IRUGO | S_IXUGO;
+  if (canWrite) mode |= S_IWUGO;
   return mode;
 };
+
+const O_APPEND = 1024;
+
+const O_CREAT = 64;
+
+const O_RDONLY = 0;
+
+const O_RDWR = 2;
+
+const O_TRUNC = 512;
+
+const O_WRONLY = 1;
 
 var FS_modeStringToFlags = str => {
   if (typeof str !== "string") return str;
   var flagModes = {
-    "r": 0,
-    "r+": 2,
-    "w": 512 | 64 | 1,
-    "w+": 512 | 64 | 2,
-    "a": 1024 | 64 | 1,
-    "a+": 1024 | 64 | 2
+    "r": O_RDONLY,
+    "r+": O_RDWR,
+    "w": O_TRUNC | O_CREAT | O_WRONLY,
+    "w+": O_TRUNC | O_CREAT | O_RDWR,
+    "a": O_APPEND | O_CREAT | O_WRONLY,
+    "a+": O_APPEND | O_CREAT | O_RDWR
   };
   var flags = flagModes[str];
   if (typeof flags === "undefined") {
@@ -694,6 +753,18 @@ const IDBFS_DB_STORE_NAME = "FILE_DATA";
 
 const IDBFS_DB_VERSION = 21;
 
+const MAP_PRIVATE = 2;
+
+const SEEK_CUR = 1;
+
+const SEEK_END = 2;
+
+const S_IFDIR = 16384;
+
+const S_IFLNK = 40960;
+
+const S_IRWXUGO = 511;
+
 var mmapAlloc = size => {
   abort();
 };
@@ -701,12 +772,12 @@ var mmapAlloc = size => {
 var MEMFS = {
   ops_table: null,
   mount(mount) {
-    return MEMFS.createNode(null, "/", 16895, 0);
+    return MEMFS.createNode(null, "/", S_IFDIR | S_IRWXUGO, 0);
   },
   createNode(parent, name, mode, dev = undefined) {
     if (FS.isBlkdev(mode) || FS.isFIFO(mode)) {
       // not supported
-      throw new FS.ErrnoError(63);
+      throw new FS.ErrnoError(EPERM);
     }
     MEMFS.ops_table ||= {
       dir: {
@@ -858,7 +929,7 @@ var MEMFS = {
       // This error may happen quite a bit. To avoid overhead we reuse it (and
       // suffer a lack of stack info).
       if (!MEMFS.doesNotExistError) {
-        MEMFS.doesNotExistError = new FS.ErrnoError(44);
+        MEMFS.doesNotExistError = new FS.ErrnoError(ENOENT);
         /** @suppress {checkTypes} */ MEMFS.doesNotExistError.stack = "<generic error, no stack>";
       }
       throw MEMFS.doesNotExistError;
@@ -874,7 +945,7 @@ var MEMFS = {
       if (new_node && FS.isDir(old_node.mode)) {
         // if we're overwriting a directory at new_name, make sure it's empty.
         for (var i in new_node.contents) {
-          throw new FS.ErrnoError(55);
+          throw new FS.ErrnoError(ENOTEMPTY);
         }
       }
       // do the internal rewiring
@@ -890,7 +961,7 @@ var MEMFS = {
     rmdir(parent, name) {
       var node = FS.lookupNode(parent, name);
       for (var i in node.contents) {
-        throw new FS.ErrnoError(55);
+        throw new FS.ErrnoError(ENOTEMPTY);
       }
       delete parent.contents[name];
       parent.ctime = parent.mtime = Date.now();
@@ -899,13 +970,13 @@ var MEMFS = {
       return [ ".", "..", ...Object.keys(node.contents) ];
     },
     symlink(parent, newname, oldpath) {
-      var node = MEMFS.createNode(parent, newname, 511 | 40960, 0);
+      var node = MEMFS.createNode(parent, newname, S_IRWXUGO | S_IFLNK, 0);
       node.link = oldpath;
       return node;
     },
     readlink(node) {
       if (!FS.isLink(node.mode)) {
-        throw new FS.ErrnoError(28);
+        throw new FS.ErrnoError(EINVAL);
       }
       return node.link;
     }
@@ -946,27 +1017,27 @@ var MEMFS = {
     },
     llseek(stream, offset, whence) {
       var position = offset;
-      if (whence === 1) {
+      if (whence === SEEK_CUR) {
         position += stream.position;
-      } else if (whence === 2) {
+      } else if (whence === SEEK_END) {
         if (FS.isFile(stream.node.mode)) {
           position += stream.node.usedBytes;
         }
       }
       if (position < 0) {
-        throw new FS.ErrnoError(28);
+        throw new FS.ErrnoError(EINVAL);
       }
       return position;
     },
     mmap(stream, length, position, prot, flags) {
       if (!FS.isFile(stream.node.mode)) {
-        throw new FS.ErrnoError(43);
+        throw new FS.ErrnoError(ENODEV);
       }
       var ptr;
       var allocated;
       var contents = stream.node.contents;
       // Only make a new copy when MAP_PRIVATE is specified.
-      if (!(flags & 2) && contents.buffer === HEAP8.buffer) {
+      if (!(flags & MAP_PRIVATE) && contents.buffer === HEAP8.buffer) {
         // We can't emulate MAP_SHARED when the file is not backed by the
         // buffer we're mapping to (e.g. the HEAP buffer).
         allocated = false;
@@ -975,7 +1046,7 @@ var MEMFS = {
         allocated = true;
         ptr = mmapAlloc(length);
         if (!ptr) {
-          throw new FS.ErrnoError(48);
+          throw new FS.ErrnoError(ENOMEM);
         }
         if (contents) {
           // Try to avoid unnecessary slices.
@@ -1003,7 +1074,7 @@ var MEMFS = {
 };
 
 var IDBFS = {
-  dbs: {},
+  dbs: new Map,
   indexedDB: () => indexedDB,
   queuePersist: mount => {
     function onPersistComplete() {
@@ -1098,14 +1169,14 @@ var IDBFS = {
     });
   },
   quit: () => {
-    for (var value of Object.values(IDBFS.dbs)) {
+    for (var value of IDBFS.dbs.values()) {
       value.close();
     }
-    IDBFS.dbs = {};
+    IDBFS.dbs.clear();
   },
   getDB: (name, callback) => {
     // check the cache first
-    var db = IDBFS.dbs[name];
+    var db = IDBFS.dbs.get(name);
     if (db) {
       return callback(null, db);
     }
@@ -1136,7 +1207,7 @@ var IDBFS = {
     req.onsuccess = () => {
       db = /** @type {IDBDatabase} */ (req.result);
       // add to the cache
-      IDBFS.dbs[name] = db;
+      IDBFS.dbs.set(name, db);
       callback(null, db);
     };
     req.onerror = e => {
@@ -1145,7 +1216,7 @@ var IDBFS = {
     };
   },
   getLocalSet: (mount, callback) => {
-    var entries = {};
+    var entries = new Map;
     function isRealDir(p) {
       return p !== "." && p !== "..";
     }
@@ -1164,9 +1235,9 @@ var IDBFS = {
       if (FS.isDir(stat.mode)) {
         check.push(...FS.readdir(path).filter(isRealDir).map(toAbsolute(path)));
       }
-      entries[path] = {
+      entries.set(path, {
         "timestamp": stat.mtime
-      };
+      });
     }
     return callback(null, {
       type: "local",
@@ -1174,7 +1245,7 @@ var IDBFS = {
     });
   },
   getRemoteSet: (mount, callback) => {
-    var entries = {};
+    var entries = new Map;
     IDBFS.getDB(mount.mountpoint, (err, db) => {
       if (err) return callback(err);
       try {
@@ -1194,9 +1265,9 @@ var IDBFS = {
               entries
             });
           }
-          entries[cursor.primaryKey] = {
+          entries.set(cursor.primaryKey, {
             "timestamp": cursor.key
-          };
+          });
           cursor.continue();
         };
       } catch (e) {
@@ -1302,16 +1373,16 @@ var IDBFS = {
   reconcile: (src, dst, callback) => {
     var total = 0;
     var create = [];
-    for (var [key, e] of Object.entries(src.entries)) {
-      var e2 = dst.entries[key];
+    for (var [key, e] of src.entries) {
+      var e2 = dst.entries.get(key);
       if (!e2 || e["timestamp"].getTime() != e2["timestamp"].getTime()) {
         create.push(key);
         total++;
       }
     }
     var remove = [];
-    for (var key of Object.keys(dst.entries)) {
-      if (!src.entries[key]) {
+    for (var key of dst.entries.keys()) {
+      if (!src.entries.has(key)) {
         remove.push(key);
         total++;
       }
@@ -1366,6 +1437,58 @@ var IDBFS = {
   }
 };
 
+const NAME_MAX = 255;
+
+const O_ACCMODE = 2097155;
+
+const O_DIRECTORY = 65536;
+
+const O_EXCL = 128;
+
+const O_NOFOLLOW = 131072;
+
+const POLLNVAL = 32;
+
+const PROT_WRITE = 2;
+
+const SEEK_SET = 0;
+
+const SYMLOOP_MAX = 40;
+
+const S_IALLUGO = 4095;
+
+const S_IFBLK = 24576;
+
+const S_IFCHR = 8192;
+
+const S_IFIFO = 4096;
+
+const S_IFMT = 61440;
+
+const S_IFREG = 32768;
+
+const S_IFSOCK = 49152;
+
+const S_ISVTX = 512;
+
+const B38400 = 15;
+
+const CREAD = 128;
+
+const CSIZE = 48;
+
+const ECHO = 8;
+
+const ECHOCTL = 512;
+
+const ECHOE = 16;
+
+const ECHOK = 32;
+
+const ECHOKE = 2048;
+
+const ENXIO = 60;
+
 var FS_stdin_getChar_buffer = [];
 
 var FS_stdin_getChar = () => {
@@ -1402,6 +1525,24 @@ var FS_stdin_getChar = () => {
   }
   return FS_stdin_getChar_buffer.shift();
 };
+
+const ICANON = 2;
+
+const ICRNL = 256;
+
+const IEXTEN = 32768;
+
+const IMAXBEL = 8192;
+
+const ISIG = 1;
+
+const IUTF8 = 16384;
+
+const IXON = 1024;
+
+const ONLCR = 4;
+
+const OPOST = 1;
 
 var UTF8Decoder = globalThis.TextDecoder && new TextDecoder;
 
@@ -1485,7 +1626,7 @@ var TTY = {
     open(stream) {
       var tty = TTY.ttys[stream.node.rdev];
       if (!tty) {
-        throw new FS.ErrnoError(43);
+        throw new FS.ErrnoError(ENODEV);
       }
       stream.tty = tty;
       stream.seekable = false;
@@ -1499,7 +1640,7 @@ var TTY = {
     },
     read(stream, buffer, offset, length, pos) {
       if (!stream.tty || !stream.tty.ops.get_char) {
-        throw new FS.ErrnoError(60);
+        throw new FS.ErrnoError(ENXIO);
       }
       var bytesRead = 0;
       for (var i = 0; i < length; i++) {
@@ -1507,10 +1648,10 @@ var TTY = {
         try {
           result = stream.tty.ops.get_char(stream.tty);
         } catch (e) {
-          throw new FS.ErrnoError(29);
+          throw new FS.ErrnoError(EIO);
         }
         if (result === undefined && !bytesRead) {
-          throw new FS.ErrnoError(6);
+          throw new FS.ErrnoError(EAGAIN);
         }
         if (result === null || result === undefined) break;
         bytesRead++;
@@ -1526,14 +1667,14 @@ var TTY = {
     },
     write(stream, buffer, offset, length, pos) {
       if (!stream.tty || !stream.tty.ops.put_char) {
-        throw new FS.ErrnoError(60);
+        throw new FS.ErrnoError(ENXIO);
       }
       try {
         for (var i = 0; i < length; i++) {
           stream.tty.ops.put_char(stream.tty, buffer[offset + i]);
         }
       } catch (e) {
-        throw new FS.ErrnoError(29);
+        throw new FS.ErrnoError(EIO);
       }
       if (length) {
         stream.node.mtime = stream.node.ctime = Date.now();
@@ -1562,10 +1703,10 @@ var TTY = {
     ioctl_tcgets(tty) {
       // typical setting
       return {
-        c_iflag: 25856,
-        c_oflag: 5,
-        c_cflag: 191,
-        c_lflag: 35387,
+        c_iflag: ICRNL | IXON | IMAXBEL | IUTF8,
+        c_oflag: OPOST | ONLCR,
+        c_cflag: B38400 | CSIZE | CREAD,
+        c_lflag: ISIG | ICANON | ECHO | ECHOE | ECHOK | ECHOCTL | ECHOKE | IEXTEN,
         c_cc: [ 3, 28, 127, 21, 4, 0, 1, 0, 17, 19, 26, 0, 18, 15, 23, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
       };
     },
@@ -1638,13 +1779,13 @@ var FS = {
       this.node = val;
     }
     get isRead() {
-      return (this.flags & 2097155) !== 1;
+      return (this.flags & O_ACCMODE) !== O_WRONLY;
     }
     get isWrite() {
-      return (this.flags & 2097155) !== 0;
+      return (this.flags & O_ACCMODE) !== O_RDONLY;
     }
     get isAppend() {
-      return (this.flags & 1024);
+      return (this.flags & O_APPEND);
     }
     get flags() {
       return this.shared.flags;
@@ -1662,8 +1803,8 @@ var FS = {
   FSNode: class {
     node_ops={};
     stream_ops={};
-    readMode=292 | 73;
-    writeMode=146;
+    readMode=S_IRUGO | S_IXUGO;
+    writeMode=S_IWUGO;
     mounted=null;
     constructor(parent, name, mode, rdev) {
       if (!parent) {
@@ -1745,14 +1886,14 @@ var FS = {
   },
   lookupPath(path, opts = {}) {
     if (!path) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     opts.follow_mount ??= true;
     if (!PATH.isAbs(path)) {
       path = FS.cwd() + "/" + path;
     }
     // limit max consecutive symlinks to SYMLOOP_MAX.
-    linkloop: for (var nlinks = 0; nlinks < 40; nlinks++) {
+    linkloop: for (var nlinks = 0; nlinks < SYMLOOP_MAX; nlinks++) {
       // split the absolute path
       var parts = path.split("/").filter(p => !!p);
       // start at the root
@@ -1787,7 +1928,7 @@ var FS = {
           // if noent_okay is true, suppress a ENOENT in the last component
           // and return an object with an undefined node. This is needed for
           // resolving symlinks in the path when creating a file.
-          if ((e?.errno === 44) && islast && opts.noent_okay) {
+          if ((e?.errno === ENOENT) && islast && opts.noent_okay) {
             return {
               path: current_path
             };
@@ -1802,7 +1943,7 @@ var FS = {
         // setting opts.follow = true will override this behavior.
         if (FS.isLink(current.mode) && (!islast || opts.follow)) {
           if (!current.node_ops.readlink) {
-            throw new FS.ErrnoError(52);
+            throw new FS.ErrnoError(ENOSYS);
           }
           var link = current.node_ops.readlink(current);
           if (!PATH.isAbs(link)) {
@@ -1817,7 +1958,7 @@ var FS = {
         node: current
       };
     }
-    throw new FS.ErrnoError(32);
+    throw new FS.ErrnoError(ELOOP);
   },
   getPath(node) {
     var path;
@@ -1888,29 +2029,29 @@ var FS = {
     return !!node.mounted;
   },
   isFile(mode) {
-    return (mode & 61440) === 32768;
+    return (mode & S_IFMT) === S_IFREG;
   },
   isDir(mode) {
-    return (mode & 61440) === 16384;
+    return (mode & S_IFMT) === S_IFDIR;
   },
   isLink(mode) {
-    return (mode & 61440) === 40960;
+    return (mode & S_IFMT) === S_IFLNK;
   },
   isChrdev(mode) {
-    return (mode & 61440) === 8192;
+    return (mode & S_IFMT) === S_IFCHR;
   },
   isBlkdev(mode) {
-    return (mode & 61440) === 24576;
+    return (mode & S_IFMT) === S_IFBLK;
   },
   isFIFO(mode) {
-    return (mode & 61440) === 4096;
+    return (mode & S_IFMT) === S_IFIFO;
   },
   isSocket(mode) {
-    return (mode & 49152) === 49152;
+    return (mode & S_IFSOCK) === S_IFSOCK;
   },
   flagsToPermissionString(flag) {
     var perms = [ "r", "w", "rw" ][flag & 3];
-    if ((flag & 512)) {
+    if ((flag & O_TRUNC)) {
       perms += "w";
     }
     return perms;
@@ -1920,31 +2061,31 @@ var FS = {
       return 0;
     }
     // return 0 if any user, group or owner bits are set.
-    if (perms.includes("r") && !(node.mode & 292)) {
-      return 2;
+    if (perms.includes("r") && !(node.mode & S_IRUGO)) {
+      return EACCES;
     }
-    if (perms.includes("w") && !(node.mode & 146)) {
-      return 2;
+    if (perms.includes("w") && !(node.mode & S_IWUGO)) {
+      return EACCES;
     }
-    if (perms.includes("x") && !(node.mode & 73)) {
-      return 2;
+    if (perms.includes("x") && !(node.mode & S_IXUGO)) {
+      return EACCES;
     }
     return 0;
   },
   mayLookup(dir) {
-    if (!FS.isDir(dir.mode)) return 54;
+    if (!FS.isDir(dir.mode)) return ENOTDIR;
     var errCode = FS.nodePermissions(dir, "x");
     if (errCode) return errCode;
-    if (!dir.node_ops.lookup) return 2;
+    if (!dir.node_ops.lookup) return EACCES;
     return 0;
   },
   mayCreate(dir, name) {
     if (!FS.isDir(dir.mode)) {
-      return 54;
+      return ENOTDIR;
     }
     try {
       var node = FS.lookupNode(dir, name);
-      return 20;
+      return EEXIST;
     } catch (e) {}
     return FS.nodePermissions(dir, "wx");
   },
@@ -1961,29 +2102,29 @@ var FS = {
     }
     if (isdir) {
       if (!FS.isDir(node.mode)) {
-        return 54;
+        return ENOTDIR;
       }
       if (FS.isRoot(node) || FS.getPath(node) === FS.cwd()) {
-        return 10;
+        return EBUSY;
       }
     } else if (FS.isDir(node.mode)) {
-      return 31;
+      return EISDIR;
     }
     return 0;
   },
   mayOpen(node, flags) {
     if (!node) {
-      return 44;
+      return ENOENT;
     }
     if (FS.isLink(node.mode)) {
-      return 32;
+      return ELOOP;
     }
     var mode = FS.flagsToPermissionString(flags);
     if (FS.isDir(node.mode)) {
       // opening for write
       // TODO: check for O_SEARCH? (== search for dir only)
-      if (mode !== "r" || (flags & (512 | 64))) {
-        return 31;
+      if (mode !== "r" || (flags & (O_TRUNC | O_CREAT))) {
+        return EISDIR;
       }
     }
     return FS.nodePermissions(node, mode);
@@ -2000,12 +2141,12 @@ var FS = {
         return fd;
       }
     }
-    throw new FS.ErrnoError(33);
+    throw new FS.ErrnoError(EMFILE);
   },
   getStreamChecked(fd) {
     var stream = FS.getStream(fd);
     if (!stream) {
-      throw new FS.ErrnoError(8);
+      throw new FS.ErrnoError(EBADF);
     }
     return stream;
   },
@@ -2032,12 +2173,12 @@ var FS = {
     var setattr = stream?.stream_ops.setattr;
     var arg = setattr ? stream : node;
     setattr ??= node.node_ops.setattr;
-    FS.checkOpExists(setattr, 63);
+    FS.checkOpExists(setattr, EPERM);
     try {
       setattr(arg, attr);
     } catch (e) {
       if (e instanceof RangeError) {
-        throw new FS.ErrnoError(22);
+        throw new FS.ErrnoError(EFBIG);
       }
       throw e;
     }
@@ -2051,7 +2192,7 @@ var FS = {
       stream.stream_ops.open?.(stream);
     },
     llseek() {
-      throw new FS.ErrnoError(70);
+      throw new FS.ErrnoError(ESPIPE);
     }
   },
   major: dev => ((dev) >> 8),
@@ -2114,7 +2255,7 @@ var FS = {
     var pseudo = !mountpoint;
     var node;
     if (root && FS.root) {
-      throw new FS.ErrnoError(10);
+      throw new FS.ErrnoError(EBUSY);
     } else if (!root && !pseudo) {
       var lookup = FS.lookupPath(mountpoint, {
         follow_mount: false
@@ -2123,10 +2264,10 @@ var FS = {
       // use the absolute path
       node = lookup.node;
       if (FS.isMountpoint(node)) {
-        throw new FS.ErrnoError(10);
+        throw new FS.ErrnoError(EBUSY);
       }
       if (!FS.isDir(node.mode)) {
-        throw new FS.ErrnoError(54);
+        throw new FS.ErrnoError(ENOTDIR);
       }
     }
     var mount = {
@@ -2156,7 +2297,7 @@ var FS = {
       follow_mount: false
     });
     if (!FS.isMountpoint(lookup.node)) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     // destroy the nodes for this mount, and all its child mounts
     var node = lookup.node;
@@ -2187,17 +2328,17 @@ var FS = {
     var parent = lookup.node;
     var name = PATH.basename(path);
     if (!name) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     if (name === "." || name === "..") {
-      throw new FS.ErrnoError(20);
+      throw new FS.ErrnoError(EEXIST);
     }
     var errCode = FS.mayCreate(parent, name);
     if (errCode) {
       throw new FS.ErrnoError(errCode);
     }
     if (!parent.node_ops.mknod) {
-      throw new FS.ErrnoError(63);
+      throw new FS.ErrnoError(EPERM);
     }
     return parent.node_ops.mknod(parent, name, mode, dev);
   },
@@ -2226,24 +2367,24 @@ var FS = {
       ffree: FS.nextInode - 1,
       fsid: 42,
       flags: 2,
-      namelen: 255
+      namelen: NAME_MAX
     };
     if (node.node_ops.statfs) {
       Object.assign(rtn, node.node_ops.statfs(node.mount.opts.root));
     }
     return rtn;
   },
-  create(path, mode = 438) {
-    mode &= 4095;
-    mode |= 32768;
+  create(path, mode = S_IRUGO | S_IWUGO) {
+    mode &= S_IALLUGO;
+    mode |= S_IFREG;
     return FS.mknod(path, mode, 0);
   },
-  mkdir(path, mode = 511) {
-    mode &= 511 | 512;
-    mode |= 16384;
+  mkdir(path, mode = S_IRWXUGO) {
+    mode &= S_IRWXUGO | S_ISVTX;
+    mode |= S_IFDIR;
     return FS.mknod(path, mode, 0);
   },
-  mkdirTree(path, mode = 511) {
+  mkdirTree(path, mode = S_IRWXUGO) {
     var dirs = path.split("/");
     var d = "";
     for (var dir of dirs) {
@@ -2253,28 +2394,28 @@ var FS = {
       try {
         FS.mkdir(d, mode);
       } catch (e) {
-        if (e.errno != 20) throw e;
+        if (e.errno != EEXIST) throw e;
       }
     }
   },
   mkdev(path, mode, dev = undefined) {
     if (typeof dev === "undefined") {
       dev = mode;
-      mode = 438;
+      mode = S_IRUGO | S_IWUGO;
     }
-    mode |= 8192;
+    mode |= S_IFCHR;
     return FS.mknod(path, mode, dev);
   },
   symlink(oldpath, newpath) {
     if (!PATH_FS.resolve(oldpath)) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     var lookup = FS.lookupPath(newpath, {
       parent: true
     });
     var parent = lookup.node;
     if (!parent) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     var newname = PATH.basename(newpath);
     var errCode = FS.mayCreate(parent, newname);
@@ -2282,7 +2423,7 @@ var FS = {
       throw new FS.ErrnoError(errCode);
     }
     if (!parent.node_ops.symlink) {
-      throw new FS.ErrnoError(63);
+      throw new FS.ErrnoError(EPERM);
     }
     return parent.node_ops.symlink(parent, newname, oldpath);
   },
@@ -2292,7 +2433,7 @@ var FS = {
     });
     var parent = lookup.node;
     if (!parent) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     var newname = PATH.basename(newpath);
     var errCode = FS.mayCreate(parent, newname);
@@ -2303,7 +2444,7 @@ var FS = {
     // `link` node op (e.g. NODERAWFS backed by the host). NODEFS omits it:
     // a host hardlink cannot be confined to the mount root.
     if (!parent.node_ops.link) {
-      throw new FS.ErrnoError(34);
+      throw new FS.ErrnoError(EMLINK);
     }
     return parent.node_ops.link(parent, newname, oldpath, flags);
   },
@@ -2323,22 +2464,22 @@ var FS = {
       parent: true
     });
     new_dir = lookup.node;
-    if (!old_dir || !new_dir) throw new FS.ErrnoError(44);
+    if (!old_dir || !new_dir) throw new FS.ErrnoError(ENOENT);
     // need to be part of the same mount
     if (old_dir.mount !== new_dir.mount) {
-      throw new FS.ErrnoError(75);
+      throw new FS.ErrnoError(EXDEV);
     }
     // source must exist
     var old_node = FS.lookupNode(old_dir, old_name);
     // old path should not be an ancestor of the new path
     var relative = PATH_FS.relative(old_path, new_dirname);
     if (relative.charAt(0) !== ".") {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     // new path should not be an ancestor of the old path
     relative = PATH_FS.relative(new_path, old_dirname);
     if (relative.charAt(0) !== ".") {
-      throw new FS.ErrnoError(55);
+      throw new FS.ErrnoError(ENOTEMPTY);
     }
     // see if the new path already exists
     var new_node;
@@ -2362,10 +2503,10 @@ var FS = {
       throw new FS.ErrnoError(errCode);
     }
     if (!old_dir.node_ops.rename) {
-      throw new FS.ErrnoError(63);
+      throw new FS.ErrnoError(EPERM);
     }
     if (FS.isMountpoint(old_node) || (new_node && FS.isMountpoint(new_node))) {
-      throw new FS.ErrnoError(10);
+      throw new FS.ErrnoError(EBUSY);
     }
     // if we are going to change the parent, check write permissions
     if (new_dir !== old_dir) {
@@ -2407,10 +2548,10 @@ var FS = {
       throw new FS.ErrnoError(errCode);
     }
     if (!parent.node_ops.rmdir) {
-      throw new FS.ErrnoError(63);
+      throw new FS.ErrnoError(EPERM);
     }
     if (FS.isMountpoint(node)) {
-      throw new FS.ErrnoError(10);
+      throw new FS.ErrnoError(EBUSY);
     }
     parent.node_ops.rmdir(parent, name);
     FS.destroyNode(node);
@@ -2420,7 +2561,7 @@ var FS = {
       follow: true
     });
     var node = lookup.node;
-    var readdir = FS.checkOpExists(node.node_ops.readdir, 54);
+    var readdir = FS.checkOpExists(node.node_ops.readdir, ENOTDIR);
     return readdir(node);
   },
   unlink(path) {
@@ -2429,7 +2570,7 @@ var FS = {
     });
     var parent = lookup.node;
     if (!parent) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     var name = PATH.basename(path);
     var node = FS.lookupNode(parent, name);
@@ -2441,10 +2582,10 @@ var FS = {
       throw new FS.ErrnoError(errCode);
     }
     if (!parent.node_ops.unlink) {
-      throw new FS.ErrnoError(63);
+      throw new FS.ErrnoError(EPERM);
     }
     if (FS.isMountpoint(node)) {
-      throw new FS.ErrnoError(10);
+      throw new FS.ErrnoError(EBUSY);
     }
     parent.node_ops.unlink(parent, name);
     FS.destroyNode(node);
@@ -2453,10 +2594,10 @@ var FS = {
     var lookup = FS.lookupPath(path);
     var link = lookup.node;
     if (!link) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     if (!link.node_ops.readlink) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     return link.node_ops.readlink(link);
   },
@@ -2465,7 +2606,7 @@ var FS = {
       follow: !dontFollow
     });
     var node = lookup.node;
-    var getattr = FS.checkOpExists(node.node_ops.getattr, 63);
+    var getattr = FS.checkOpExists(node.node_ops.getattr, EPERM);
     return getattr(node);
   },
   fstat(fd) {
@@ -2474,7 +2615,7 @@ var FS = {
     var getattr = stream.stream_ops.getattr;
     var arg = getattr ? stream : node;
     getattr ??= node.node_ops.getattr;
-    FS.checkOpExists(getattr, 63);
+    FS.checkOpExists(getattr, EPERM);
     return getattr(arg);
   },
   lstat(path) {
@@ -2482,7 +2623,7 @@ var FS = {
   },
   doChmod(stream, node, mode, dontFollow = false) {
     FS.doSetAttr(stream, node, {
-      mode: (mode & 4095) | (node.mode & ~4095),
+      mode: (mode & S_IALLUGO) | (node.mode & ~S_IALLUGO),
       ctime: Date.now(),
       dontFollow
     });
@@ -2533,10 +2674,10 @@ var FS = {
   },
   doTruncate(stream, node, len) {
     if (FS.isDir(node.mode)) {
-      throw new FS.ErrnoError(31);
+      throw new FS.ErrnoError(EISDIR);
     }
     if (!FS.isFile(node.mode)) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     var errCode = FS.nodePermissions(node, "w");
     if (errCode) {
@@ -2549,7 +2690,7 @@ var FS = {
   },
   truncate(path, len) {
     if (len < 0) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     var node;
     if (typeof path === "string") {
@@ -2564,8 +2705,8 @@ var FS = {
   },
   ftruncate(fd, len) {
     var stream = FS.getStreamChecked(fd);
-    if (len < 0 || (stream.flags & 2097155) === 0) {
-      throw new FS.ErrnoError(28);
+    if (len < 0 || (stream.flags & O_ACCMODE) === O_RDONLY) {
+      throw new FS.ErrnoError(EINVAL);
     }
     FS.doTruncate(stream, stream.node, len);
   },
@@ -2579,13 +2720,13 @@ var FS = {
       dontFollow
     });
   },
-  open(path, flags, mode = 438) {
+  open(path, flags, mode = S_IRUGO | S_IWUGO) {
     if (path === "") {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     flags = FS_modeStringToFlags(flags);
-    if ((flags & 64)) {
-      mode = (mode & 4095) | 32768;
+    if ((flags & O_CREAT)) {
+      mode = (mode & S_IALLUGO) | S_IFREG;
     } else {
       mode = 0;
     }
@@ -2598,42 +2739,40 @@ var FS = {
       // noent_okay makes it so that if the final component of the path
       // doesn't exist, lookupPath returns `node: undefined`. `path` will be
       // updated to point to the target of all symlinks.
-      var lookup = FS.lookupPath(path, {
-        follow: !(flags & 131072),
+      ({node, path} = FS.lookupPath(path, {
+        follow: !(flags & O_NOFOLLOW),
         noent_okay: true
-      });
-      node = lookup.node;
-      path = lookup.path;
+      }));
     }
     // perhaps we need to create the node
     var created = false;
-    if ((flags & 64)) {
+    if ((flags & O_CREAT)) {
       if (node) {
         // if O_CREAT and O_EXCL are set, error out if the node already exists
-        if ((flags & 128)) {
-          throw new FS.ErrnoError(20);
+        if ((flags & O_EXCL)) {
+          throw new FS.ErrnoError(EEXIST);
         }
       } else if (isDirPath) {
-        throw new FS.ErrnoError(31);
+        throw new FS.ErrnoError(EISDIR);
       } else {
         // node doesn't exist, try to create it
         // Ignore the permission bits here to ensure we can `open` this new
         // file below. We use chmod below to apply the permissions once the
         // file is open.
-        node = FS.mknod(path, mode | 511, 0);
+        node = FS.mknod(path, mode | S_IRWXUGO, 0);
         created = true;
       }
     }
     if (!node) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     // can't truncate a device
     if (FS.isChrdev(node.mode)) {
-      flags &= ~512;
+      flags &= ~O_TRUNC;
     }
     // if asked only for a directory, then this must be one
-    if ((flags & 65536) && !FS.isDir(node.mode)) {
-      throw new FS.ErrnoError(54);
+    if ((flags & O_DIRECTORY) && !FS.isDir(node.mode)) {
+      throw new FS.ErrnoError(ENOTDIR);
     }
     // check permissions, if this is not a file we just created now (it is ok to
     // create and write to a file with read-only permissions; it is read-only
@@ -2645,11 +2784,11 @@ var FS = {
       }
     }
     // do truncation if necessary
-    if ((flags & 512) && !created) {
+    if ((flags & O_TRUNC) && !created) {
       FS.truncate(node, 0);
     }
     // we've already handled these, don't pass down to the underlying vfs
-    flags &= ~(128 | 512 | 131072);
+    flags &= ~(O_EXCL | O_TRUNC | O_NOFOLLOW);
     // register the stream with the filesystem
     var stream = FS.createStream({
       node,
@@ -2668,13 +2807,13 @@ var FS = {
       stream.stream_ops.open(stream);
     }
     if (created) {
-      FS.chmod(node, mode & 511);
+      FS.chmod(node, mode & S_IRWXUGO);
     }
     return stream;
   },
   close(stream) {
     if (FS.isClosed(stream)) {
-      throw new FS.ErrnoError(8);
+      throw new FS.ErrnoError(EBADF);
     }
     if (stream.getdents) stream.getdents = null;
     // free readdir state
@@ -2682,7 +2821,7 @@ var FS = {
     // POLLNVAL so a blocking wait unblocks and an epoll registration is evicted
     // on its next derive. Only sockets/pipes/epoll ever carry a wait-queue, so
     // for every other stream (incl. nodeless noderawfs stdio) this is a no-op.
-    stream.node?.notifyListeners(32);
+    stream.node?.notifyListeners(POLLNVAL);
     try {
       if (stream.stream_ops.close) {
         stream.stream_ops.close(stream);
@@ -2699,13 +2838,13 @@ var FS = {
   },
   llseek(stream, offset, whence) {
     if (FS.isClosed(stream)) {
-      throw new FS.ErrnoError(8);
+      throw new FS.ErrnoError(EBADF);
     }
     if (!stream.seekable || !stream.stream_ops.llseek) {
-      throw new FS.ErrnoError(70);
+      throw new FS.ErrnoError(ESPIPE);
     }
-    if (whence != 0 && whence != 1 && whence != 2) {
-      throw new FS.ErrnoError(28);
+    if (whence != SEEK_SET && whence != SEEK_CUR && whence != SEEK_END) {
+      throw new FS.ErrnoError(EINVAL);
     }
     stream.position = stream.stream_ops.llseek(stream, offset, whence);
     stream.ungotten = [];
@@ -2713,25 +2852,25 @@ var FS = {
   },
   read(stream, buffer, offset, length, position = undefined) {
     if (length < 0 || position < 0) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     if (FS.isClosed(stream)) {
-      throw new FS.ErrnoError(8);
+      throw new FS.ErrnoError(EBADF);
     }
-    if ((stream.flags & 2097155) === 1) {
-      throw new FS.ErrnoError(8);
+    if ((stream.flags & O_ACCMODE) === O_WRONLY) {
+      throw new FS.ErrnoError(EBADF);
     }
     if (FS.isDir(stream.node.mode)) {
-      throw new FS.ErrnoError(31);
+      throw new FS.ErrnoError(EISDIR);
     }
     if (!stream.stream_ops.read) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     var seeking = typeof position !== "undefined";
     if (!seeking) {
       position = stream.position;
     } else if (!stream.seekable) {
-      throw new FS.ErrnoError(70);
+      throw new FS.ErrnoError(ESPIPE);
     }
     var bytesRead = stream.stream_ops.read(stream, buffer, offset, length, position);
     if (!seeking) stream.position += bytesRead;
@@ -2739,29 +2878,29 @@ var FS = {
   },
   write(stream, buffer, offset, length, position = undefined, canOwn = undefined) {
     if (length < 0 || position < 0) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     if (FS.isClosed(stream)) {
-      throw new FS.ErrnoError(8);
+      throw new FS.ErrnoError(EBADF);
     }
-    if ((stream.flags & 2097155) === 0) {
-      throw new FS.ErrnoError(8);
+    if ((stream.flags & O_ACCMODE) === O_RDONLY) {
+      throw new FS.ErrnoError(EBADF);
     }
     if (FS.isDir(stream.node.mode)) {
-      throw new FS.ErrnoError(31);
+      throw new FS.ErrnoError(EISDIR);
     }
     if (!stream.stream_ops.write) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
-    if (stream.seekable && stream.flags & 1024) {
+    if (stream.seekable && stream.flags & O_APPEND) {
       // seek to the end before writing in append mode
-      FS.llseek(stream, 0, 2);
+      FS.llseek(stream, 0, SEEK_END);
     }
     var seeking = typeof position !== "undefined";
     if (!seeking) {
       position = stream.position;
     } else if (!stream.seekable) {
-      throw new FS.ErrnoError(70);
+      throw new FS.ErrnoError(ESPIPE);
     }
     var bytesWritten = stream.stream_ops.write(stream, buffer, offset, length, position, canOwn);
     if (!seeking) stream.position += bytesWritten;
@@ -2774,17 +2913,17 @@ var FS = {
     // to write to file opened in read-only mode with MAP_PRIVATE flag,
     // as all modifications will be visible only in the memory of
     // the current process.
-    if ((prot & 2) && !(flags & 2) && (stream.flags & 2097155) !== 2) {
-      throw new FS.ErrnoError(2);
+    if ((prot & PROT_WRITE) && !(flags & MAP_PRIVATE) && (stream.flags & O_ACCMODE) !== O_RDWR) {
+      throw new FS.ErrnoError(EACCES);
     }
-    if ((stream.flags & 2097155) === 1) {
-      throw new FS.ErrnoError(2);
+    if ((stream.flags & O_ACCMODE) === O_WRONLY) {
+      throw new FS.ErrnoError(EACCES);
     }
     if (!stream.stream_ops.mmap) {
-      throw new FS.ErrnoError(43);
+      throw new FS.ErrnoError(ENODEV);
     }
     if (!length) {
-      throw new FS.ErrnoError(28);
+      throw new FS.ErrnoError(EINVAL);
     }
     return stream.stream_ops.mmap(stream, length, position, prot, flags);
   },
@@ -2796,12 +2935,12 @@ var FS = {
   },
   ioctl(stream, cmd, arg) {
     if (!stream.stream_ops.ioctl) {
-      throw new FS.ErrnoError(59);
+      throw new FS.ErrnoError(ENOTTY);
     }
     return stream.stream_ops.ioctl(stream, cmd, arg);
   },
   readFile(path, opts = {}) {
-    opts.flags ??= 0;
+    opts.flags ??= O_RDONLY;
     opts.encoding ??= "binary";
     if (opts.encoding !== "utf8" && opts.encoding !== "binary") {
       abort(`Invalid encoding type "${opts.encoding}"`);
@@ -2818,7 +2957,7 @@ var FS = {
     return buf;
   },
   writeFile(path, data, opts = {}) {
-    opts.flags ??= 577;
+    opts.flags ??= O_TRUNC | O_CREAT | O_WRONLY;
     var stream = FS.open(path, opts.flags, opts.mode);
     data = FS_fileDataToTypedArray(data);
     FS.write(stream, data, 0, data.byteLength, undefined, opts.canOwn);
@@ -2830,10 +2969,10 @@ var FS = {
       follow: true
     });
     if (lookup.node === null) {
-      throw new FS.ErrnoError(44);
+      throw new FS.ErrnoError(ENOENT);
     }
     if (!FS.isDir(lookup.node.mode)) {
-      throw new FS.ErrnoError(54);
+      throw new FS.ErrnoError(ENOTDIR);
     }
     var errCode = FS.nodePermissions(lookup.node, "x");
     if (errCode) {
@@ -2888,7 +3027,7 @@ var FS = {
     FS.mkdir("/proc/self/fd");
     FS.mount({
       mount() {
-        var node = FS.createNode(proc_self, "fd", 16895, 73);
+        var node = FS.createNode(proc_self, "fd", S_IFDIR | S_IRWXUGO, S_IXUGO);
         node.stream_ops = {
           llseek: MEMFS.stream_ops.llseek
         };
@@ -2942,9 +3081,9 @@ var FS = {
       FS.symlink("/dev/tty1", "/dev/stderr");
     }
     // open default streams for the stdin, stdout and stderr devices
-    var stdin = FS.open("/dev/stdin", 0);
-    var stdout = FS.open("/dev/stdout", 1);
-    var stderr = FS.open("/dev/stderr", 1);
+    var stdin = FS.open("/dev/stdin", O_RDONLY);
+    var stdout = FS.open("/dev/stdout", O_WRONLY);
+    var stderr = FS.open("/dev/stderr", O_WRONLY);
   },
   staticInit() {
     FS.nameTable.length = 4096;
@@ -3021,7 +3160,7 @@ var FS = {
       try {
         FS.mkdir(current);
       } catch (e) {
-        if (e.errno != 20) throw e;
+        if (e.errno != EEXIST) throw e;
       }
       parent = current;
     }
@@ -3043,8 +3182,8 @@ var FS = {
     if (data) {
       data = FS_fileDataToTypedArray(data);
       // make sure we can write to the file
-      FS.chmod(node, mode | 146);
-      var stream = FS.open(node, 577);
+      FS.chmod(node, mode | S_IWUGO);
+      var stream = FS.open(node, O_TRUNC | O_CREAT | O_WRONLY);
       FS.write(stream, data, 0, data.length, 0, canOwn);
       FS.close(stream);
       FS.chmod(node, mode);
@@ -3074,10 +3213,10 @@ var FS = {
           try {
             result = input();
           } catch (e) {
-            throw new FS.ErrnoError(29);
+            throw new FS.ErrnoError(EIO);
           }
           if (result === undefined && !bytesRead) {
-            throw new FS.ErrnoError(6);
+            throw new FS.ErrnoError(EAGAIN);
           }
           if (result === null || result === undefined) break;
           bytesRead++;
@@ -3093,7 +3232,7 @@ var FS = {
           try {
             output(buffer[offset + i]);
           } catch (e) {
-            throw new FS.ErrnoError(29);
+            throw new FS.ErrnoError(EIO);
           }
         }
         if (length) {
@@ -3113,7 +3252,7 @@ var FS = {
       try {
         obj.contents = readBinary(obj.url);
       } catch (e) {
-        throw new FS.ErrnoError(29);
+        throw new FS.ErrnoError(EIO);
       }
     }
   },
@@ -3272,7 +3411,7 @@ var FS = {
       FS.forceLoadFile(node);
       var ptr = mmapAlloc(length);
       if (!ptr) {
-        throw new FS.ErrnoError(48);
+        throw new FS.ErrnoError(ENOMEM);
       }
       writeChunks(stream, HEAP8, ptr, length, position);
       return {
@@ -3285,6 +3424,8 @@ var FS = {
   }
 };
 
+const AT_FDCWD = -100;
+
 /** @type {!Int32Array} */ var HEAP32;
 
 /** not-@type {!BigInt64Array} */ var HEAP64;
@@ -3292,6 +3433,8 @@ var FS = {
 /** @type {!Uint32Array} */ var HEAPU32;
 
 /** @type {!Uint8Array} */ var HEAPU8;
+
+var UTF8ToString_cache = {};
 
 /**
    * Given a pointer 'ptr' to a null-terminated UTF8-encoded string in the
@@ -3305,7 +3448,22 @@ var FS = {
    *   string will cut short at that byte index.
    * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
    * @return {string}
-   */ var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => ptr ? UTF8ArrayToString(HEAPU8, ptr, maxBytesToRead, ignoreNul) : "";
+   */ var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
+  // Only cache full string reads (when maxBytesToRead is omitted).
+  // We use `== null` here since its shorter than `=== undefined`
+  var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 82980;
+  if (useCache) {
+    var rtn = UTF8ToString_cache[ptr];
+    if (rtn != null) {
+      return rtn;
+    }
+  }
+  var rtn = ptr ? UTF8ArrayToString(HEAPU8, ptr, maxBytesToRead, ignoreNul) : "";
+  if (useCache) {
+    UTF8ToString_cache[ptr] = rtn;
+  }
+  return rtn;
+};
 
 var SYSCALLS = {
   currentUmask: 18,
@@ -3315,7 +3473,7 @@ var SYSCALLS = {
     }
     // relative path
     var dir;
-    if (dirfd === -100) {
+    if (dirfd === AT_FDCWD) {
       dir = FS.cwd();
     } else {
       var dirstream = SYSCALLS.getStreamFromFD(dirfd);
@@ -3323,7 +3481,7 @@ var SYSCALLS = {
     }
     if (path.length == 0) {
       if (!allowEmpty) {
-        throw new FS.ErrnoError(44);
+        throw new FS.ErrnoError(ENOENT);
       }
       return dir;
     }
@@ -3366,9 +3524,9 @@ var SYSCALLS = {
   },
   doMsync(addr, stream, len, flags, offset) {
     if (!FS.isFile(stream.node.mode)) {
-      throw new FS.ErrnoError(43);
+      throw new FS.ErrnoError(ENODEV);
     }
-    if (flags & 2) {
+    if (flags & MAP_PRIVATE) {
       // MAP_PRIVATE calls need not to be synced back to underlying fs
       return 0;
     }
@@ -3407,18 +3565,20 @@ function ___syscall_dup(fd) {
   }
 }
 
+const O_CLOEXEC = 524288;
+
 function ___syscall_dup3(fd, newfd, flags) {
   try {
-    if (fd === newfd) return -28;
-    if (flags & ~524288) return -28;
+    if (fd === newfd) return -EINVAL;
+    if (flags & ~O_CLOEXEC) return -EINVAL;
     var old = SYSCALLS.getStreamFromFD(fd);
     // Check newfd is within range of valid open file descriptors.
-    if (newfd < 0 || newfd >= FS_MAX_OPEN_FDS) return -8;
+    if (newfd < 0 || newfd >= FS_MAX_OPEN_FDS) return -EBADF;
     var existing = FS.getStream(newfd);
     if (existing) FS.close(existing);
     var stream = FS.dupStream(old, newfd);
-    if (flags & 524288) {
-      stream.flags |= 524288;
+    if (flags & O_CLOEXEC) {
+      stream.flags |= O_CLOEXEC;
     }
     return stream.fd;
   } catch (e) {
@@ -3427,27 +3587,35 @@ function ___syscall_dup3(fd, newfd, flags) {
   }
 }
 
+const R_OK = 4;
+
+const S_IRWXO = 7;
+
+const W_OK = 2;
+
+const X_OK = 1;
+
 function ___syscall_faccessat(dirfd, path, amode, flags) {
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
-    if (amode & ~7) {
+    if (amode & ~S_IRWXO) {
       // need a valid mode
-      return -28;
+      return -EINVAL;
     }
     var lookup = FS.lookupPath(path, {
       follow: true
     });
     var node = lookup.node;
     if (!node) {
-      return -44;
+      return -ENOENT;
     }
     var perms = "";
-    if (amode & 4) perms += "r";
-    if (amode & 2) perms += "w";
-    if (amode & 1) perms += "x";
+    if (amode & R_OK) perms += "r";
+    if (amode & W_OK) perms += "w";
+    if (amode & X_OK) perms += "x";
     if (perms && FS.nodePermissions(node, perms)) {
-      return -2;
+      return -EACCES;
     }
     return 0;
   } catch (e) {
@@ -3456,7 +3624,33 @@ function ___syscall_faccessat(dirfd, path, amode, flags) {
   }
 }
 
+const F_DUPFD = 0;
+
+const F_GETFD = 1;
+
+const F_GETFL = 3;
+
+const F_GETLK = 12;
+
+const F_SETFD = 2;
+
+const F_SETFL = 4;
+
+const F_SETLK = 13;
+
+const F_SETLKW = 14;
+
+const F_UNLCK = 2;
+
 /** @type {!Int16Array} */ var HEAP16;
+
+const O_ASYNC = 8192;
+
+const O_DIRECT = 16384;
+
+const O_NOATIME = 262144;
+
+const O_NONBLOCK = 2048;
 
 var syscallGetVarargI = () => {
   // the `+` prepended here is necessary to convince the JSCompiler that varargs is indeed a number.
@@ -3470,11 +3664,11 @@ function ___syscall_fcntl64(fd, cmd, varargs) {
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     switch (cmd) {
-     case 0:
+     case F_DUPFD:
       {
         var arg = syscallGetVarargI();
         if (arg < 0) {
-          return -28;
+          return -EINVAL;
         }
         while (FS.streams[arg]) {
           arg++;
@@ -3484,40 +3678,40 @@ function ___syscall_fcntl64(fd, cmd, varargs) {
         return newStream.fd;
       }
 
-     case 1:
-     case 2:
+     case F_GETFD:
+     case F_SETFD:
       return 0;
 
      // FD_CLOEXEC makes no sense for a single process.
-      case 3:
+      case F_GETFL:
       return stream.flags;
 
-     case 4:
+     case F_SETFL:
       {
         var arg = syscallGetVarargI();
-        var mask = 289792;
+        var mask = O_APPEND | O_ASYNC | O_DIRECT | O_NOATIME | O_NONBLOCK;
         stream.flags = (stream.flags & ~mask) | (arg & mask);
         return 0;
       }
 
-     case 12:
+     case F_GETLK:
       {
         var arg = syscallGetVarargP();
         var offset = 0;
         // We're always unlocked.
-        HEAP16[(((arg) + (offset)) >> 1)] = 2;
+        HEAP16[(((arg) + (offset)) >> 1)] = F_UNLCK;
         return 0;
       }
 
-     case 13:
-     case 14:
+     case F_SETLK:
+     case F_SETLKW:
       // Pretend that the locking is successful. These are process-level locks,
       // and Emscripten programs are a single process. If we supported linking a
       // filesystem between programs, we'd need to do more here.
       // See https://github.com/emscripten-core/emscripten/issues/23697
       return 0;
     }
-    return -28;
+    return -EINVAL;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
     return -e.errno;
@@ -3542,7 +3736,7 @@ var bigintToI53Checked = num => (num < INT53_MIN || num > INT53_MAX) ? NaN : Num
 function ___syscall_ftruncate64(fd, length) {
   length = bigintToI53Checked(length);
   try {
-    if (isNaN(length)) return -22;
+    if (isNaN(length)) return -EFBIG;
     FS.ftruncate(fd, length);
     return 0;
   } catch (e) {
@@ -3551,14 +3745,16 @@ function ___syscall_ftruncate64(fd, length) {
   }
 }
 
+const ERANGE = 68;
+
 var stringToUTF8 = (str, outPtr, maxBytesToWrite) => stringToUTF8Array(str, HEAPU8, outPtr, maxBytesToWrite);
 
 function ___syscall_getcwd(buf, size) {
   try {
-    if (!size) return -28;
+    if (!size) return -EINVAL;
     var cwd = FS.cwd();
     var cwdLengthInBytes = lengthBytesUTF8(cwd) + 1;
-    if (size < cwdLengthInBytes) return -68;
+    if (size < cwdLengthInBytes) return -ERANGE;
     stringToUTF8(cwd, buf, size);
     return cwdLengthInBytes;
   } catch (e) {
@@ -3567,13 +3763,21 @@ function ___syscall_getcwd(buf, size) {
   }
 }
 
+const DT_CHR = 2;
+
+const DT_DIR = 4;
+
+const DT_LNK = 10;
+
+const DT_REG = 8;
+
 function ___syscall_getdents64(fd, dirp, count) {
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     stream.getdents ||= FS.readdir(stream.path);
     var struct_size = 280;
     var pos = 0;
-    var off = FS.llseek(stream, 0, 1);
+    var off = FS.llseek(stream, 0, SEEK_CUR);
     var startIdx = Math.floor(off / struct_size);
     var endIdx = Math.min(stream.getdents.length, startIdx + Math.floor(count / struct_size));
     for (var idx = startIdx; idx < endIdx; idx++) {
@@ -3582,13 +3786,13 @@ function ___syscall_getdents64(fd, dirp, count) {
       var name = stream.getdents[idx];
       if (name === ".") {
         id = stream.node.id;
-        type = 4;
+        type = DT_DIR;
       } else if (name === "..") {
         var lookup = FS.lookupPath(stream.path, {
           parent: true
         });
         id = lookup.node.id;
-        type = 4;
+        type = DT_DIR;
       } else {
         var child;
         try {
@@ -3596,25 +3800,25 @@ function ___syscall_getdents64(fd, dirp, count) {
         } catch (e) {
           // If the entry is not a directory, file, or symlink, nodefs
           // lookupNode will raise EINVAL. Skip these and continue.
-          if (e?.errno === 28) {
+          if (e?.errno === EINVAL) {
             continue;
           }
           throw e;
         }
         id = child.id;
-        type = FS.isChrdev(child.mode) ? 2 : // character device.
-        FS.isDir(child.mode) ? 4 : // directory
-        FS.isLink(child.mode) ? 10 : // symbolic link.
-        8;
+        type = FS.isChrdev(child.mode) ? DT_CHR : // character device.
+        FS.isDir(child.mode) ? DT_DIR : // directory
+        FS.isLink(child.mode) ? DT_LNK : // symbolic link.
+        DT_REG;
       }
       HEAP64[((dirp + pos) >> 3)] = BigInt(id);
       HEAP64[(((dirp + pos) + (8)) >> 3)] = BigInt((idx + 1) * struct_size);
       HEAP16[(((dirp + pos) + (16)) >> 1)] = 280;
       HEAP8[(dirp + pos) + (18)] = type;
-      stringToUTF8(name, dirp + pos + 19, 256);
+      stringToUTF8(name, dirp + pos + 19, NAME_MAX + 1);
       pos += struct_size;
     }
-    FS.llseek(stream, idx * struct_size, 0);
+    FS.llseek(stream, idx * struct_size, SEEK_SET);
     return pos;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -3622,20 +3826,52 @@ function ___syscall_getdents64(fd, dirp, count) {
   }
 }
 
+const FIONBIO = 21537;
+
+const FIONREAD = 21531;
+
+const NCCS = 32;
+
+const TCFLSH = 21515;
+
+const TCGETA = 21509;
+
+const TCGETS = 21505;
+
+const TCSETA = 21510;
+
+const TCSETAF = 21512;
+
+const TCSETAW = 21511;
+
+const TCSETS = 21506;
+
+const TCSETSF = 21508;
+
+const TCSETSW = 21507;
+
+const TIOCGPGRP = 21519;
+
+const TIOCGWINSZ = 21523;
+
+const TIOCSPGRP = 21520;
+
+const TIOCSWINSZ = 21524;
+
 function ___syscall_ioctl(fd, op, varargs) {
   SYSCALLS.varargs = varargs;
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     switch (op) {
-     case 21509:
+     case TCGETA:
       {
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         return 0;
       }
 
-     case 21505:
+     case TCGETS:
       {
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         if (stream.tty.ops.ioctl_tcgets) {
           var termios = stream.tty.ops.ioctl_tcgets(stream);
           var argp = syscallGetVarargP();
@@ -3643,7 +3879,7 @@ function ___syscall_ioctl(fd, op, varargs) {
           HEAP32[(((argp) + (4)) >> 2)] = termios.c_oflag || 0;
           HEAP32[(((argp) + (8)) >> 2)] = termios.c_cflag || 0;
           HEAP32[(((argp) + (12)) >> 2)] = termios.c_lflag || 0;
-          for (var i = 0; i < 32; i++) {
+          for (var i = 0; i < NCCS; i++) {
             HEAP8[(argp + i) + (17)] = termios.c_cc[i] || 0;
           }
           return 0;
@@ -3651,19 +3887,19 @@ function ___syscall_ioctl(fd, op, varargs) {
         return 0;
       }
 
-     case 21510:
-     case 21511:
-     case 21512:
+     case TCSETA:
+     case TCSETAW:
+     case TCSETAF:
       {
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         return 0;
       }
 
-     case 21506:
-     case 21507:
-     case 21508:
+     case TCSETS:
+     case TCSETSW:
+     case TCSETSF:
       {
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         if (stream.tty.ops.ioctl_tcsets) {
           var argp = syscallGetVarargP();
           var c_iflag = HEAP32[((argp) >> 2)];
@@ -3671,7 +3907,7 @@ function ___syscall_ioctl(fd, op, varargs) {
           var c_cflag = HEAP32[(((argp) + (8)) >> 2)];
           var c_lflag = HEAP32[(((argp) + (12)) >> 2)];
           var c_cc = [];
-          for (var i = 0; i < 32; i++) {
+          for (var i = 0; i < NCCS; i++) {
             c_cc.push(HEAP8[(argp + i) + (17)]);
           }
           return stream.tty.ops.ioctl_tcsets(stream.tty, op, {
@@ -3685,32 +3921,32 @@ function ___syscall_ioctl(fd, op, varargs) {
         return 0;
       }
 
-     case 21519:
+     case TIOCGPGRP:
       {
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         var argp = syscallGetVarargP();
         HEAP32[((argp) >> 2)] = 0;
         return 0;
       }
 
-     case 21520:
+     case TIOCSPGRP:
       {
-        if (!stream.tty) return -59;
-        return -28;
+        if (!stream.tty) return -ENOTTY;
+        return -EINVAL;
       }
 
-     case 21537:
-     case 21531:
+     case FIONBIO:
+     case FIONREAD:
       {
         var argp = syscallGetVarargP();
         return FS.ioctl(stream, op, argp);
       }
 
-     case 21523:
+     case TIOCGWINSZ:
       {
         // TODO: in theory we should write to the winsize struct that gets
         // passed in, but for now musl doesn't read anything on it
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         if (stream.tty.ops.ioctl_tiocgwinsz) {
           var winsize = stream.tty.ops.ioctl_tiocgwinsz(stream.tty);
           var argp = syscallGetVarargP();
@@ -3720,23 +3956,23 @@ function ___syscall_ioctl(fd, op, varargs) {
         return 0;
       }
 
-     case 21524:
+     case TIOCSWINSZ:
       {
         // TODO: technically, this ioctl call should change the window size.
         // but, since emscripten doesn't have any concept of a terminal window
         // yet, we'll just silently throw it away as we do TIOCGWINSZ
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         return 0;
       }
 
-     case 21515:
+     case TCFLSH:
       {
-        if (!stream.tty) return -59;
+        if (!stream.tty) return -ENOTTY;
         return 0;
       }
 
      default:
-      return -28;
+      return -EINVAL;
     }
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -3767,12 +4003,18 @@ function ___syscall_mkdirat(dirfd, path, mode) {
   }
 }
 
+const AT_EMPTY_PATH = 4096;
+
+const AT_NO_AUTOMOUNT = 2048;
+
+const AT_SYMLINK_NOFOLLOW = 256;
+
 function ___syscall_newfstatat(dirfd, path, buf, flags) {
   try {
     path = SYSCALLS.getStr(path);
-    var nofollow = flags & 256;
-    var allowEmpty = flags & 4096;
-    flags = flags & (~6400);
+    var nofollow = flags & AT_SYMLINK_NOFOLLOW;
+    var allowEmpty = flags & AT_EMPTY_PATH;
+    flags = flags & (~(AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH | AT_NO_AUTOMOUNT));
     path = SYSCALLS.calculateAt(dirfd, path, allowEmpty);
     return SYSCALLS.writeStat(buf, nofollow ? FS.lstat(path) : FS.stat(path));
   } catch (e) {
@@ -3787,7 +4029,7 @@ function ___syscall_openat(dirfd, path, flags, varargs) {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
     var mode = varargs ? syscallGetVarargI() : 0;
-    if (flags & 64) {
+    if (flags & O_CREAT) {
       mode &= ~SYSCALLS.currentUmask;
     }
     return FS.open(path, flags, mode).fd;
@@ -3801,7 +4043,7 @@ function ___syscall_readlinkat(dirfd, path, buf, bufsize) {
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
-    if (bufsize <= 0) return -28;
+    if (bufsize <= 0) return -EINVAL;
     var ret = FS.readlink(path);
     var len = Math.min(bufsize, lengthBytesUTF8(ret));
     var endChar = HEAP8[buf + len];
@@ -3854,7 +4096,7 @@ function ___syscall_stat64(path, buf) {
 function ___syscall_truncate64(path, length) {
   length = bigintToI53Checked(length);
   try {
-    if (isNaN(length)) return -22;
+    if (isNaN(length)) return -EFBIG;
     path = SYSCALLS.getStr(path);
     FS.truncate(path, length);
     return 0;
@@ -3864,16 +4106,18 @@ function ___syscall_truncate64(path, length) {
   }
 }
 
+const AT_REMOVEDIR = 512;
+
 function ___syscall_unlinkat(dirfd, path, flags) {
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
     if (!flags) {
       FS.unlink(path);
-    } else if (flags === 512) {
+    } else if (flags === AT_REMOVEDIR) {
       FS.rmdir(path);
     } else {
-      return -28;
+      return -EINVAL;
     }
     return 0;
   } catch (e) {
@@ -3940,7 +4184,7 @@ function __localtime_js(time, tmPtr) {
   return 0;
 }
 
-var __mktime_js = function(tmPtr) {
+function __mktime_js(tmPtr) {
   var ret = ((() => {
     var date = new Date(HEAP32[(((tmPtr) + (20)) >> 2)] + 1900, HEAP32[(((tmPtr) + (16)) >> 2)], HEAP32[(((tmPtr) + (12)) >> 2)], HEAP32[(((tmPtr) + (8)) >> 2)], HEAP32[(((tmPtr) + (4)) >> 2)], HEAP32[((tmPtr) >> 2)], 0);
     if (isNaN(date.getTime())) {
@@ -3983,9 +4227,9 @@ var __mktime_js = function(tmPtr) {
     return date.getTime() / 1e3;
   }))();
   return BigInt(ret);
-};
+}
 
-var __timegm_js = function(tmPtr) {
+function __timegm_js(tmPtr) {
   var ret = ((() => {
     var time = Date.UTC(HEAP32[(((tmPtr) + (20)) >> 2)] + 1900, HEAP32[(((tmPtr) + (16)) >> 2)], HEAP32[(((tmPtr) + (12)) >> 2)], HEAP32[(((tmPtr) + (8)) >> 2)], HEAP32[(((tmPtr) + (4)) >> 2)], HEAP32[((tmPtr) >> 2)], 0);
     var date = new Date(time);
@@ -3999,7 +4243,9 @@ var __timegm_js = function(tmPtr) {
     return date.getTime() / 1e3;
   }))();
   return BigInt(ret);
-};
+}
+
+const TZNAME_MAX = 16;
 
 var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   // TODO: Use (malleable) environment variables instead of system settings.
@@ -4035,15 +4281,19 @@ var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   var summerName = extractZone(summerOffset);
   if (summerOffset < winterOffset) {
     // Northern hemisphere
-    stringToUTF8(winterName, std_name, 17);
-    stringToUTF8(summerName, dst_name, 17);
+    stringToUTF8(winterName, std_name, TZNAME_MAX + 1);
+    stringToUTF8(summerName, dst_name, TZNAME_MAX + 1);
   } else {
-    stringToUTF8(winterName, dst_name, 17);
-    stringToUTF8(summerName, std_name, 17);
+    stringToUTF8(winterName, dst_name, TZNAME_MAX + 1);
+    stringToUTF8(summerName, std_name, TZNAME_MAX + 1);
   }
 };
 
-var checkWasiClock = clock_id => clock_id >= 0 && clock_id <= 3;
+const __WASI_CLOCKID_REALTIME = 0;
+
+const __WASI_CLOCKID_THREAD_CPUTIME_ID = 3;
+
+var checkWasiClock = clock_id => clock_id >= __WASI_CLOCKID_REALTIME && clock_id <= __WASI_CLOCKID_THREAD_CPUTIME_ID;
 
 const nowIsMonotonic = 1;
 
@@ -4054,16 +4304,16 @@ var _emscripten_get_now = () => performance.now();
 function _clock_time_get(clk_id, ignored_precision, ptime) {
   ignored_precision = bigintToI53Checked(ignored_precision);
   if (!checkWasiClock(clk_id)) {
-    return 28;
+    return EINVAL;
   }
   var now;
   // all wasi clocks but realtime are monotonic
-  if (clk_id === 0) {
+  if (clk_id === __WASI_CLOCKID_REALTIME) {
     now = _emscripten_date_now();
   } else if (nowIsMonotonic) {
     now = _emscripten_get_now();
   } else {
-    return 52;
+    return ENOSYS;
   }
   // "now" is in ms, and wasi times are in ns.
   var nsec = Math.round(now * 1e6);
@@ -4260,6 +4510,14 @@ function _fd_close(fd) {
   }
 }
 
+const __WASI_FILETYPE_CHARACTER_DEVICE = 2;
+
+const __WASI_FILETYPE_DIRECTORY = 3;
+
+const __WASI_FILETYPE_REGULAR_FILE = 4;
+
+const __WASI_FILETYPE_SYMBOLIC_LINK = 7;
+
 function _fd_fdstat_get(fd, pbuf) {
   try {
     var rightsBase = 0;
@@ -4269,7 +4527,7 @@ function _fd_fdstat_get(fd, pbuf) {
       var stream = SYSCALLS.getStreamFromFD(fd);
       // All character devices are terminals (other things a Linux system would
       // assume is a character device, like the mouse, we have special APIs for).
-      var type = stream.tty ? 2 : FS.isDir(stream.mode) ? 3 : FS.isLink(stream.mode) ? 7 : 4;
+      var type = stream.tty ? __WASI_FILETYPE_CHARACTER_DEVICE : FS.isDir(stream.mode) ? __WASI_FILETYPE_DIRECTORY : FS.isLink(stream.mode) ? __WASI_FILETYPE_SYMBOLIC_LINK : __WASI_FILETYPE_REGULAR_FILE;
     }
     HEAP8[pbuf] = type;
     HEAP16[(((pbuf) + (2)) >> 1)] = flags;
@@ -4281,6 +4539,8 @@ function _fd_fdstat_get(fd, pbuf) {
     return e.errno;
   }
 }
+
+const EWOULDBLOCK = 6;
 
 /** @param {number=} offset */ var doReadv = (stream, iov, iovcnt, offset) => {
   var ret = 0;
@@ -4294,7 +4554,7 @@ function _fd_fdstat_get(fd, pbuf) {
       // On a non-blocking stream a subsequent read may would-block after we
       // already gathered data. POSIX readv is a single gather-read: return
       // what we have rather than failing the whole call.
-      if (ret > 0 && e instanceof FS.ErrnoError && (e.errno == 6 || e.errno == 6)) {
+      if (ret > 0 && e instanceof FS.ErrnoError && (e.errno == EAGAIN || e.errno == EWOULDBLOCK)) {
         break;
       }
       throw e;
@@ -4313,7 +4573,7 @@ function _fd_fdstat_get(fd, pbuf) {
 function _fd_pread(fd, iov, iovcnt, offset, pnum) {
   offset = bigintToI53Checked(offset);
   try {
-    if (isNaN(offset)) return 22;
+    if (isNaN(offset)) return EFBIG;
     var stream = SYSCALLS.getStreamFromFD(fd);
     var num = doReadv(stream, iov, iovcnt, offset);
     HEAPU32[((pnum) >> 2)] = num;
@@ -4351,7 +4611,7 @@ function _fd_pread(fd, iov, iovcnt, offset, pnum) {
 function _fd_pwrite(fd, iov, iovcnt, offset, pnum) {
   offset = bigintToI53Checked(offset);
   try {
-    if (isNaN(offset)) return 22;
+    if (isNaN(offset)) return EFBIG;
     var stream = SYSCALLS.getStreamFromFD(fd);
     var num = doWritev(stream, iov, iovcnt, offset);
     HEAPU32[((pnum) >> 2)] = num;
@@ -4377,11 +4637,11 @@ function _fd_read(fd, iov, iovcnt, pnum) {
 function _fd_seek(fd, offset, whence, newOffset) {
   offset = bigintToI53Checked(offset);
   try {
-    if (isNaN(offset)) return 22;
+    if (isNaN(offset)) return EFBIG;
     var stream = SYSCALLS.getStreamFromFD(fd);
     FS.llseek(stream, offset, whence);
     HEAP64[((newOffset) >> 3)] = BigInt(stream.position);
-    if (stream.getdents && !offset && whence === 0) stream.getdents = null;
+    if (stream.getdents && !offset && whence === SEEK_SET) stream.getdents = null;
     // reset readdir state
     return 0;
   } catch (e) {
@@ -4407,11 +4667,14 @@ var _jegl_swap = () => {
   return 1;
 };
 
-var GLTABLE = [ [ "glActiveTexture", "i", "v" ], [ "glAlphaFunc", "if", "v" ], [ "glAlphaFuncx", "ii", "v" ], [ "glAlphaFuncxOES", "ii", "v" ], [ "glAttachShader", "ii", "v" ], [ "glBindAttribLocation", "iis", "v" ], [ "glBindBuffer", "ii", "v" ], [ "glBindFramebuffer", "ii", "v" ], [ "glBindFramebufferOES", "ii", "v" ], [ "glBindRenderbuffer", "ii", "v" ], [ "glBindRenderbufferOES", "ii", "v" ], [ "glBindTexture", "ii", "v" ], [ "glBlendColor", "ffff", "v" ], [ "glBlendEquation", "i", "v" ], [ "glBlendEquationOES", "i", "v" ], [ "glBlendEquationSeparate", "ii", "v" ], [ "glBlendEquationSeparateOES", "ii", "v" ], [ "glBlendFunc", "ii", "v" ], [ "glBlendFuncSeparate", "iiii", "v" ], [ "glBlendFuncSeparateOES", "iiii", "v" ], [ "glBufferData", "iipi", "v" ], [ "glBufferSubData", "iiip", "v" ], [ "glCheckFramebufferStatus", "i", "i" ], [ "glCheckFramebufferStatusOES", "i", "i" ], [ "glClear", "i", "v" ], [ "glClearColor", "ffff", "v" ], [ "glClearColorx", "iiii", "v" ], [ "glClearColorxOES", "iiii", "v" ], [ "glClearDepthf", "f", "v" ], [ "glClearDepthfOES", "f", "v" ], [ "glClearDepthx", "i", "v" ], [ "glClearDepthxOES", "i", "v" ], [ "glClearStencil", "i", "v" ], [ "glClientActiveTexture", "i", "v" ], [ "glClipPlanef", "ip", "v" ], [ "glClipPlanefOES", "ip", "v" ], [ "glClipPlanex", "ip", "v" ], [ "glClipPlanexOES", "ip", "v" ], [ "glColor4f", "ffff", "v" ], [ "glColor4ub", "iiii", "v" ], [ "glColor4x", "iiii", "v" ], [ "glColor4xOES", "iiii", "v" ], [ "glColorMask", "bbbb", "v" ], [ "glColorPointer", "iiip", "v" ], [ "glCompileShader", "i", "v" ], [ "glCompressedTexImage2D", "iiiiiiip", "v" ], [ "glCompressedTexSubImage2D", "iiiiiiiip", "v" ], [ "glCopyTexImage2D", "iiiiiiii", "v" ], [ "glCopyTexSubImage2D", "iiiiiiii", "v" ], [ "glCreateProgram", "", "i" ], [ "glCreateShader", "i", "i" ], [ "glCullFace", "i", "v" ], [ "glCurrentPaletteMatrixOES", "i", "v" ], [ "glDeleteBuffers", "ip", "v" ], [ "glDeleteFramebuffers", "ip", "v" ], [ "glDeleteFramebuffersOES", "ip", "v" ], [ "glDeleteProgram", "i", "v" ], [ "glDeleteRenderbuffers", "ip", "v" ], [ "glDeleteRenderbuffersOES", "ip", "v" ], [ "glDeleteShader", "i", "v" ], [ "glDeleteTextures", "ip", "v" ], [ "glDepthFunc", "i", "v" ], [ "glDepthMask", "b", "v" ], [ "glDepthRangef", "ff", "v" ], [ "glDepthRangefOES", "ff", "v" ], [ "glDepthRangex", "ii", "v" ], [ "glDepthRangexOES", "ii", "v" ], [ "glDetachShader", "ii", "v" ], [ "glDisable", "i", "v" ], [ "glDisableClientState", "i", "v" ], [ "glDisableVertexAttribArray", "i", "v" ], [ "glDrawArrays", "iii", "v" ], [ "glDrawElements", "iiip", "v" ], [ "glDrawTexfOES", "fffff", "v" ], [ "glDrawTexfvOES", "p", "v" ], [ "glDrawTexiOES", "iiiii", "v" ], [ "glDrawTexivOES", "p", "v" ], [ "glDrawTexsOES", "iiiii", "v" ], [ "glDrawTexsvOES", "p", "v" ], [ "glDrawTexxOES", "iiiii", "v" ], [ "glDrawTexxvOES", "p", "v" ], [ "glEGLImageTargetRenderbufferStorageOES", "ip", "v" ], [ "glEGLImageTargetTexture2DOES", "ip", "v" ], [ "glEnable", "i", "v" ], [ "glEnableClientState", "i", "v" ], [ "glEnableVertexAttribArray", "i", "v" ], [ "glFinish", "", "v" ], [ "glFlush", "", "v" ], [ "glFogf", "if", "v" ], [ "glFogfv", "ip", "v" ], [ "glFogx", "ii", "v" ], [ "glFogxOES", "ii", "v" ], [ "glFogxv", "ip", "v" ], [ "glFogxvOES", "ip", "v" ], [ "glFramebufferRenderbuffer", "iiii", "v" ], [ "glFramebufferRenderbufferOES", "iiii", "v" ], [ "glFramebufferTexture2D", "iiiii", "v" ], [ "glFramebufferTexture2DOES", "iiiii", "v" ], [ "glFrontFace", "i", "v" ], [ "glFrustumf", "ffffff", "v" ], [ "glFrustumfOES", "ffffff", "v" ], [ "glFrustumx", "iiiiii", "v" ], [ "glFrustumxOES", "iiiiii", "v" ], [ "glGenBuffers", "ip", "v" ], [ "glGenFramebuffers", "ip", "v" ], [ "glGenFramebuffersOES", "ip", "v" ], [ "glGenRenderbuffers", "ip", "v" ], [ "glGenRenderbuffersOES", "ip", "v" ], [ "glGenTextures", "ip", "v" ], [ "glGenerateMipmap", "i", "v" ], [ "glGenerateMipmapOES", "i", "v" ], [ "glGetActiveAttrib", "iiipppp", "v" ], [ "glGetActiveUniform", "iiipppp", "v" ], [ "glGetAttachedShaders", "iipp", "v" ], [ "glGetAttribLocation", "is", "i" ], [ "glGetBooleanv", "ip", "v" ], [ "glGetBufferParameteriv", "iip", "v" ], [ "glGetClipPlanef", "ip", "v" ], [ "glGetClipPlanefOES", "ip", "v" ], [ "glGetClipPlanex", "ip", "v" ], [ "glGetClipPlanexOES", "ip", "v" ], [ "glGetError", "", "i" ], [ "glGetFixedv", "ip", "v" ], [ "glGetFixedvOES", "ip", "v" ], [ "glGetFloatv", "ip", "v" ], [ "glGetFramebufferAttachmentParameteriv", "iiip", "v" ], [ "glGetFramebufferAttachmentParameterivOES", "iiip", "v" ], [ "glGetIntegerv", "ip", "v" ], [ "glGetLightfv", "iip", "v" ], [ "glGetLightxv", "iip", "v" ], [ "glGetLightxvOES", "iip", "v" ], [ "glGetMaterialfv", "iip", "v" ], [ "glGetMaterialxv", "iip", "v" ], [ "glGetMaterialxvOES", "iip", "v" ], [ "glGetPointerv", "ip", "i" ], [ "glGetProgramInfoLog", "iipp", "s" ], [ "glGetProgramiv", "iip", "v" ], [ "glGetRenderbufferParameteriv", "iip", "v" ], [ "glGetRenderbufferParameterivOES", "iip", "v" ], [ "glGetShaderInfoLog", "iipp", "s" ], [ "glGetShaderPrecisionFormat", "iipp", "v" ], [ "glGetShaderSource", "iipp", "v" ], [ "glGetShaderiv", "iip", "v" ], [ "glGetString", "i", "s" ], [ "glGetTexEnvfv", "iip", "v" ], [ "glGetTexEnviv", "iip", "v" ], [ "glGetTexEnvxv", "iip", "v" ], [ "glGetTexEnvxvOES", "iip", "v" ], [ "glGetTexGenfvOES", "iip", "v" ], [ "glGetTexGenivOES", "iip", "v" ], [ "glGetTexGenxvOES", "iip", "v" ], [ "glGetTexParameterfv", "iip", "v" ], [ "glGetTexParameteriv", "iip", "v" ], [ "glGetTexParameterxv", "iip", "v" ], [ "glGetTexParameterxvOES", "iip", "v" ], [ "glGetUniformLocation", "is", "i" ], [ "glGetUniformfv", "iip", "v" ], [ "glGetUniformiv", "iip", "v" ], [ "glGetVertexAttribfv", "iip", "v" ], [ "glGetVertexAttribiv", "iip", "v" ], [ "glHint", "ii", "v" ], [ "glIsBuffer", "i", "i" ], [ "glIsEnabled", "i", "i" ], [ "glIsFramebuffer", "i", "i" ], [ "glIsFramebufferOES", "i", "i" ], [ "glIsProgram", "i", "i" ], [ "glIsRenderbuffer", "i", "i" ], [ "glIsRenderbufferOES", "i", "i" ], [ "glIsShader", "i", "i" ], [ "glIsTexture", "i", "i" ], [ "glLightModelf", "if", "v" ], [ "glLightModelfv", "ip", "v" ], [ "glLightModelx", "ii", "v" ], [ "glLightModelxOES", "ii", "v" ], [ "glLightModelxv", "ip", "v" ], [ "glLightModelxvOES", "ip", "v" ], [ "glLightf", "iif", "v" ], [ "glLightfv", "iip", "v" ], [ "glLightx", "iii", "v" ], [ "glLightxOES", "iii", "v" ], [ "glLightxv", "iip", "v" ], [ "glLightxvOES", "iip", "v" ], [ "glLineWidth", "f", "v" ], [ "glLineWidthx", "i", "v" ], [ "glLineWidthxOES", "i", "v" ], [ "glLinkProgram", "i", "v" ], [ "glLoadIdentity", "", "v" ], [ "glLoadMatrixf", "p", "v" ], [ "glLoadMatrixx", "p", "v" ], [ "glLoadMatrixxOES", "p", "v" ], [ "glLoadPaletteFromModelViewMatrixOES", "", "v" ], [ "glLogicOp", "i", "v" ], [ "glMaterialf", "iif", "v" ], [ "glMaterialfv", "iip", "v" ], [ "glMaterialx", "iii", "v" ], [ "glMaterialxOES", "iii", "v" ], [ "glMaterialxv", "iip", "v" ], [ "glMaterialxvOES", "iip", "v" ], [ "glMatrixIndexPointerOES", "iiip", "v" ], [ "glMatrixMode", "i", "v" ], [ "glMultMatrixf", "p", "v" ], [ "glMultMatrixx", "p", "v" ], [ "glMultMatrixxOES", "p", "v" ], [ "glMultiTexCoord4f", "iffff", "v" ], [ "glMultiTexCoord4x", "iiiii", "v" ], [ "glMultiTexCoord4xOES", "iiiii", "v" ], [ "glNormal3f", "fff", "v" ], [ "glNormal3x", "iii", "v" ], [ "glNormal3xOES", "iii", "v" ], [ "glNormalPointer", "iip", "v" ], [ "glOrthof", "ffffff", "v" ], [ "glOrthofOES", "ffffff", "v" ], [ "glOrthox", "iiiiii", "v" ], [ "glOrthoxOES", "iiiiii", "v" ], [ "glPixelStorei", "ii", "v" ], [ "glPointParameterf", "if", "v" ], [ "glPointParameterfv", "ip", "v" ], [ "glPointParameterx", "ii", "v" ], [ "glPointParameterxOES", "ii", "v" ], [ "glPointParameterxv", "ip", "v" ], [ "glPointParameterxvOES", "ip", "v" ], [ "glPointSize", "f", "v" ], [ "glPointSizePointerOES", "iip", "v" ], [ "glPointSizex", "i", "v" ], [ "glPointSizexOES", "i", "v" ], [ "glPolygonOffset", "ff", "v" ], [ "glPolygonOffsetx", "ii", "v" ], [ "glPolygonOffsetxOES", "ii", "v" ], [ "glPopMatrix", "", "v" ], [ "glPushMatrix", "", "v" ], [ "glQueryMatrixxOES", "pp", "i" ], [ "glReadPixels", "iiiiiip", "v" ], [ "glReleaseShaderCompiler", "", "v" ], [ "glRenderbufferStorage", "iiii", "v" ], [ "glRenderbufferStorageOES", "iiii", "v" ], [ "glRotatef", "ffff", "v" ], [ "glRotatex", "iiii", "v" ], [ "glRotatexOES", "iiii", "v" ], [ "glSampleCoverage", "fb", "v" ], [ "glSampleCoveragex", "ib", "v" ], [ "glSampleCoveragexOES", "ib", "v" ], [ "glScalef", "fff", "v" ], [ "glScalex", "iii", "v" ], [ "glScalexOES", "iii", "v" ], [ "glScissor", "iiii", "v" ], [ "glShadeModel", "i", "v" ], [ "glShaderBinary", "ipipi", "v" ], [ "glShaderSource", "iipp", "v" ], [ "glStencilFunc", "iii", "v" ], [ "glStencilFuncSeparate", "iiii", "v" ], [ "glStencilMask", "i", "v" ], [ "glStencilMaskSeparate", "ii", "v" ], [ "glStencilOp", "iii", "v" ], [ "glStencilOpSeparate", "iiii", "v" ], [ "glTexCoordPointer", "iiip", "v" ], [ "glTexEnvf", "iif", "v" ], [ "glTexEnvfv", "iip", "v" ], [ "glTexEnvi", "iii", "v" ], [ "glTexEnviv", "iip", "v" ], [ "glTexEnvx", "iii", "v" ], [ "glTexEnvxOES", "iii", "v" ], [ "glTexEnvxv", "iip", "v" ], [ "glTexEnvxvOES", "iip", "v" ], [ "glTexGenfOES", "iif", "v" ], [ "glTexGenfvOES", "iip", "v" ], [ "glTexGeniOES", "iii", "v" ], [ "glTexGenivOES", "iip", "v" ], [ "glTexGenxOES", "iii", "v" ], [ "glTexGenxvOES", "iip", "v" ], [ "glTexImage2D", "iiiiiiiip", "v" ], [ "glTexParameterf", "iif", "v" ], [ "glTexParameterfv", "iip", "v" ], [ "glTexParameteri", "iii", "v" ], [ "glTexParameteriv", "iip", "v" ], [ "glTexParameterx", "iii", "v" ], [ "glTexParameterxOES", "iii", "v" ], [ "glTexParameterxv", "iip", "v" ], [ "glTexParameterxvOES", "iip", "v" ], [ "glTexSubImage2D", "iiiiiiiip", "v" ], [ "glTranslatef", "fff", "v" ], [ "glTranslatex", "iii", "v" ], [ "glTranslatexOES", "iii", "v" ], [ "glUniform1f", "if", "v" ], [ "glUniform1fv", "iip", "v" ], [ "glUniform1i", "ii", "v" ], [ "glUniform1iv", "iip", "v" ], [ "glUniform2f", "iff", "v" ], [ "glUniform2fv", "iip", "v" ], [ "glUniform2i", "iii", "v" ], [ "glUniform2iv", "iip", "v" ], [ "glUniform3f", "ifff", "v" ], [ "glUniform3fv", "iip", "v" ], [ "glUniform3i", "iiii", "v" ], [ "glUniform3iv", "iip", "v" ], [ "glUniform4f", "iffff", "v" ], [ "glUniform4fv", "iip", "v" ], [ "glUniform4i", "iiiii", "v" ], [ "glUniform4iv", "iip", "v" ], [ "glUniformMatrix2fv", "iibp", "v" ], [ "glUniformMatrix3fv", "iibp", "v" ], [ "glUniformMatrix4fv", "iibp", "v" ], [ "glUseProgram", "i", "v" ], [ "glValidateProgram", "i", "v" ], [ "glVertexAttrib1f", "if", "v" ], [ "glVertexAttrib1fv", "ip", "v" ], [ "glVertexAttrib2f", "iff", "v" ], [ "glVertexAttrib2fv", "ip", "v" ], [ "glVertexAttrib3f", "ifff", "v" ], [ "glVertexAttrib3fv", "ip", "v" ], [ "glVertexAttrib4f", "iffff", "v" ], [ "glVertexAttrib4fv", "ip", "v" ], [ "glVertexAttribPointer", "iiibip", "v" ], [ "glVertexPointer", "iiip", "v" ], [ "glViewport", "iiii", "v" ], [ "glWeightPointerOES", "iiip", "v" ] ];
+var GLTABLE = [ [ "glActiveShaderProgram", "ii", "v" ], [ "glActiveTexture", "i", "v" ], [ "glAlphaFunc", "if", "v" ], [ "glAlphaFuncx", "ii", "v" ], [ "glAlphaFuncxOES", "ii", "v" ], [ "glAttachShader", "ii", "v" ], [ "glBeginQuery", "ii", "v" ], [ "glBeginQueryEXT", "ii", "v" ], [ "glBeginTransformFeedback", "i", "v" ], [ "glBindAttribLocation", "iis", "v" ], [ "glBindBuffer", "ii", "v" ], [ "glBindBufferBase", "iii", "v" ], [ "glBindBufferRange", "iiiii", "v" ], [ "glBindFramebuffer", "ii", "v" ], [ "glBindFramebufferOES", "ii", "v" ], [ "glBindImageTexture", "iiibiii", "v" ], [ "glBindProgramPipeline", "i", "v" ], [ "glBindRenderbuffer", "ii", "v" ], [ "glBindRenderbufferOES", "ii", "v" ], [ "glBindSampler", "ii", "v" ], [ "glBindTexture", "ii", "v" ], [ "glBindTransformFeedback", "ii", "v" ], [ "glBindVertexArray", "i", "v" ], [ "glBindVertexArrayOES", "i", "v" ], [ "glBindVertexBuffer", "iiii", "v" ], [ "glBlendBarrier", "", "v" ], [ "glBlendBarrierKHR", "", "v" ], [ "glBlendColor", "ffff", "v" ], [ "glBlendEquation", "i", "v" ], [ "glBlendEquationOES", "i", "v" ], [ "glBlendEquationSeparate", "ii", "v" ], [ "glBlendEquationSeparateOES", "ii", "v" ], [ "glBlendEquationSeparatei", "iii", "v" ], [ "glBlendEquationSeparateiEXT", "iii", "v" ], [ "glBlendEquationSeparateiOES", "iii", "v" ], [ "glBlendEquationi", "ii", "v" ], [ "glBlendEquationiEXT", "ii", "v" ], [ "glBlendEquationiOES", "ii", "v" ], [ "glBlendFunc", "ii", "v" ], [ "glBlendFuncSeparate", "iiii", "v" ], [ "glBlendFuncSeparateOES", "iiii", "v" ], [ "glBlendFuncSeparatei", "iiiii", "v" ], [ "glBlendFuncSeparateiEXT", "iiiii", "v" ], [ "glBlendFuncSeparateiOES", "iiiii", "v" ], [ "glBlendFunci", "iii", "v" ], [ "glBlendFunciEXT", "iii", "v" ], [ "glBlendFunciOES", "iii", "v" ], [ "glBlitFramebuffer", "iiiiiiiiii", "v" ], [ "glBlitFramebufferANGLE", "iiiiiiiiii", "v" ], [ "glBlitFramebufferNV", "iiiiiiiiii", "v" ], [ "glBufferData", "iipi", "v" ], [ "glBufferSubData", "iiip", "v" ], [ "glCheckFramebufferStatus", "i", "i" ], [ "glCheckFramebufferStatusOES", "i", "i" ], [ "glClear", "i", "v" ], [ "glClearBufferfi", "iifi", "v" ], [ "glClearBufferfv", "iip", "v" ], [ "glClearBufferiv", "iip", "v" ], [ "glClearBufferuiv", "iip", "v" ], [ "glClearColor", "ffff", "v" ], [ "glClearColorx", "iiii", "v" ], [ "glClearColorxOES", "iiii", "v" ], [ "glClearDepthf", "f", "v" ], [ "glClearDepthfOES", "f", "v" ], [ "glClearDepthx", "i", "v" ], [ "glClearDepthxOES", "i", "v" ], [ "glClearStencil", "i", "v" ], [ "glClientActiveTexture", "i", "v" ], [ "glClientWaitSync", "iii", "i" ], [ "glClientWaitSyncAPPLE", "iii", "i" ], [ "glClipPlanef", "ip", "v" ], [ "glClipPlanefOES", "ip", "v" ], [ "glClipPlanex", "ip", "v" ], [ "glClipPlanexOES", "ip", "v" ], [ "glColor4f", "ffff", "v" ], [ "glColor4ub", "iiii", "v" ], [ "glColor4x", "iiii", "v" ], [ "glColor4xOES", "iiii", "v" ], [ "glColorMask", "bbbb", "v" ], [ "glColorMaski", "ibbbb", "v" ], [ "glColorMaskiEXT", "ibbbb", "v" ], [ "glColorMaskiOES", "ibbbb", "v" ], [ "glColorPointer", "iiip", "v" ], [ "glCompileShader", "i", "v" ], [ "glCompressedTexImage2D", "iiiiiiip", "v" ], [ "glCompressedTexImage3D", "iiiiiiiip", "v" ], [ "glCompressedTexImage3DOES", "iiiiiiiip", "v" ], [ "glCompressedTexSubImage2D", "iiiiiiiip", "v" ], [ "glCompressedTexSubImage3D", "iiiiiiiiiip", "v" ], [ "glCompressedTexSubImage3DOES", "iiiiiiiiiip", "v" ], [ "glCopyBufferSubData", "iiiii", "v" ], [ "glCopyImageSubData", "iiiiiiiiiiiiiii", "v" ], [ "glCopyImageSubDataEXT", "iiiiiiiiiiiiiii", "v" ], [ "glCopyTexImage2D", "iiiiiiii", "v" ], [ "glCopyTexSubImage2D", "iiiiiiii", "v" ], [ "glCopyTexSubImage3D", "iiiiiiiii", "v" ], [ "glCopyTexSubImage3DOES", "iiiiiiiii", "v" ], [ "glCreateProgram", "", "i" ], [ "glCreateShader", "i", "i" ], [ "glCullFace", "i", "v" ], [ "glCurrentPaletteMatrixOES", "i", "v" ], [ "glDebugMessageCallback", "pp", "v" ], [ "glDebugMessageCallbackKHR", "pp", "v" ], [ "glDebugMessageControl", "iiiipb", "v" ], [ "glDebugMessageControlKHR", "iiiipb", "v" ], [ "glDebugMessageInsert", "iiiiip", "v" ], [ "glDebugMessageInsertKHR", "iiiiip", "v" ], [ "glDeleteBuffers", "ip", "v" ], [ "glDeleteFramebuffers", "ip", "v" ], [ "glDeleteFramebuffersOES", "ip", "v" ], [ "glDeleteProgram", "i", "v" ], [ "glDeleteProgramPipelines", "ip", "v" ], [ "glDeleteQueries", "ip", "v" ], [ "glDeleteQueriesEXT", "ip", "v" ], [ "glDeleteRenderbuffers", "ip", "v" ], [ "glDeleteRenderbuffersOES", "ip", "v" ], [ "glDeleteSamplers", "ip", "v" ], [ "glDeleteShader", "i", "v" ], [ "glDeleteSync", "i", "v" ], [ "glDeleteSyncAPPLE", "i", "v" ], [ "glDeleteTextures", "ip", "v" ], [ "glDeleteTransformFeedbacks", "ip", "v" ], [ "glDeleteVertexArrays", "ip", "v" ], [ "glDeleteVertexArraysOES", "ip", "v" ], [ "glDepthFunc", "i", "v" ], [ "glDepthMask", "b", "v" ], [ "glDepthRangef", "ff", "v" ], [ "glDepthRangefOES", "ff", "v" ], [ "glDepthRangex", "ii", "v" ], [ "glDepthRangexOES", "ii", "v" ], [ "glDetachShader", "ii", "v" ], [ "glDisable", "i", "v" ], [ "glDisableClientState", "i", "v" ], [ "glDisableVertexAttribArray", "i", "v" ], [ "glDisablei", "ii", "v" ], [ "glDisableiEXT", "ii", "v" ], [ "glDisableiOES", "ii", "v" ], [ "glDiscardFramebufferEXT", "iip", "v" ], [ "glDispatchCompute", "iii", "v" ], [ "glDispatchComputeIndirect", "i", "v" ], [ "glDrawArrays", "iii", "v" ], [ "glDrawArraysIndirect", "ii", "v" ], [ "glDrawArraysInstanced", "iiii", "v" ], [ "glDrawArraysInstancedANGLE", "iiii", "v" ], [ "glDrawArraysInstancedEXT", "iiii", "v" ], [ "glDrawArraysInstancedNV", "iiii", "v" ], [ "glDrawBuffers", "ip", "v" ], [ "glDrawBuffersEXT", "ip", "v" ], [ "glDrawBuffersNV", "ip", "v" ], [ "glDrawElements", "iiip", "v" ], [ "glDrawElementsBaseVertex", "iiipi", "v" ], [ "glDrawElementsIndirect", "iii", "v" ], [ "glDrawElementsInstanced", "iiipi", "v" ], [ "glDrawElementsInstancedANGLE", "iiipi", "v" ], [ "glDrawElementsInstancedBaseVertex", "iiipii", "v" ], [ "glDrawElementsInstancedEXT", "iiipi", "v" ], [ "glDrawElementsInstancedNV", "iiipi", "v" ], [ "glDrawRangeElements", "iiiiip", "v" ], [ "glDrawRangeElementsBaseVertex", "iiiiipi", "v" ], [ "glDrawTexfOES", "fffff", "v" ], [ "glDrawTexfvOES", "p", "v" ], [ "glDrawTexiOES", "iiiii", "v" ], [ "glDrawTexivOES", "p", "v" ], [ "glDrawTexsOES", "iiiii", "v" ], [ "glDrawTexsvOES", "p", "v" ], [ "glDrawTexxOES", "iiiii", "v" ], [ "glDrawTexxvOES", "p", "v" ], [ "glEGLImageTargetRenderbufferStorageOES", "ip", "v" ], [ "glEGLImageTargetTexture2DOES", "ip", "v" ], [ "glEnable", "i", "v" ], [ "glEnableClientState", "i", "v" ], [ "glEnableVertexAttribArray", "i", "v" ], [ "glEnablei", "ii", "v" ], [ "glEnableiEXT", "ii", "v" ], [ "glEnableiOES", "ii", "v" ], [ "glEndQuery", "i", "v" ], [ "glEndQueryEXT", "i", "v" ], [ "glEndTransformFeedback", "", "v" ], [ "glFenceSync", "ii", "i" ], [ "glFenceSyncAPPLE", "ii", "i" ], [ "glFinish", "", "v" ], [ "glFlush", "", "v" ], [ "glFlushMappedBufferRange", "iii", "v" ], [ "glFlushMappedBufferRangeEXT", "iii", "v" ], [ "glFogf", "if", "v" ], [ "glFogfv", "ip", "v" ], [ "glFogx", "ii", "v" ], [ "glFogxOES", "ii", "v" ], [ "glFogxv", "ip", "v" ], [ "glFogxvOES", "ip", "v" ], [ "glFramebufferParameteri", "iii", "v" ], [ "glFramebufferRenderbuffer", "iiii", "v" ], [ "glFramebufferRenderbufferOES", "iiii", "v" ], [ "glFramebufferTexture", "iiii", "v" ], [ "glFramebufferTexture2D", "iiiii", "v" ], [ "glFramebufferTexture2DOES", "iiiii", "v" ], [ "glFramebufferTextureEXT", "iiii", "v" ], [ "glFramebufferTextureLayer", "iiiii", "v" ], [ "glFrontFace", "i", "v" ], [ "glFrustumf", "ffffff", "v" ], [ "glFrustumfOES", "ffffff", "v" ], [ "glFrustumx", "iiiiii", "v" ], [ "glFrustumxOES", "iiiiii", "v" ], [ "glGenBuffers", "ip", "v" ], [ "glGenFramebuffers", "ip", "v" ], [ "glGenFramebuffersOES", "ip", "v" ], [ "glGenProgramPipelines", "ip", "v" ], [ "glGenQueries", "ip", "v" ], [ "glGenQueriesEXT", "ip", "v" ], [ "glGenRenderbuffers", "ip", "v" ], [ "glGenRenderbuffersOES", "ip", "v" ], [ "glGenSamplers", "ip", "v" ], [ "glGenTextures", "ip", "v" ], [ "glGenTransformFeedbacks", "ip", "v" ], [ "glGenVertexArrays", "ip", "v" ], [ "glGenVertexArraysOES", "ip", "v" ], [ "glGenerateMipmap", "i", "v" ], [ "glGenerateMipmapOES", "i", "v" ], [ "glGetActiveAttrib", "iiipppp", "v" ], [ "glGetActiveUniform", "iiipppp", "v" ], [ "glGetActiveUniformBlockName", "iiipp", "v" ], [ "glGetActiveUniformBlockiv", "iiip", "v" ], [ "glGetActiveUniformsiv", "iipip", "v" ], [ "glGetAttachedShaders", "iipp", "v" ], [ "glGetAttribLocation", "is", "i" ], [ "glGetBooleani_v", "iip", "v" ], [ "glGetBooleanv", "ip", "v" ], [ "glGetBufferParameteri64v", "iip", "v" ], [ "glGetBufferParameteriv", "iip", "v" ], [ "glGetBufferPointerv", "iip", "i" ], [ "glGetBufferPointervOES", "iip", "i" ], [ "glGetClipPlanef", "ip", "v" ], [ "glGetClipPlanefOES", "ip", "v" ], [ "glGetClipPlanex", "ip", "v" ], [ "glGetClipPlanexOES", "ip", "v" ], [ "glGetDebugMessageCallbackKHR", "", "i" ], [ "glGetDebugMessageLog", "iipppppp", "i" ], [ "glGetDebugMessageLogKHR", "iipppppp", "i" ], [ "glGetError", "", "i" ], [ "glGetFixedv", "ip", "v" ], [ "glGetFixedvOES", "ip", "v" ], [ "glGetFloatv", "ip", "v" ], [ "glGetFragDataLocation", "is", "i" ], [ "glGetFramebufferAttachmentParameteriv", "iiip", "v" ], [ "glGetFramebufferAttachmentParameterivOES", "iiip", "v" ], [ "glGetFramebufferParameteriv", "iip", "v" ], [ "glGetGraphicsResetStatus", "", "i" ], [ "glGetGraphicsResetStatusEXT", "", "i" ], [ "glGetInteger64i_v", "iip", "v" ], [ "glGetInteger64v", "ip", "v" ], [ "glGetInteger64vAPPLE", "ip", "v" ], [ "glGetInteger64vEXT", "ip", "v" ], [ "glGetIntegeri_v", "iip", "v" ], [ "glGetIntegeri_vEXT", "iip", "v" ], [ "glGetIntegerv", "ip", "v" ], [ "glGetInternalformativ", "iiiip", "v" ], [ "glGetLightfv", "iip", "v" ], [ "glGetLightxv", "iip", "v" ], [ "glGetLightxvOES", "iip", "v" ], [ "glGetMaterialfv", "iip", "v" ], [ "glGetMaterialxv", "iip", "v" ], [ "glGetMaterialxvOES", "iip", "v" ], [ "glGetMultisamplefv", "iip", "v" ], [ "glGetObjectLabel", "iiipp", "s" ], [ "glGetObjectLabelKHR", "iiipp", "s" ], [ "glGetObjectPtrLabel", "pipp", "s" ], [ "glGetObjectPtrLabelKHR", "pipp", "s" ], [ "glGetPointerv", "ip", "i" ], [ "glGetPointervKHR", "ip", "i" ], [ "glGetProgramBinary", "iippp", "v" ], [ "glGetProgramBinaryOES", "iippp", "v" ], [ "glGetProgramInfoLog", "iipp", "s" ], [ "glGetProgramInterfaceiv", "iiip", "v" ], [ "glGetProgramPipelineInfoLog", "iipp", "s" ], [ "glGetProgramPipelineiv", "iip", "v" ], [ "glGetProgramResourceIndex", "iis", "i" ], [ "glGetProgramResourceLocation", "iis", "i" ], [ "glGetProgramResourceName", "iiiipp", "s" ], [ "glGetProgramResourceiv", "iiiipipp", "v" ], [ "glGetProgramiv", "iip", "v" ], [ "glGetQueryObjectuiv", "iip", "v" ], [ "glGetQueryObjectuivEXT", "iip", "v" ], [ "glGetQueryiv", "iip", "v" ], [ "glGetQueryivEXT", "iip", "v" ], [ "glGetRenderbufferParameteriv", "iip", "v" ], [ "glGetRenderbufferParameterivOES", "iip", "v" ], [ "glGetSamplerParameterIiv", "iip", "v" ], [ "glGetSamplerParameterIivEXT", "iip", "v" ], [ "glGetSamplerParameterIuiv", "iip", "v" ], [ "glGetSamplerParameterIuivEXT", "iip", "v" ], [ "glGetSamplerParameterfv", "iip", "v" ], [ "glGetSamplerParameteriv", "iip", "v" ], [ "glGetShaderInfoLog", "iipp", "s" ], [ "glGetShaderPrecisionFormat", "iipp", "v" ], [ "glGetShaderSource", "iipp", "v" ], [ "glGetShaderiv", "iip", "v" ], [ "glGetString", "i", "s" ], [ "glGetStringi", "ii", "s" ], [ "glGetSynciv", "iiipp", "v" ], [ "glGetSyncivAPPLE", "iiipp", "v" ], [ "glGetTexEnvfv", "iip", "v" ], [ "glGetTexEnviv", "iip", "v" ], [ "glGetTexEnvxv", "iip", "v" ], [ "glGetTexEnvxvOES", "iip", "v" ], [ "glGetTexGenfvOES", "iip", "v" ], [ "glGetTexGenivOES", "iip", "v" ], [ "glGetTexGenxvOES", "iip", "v" ], [ "glGetTexLevelParameterfv", "iiip", "v" ], [ "glGetTexLevelParameteriv", "iiip", "v" ], [ "glGetTexParameterIiv", "iip", "v" ], [ "glGetTexParameterIivEXT", "iip", "v" ], [ "glGetTexParameterIuiv", "iip", "v" ], [ "glGetTexParameterIuivEXT", "iip", "v" ], [ "glGetTexParameterfv", "iip", "v" ], [ "glGetTexParameteriv", "iip", "v" ], [ "glGetTexParameterxv", "iip", "v" ], [ "glGetTexParameterxvOES", "iip", "v" ], [ "glGetTransformFeedbackVarying", "iiipppp", "v" ], [ "glGetUniformBlockIndex", "is", "i" ], [ "glGetUniformIndices", "iipp", "v" ], [ "glGetUniformLocation", "is", "i" ], [ "glGetUniformfv", "iip", "v" ], [ "glGetUniformiv", "iip", "v" ], [ "glGetUniformuiv", "iip", "v" ], [ "glGetVertexAttribIiv", "iip", "v" ], [ "glGetVertexAttribIuiv", "iip", "v" ], [ "glGetVertexAttribPointerv", "iip", "i" ], [ "glGetVertexAttribfv", "iip", "v" ], [ "glGetVertexAttribiv", "iip", "v" ], [ "glGetnUniformfv", "iiip", "v" ], [ "glGetnUniformfvEXT", "iiip", "v" ], [ "glGetnUniformiv", "iiip", "v" ], [ "glGetnUniformivEXT", "iiip", "v" ], [ "glGetnUniformuiv", "iiip", "v" ], [ "glHint", "ii", "v" ], [ "glInsertEventMarkerEXT", "ip", "i" ], [ "glInvalidateFramebuffer", "iip", "v" ], [ "glInvalidateSubFramebuffer", "iipiiii", "v" ], [ "glIsBuffer", "i", "i" ], [ "glIsEnabled", "i", "i" ], [ "glIsEnabledi", "ii", "i" ], [ "glIsEnablediEXT", "ii", "i" ], [ "glIsEnablediOES", "ii", "i" ], [ "glIsFramebuffer", "i", "i" ], [ "glIsFramebufferOES", "i", "i" ], [ "glIsProgram", "i", "i" ], [ "glIsProgramPipeline", "i", "i" ], [ "glIsQuery", "i", "i" ], [ "glIsQueryEXT", "i", "i" ], [ "glIsRenderbuffer", "i", "i" ], [ "glIsRenderbufferOES", "i", "i" ], [ "glIsSampler", "i", "i" ], [ "glIsShader", "i", "i" ], [ "glIsSync", "i", "i" ], [ "glIsSyncAPPLE", "i", "i" ], [ "glIsTexture", "i", "i" ], [ "glIsTransformFeedback", "i", "i" ], [ "glIsVertexArray", "i", "i" ], [ "glIsVertexArrayOES", "i", "i" ], [ "glLightModelf", "if", "v" ], [ "glLightModelfv", "ip", "v" ], [ "glLightModelx", "ii", "v" ], [ "glLightModelxOES", "ii", "v" ], [ "glLightModelxv", "ip", "v" ], [ "glLightModelxvOES", "ip", "v" ], [ "glLightf", "iif", "v" ], [ "glLightfv", "iip", "v" ], [ "glLightx", "iii", "v" ], [ "glLightxOES", "iii", "v" ], [ "glLightxv", "iip", "v" ], [ "glLightxvOES", "iip", "v" ], [ "glLineWidth", "f", "v" ], [ "glLineWidthx", "i", "v" ], [ "glLineWidthxOES", "i", "v" ], [ "glLinkProgram", "i", "v" ], [ "glLoadIdentity", "", "v" ], [ "glLoadMatrixf", "p", "v" ], [ "glLoadMatrixx", "p", "v" ], [ "glLoadMatrixxOES", "p", "v" ], [ "glLoadPaletteFromModelViewMatrixOES", "", "v" ], [ "glLogicOp", "i", "v" ], [ "glMapBufferOES", "ii", "i" ], [ "glMapBufferRange", "iiii", "i" ], [ "glMapBufferRangeEXT", "iiii", "i" ], [ "glMaterialf", "iif", "v" ], [ "glMaterialfv", "iip", "v" ], [ "glMaterialx", "iii", "v" ], [ "glMaterialxOES", "iii", "v" ], [ "glMaterialxv", "iip", "v" ], [ "glMaterialxvOES", "iip", "v" ], [ "glMatrixIndexPointerOES", "iiip", "v" ], [ "glMatrixMode", "i", "v" ], [ "glMemoryBarrier", "i", "v" ], [ "glMemoryBarrierByRegion", "i", "v" ], [ "glMinSampleShading", "f", "v" ], [ "glMinSampleShadingOES", "f", "v" ], [ "glMultMatrixf", "p", "v" ], [ "glMultMatrixx", "p", "v" ], [ "glMultMatrixxOES", "p", "v" ], [ "glMultiTexCoord4f", "iffff", "v" ], [ "glMultiTexCoord4x", "iiiii", "v" ], [ "glMultiTexCoord4xOES", "iiiii", "v" ], [ "glNormal3f", "fff", "v" ], [ "glNormal3x", "iii", "v" ], [ "glNormal3xOES", "iii", "v" ], [ "glNormalPointer", "iip", "v" ], [ "glObjectLabel", "iiis", "v" ], [ "glObjectLabelKHR", "iiis", "v" ], [ "glObjectPtrLabel", "pip", "v" ], [ "glObjectPtrLabelKHR", "pip", "v" ], [ "glOrthof", "ffffff", "v" ], [ "glOrthofOES", "ffffff", "v" ], [ "glOrthox", "iiiiii", "v" ], [ "glOrthoxOES", "iiiiii", "v" ], [ "glPatchParameteri", "ii", "v" ], [ "glPatchParameteriEXT", "ii", "v" ], [ "glPauseTransformFeedback", "", "v" ], [ "glPixelStorei", "ii", "v" ], [ "glPointParameterf", "if", "v" ], [ "glPointParameterfv", "ip", "v" ], [ "glPointParameterx", "ii", "v" ], [ "glPointParameterxOES", "ii", "v" ], [ "glPointParameterxv", "ip", "v" ], [ "glPointParameterxvOES", "ip", "v" ], [ "glPointSize", "f", "v" ], [ "glPointSizePointerOES", "iip", "v" ], [ "glPointSizex", "i", "v" ], [ "glPointSizexOES", "i", "v" ], [ "glPolygonOffset", "ff", "v" ], [ "glPolygonOffsetx", "ii", "v" ], [ "glPolygonOffsetxOES", "ii", "v" ], [ "glPopDebugGroup", "", "v" ], [ "glPopDebugGroupKHR", "", "v" ], [ "glPopGroupMarkerEXT", "", "i" ], [ "glPopMatrix", "", "v" ], [ "glPrimitiveBoundingBox", "ffffffff", "v" ], [ "glPrimitiveBoundingBoxEXT", "ffffffff", "v" ], [ "glProgramBinary", "iipi", "v" ], [ "glProgramBinaryOES", "iipi", "v" ], [ "glProgramParameteri", "iii", "v" ], [ "glProgramParameteriEXT", "iii", "v" ], [ "glProgramUniform1f", "iif", "v" ], [ "glProgramUniform1fEXT", "iif", "v" ], [ "glProgramUniform1fv", "iiip", "v" ], [ "glProgramUniform1fvEXT", "iiip", "v" ], [ "glProgramUniform1i", "iii", "v" ], [ "glProgramUniform1iEXT", "iii", "v" ], [ "glProgramUniform1iv", "iiip", "v" ], [ "glProgramUniform1ivEXT", "iiip", "v" ], [ "glProgramUniform1ui", "iii", "v" ], [ "glProgramUniform1uiEXT", "iii", "v" ], [ "glProgramUniform1uiv", "iiip", "v" ], [ "glProgramUniform1uivEXT", "iiip", "v" ], [ "glProgramUniform2f", "iiff", "v" ], [ "glProgramUniform2fEXT", "iiff", "v" ], [ "glProgramUniform2fv", "iiip", "v" ], [ "glProgramUniform2fvEXT", "iiip", "v" ], [ "glProgramUniform2i", "iiii", "v" ], [ "glProgramUniform2iEXT", "iiii", "v" ], [ "glProgramUniform2iv", "iiip", "v" ], [ "glProgramUniform2ivEXT", "iiip", "v" ], [ "glProgramUniform2ui", "iiii", "v" ], [ "glProgramUniform2uiEXT", "iiii", "v" ], [ "glProgramUniform2uiv", "iiip", "v" ], [ "glProgramUniform2uivEXT", "iiip", "v" ], [ "glProgramUniform3f", "iifff", "v" ], [ "glProgramUniform3fEXT", "iifff", "v" ], [ "glProgramUniform3fv", "iiip", "v" ], [ "glProgramUniform3fvEXT", "iiip", "v" ], [ "glProgramUniform3i", "iiiii", "v" ], [ "glProgramUniform3iEXT", "iiiii", "v" ], [ "glProgramUniform3iv", "iiip", "v" ], [ "glProgramUniform3ivEXT", "iiip", "v" ], [ "glProgramUniform3ui", "iiiii", "v" ], [ "glProgramUniform3uiEXT", "iiiii", "v" ], [ "glProgramUniform3uiv", "iiip", "v" ], [ "glProgramUniform3uivEXT", "iiip", "v" ], [ "glProgramUniform4f", "iiffff", "v" ], [ "glProgramUniform4fEXT", "iiffff", "v" ], [ "glProgramUniform4fv", "iiip", "v" ], [ "glProgramUniform4fvEXT", "iiip", "v" ], [ "glProgramUniform4i", "iiiiii", "v" ], [ "glProgramUniform4iEXT", "iiiiii", "v" ], [ "glProgramUniform4iv", "iiip", "v" ], [ "glProgramUniform4ivEXT", "iiip", "v" ], [ "glProgramUniform4ui", "iiiiii", "v" ], [ "glProgramUniform4uiEXT", "iiiiii", "v" ], [ "glProgramUniform4uiv", "iiip", "v" ], [ "glProgramUniform4uivEXT", "iiip", "v" ], [ "glProgramUniformMatrix2fv", "iiibp", "v" ], [ "glProgramUniformMatrix2fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix2x3fv", "iiibp", "v" ], [ "glProgramUniformMatrix2x3fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix2x4fv", "iiibp", "v" ], [ "glProgramUniformMatrix2x4fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix3fv", "iiibp", "v" ], [ "glProgramUniformMatrix3fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix3x2fv", "iiibp", "v" ], [ "glProgramUniformMatrix3x2fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix3x4fv", "iiibp", "v" ], [ "glProgramUniformMatrix3x4fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix4fv", "iiibp", "v" ], [ "glProgramUniformMatrix4fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix4x2fv", "iiibp", "v" ], [ "glProgramUniformMatrix4x2fvEXT", "iiibp", "v" ], [ "glProgramUniformMatrix4x3fv", "iiibp", "v" ], [ "glProgramUniformMatrix4x3fvEXT", "iiibp", "v" ], [ "glPushDebugGroup", "iiis", "v" ], [ "glPushDebugGroupKHR", "iiis", "v" ], [ "glPushGroupMarkerEXT", "ip", "i" ], [ "glPushMatrix", "", "v" ], [ "glQueryMatrixxOES", "pp", "i" ], [ "glReadBuffer", "i", "v" ], [ "glReadBufferNV", "i", "v" ], [ "glReadPixels", "iiiiiip", "v" ], [ "glReadnPixels", "iiiiiiip", "v" ], [ "glReadnPixelsEXT", "iiiiiiip", "v" ], [ "glReleaseShaderCompiler", "", "v" ], [ "glRenderbufferStorage", "iiii", "v" ], [ "glRenderbufferStorageMultisample", "iiiii", "v" ], [ "glRenderbufferStorageMultisampleANGLE", "iiiii", "v" ], [ "glRenderbufferStorageMultisampleAPPLE", "iiiii", "v" ], [ "glRenderbufferStorageMultisampleEXT", "iiiii", "v" ], [ "glRenderbufferStorageMultisampleIMG", "iiiii", "v" ], [ "glRenderbufferStorageMultisampleNV", "iiiii", "v" ], [ "glRenderbufferStorageOES", "iiii", "v" ], [ "glResumeTransformFeedback", "", "v" ], [ "glRotatef", "ffff", "v" ], [ "glRotatex", "iiii", "v" ], [ "glRotatexOES", "iiii", "v" ], [ "glSampleCoverage", "fb", "v" ], [ "glSampleCoveragex", "ib", "v" ], [ "glSampleCoveragexOES", "ib", "v" ], [ "glSampleMaski", "ii", "v" ], [ "glSamplerParameterIiv", "iip", "v" ], [ "glSamplerParameterIivEXT", "iip", "v" ], [ "glSamplerParameterIuiv", "iip", "v" ], [ "glSamplerParameterIuivEXT", "iip", "v" ], [ "glSamplerParameterf", "iif", "v" ], [ "glSamplerParameterfv", "iip", "v" ], [ "glSamplerParameteri", "iii", "v" ], [ "glSamplerParameteriv", "iip", "v" ], [ "glScalef", "fff", "v" ], [ "glScalex", "iii", "v" ], [ "glScalexOES", "iii", "v" ], [ "glScissor", "iiii", "v" ], [ "glShadeModel", "i", "v" ], [ "glShaderBinary", "ipipi", "v" ], [ "glShaderSource", "iipp", "v" ], [ "glStencilFunc", "iii", "v" ], [ "glStencilFuncSeparate", "iiii", "v" ], [ "glStencilMask", "i", "v" ], [ "glStencilMaskSeparate", "ii", "v" ], [ "glStencilOp", "iii", "v" ], [ "glStencilOpSeparate", "iiii", "v" ], [ "glTexBuffer", "iii", "v" ], [ "glTexBufferEXT", "iii", "v" ], [ "glTexBufferRange", "iiiii", "v" ], [ "glTexBufferRangeEXT", "iiiii", "v" ], [ "glTexCoordPointer", "iiip", "v" ], [ "glTexEnvf", "iif", "v" ], [ "glTexEnvfv", "iip", "v" ], [ "glTexEnvi", "iii", "v" ], [ "glTexEnviv", "iip", "v" ], [ "glTexEnvx", "iii", "v" ], [ "glTexEnvxOES", "iii", "v" ], [ "glTexEnvxv", "iip", "v" ], [ "glTexEnvxvOES", "iip", "v" ], [ "glTexGenfOES", "iif", "v" ], [ "glTexGenfvOES", "iip", "v" ], [ "glTexGeniOES", "iii", "v" ], [ "glTexGenivOES", "iip", "v" ], [ "glTexGenxOES", "iii", "v" ], [ "glTexGenxvOES", "iip", "v" ], [ "glTexImage2D", "iiiiiiiip", "v" ], [ "glTexImage3D", "iiiiiiiiip", "v" ], [ "glTexImage3DOES", "iiiiiiiiip", "v" ], [ "glTexParameterIiv", "iip", "v" ], [ "glTexParameterIivEXT", "iip", "v" ], [ "glTexParameterIuiv", "iip", "v" ], [ "glTexParameterIuivEXT", "iip", "v" ], [ "glTexParameterf", "iif", "v" ], [ "glTexParameterfv", "iip", "v" ], [ "glTexParameteri", "iii", "v" ], [ "glTexParameteriv", "iip", "v" ], [ "glTexParameterx", "iii", "v" ], [ "glTexParameterxOES", "iii", "v" ], [ "glTexParameterxv", "iip", "v" ], [ "glTexParameterxvOES", "iip", "v" ], [ "glTexStorage2D", "iiiii", "v" ], [ "glTexStorage2DEXT", "iiiii", "v" ], [ "glTexStorage2DMultisample", "iiiiib", "v" ], [ "glTexStorage3D", "iiiiii", "v" ], [ "glTexStorage3DEXT", "iiiiii", "v" ], [ "glTexStorage3DMultisample", "iiiiiib", "v" ], [ "glTexStorage3DMultisampleOES", "iiiiiib", "v" ], [ "glTexSubImage2D", "iiiiiiiip", "v" ], [ "glTexSubImage3D", "iiiiiiiiiip", "v" ], [ "glTexSubImage3DOES", "iiiiiiiiiip", "v" ], [ "glTransformFeedbackVaryings", "iipi", "v" ], [ "glTranslatef", "fff", "v" ], [ "glTranslatex", "iii", "v" ], [ "glTranslatexOES", "iii", "v" ], [ "glUniform1f", "if", "v" ], [ "glUniform1fv", "iip", "v" ], [ "glUniform1i", "ii", "v" ], [ "glUniform1iv", "iip", "v" ], [ "glUniform1ui", "ii", "v" ], [ "glUniform1uiv", "iip", "v" ], [ "glUniform2f", "iff", "v" ], [ "glUniform2fv", "iip", "v" ], [ "glUniform2i", "iii", "v" ], [ "glUniform2iv", "iip", "v" ], [ "glUniform2ui", "iii", "v" ], [ "glUniform2uiv", "iip", "v" ], [ "glUniform3f", "ifff", "v" ], [ "glUniform3fv", "iip", "v" ], [ "glUniform3i", "iiii", "v" ], [ "glUniform3iv", "iip", "v" ], [ "glUniform3ui", "iiii", "v" ], [ "glUniform3uiv", "iip", "v" ], [ "glUniform4f", "iffff", "v" ], [ "glUniform4fv", "iip", "v" ], [ "glUniform4i", "iiiii", "v" ], [ "glUniform4iv", "iip", "v" ], [ "glUniform4ui", "iiiii", "v" ], [ "glUniform4uiv", "iip", "v" ], [ "glUniformBlockBinding", "iii", "v" ], [ "glUniformMatrix2fv", "iibp", "v" ], [ "glUniformMatrix2x3fv", "iibp", "v" ], [ "glUniformMatrix2x4fv", "iibp", "v" ], [ "glUniformMatrix3fv", "iibp", "v" ], [ "glUniformMatrix3x2fv", "iibp", "v" ], [ "glUniformMatrix3x4fv", "iibp", "v" ], [ "glUniformMatrix4fv", "iibp", "v" ], [ "glUniformMatrix4x2fv", "iibp", "v" ], [ "glUniformMatrix4x3fv", "iibp", "v" ], [ "glUnmapBuffer", "i", "i" ], [ "glUnmapBufferOES", "i", "i" ], [ "glUseProgram", "i", "v" ], [ "glUseProgramStages", "iii", "v" ], [ "glValidateProgram", "i", "v" ], [ "glValidateProgramPipeline", "i", "v" ], [ "glVertexAttrib1f", "if", "v" ], [ "glVertexAttrib1fv", "ip", "v" ], [ "glVertexAttrib2f", "iff", "v" ], [ "glVertexAttrib2fv", "ip", "v" ], [ "glVertexAttrib3f", "ifff", "v" ], [ "glVertexAttrib3fv", "ip", "v" ], [ "glVertexAttrib4f", "iffff", "v" ], [ "glVertexAttrib4fv", "ip", "v" ], [ "glVertexAttribBinding", "ii", "v" ], [ "glVertexAttribDivisor", "ii", "v" ], [ "glVertexAttribDivisorANGLE", "ii", "v" ], [ "glVertexAttribDivisorEXT", "ii", "v" ], [ "glVertexAttribDivisorNV", "ii", "v" ], [ "glVertexAttribFormat", "iiibi", "v" ], [ "glVertexAttribI4i", "iiiii", "v" ], [ "glVertexAttribI4iv", "ip", "v" ], [ "glVertexAttribI4ui", "iiiii", "v" ], [ "glVertexAttribI4uiv", "ip", "v" ], [ "glVertexAttribIFormat", "iiii", "v" ], [ "glVertexAttribIPointer", "iiiip", "v" ], [ "glVertexAttribPointer", "iiibip", "v" ], [ "glVertexBindingDivisor", "ii", "v" ], [ "glVertexPointer", "iiip", "v" ], [ "glViewport", "iiii", "v" ], [ "glWaitSync", "iii", "v" ], [ "glWaitSyncAPPLE", "iii", "v" ], [ "glWeightPointerOES", "iiip", "v" ] ];
 
 var GLN = {
   adapters: [],
   strings: new Map,
+  version: 0,
+  versionSet: null,
+  maps: new Map,
   cstr(s) {
     // a C copy of a string glGetString returns (kept for the program's lifetime)
     let p = GLN.strings.get(s);
@@ -4431,15 +4694,88 @@ var GLN = {
       if (lenp) HEAP32[lenp >> 2] = n;
     } else if (lenp) HEAP32[lenp >> 2] = 0;
   },
+  wptr(p, v) {
+    if (!p) return;
+    HEAPU32[p >> 2] = v;
+    if (Module.a64) HEAPU32[(p >> 2) + 1] = 0;
+  },
+  rptr(base, i) {
+    return HEAPU32[(base >> 2) + (Module.a64 ? 2 : 1) * i];
+  },
+  strs(base, count) {
+    const a = [];
+    for (let i = 0; i < count; i++) {
+      const p = GLN.rptr(base, i);
+      a.push(p ? UTF8ToString(p) : "");
+    }
+    return a;
+  },
+  onBuffer(G, target, m, fn) {
+    const now = G.boundBuffer(target);
+    if (now !== m.buf) G.bindBuffer(target, m.buf);
+    try {
+      fn();
+    } finally {
+      if (now !== m.buf) G.bindBuffer(target, now);
+    }
+  },
+  map(G, target, off, len, access) {
+    off |= 0;
+    len |= 0;
+    const buf = G.boundBuffer(target);
+    if (buf < 0) {
+      G.setError(1280);
+      return 0;
+    }
+    if (off < 0 || len <= 0 || access & ~63) {
+      G.setError(1281);
+      return 0;
+    }
+    if (!buf || GLN.maps.has(target) || !(access & 3) || (access & 1) && (access & 44) || (access & 16) && !(access & 2)) {
+      G.setError(1282);
+      return 0;
+    }
+    if (off + len > (G.gl.getBufferParameter(target, 34660) | 0)) {
+      G.setError(1281);
+      return 0;
+    }
+    const raw = _malloc(len + 64);
+    if (!raw) {
+      G.setError(1285);
+      return 0;
+    }
+    const ptr = (raw + 63) & ~63;
+    if (!(access & 12) && ((access & 1) || !(access & 16))) G.getBufferSubData(target, off, HEAPU8, ptr, len);
+    GLN.maps.set(target, {
+      ptr,
+      raw,
+      off,
+      len,
+      access,
+      buf
+    });
+    return ptr;
+  },
+  unmap(G, target) {
+    const m = GLN.maps.get(target);
+    if (!m) {
+      G.setError(1282);
+      return 0;
+    }
+    GLN.maps.delete(target);
+    if ((m.access & 2) && !(m.access & 16)) GLN.onBuffer(G, target, m, () => G.bufferSubData(target, m.off, m.len, HEAPU8, m.ptr));
+    _free(m.raw);
+    return 1;
+  },
+  indices: G => (G.elementBufferBound() ? null : HEAPU8),
   special: {
     glShaderSource: (G, w) => {
-      const [sh, count, strs, lens] = w;
       let src = "";
-      for (let i = 0; i < count; i++) {
-        const p = HEAPU32[(strs >> 2) + i], len = lens ? HEAP32[(lens >> 2) + i] : -1;
+      for (let i = 0; i < w[1]; i++) {
+        const p = GLN.rptr(w[2], i), len = w[3] ? HEAP32[(w[3] >> 2) + i] : -1;
         src += len < 0 ? UTF8ToString(p) : UTF8ToString(p, len);
       }
-      G.shaderSource(sh, src);
+      G.shaderSource(w[0], src);
       return 0;
     },
     glGetShaderInfoLog: (G, w) => {
@@ -4460,11 +4796,137 @@ var GLN = {
       const s = G.getString(w[0]);
       return s == null ? 0 : GLN.cstr(s);
     },
+    glGetStringi: (G, w) => {
+      const s = G.getStringi(w[0], w[1]);
+      return s == null ? 0 : GLN.cstr(s);
+    },
     glDrawElements: (G, w) => {
-      G.drawElements(w[0], w[1], w[2], G.elementBufferBound() ? null : HEAPU8, w[3]);
+      G.drawElements(w[0], w[1], w[2], GLN.indices(G), w[3]);
       return 0;
     },
-    glGetPointerv: () => 0
+    glDrawElementsInstanced: (G, w) => {
+      G.drawElementsInstanced(w[0], w[1], w[2], GLN.indices(G), w[3], w[4]);
+      return 0;
+    },
+    glDrawRangeElements: (G, w) => {
+      G.drawRangeElements(w[0], w[1], w[2], w[3], w[4], GLN.indices(G), w[5]);
+      return 0;
+    },
+    glGetPointerv: (G, w) => {
+      GLN.wptr(w[1], 0);
+      return 0;
+    },
+    glGetVertexAttribPointerv: (G, w) => {
+      GLN.wptr(w[2], G.vertexAttribPointerOf ? G.vertexAttribPointerOf(w[0]) : 0);
+      return 0;
+    },
+    glMapBufferRange: (G, w) => GLN.map(G, w[0], w[1], w[2], w[3]),
+    glMapBufferOES: (G, w) => (G.boundBuffer(w[0]) > 0 ? GLN.map(G, w[0], 0, G.gl.getBufferParameter(w[0], 34660) | 0, 2) : (G.setError(1282), 
+    0)),
+    glUnmapBuffer: (G, w) => GLN.unmap(G, w[0]),
+    glFlushMappedBufferRange: (G, w) => {
+      const m = GLN.maps.get(w[0]);
+      if (!m || !(m.access & 16) || w[1] + w[2] > m.len) {
+        G.setError(m ? 1281 : 1282);
+        return 0;
+      }
+      GLN.onBuffer(G, w[0], m, () => G.bufferSubData(w[0], m.off + w[1], w[2], HEAPU8, m.ptr + w[1]));
+      return 0;
+    },
+    glGetBufferPointerv: (G, w) => {
+      const m = GLN.maps.get(w[0]);
+      GLN.wptr(w[2], m && w[1] === 35005 ? m.ptr : 0);
+      return 0;
+    },
+    glGetBufferParameteriv: (G, w) => {
+      const m = GLN.maps.get(w[0]);
+      switch (w[1]) {
+       case 35004:
+        HEAP32[w[2] >> 2] = m ? 1 : 0;
+        return 0;
+
+       // BUFFER_MAPPED
+        case 37151:
+        HEAP32[w[2] >> 2] = m ? m.access : 0;
+        return 0;
+
+       // BUFFER_ACCESS_FLAGS
+        case 37152:
+        HEAP32[w[2] >> 2] = m ? m.len : 0;
+        return 0;
+
+       // BUFFER_MAP_LENGTH
+        case 37153:
+        HEAP32[w[2] >> 2] = m ? m.off : 0;
+        return 0;
+
+       // BUFFER_MAP_OFFSET
+        case 35003:
+        HEAP32[w[2] >> 2] = 35001;
+        return 0;
+
+       // BUFFER_ACCESS_OES: WRITE_ONLY
+        default:
+        G.getBufferParameteriv(w[0], w[1], HEAPU8, w[2]);
+        return 0;
+      }
+    },
+    glGetBufferParameteri64v: (G, w) => {
+      const m = GLN.maps.get(w[0]);
+      const v = w[1] === 37152 ? (m ? m.len : 0) : w[1] === 37153 ? (m ? m.off : 0) : w[1] === 35004 ? +!!m : w[1] === 37151 ? (m ? m.access : 0) : null;
+      if (v === null) G.getBufferParameteri64v(w[0], w[1], HEAPU8, w[2]); else {
+        HEAP32[w[2] >> 2] = v;
+        HEAP32[(w[2] >> 2) + 1] = 0;
+      }
+      return 0;
+    },
+    glTransformFeedbackVaryings: (G, w) => {
+      G.transformFeedbackVaryings(w[0], GLN.strs(w[2], w[1]).join("\0"), w[3]);
+      return 0;
+    },
+    glGetTransformFeedbackVarying: (G, w) => GLN.activeInfo(G.getTransformFeedbackVarying(w[0], w[1]), w),
+    glGetUniformIndices: (G, w) => {
+      const r = G.getUniformIndices(w[0], GLN.strs(w[2], w[1]).join("\0"));
+      for (let i = 0; i < w[1]; i++) HEAP32[(w[3] >> 2) + i] = i < r.length ? r[i] : -1;
+      return 0;
+    },
+    glGetActiveUniformBlockName: (G, w) => {
+      GLN.put(G.getActiveUniformBlockName(w[0], w[1]), w[2], w[3], w[4]);
+      return 0;
+    },
+    glGetProgramBinary: (G, w) => {
+      if (w[2]) HEAP32[w[2] >> 2] = 0;
+      if (w[3]) HEAP32[w[3] >> 2] = 0;
+      return 0;
+    },
+    glProgramBinary: (G, w) => {
+      G.setError(1280);
+      return 0;
+    },
+    glDebugMessageCallback: () => 0,
+    glDebugMessageInsert: () => 0,
+    glGetDebugMessageLog: () => 0,
+    glGetObjectLabel: (G, w) => {
+      GLN.put(G.getObjectLabel ? G.getObjectLabel(w[0], w[1]) : "", w[2], w[3], w[4]);
+      return 0;
+    },
+    glObjectPtrLabel: () => 0,
+    glGetObjectPtrLabel: (G, w) => {
+      GLN.put("", w[1], w[2], w[3]);
+      return 0;
+    },
+    glGetProgramPipelineInfoLog: (G, w) => {
+      GLN.put("", w[1], w[2], w[3]);
+      return 0;
+    },
+    glGetProgramResourceName: (G, w) => {
+      G.setError(1280);
+      GLN.put("", w[3], w[4], w[5]);
+      return 0;
+    },
+    glPushGroupMarkerEXT: () => 0,
+    glPopGroupMarkerEXT: () => 0,
+    glInsertEventMarkerEXT: () => 0
   },
   activeInfo(info, w) {
     if (!info) return 0;
@@ -4473,16 +4935,15 @@ var GLN = {
     if (w[5]) HEAP32[w[5] >> 2] = info.type;
     return 0;
   },
+  base: name => name.replace(/(OES|EXT|KHR|ANGLE|APPLE|NV|IMG)$/, ""),
   adapter(i) {
     const [name, kinds, ret] = GLTABLE[i];
-    if (GLN.special[name]) {
-      const f = GLN.special[name];
-      return (G, w) => f(G, w);
-    }
-    const core = name[2].toLowerCase() + name.slice(3);
+    const f = GLN.special[name] || GLN.special[GLN.base(name)];
+    if (f) return f;
+    const core = name[2].toLowerCase() + name.slice(3), alt = GLN.base(core);
     const f32 = new Float32Array(1), i32 = new Int32Array(f32.buffer);
     return (G, w) => {
-      const fn = G[core];
+      const fn = G[core] || G[alt];
       if (!fn) {
         G.warnOnce && G.warnOnce(name + " is not implemented");
         return 0;
@@ -4528,8 +4989,23 @@ var _jgl_call = (i, wp, n) => {
     return 0;
   }
   if (!G) return 0;
+  if (!G.heap) G.heap = () => HEAPU8;
+  // client arrays kept across calls: the heap's view after it grew
+  if (GLN.version && GLN.versionSet !== G) {
+    GLN.versionSet = G;
+    G.setClientVersion(GLN.version);
+  }
   const f = GLN.adapters[i] || (GLN.adapters[i] = GLN.adapter(i));
   return f(G, n ? HEAPU32.slice(wp >> 2, (wp >> 2) + n) : []);
+};
+
+var _jgl_version = v => {
+  GLN.version = v;
+  GLN.versionSet = null;
+  if (Module.GLES) {
+    GLN.versionSet = Module.GLES;
+    Module.GLES.setClientVersion(v);
+  }
 };
 
 var _jj_alloc_object = c => Module.java.jniAllocObject(c);
@@ -4719,6 +5195,8 @@ var _js_need_library = (name, lenp) => {
   return p;
 };
 
+var _random_get = (buffer, size) => randomFill(HEAPU8.subarray(buffer, buffer + size));
+
 /** @type {!Float32Array} */ var HEAPF32;
 
 var FS_createPath = (...args) => FS.createPath(...args);
@@ -4796,126 +5274,145 @@ Module["IDBFS"] = IDBFS;
 // End JS library exports
 // end include: postlibrary.js
 var ASM_CONSTS = {
-  67684: $0 => {
+  83668: $0 => {
     (Module.log || console.log)(UTF8ToString($0));
   },
-  67735: $0 => {
+  83719: $0 => {
     (Module.onFatal || console.error)(UTF8ToString($0));
+  },
+  83776: $0 => {
+    Module.a64 = !!$0;
   }
 };
 
+function js_sysprop(name) {
+  var f = Module.systemProperty;
+  var s = f ? f(UTF8ToString(name)) : null;
+  if (s == null || s === "") return 0;
+  var n = lengthBytesUTF8(s) + 1;
+  var p = _malloc(n);
+  stringToUTF8(s, p, n);
+  return p;
+}
+
 // Imports from the Wasm binary.
-var _malloc, _free, _emu_init, _emu_load_lib, _emu_sym, _emu_declare_imports, _emu_env, _emu_icount, _emu_call, _emu_r1, _emu_tick, _emu_nlibs, _emu_threads, _emu_where, memory, __indirect_function_table, wasmMemory;
+var _malloc, _free, _emu_set_a64, _emu_is_a64, _emu_init, _emu_load_lib, _emu_sym, _emu_declare_imports, _emu_env, _emu_icount, _emu_call, _emu_call_typed, _emu_r1, _emu_tick, _emu_nlibs, _emu_threads, _emu_where, memory, __indirect_function_table, wasmMemory;
 
 function assignWasmExports(wasmExports) {
-  _malloc = Module["_malloc"] = wasmExports["La"];
-  _free = Module["_free"] = wasmExports["Ma"];
-  _emu_init = Module["_emu_init"] = wasmExports["Na"];
-  _emu_load_lib = Module["_emu_load_lib"] = wasmExports["Oa"];
-  _emu_sym = Module["_emu_sym"] = wasmExports["Pa"];
-  _emu_declare_imports = Module["_emu_declare_imports"] = wasmExports["Qa"];
-  _emu_env = Module["_emu_env"] = wasmExports["Ra"];
-  _emu_icount = Module["_emu_icount"] = wasmExports["Sa"];
-  _emu_call = Module["_emu_call"] = wasmExports["Ta"];
-  _emu_r1 = Module["_emu_r1"] = wasmExports["Ua"];
-  _emu_tick = Module["_emu_tick"] = wasmExports["Va"];
-  _emu_nlibs = Module["_emu_nlibs"] = wasmExports["Wa"];
-  _emu_threads = Module["_emu_threads"] = wasmExports["Xa"];
-  _emu_where = Module["_emu_where"] = wasmExports["Ya"];
-  memory = wasmMemory = wasmExports["Ja"];
+  _malloc = Module["_malloc"] = wasmExports["Oa"];
+  _free = Module["_free"] = wasmExports["Pa"];
+  _emu_set_a64 = Module["_emu_set_a64"] = wasmExports["Qa"];
+  _emu_is_a64 = Module["_emu_is_a64"] = wasmExports["Ra"];
+  _emu_init = Module["_emu_init"] = wasmExports["Sa"];
+  _emu_load_lib = Module["_emu_load_lib"] = wasmExports["Ta"];
+  _emu_sym = Module["_emu_sym"] = wasmExports["Ua"];
+  _emu_declare_imports = Module["_emu_declare_imports"] = wasmExports["Va"];
+  _emu_env = Module["_emu_env"] = wasmExports["Wa"];
+  _emu_icount = Module["_emu_icount"] = wasmExports["Xa"];
+  _emu_call = Module["_emu_call"] = wasmExports["Ya"];
+  _emu_call_typed = Module["_emu_call_typed"] = wasmExports["Za"];
+  _emu_r1 = Module["_emu_r1"] = wasmExports["_a"];
+  _emu_tick = Module["_emu_tick"] = wasmExports["$a"];
+  _emu_nlibs = Module["_emu_nlibs"] = wasmExports["ab"];
+  _emu_threads = Module["_emu_threads"] = wasmExports["bb"];
+  _emu_where = Module["_emu_where"] = wasmExports["cb"];
+  memory = wasmMemory = wasmExports["Ma"];
   __indirect_function_table = wasmExports["__indirect_function_table"];
 }
 
 var wasmImports = {
-  /** @export */ Z: ___syscall_chdir,
-  /** @export */ W: ___syscall_dup,
-  /** @export */ p: ___syscall_dup3,
-  /** @export */ _: ___syscall_faccessat,
+  /** @export */ ca: ___syscall_chdir,
+  /** @export */ aa: ___syscall_dup,
+  /** @export */ s: ___syscall_dup3,
+  /** @export */ da: ___syscall_faccessat,
   /** @export */ a: ___syscall_fcntl64,
-  /** @export */ V: ___syscall_fstat64,
-  /** @export */ R: ___syscall_ftruncate64,
-  /** @export */ Q: ___syscall_getcwd,
-  /** @export */ F: ___syscall_getdents64,
-  /** @export */ aa: ___syscall_ioctl,
-  /** @export */ S: ___syscall_lstat64,
-  /** @export */ O: ___syscall_mkdirat,
-  /** @export */ T: ___syscall_newfstatat,
+  /** @export */ $: ___syscall_fstat64,
+  /** @export */ W: ___syscall_ftruncate64,
+  /** @export */ V: ___syscall_getcwd,
+  /** @export */ I: ___syscall_getdents64,
+  /** @export */ ga: ___syscall_ioctl,
+  /** @export */ X: ___syscall_lstat64,
+  /** @export */ S: ___syscall_mkdirat,
+  /** @export */ Z: ___syscall_newfstatat,
   /** @export */ i: ___syscall_openat,
-  /** @export */ E: ___syscall_readlinkat,
-  /** @export */ D: ___syscall_renameat,
-  /** @export */ l: ___syscall_rmdir,
-  /** @export */ U: ___syscall_stat64,
-  /** @export */ C: ___syscall_truncate64,
+  /** @export */ H: ___syscall_readlinkat,
+  /** @export */ G: ___syscall_renameat,
+  /** @export */ q: ___syscall_rmdir,
+  /** @export */ _: ___syscall_stat64,
+  /** @export */ F: ___syscall_truncate64,
   /** @export */ h: ___syscall_unlinkat,
-  /** @export */ K: __gmtime_js,
-  /** @export */ L: __localtime_js,
-  /** @export */ M: __mktime_js,
-  /** @export */ N: __timegm_js,
-  /** @export */ $: __tzset_js,
-  /** @export */ X: _clock_time_get,
-  /** @export */ w: _emscripten_asm_const_int,
-  /** @export */ o: _emscripten_date_now,
-  /** @export */ ta: _emscripten_force_exit,
-  /** @export */ d: _emscripten_get_now,
-  /** @export */ A: _emscripten_resize_heap,
-  /** @export */ H: _environ_get,
-  /** @export */ I: _environ_sizes_get,
-  /** @export */ f: _fd_close,
-  /** @export */ B: _fd_fdstat_get,
-  /** @export */ J: _fd_pread,
-  /** @export */ G: _fd_pwrite,
-  /** @export */ q: _fd_read,
-  /** @export */ P: _fd_seek,
+  /** @export */ O: __gmtime_js,
+  /** @export */ P: __localtime_js,
+  /** @export */ Q: __mktime_js,
+  /** @export */ R: __timegm_js,
+  /** @export */ fa: __tzset_js,
+  /** @export */ ba: _clock_time_get,
+  /** @export */ n: _emscripten_asm_const_int,
+  /** @export */ r: _emscripten_date_now,
+  /** @export */ wa: _emscripten_force_exit,
+  /** @export */ c: _emscripten_get_now,
+  /** @export */ D: _emscripten_resize_heap,
+  /** @export */ K: _environ_get,
+  /** @export */ L: _environ_sizes_get,
+  /** @export */ g: _fd_close,
+  /** @export */ E: _fd_fdstat_get,
+  /** @export */ M: _fd_pread,
+  /** @export */ J: _fd_pwrite,
+  /** @export */ t: _fd_read,
+  /** @export */ T: _fd_seek,
   /** @export */ j: _fd_write,
-  /** @export */ da: _jegl_swap,
-  /** @export */ s: _jgl_call,
-  /** @export */ ya: _jj_alloc_object,
-  /** @export */ r: _jj_array_esize,
-  /** @export */ g: _jj_array_get,
+  /** @export */ Y: _jegl_swap,
+  /** @export */ u: _jgl_call,
+  /** @export */ ea: _jgl_version,
+  /** @export */ Ba: _jj_alloc_object,
+  /** @export */ v: _jj_array_esize,
+  /** @export */ f: _jj_array_get,
   /** @export */ b: _jj_array_len,
-  /** @export */ c: _jj_array_set,
-  /** @export */ Ia: _jj_assignable,
-  /** @export */ ca: _jj_call,
-  /** @export */ Ba: _jj_delete_global,
-  /** @export */ ga: _jj_direct_address,
-  /** @export */ fa: _jj_direct_capacity,
-  /** @export */ Ea: _jj_enter,
-  /** @export */ x: _jj_exception,
-  /** @export */ Fa: _jj_exception_clear,
-  /** @export */ Ga: _jj_exception_describe,
-  /** @export */ n: _jj_find_class,
-  /** @export */ Y: _jj_freed,
-  /** @export */ ma: _jj_get_element,
-  /** @export */ va: _jj_get_field,
-  /** @export */ u: _jj_hi,
-  /** @export */ wa: _jj_instance_of,
-  /** @export */ v: _jj_member,
+  /** @export */ d: _jj_array_set,
+  /** @export */ Ka: _jj_assignable,
+  /** @export */ ia: _jj_call,
+  /** @export */ A: _jj_delete_global,
+  /** @export */ ma: _jj_direct_address,
+  /** @export */ la: _jj_direct_capacity,
+  /** @export */ Ga: _jj_enter,
+  /** @export */ B: _jj_exception,
+  /** @export */ Ha: _jj_exception_clear,
+  /** @export */ Ia: _jj_exception_describe,
+  /** @export */ p: _jj_find_class,
+  /** @export */ N: _jj_freed,
+  /** @export */ pa: _jj_get_element,
+  /** @export */ ya: _jj_get_field,
+  /** @export */ k: _jj_hi,
+  /** @export */ za: _jj_instance_of,
+  /** @export */ ja: _jj_member,
   /** @export */ e: _jj_new_array,
-  /** @export */ ha: _jj_new_direct_buffer,
-  /** @export */ Ca: _jj_new_global,
-  /** @export */ za: _jj_new_local,
-  /** @export */ k: _jj_new_object,
-  /** @export */ na: _jj_new_object_array,
-  /** @export */ qa: _jj_new_string_utf,
-  /** @export */ ua: _jj_new_string_utf16,
-  /** @export */ xa: _jj_object_class,
-  /** @export */ Da: _jj_pop_frame,
-  /** @export */ ea: _jj_ref_type,
-  /** @export */ ka: _jj_register_native,
-  /** @export */ Aa: _jj_same,
-  /** @export */ la: _jj_set_element,
-  /** @export */ t: _jj_set_field,
-  /** @export */ sa: _jj_string_len,
-  /** @export */ ja: _jj_string_region16,
-  /** @export */ ia: _jj_string_region_utf,
-  /** @export */ oa: _jj_string_utf,
-  /** @export */ ra: _jj_string_utf16,
-  /** @export */ pa: _jj_string_utf_len,
-  /** @export */ z: _jj_superclass,
-  /** @export */ ba: _jj_take_wait,
-  /** @export */ Ha: _jj_throw,
-  /** @export */ m: _jj_throw_new,
-  /** @export */ y: _js_need_library
+  /** @export */ na: _jj_new_direct_buffer,
+  /** @export */ Ea: _jj_new_global,
+  /** @export */ Ca: _jj_new_local,
+  /** @export */ m: _jj_new_object,
+  /** @export */ qa: _jj_new_object_array,
+  /** @export */ ta: _jj_new_string_utf,
+  /** @export */ xa: _jj_new_string_utf16,
+  /** @export */ Aa: _jj_object_class,
+  /** @export */ Fa: _jj_pop_frame,
+  /** @export */ ka: _jj_ref_type,
+  /** @export */ oa: _jj_register_native,
+  /** @export */ Da: _jj_same,
+  /** @export */ z: _jj_set_element,
+  /** @export */ l: _jj_set_field,
+  /** @export */ va: _jj_string_len,
+  /** @export */ x: _jj_string_region16,
+  /** @export */ w: _jj_string_region_utf,
+  /** @export */ ra: _jj_string_utf,
+  /** @export */ ua: _jj_string_utf16,
+  /** @export */ sa: _jj_string_utf_len,
+  /** @export */ La: _jj_superclass,
+  /** @export */ ha: _jj_take_wait,
+  /** @export */ Ja: _jj_throw,
+  /** @export */ C: _jj_throw_new,
+  /** @export */ o: _js_need_library,
+  /** @export */ y: js_sysprop,
+  /** @export */ U: _random_get
 };
 
 // include: postamble.js

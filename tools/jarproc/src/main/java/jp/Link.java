@@ -92,6 +92,9 @@ public class Link {
       {"java/lang/reflect/Proxy", "a2w/jdk/reflect/Proxy"},
       {"java/lang/reflect/InvocationHandler", "a2w/jdk/reflect/InvocationHandler"},
       {"java/lang/reflect/InvocationTargetException", "a2w/jdk/reflect/InvocationTargetException"},
+      // FileChannel.map's buffer is a heap ByteBuffer (TeaVM's buffers cannot be subclassed): force, load and isLoaded
+      // are a2w.jdk.Compat's
+      {"java/nio/MappedByteBuffer", "java/nio/ByteBuffer"},
   };
   /** whole packages with hand-written replacements in the framework (it cannot declare them under their own names) */
   int replacedDeclarations, activated;
@@ -917,6 +920,13 @@ public class Link {
     if (recv < 0 || f.getStack(recv).insns.size() != 1) return false;
     AbstractInsnNode src = f.getStack(recv).insns.iterator().next();
     MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/jdk/Compat", factory, fdesc, false);
+    // an object made only for its constructor (NEW X; args; INVOKESPECIAL, nothing kept): the factory's value is dropped
+    if (src instanceof TypeInsnNode t0 && t0.getOpcode() == Opcodes.NEW && t0.desc.equals(mi.owner)) {
+      m.instructions.remove(src);
+      m.instructions.insert(mi, new InsnNode(Opcodes.POP));
+      m.instructions.set(mi, call);
+      return true;
+    }
     if (src.getOpcode() == Opcodes.DUP) {
       AbstractInsnNode nw = src.getPrevious();
       while (nw != null && nw.getOpcode() < 0) nw = nw.getPrevious();

@@ -12,7 +12,7 @@ public abstract class ImsStateCallback {
   public static final int REASON_UNKNOWN_TEMPORARY_ERROR = 1;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public ImsStateCallback(a2w.Hidden hidden) { }
-  public ImsStateCallback() { this((a2w.Hidden) null); }
+  public ImsStateCallback() { super(); }
   public abstract void onAvailable();
   public abstract void onError();
   public abstract void onUnavailable(int p0);

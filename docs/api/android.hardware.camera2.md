@@ -617,10 +617,10 @@
 + toString(): String  [API 21+]
 ```
 
-## DngCreator — declaration; API 21+ (10 +, 0 *, 0 ~, 1 -)
+## DngCreator — declaration; API 21+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
-- DngCreator(CameraCharacteristics, CaptureResult)  [API 21+]
++ DngCreator(CameraCharacteristics, CaptureResult)  [API 21+]
 + close(): void  [API 21+]
 + finalize(): void  [API 21+]
 + setDescription(String): DngCreator  [API 21+]

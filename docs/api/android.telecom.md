@@ -114,45 +114,45 @@
 + write(String): void  [API 26+]
 ```
 
-## CallAttributes — declaration; API 34+ (8 +, 3 *, 0 ~, 0 -)
+## CallAttributes — framework; API 34+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-+ describeContents(): int  [API 34+]
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
 + equals(Object): boolean  [API 34+]
 + getAddress(): Uri  [API 34+]
-* getCallCapabilities(): int  [API 34+]
-* getCallType(): int  [API 34+]
++ getCallCapabilities(): int  [API 34+]
++ getCallType(): int  [API 34+]
 + getDirection(): int  [API 34+]
 + getDisplayName(): CharSequence  [API 34+]
-* getPhoneAccountHandle(): PhoneAccountHandle  [API 34+]
++ getPhoneAccountHandle(): PhoneAccountHandle  [API 34+]
 + hashCode(): int  [API 34+]
 + toString(): String  [API 34+]
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## CallAttributes.Builder — declaration; API 34+ (0 +, 3 *, 0 ~, 1 -)
+## CallAttributes.Builder — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(PhoneAccountHandle, int, CharSequence, Uri)  [API 34+]
-* build(): CallAttributes  [API 34+]
-* setCallCapabilities(int): CallAttributes.Builder  [API 34+]
-* setCallType(int): CallAttributes.Builder  [API 34+]
++ Builder(PhoneAccountHandle, int, CharSequence, Uri)  [API 34+]
++ build(): CallAttributes  [API 34+]
++ setCallCapabilities(int): CallAttributes.Builder  [API 34+]
++ setCallType(int): CallAttributes.Builder  [API 34+]
 ```
 
-## CallAudioState — declaration; API 23+ (7 +, 4 *, 0 ~, 0 -)
+## CallAudioState — framework; API 23+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 23+]
-* CallAudioState(boolean, int, int)  [API 23+]
++ CREATOR [field]  [API 23+]
++ CallAudioState(boolean, int, int)  [API 23+]
 + audioRouteToString(int): String [static]  [API 23+]
-+ describeContents(): int  [API 23+]
+~ describeContents(): int  [API 23+]
 + equals(Object): boolean  [API 23+]
 + getActiveBluetoothDevice(): BluetoothDevice  [API 28+]
-* getRoute(): int  [API 23+]
++ getRoute(): int  [API 23+]
 + getSupportedBluetoothDevices(): Collection  [API 28+]
-* getSupportedRouteMask(): int  [API 23+]
-* isMuted(): boolean  [API 23+]
++ getSupportedRouteMask(): int  [API 23+]
++ isMuted(): boolean  [API 23+]
 + toString(): String  [API 23+]
 + writeToParcel(Parcel, int): void  [API 23+]
 ```
@@ -182,12 +182,12 @@
 + onSetInactive(Consumer): void  [API 34+]
 ```
 
-## CallEndpoint — declaration; API 34+ (8 +, 0 *, 0 ~, 1 -)
+## CallEndpoint — framework; API 34+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- CallEndpoint(CharSequence, int, ParcelUuid)  [API 34+]
-+ describeContents(): int  [API 34+]
++ CREATOR [field]  [API 34+]
++ CallEndpoint(CharSequence, int, ParcelUuid)  [API 34+]
+~ describeContents(): int  [API 34+]
 + equals(Object): boolean  [API 34+]
 + getEndpointName(): CharSequence  [API 34+]
 + getEndpointType(): int  [API 34+]
@@ -197,12 +197,12 @@
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## CallEndpointException — declaration; API 34+ (3 +, 0 *, 0 ~, 1 -)
+## CallEndpointException — framework; API 34+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- CallEndpointException(String, int)  [API 34+]
-+ describeContents(): int  [API 34+]
++ CREATOR [field]  [API 34+]
++ CallEndpointException(String, int)  [API 34+]
+~ describeContents(): int  [API 34+]
 + getCode(): int  [API 34+]
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
@@ -218,20 +218,20 @@
 + onVideoStateChanged(int): void  [API 35+]
 ```
 
-## CallException — declaration; API 34+ (3 +, 0 *, 0 ~, 1 -)
+## CallException — framework; API 34+ (3 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- CallException(String, int)  [API 34+]
-+ describeContents(): int  [API 34+]
++ CREATOR [field]  [API 34+]
++ CallException(String, int)  [API 34+]
+~ describeContents(): int  [API 34+]
 + getCode(): int  [API 34+]
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## CallRedirectionService — declaration; API 29+ (7 +, 0 *, 0 ~, 1 -)
+## CallRedirectionService — declaration; API 29+ (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- CallRedirectionService()  [API 29+]
++ CallRedirectionService()  [API 29+]
 + cancelCall(): void  [API 29+]
 + onBind(Intent): IBinder  [API 29+]
 + onPlaceCall(Uri, PhoneAccountHandle, boolean): void  [API 29+]
@@ -241,10 +241,10 @@
 + redirectCall(Uri, PhoneAccountHandle, boolean): void  [API 29+]
 ```
 
-## CallScreeningService — declaration; API 24+ (4 +, 0 *, 0 ~, 1 -)
+## CallScreeningService — declaration; API 24+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- CallScreeningService()  [API 24+]
++ CallScreeningService()  [API 24+]
 + onBind(Intent): IBinder  [API 24+]
 + onScreenCall(Call.Details): void  [API 24+]
 + onUnbind(Intent): boolean  [API 24+]
@@ -264,10 +264,10 @@
 * hashCode(): int  [API 24+]
 ```
 
-## CallScreeningService.CallResponse.Builder — declaration; API 24+ (0 +, 8 *, 0 ~, 0 -)
+## CallScreeningService.CallResponse.Builder — declaration; API 24+ (1 +, 7 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 24+]
++ Builder()  [API 24+]
 * build(): CallScreeningService.CallResponse  [API 24+]
 * setCallComposerAttachmentsToShow(int): CallScreeningService.CallResponse.Builder  [API 31+]
 * setDisallowCall(boolean): CallScreeningService.CallResponse.Builder  [API 24+]
@@ -277,10 +277,10 @@
 * setSkipNotification(boolean): CallScreeningService.CallResponse.Builder  [API 24+]
 ```
 
-## Conference — declaration; API 23+ (43 +, 16 *, 0 ~, 1 -)
+## Conference — declaration; API 23+ (44 +, 16 *, 0 ~, 0 -)
 
 ```
-- Conference(PhoneAccountHandle)  [API 23+]
++ Conference(PhoneAccountHandle)  [API 23+]
 + addConnection(Connection): boolean  [API 23+]
 + createFailedConference(DisconnectCause, PhoneAccountHandle): Conference [static]  [API 31+]
 + destroy(): void  [API 23+]
@@ -344,10 +344,10 @@
 
 ## Conferenceable — declaration; API 23+ (0 +, 0 *, 0 ~, 0 -)
 
-## Connection — declaration; API 23+ (92 +, 0 *, 0 ~, 1 -)
+## Connection — declaration; API 23+ (93 +, 0 *, 0 ~, 0 -)
 
 ```
-- Connection()  [API 23+]
++ Connection()  [API 23+]
 + capabilitiesToString(int): String [static]  [API 23+]
 + createCanceledConnection(): Connection [static]  [API 23+]
 + createFailedConnection(DisconnectCause): Connection [static]  [API 23+]
@@ -452,10 +452,10 @@
 + write(String): void  [API 28+]
 ```
 
-## Connection.VideoProvider — declaration; API 23+ (17 +, 0 *, 0 ~, 1 -)
+## Connection.VideoProvider — declaration; API 23+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
-- VideoProvider()  [API 23+]
++ VideoProvider()  [API 23+]
 + changeCameraCapabilities(VideoProfile.CameraCapabilities): void  [API 23+]
 + changePeerDimensions(int, int): void  [API 23+]
 + changeVideoQuality(int): void  [API 23+]
@@ -475,13 +475,13 @@
 + setCallDataUsage(long): void  [API 23+]
 ```
 
-## ConnectionRequest — declaration; API 23+ (11 +, 0 *, 0 ~, 2 -)
+## ConnectionRequest — framework; API 23+ (12 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 23+]
-- ConnectionRequest(PhoneAccountHandle, Uri, Bundle)  [API 23+]
-- ConnectionRequest(PhoneAccountHandle, Uri, Bundle, int)  [API 23+]
-+ describeContents(): int  [API 23+]
++ CREATOR [field]  [API 23+]
++ ConnectionRequest(PhoneAccountHandle, Uri, Bundle)  [API 23+]
++ ConnectionRequest(PhoneAccountHandle, Uri, Bundle, int)  [API 23+]
+~ describeContents(): int  [API 23+]
 + getAccountHandle(): PhoneAccountHandle  [API 23+]
 + getAddress(): Uri  [API 23+]
 + getExtras(): Bundle  [API 23+]
@@ -494,10 +494,10 @@
 + writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## ConnectionService — declaration; API 23+ (28 +, 0 *, 0 ~, 1 -)
+## ConnectionService — declaration; API 23+ (29 +, 0 *, 0 ~, 0 -)
 
 ```
-- ConnectionService()  [API 23+]
++ ConnectionService()  [API 23+]
 + addConference(Conference): void  [API 23+]
 + addExistingConnection(PhoneAccountHandle, Connection): void  [API 23+]
 + conferenceRemoteConnections(RemoteConnection, RemoteConnection): void  [API 23+]
@@ -528,32 +528,32 @@
 + onUnbind(Intent): boolean  [API 23+]
 ```
 
-## DisconnectCause — declaration; API 23+ (6 +, 7 *, 0 ~, 1 -)
+## DisconnectCause — framework; API 23+ (13 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 23+]
-* DisconnectCause(int)  [API 23+]
-* DisconnectCause(int, CharSequence, CharSequence, String)  [API 23+]
-- DisconnectCause(int, CharSequence, CharSequence, String, int)  [API 23+]
-* DisconnectCause(int, String)  [API 23+]
-+ describeContents(): int  [API 23+]
++ CREATOR [field]  [API 23+]
++ DisconnectCause(int)  [API 23+]
++ DisconnectCause(int, CharSequence, CharSequence, String)  [API 23+]
++ DisconnectCause(int, CharSequence, CharSequence, String, int)  [API 23+]
++ DisconnectCause(int, String)  [API 23+]
+~ describeContents(): int  [API 23+]
 + equals(Object): boolean  [API 23+]
-* getCode(): int  [API 23+]
-* getDescription(): CharSequence  [API 23+]
-* getLabel(): CharSequence  [API 23+]
-* getReason(): String  [API 23+]
++ getCode(): int  [API 23+]
++ getDescription(): CharSequence  [API 23+]
++ getLabel(): CharSequence  [API 23+]
++ getReason(): String  [API 23+]
 + getTone(): int  [API 23+]
 + hashCode(): int  [API 23+]
 + toString(): String  [API 23+]
 + writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## GatewayInfo — declaration; API 23+ (6 +, 0 *, 0 ~, 1 -)
+## GatewayInfo — framework; API 23+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 23+]
-- GatewayInfo(String, Uri, Uri)  [API 23+]
-+ describeContents(): int  [API 23+]
++ CREATOR [field]  [API 23+]
++ GatewayInfo(String, Uri, Uri)  [API 23+]
+~ describeContents(): int  [API 23+]
 + getGatewayAddress(): Uri  [API 23+]
 + getGatewayProviderPackageName(): String  [API 23+]
 + getOriginalAddress(): Uri  [API 23+]
@@ -561,10 +561,10 @@
 + writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## InCallService — declaration; API 23+ (20 +, 0 *, 0 ~, 1 -)
+## InCallService — declaration; API 23+ (21 +, 0 *, 0 ~, 0 -)
 
 ```
-- InCallService()  [API 23+]
++ InCallService()  [API 23+]
 + canAddCall(): boolean  [API 23+]
 + getCallAudioState(): CallAudioState  [API 23+, deprecated in 34]
 + getCalls(): List  [API 23+]
@@ -619,75 +619,75 @@
 + onVideoQualityChanged(int): void  [API 23+]
 ```
 
-## PhoneAccount — declaration; API 23+ (5 +, 17 *, 0 ~, 0 -)
+## PhoneAccount — framework; API 23+ (21 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 23+]
 + builder(PhoneAccountHandle, CharSequence): PhoneAccount.Builder [static]  [API 23+]
-* describeContents(): int  [API 23+]
-* equals(Object): boolean  [API 23+]
-* getAccountHandle(): PhoneAccountHandle  [API 23+]
-* getAddress(): Uri  [API 23+]
-* getCapabilities(): int  [API 23+]
-* getExtras(): Bundle  [API 24+]
-* getHighlightColor(): int  [API 23+]
-* getIcon(): Icon  [API 23+]
-* getLabel(): CharSequence  [API 23+]
-* getShortDescription(): CharSequence  [API 23+]
-* getSimultaneousCallingRestriction(): Set  [API 35+]
-* getSubscriptionAddress(): Uri  [API 23+]
-* getSupportedUriSchemes(): List  [API 23+]
+~ describeContents(): int  [API 23+]
++ equals(Object): boolean  [API 23+]
++ getAccountHandle(): PhoneAccountHandle  [API 23+]
++ getAddress(): Uri  [API 23+]
++ getCapabilities(): int  [API 23+]
++ getExtras(): Bundle  [API 24+]
++ getHighlightColor(): int  [API 23+]
++ getIcon(): Icon  [API 23+]
++ getLabel(): CharSequence  [API 23+]
++ getShortDescription(): CharSequence  [API 23+]
++ getSimultaneousCallingRestriction(): Set  [API 35+]
++ getSubscriptionAddress(): Uri  [API 23+]
++ getSupportedUriSchemes(): List  [API 23+]
 + hasCapabilities(int): boolean  [API 23+]
 + hasSimultaneousCallingRestriction(): boolean  [API 35+]
-* hashCode(): int  [API 23+]
-* isEnabled(): boolean  [API 23+]
++ hashCode(): int  [API 23+]
++ isEnabled(): boolean  [API 23+]
 + supportsUriScheme(String): boolean  [API 23+]
 + toBuilder(): PhoneAccount.Builder  [API 23+]
-* toString(): String  [API 23+]
-* writeToParcel(Parcel, int): void  [API 23+]
++ toString(): String  [API 23+]
++ writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## PhoneAccount.Builder — declaration; API 23+ (1 +, 13 *, 0 ~, 0 -)
+## PhoneAccount.Builder — framework; API 23+ (14 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder(PhoneAccount)  [API 23+]
-* Builder(PhoneAccountHandle, CharSequence)  [API 23+]
-* addSupportedUriScheme(String): PhoneAccount.Builder  [API 23+]
-* build(): PhoneAccount  [API 23+]
++ Builder(PhoneAccount)  [API 23+]
++ Builder(PhoneAccountHandle, CharSequence)  [API 23+]
++ addSupportedUriScheme(String): PhoneAccount.Builder  [API 23+]
++ build(): PhoneAccount  [API 23+]
 + clearSimultaneousCallingRestriction(): PhoneAccount.Builder  [API 35+]
-* setAddress(Uri): PhoneAccount.Builder  [API 23+]
-* setCapabilities(int): PhoneAccount.Builder  [API 23+]
-* setExtras(Bundle): PhoneAccount.Builder  [API 24+]
-* setHighlightColor(int): PhoneAccount.Builder  [API 23+]
-* setIcon(Icon): PhoneAccount.Builder  [API 23+]
-* setShortDescription(CharSequence): PhoneAccount.Builder  [API 23+]
-* setSimultaneousCallingRestriction(Set): PhoneAccount.Builder  [API 35+]
-* setSubscriptionAddress(Uri): PhoneAccount.Builder  [API 23+]
-* setSupportedUriSchemes(List): PhoneAccount.Builder  [API 23+]
++ setAddress(Uri): PhoneAccount.Builder  [API 23+]
++ setCapabilities(int): PhoneAccount.Builder  [API 23+]
++ setExtras(Bundle): PhoneAccount.Builder  [API 24+]
++ setHighlightColor(int): PhoneAccount.Builder  [API 23+]
++ setIcon(Icon): PhoneAccount.Builder  [API 23+]
++ setShortDescription(CharSequence): PhoneAccount.Builder  [API 23+]
++ setSimultaneousCallingRestriction(Set): PhoneAccount.Builder  [API 35+]
++ setSubscriptionAddress(Uri): PhoneAccount.Builder  [API 23+]
++ setSupportedUriSchemes(List): PhoneAccount.Builder  [API 23+]
 ```
 
-## PhoneAccountHandle — declaration; API 23+ (0 +, 10 *, 0 ~, 0 -)
+## PhoneAccountHandle — framework; API 23+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 23+]
-* PhoneAccountHandle(ComponentName, String)  [API 23+]
-* PhoneAccountHandle(ComponentName, String, UserHandle)  [API 23+]
-* describeContents(): int  [API 23+]
-* equals(Object): boolean  [API 23+]
-* getComponentName(): ComponentName  [API 23+]
-* getId(): String  [API 23+]
-* getUserHandle(): UserHandle  [API 23+]
-* hashCode(): int  [API 23+]
-* toString(): String  [API 23+]
-* writeToParcel(Parcel, int): void  [API 23+]
++ PhoneAccountHandle(ComponentName, String)  [API 23+]
++ PhoneAccountHandle(ComponentName, String, UserHandle)  [API 23+]
+~ describeContents(): int  [API 23+]
++ equals(Object): boolean  [API 23+]
++ getComponentName(): ComponentName  [API 23+]
++ getId(): String  [API 23+]
++ getUserHandle(): UserHandle  [API 23+]
++ hashCode(): int  [API 23+]
++ toString(): String  [API 23+]
++ writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## PhoneAccountSuggestion — declaration; API 29+ (7 +, 0 *, 0 ~, 1 -)
+## PhoneAccountSuggestion — framework; API 29+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 29+]
-- PhoneAccountSuggestion(PhoneAccountHandle, int, boolean)  [API 29+]
-+ describeContents(): int  [API 29+]
++ CREATOR [field]  [API 29+]
++ PhoneAccountSuggestion(PhoneAccountHandle, int, boolean)  [API 29+]
+~ describeContents(): int  [API 29+]
 + equals(Object): boolean  [API 29+]
 + getPhoneAccountHandle(): PhoneAccountHandle  [API 29+]
 + getReason(): int  [API 29+]
@@ -696,14 +696,14 @@
 + writeToParcel(Parcel, int): void  [API 29+]
 ```
 
-## QueryLocationException — declaration; API 34+ (4 +, 0 *, 0 ~, 2 -)
+## QueryLocationException — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
++ CREATOR [field]  [API 34+]
 + QueryLocationException(String)  [API 34+]
-- QueryLocationException(String, int)  [API 34+]
-- QueryLocationException(String, int, Throwable)  [API 34+]
-+ describeContents(): int  [API 34+]
++ QueryLocationException(String, int)  [API 34+]
++ QueryLocationException(String, int, Throwable)  [API 34+]
+~ describeContents(): int  [API 34+]
 + getCode(): int  [API 34+]
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
@@ -837,18 +837,18 @@
 + onVideoQualityChanged(RemoteConnection.VideoProvider, int): void  [API 23+]
 ```
 
-## StatusHints — declaration; API 23+ (0 +, 8 *, 0 ~, 0 -)
+## StatusHints — framework; API 23+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 23+]
-* StatusHints(CharSequence, Icon, Bundle)  [API 23+]
-* describeContents(): int  [API 23+]
-* equals(Object): boolean  [API 23+]
-* getExtras(): Bundle  [API 23+]
-* getIcon(): Icon  [API 23+]
-* getLabel(): CharSequence  [API 23+]
-* hashCode(): int  [API 23+]
-* writeToParcel(Parcel, int): void  [API 23+]
++ StatusHints(CharSequence, Icon, Bundle)  [API 23+]
+~ describeContents(): int  [API 23+]
++ equals(Object): boolean  [API 23+]
++ getExtras(): Bundle  [API 23+]
++ getIcon(): Icon  [API 23+]
++ getLabel(): CharSequence  [API 23+]
++ hashCode(): int  [API 23+]
++ writeToParcel(Parcel, int): void  [API 23+]
 ```
 
 ## TelecomManager — framework; API 21+ (38 +, 0 *, 0 ~, 0 -)
@@ -894,37 +894,37 @@
 + unregisterPhoneAccount(PhoneAccountHandle): void  [API 23+]
 ```
 
-## VideoProfile — declaration; API 23+ (7 +, 7 *, 0 ~, 0 -)
+## VideoProfile — framework; API 23+ (13 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 23+]
-* VideoProfile(int)  [API 23+]
-* VideoProfile(int, int)  [API 23+]
-* describeContents(): int  [API 23+]
-* getQuality(): int  [API 23+]
-* getVideoState(): int  [API 23+]
++ VideoProfile(int)  [API 23+]
++ VideoProfile(int, int)  [API 23+]
+~ describeContents(): int  [API 23+]
++ getQuality(): int  [API 23+]
++ getVideoState(): int  [API 23+]
 + isAudioOnly(int): boolean [static]  [API 23+]
 + isBidirectional(int): boolean [static]  [API 23+]
 + isPaused(int): boolean [static]  [API 23+]
 + isReceptionEnabled(int): boolean [static]  [API 23+]
 + isTransmissionEnabled(int): boolean [static]  [API 23+]
 + isVideo(int): boolean [static]  [API 23+]
-* toString(): String  [API 23+]
++ toString(): String  [API 23+]
 + videoStateToString(int): String [static]  [API 23+]
-* writeToParcel(Parcel, int): void  [API 23+]
++ writeToParcel(Parcel, int): void  [API 23+]
 ```
 
-## VideoProfile.CameraCapabilities — declaration; API 23+ (0 +, 8 *, 0 ~, 0 -)
+## VideoProfile.CameraCapabilities — framework; API 23+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 23+]
-* CameraCapabilities(int, int)  [API 23+]
-* CameraCapabilities(int, int, boolean, float)  [API 29+]
-* describeContents(): int  [API 23+]
-* getHeight(): int  [API 23+]
-* getMaxZoom(): float  [API 29+]
-* getWidth(): int  [API 23+]
-* isZoomSupported(): boolean  [API 29+]
-* writeToParcel(Parcel, int): void  [API 23+]
++ CameraCapabilities(int, int)  [API 23+]
++ CameraCapabilities(int, int, boolean, float)  [API 29+]
+~ describeContents(): int  [API 23+]
++ getHeight(): int  [API 23+]
++ getMaxZoom(): float  [API 29+]
++ getWidth(): int  [API 23+]
++ isZoomSupported(): boolean  [API 29+]
++ writeToParcel(Parcel, int): void  [API 23+]
 ```
 

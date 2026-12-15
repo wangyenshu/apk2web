@@ -140,9 +140,12 @@ function placeGL() {
   Object.assign(glCanvas.style, { left: x * cssScale + 'px', top: y * cssScale + 'px', width: w * cssScale + 'px', height: h * cssScale + 'px' });
 }
 HW.gl = {
-  place(x, y, w, h) {
+  /** the GL canvas over a surface's place on the screen; its buffers bw x bh (the place's size unless a native
+   *  window set its buffers' size) */
+  place(x, y, w, h, bw, bh) {
     glRect = [x, y, w, h];
-    if (glCanvas.width !== w || glCanvas.height !== h) { glCanvas.width = w; glCanvas.height = h; }
+    bw = bw || w; bh = bh || h;
+    if (glCanvas.width !== bw || glCanvas.height !== bh) { glCanvas.width = bw; glCanvas.height = bh; }
     placeGL();
   },
 };
@@ -185,6 +188,8 @@ function entryData(e) {
 }
 HW.apk = {
   entry: (n) => apkEntries.get(n) || null,
+  /** where an entry's data starts in the APK file (-1: no such entry in the APK itself) */
+  offset(n) { const e = apkEntries.get(n); return e && e.src === apk ? entryData(e) : -1; },
   raw(n) {
     const e = apkEntries.get(n);
     if (!e) return null;
@@ -389,6 +394,53 @@ HW.credCreate = (id, kind, arg, cb) => credRun(id, (signal) => {
   return navigator.credentials.store(new PasswordCredential({ id: arg.slice(0, nl), password: arg.slice(nl + 1) })).then(() => 'stored');
 }, cb);
 HW.credAbort = (id) => { const ac = credRuns.get(id); if (ac) ac.abort(); };
+// ------------------------------------------------------------------ Web MIDI: the ports as MidiManager devices
+// (a2w.WebMidi groups them); messages from inputs go to Java with their time, sends go out at theirs (0: now)
+let midiAccess = null;
+HW.midiOpen = (onPorts, onMessage) => {
+  const list = () => {
+    const out = [];
+    const add = (p) => out.push({ id: p.id, type: p.type, name: p.name || '', manufacturer: p.manufacturer || '',
+      version: p.version || '', state: p.state });
+    midiAccess.inputs.forEach((p) => {
+      add(p);
+      p.onmidimessage = (e) => onMessage(p.id, new Int8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength), e.timeStamp);
+    });
+    midiAccess.outputs.forEach(add);
+    onPorts(JSON.stringify(out));
+  };
+  navigator.requestMIDIAccess({ sysex: false }).then((access) => {
+    midiAccess = access;
+    access.onstatechange = list;
+    list();
+  }, (e) => console.log('apk2web: Web MIDI unavailable: ' + e));
+};
+// android.media.FaceDetector: the Shape Detection API's FaceDetector over an ARGB bitmap's pixels
+HW.detectFaces = async (px, w, h, max) => {
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const c = px[i];
+    rgba[4 * i] = (c >> 16) & 255; rgba[4 * i + 1] = (c >> 8) & 255; rgba[4 * i + 2] = c & 255; rgba[4 * i + 3] = 255;
+  }
+  const image = await createImageBitmap(new ImageData(rgba, w, h));
+  if (typeof globalThis.FaceDetector !== 'function') return '[]';   // (browsers without the Shape Detection API)
+  const faces = await new globalThis.FaceDetector({ maxDetectedFaces: max, fastMode: false }).detect(image);
+  return JSON.stringify(faces.map((f) => {
+    const eyes = (f.landmarks || []).filter((l) => l.type === 'eye').map((l) => {
+      const pts = l.locations || [];
+      const sx = pts.reduce((a, p) => a + p.x, 0), sy = pts.reduce((a, p) => a + p.y, 0);
+      return pts.length ? [sx / pts.length, sy / pts.length] : null;
+    }).filter((e) => e);
+    const b = f.boundingBox;
+    return { x: b.x, y: b.y, w: b.width, h: b.height, eyes: eyes.length >= 2 ? [...eyes[0], ...eyes[1]] : null };
+  }));
+};
+HW.midiSend = (port, data, timeMs) => {
+  const out = midiAccess && midiAccess.outputs.get(port);
+  if (!out) return;
+  try { out.send(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), timeMs || undefined); }
+  catch (e) { console.log('apk2web: MIDI send: ' + e); }
+};
 
 // ------------------------------------------------------------------ files: the emulator's MEMFS, persisted in IndexedDB
 let FS;   // Emscripten FS of the emulator; Java (a2w.Vfs) and the native libraries share it
@@ -1204,6 +1256,7 @@ function applyCommon(c, p) {
 }
 // ---- shaders: {k: 1 linear | 2 radial | 3 sweep | 4 bitmap | 5 compose | 6 two-point radial, m: local matrix (a..f) or null,
 // d: geometry then stop positions, c: colors, img, a, b (compose), tx, ty (tile modes: clamp, repeat, mirror, decal), mode}
+// | 7 runtime (AGSL) with id (the compiled program), u (uniform values by name), ch (child shaders by name)
 const mirroredImages = new WeakMap();
 function mirrored(img, mx, my) {
   let byMode = mirroredImages.get(img);
@@ -1232,6 +1285,386 @@ function addStops(g, s, pa, n) {
     }
   }
 }
+// ------------------------------------------------------------------ RuntimeShader: AGSL through WebGL 2
+// AGSL (SkSL) is translated to GLSL ES 3.00: its types (half4, float2, int3, float3x3...) are GLSL's, main(float2)
+// becomes a function the fragment shader calls with the pixel's local coordinates (gl_FragCoord through the inverse
+// of the canvas transform and the shader's local matrix), a uniform shader is a texture of that shader rendered at the
+// canvas's size whose eval(p) samples it where p falls on the canvas, and layout(color) marks a color uniform. The
+// result, premultiplied, is laid on a 2D canvas and used as the paint's pattern, as a compose shader is.
+const AGSL = { gl: null, canvas: null, programs: [] };
+const AGSL_TYPES = { half: 'float', half2: 'vec2', half3: 'vec3', half4: 'vec4', float2: 'vec2', float3: 'vec3', float4: 'vec4',
+  short: 'int', short2: 'ivec2', short3: 'ivec3', short4: 'ivec4', int2: 'ivec2', int3: 'ivec3', int4: 'ivec4',
+  bool2: 'bvec2', bool3: 'bvec3', bool4: 'bvec4', half2x2: 'mat2', half3x3: 'mat3', half4x4: 'mat4',
+  float2x2: 'mat2', float3x3: 'mat3', float4x4: 'mat4' };
+const AGSL_PRELUDE = `
+vec4 unpremul(vec4 c) { return c.a > 0.0 ? vec4(c.rgb / c.a, c.a) : vec4(0.0); }
+vec3 toLinearSrgb(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
+float saturate(float x) { return clamp(x, 0.0, 1.0); }
+vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); }
+vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
+vec4 saturate(vec4 x) { return clamp(x, 0.0, 1.0); }
+vec3 fromLinearSrgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
+`;
+function agslGl() {
+  if (AGSL.gl === null) {
+    AGSL.canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
+    AGSL.gl = AGSL.canvas.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }) || false;
+    if (AGSL.gl) {
+      const gl = AGSL.gl, b = gl.createBuffer();
+      AGSL.quad = b;
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    }
+  }
+  return AGSL.gl;
+}
+// the parts of AGSL every program shares: comments out, uniforms (and layout(color)) read, SkSL's type names to GLSL's,
+// child shaders' eval() to texture lookups
+function agslPrep(src) {
+  let t = src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+  const uniforms = [], children = [], colors = new Set();
+  t = t.replace(/layout\s*\(\s*color\s*\)\s*uniform\s+(\w+)\s+(\w+)/g, (m, ty, n) => { colors.add(n); return 'uniform ' + ty + ' ' + n; });
+  t = t.replace(/\buniform\s+(\w+)\s+(\w+)\s*(?:\[\s*(\d+)\s*\])?\s*;/g, (m, ty, n, arr) => {
+    if (ty === 'shader') { children.push(n); return 'uniform sampler2D ' + n + ';\nuniform mat3 a2w_m_' + n + ';'; }
+    uniforms.push({ n, t: AGSL_TYPES[ty] || ty, c: arr ? +arr : 1, color: colors.has(n) });
+    return m;
+  });
+  t = t.replace(/\b(half[234]?(?:x[234])?|float[234](?:x[234])?|short[234]?|int[234]|bool[234])\b/g, (m) => AGSL_TYPES[m] || m);
+  for (const n of children) {
+    t = t.replace(new RegExp('\\b' + n + '\\s*\\.\\s*eval\\s*\\(', 'g'), 'a2w_eval_' + n + '(');
+    t = t.replace(new RegExp('\\bsample\\s*\\(\\s*' + n + '\\s*,', 'g'), 'a2w_eval_' + n + '(');
+  }
+  const evals = children.map((n) => 'vec4 a2w_eval_' + n + '(vec2 p) { return texture(' + n + ', (a2w_m_' + n + ' * vec3(p, 1.0)).xy); }\n').join('');
+  return { t, uniforms, children, evals };
+}
+function agslSource(src) {
+  const pr = agslPrep(src);
+  let t = pr.t;
+  const main = /\bvec4\s+main\s*\(\s*(?:in\s+)?vec2\s+(\w+)\s*\)/;
+  if (!main.test(t)) return { error: 'error: 1: \'main\' must be declared as: vec4 main(vec2)' };
+  t = t.replace(main, 'vec4 a2w_main(vec2 $1)');
+  const decl = t.indexOf('vec4 a2w_main');
+  const glsl = '#version 300 es\nprecision highp float;\nprecision highp int;\nuniform mat3 a2w_toLocal;\nuniform vec2 a2w_size;\nout vec4 a2w_out;\n'
+    + AGSL_PRELUDE + t.slice(0, decl) + pr.evals + t.slice(decl)
+    + '\nvoid main() { vec2 d = vec2(gl_FragCoord.x, a2w_size.y - gl_FragCoord.y); a2w_out = clamp(a2w_main((a2w_toLocal * vec3(d, 1.0)).xy), 0.0, 1.0); }\n';
+  return { glsl, uniforms: pr.uniforms, children: pr.children };
+}
+// SkSL converts int literals where floats are wanted and GLSL does not: a stage that fails to compile has the int
+// literals of its first failing line made float ones, one at a time, keeping each change that moves the error on
+const INT_LITERAL = /(^|[^\w.])(\d+)(?![\w.])/g;
+function stageErrors(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return { sh };
+  const log = gl.getShaderInfoLog(sh) || 'error';
+  gl.deleteShader(sh);
+  const lines = [...log.matchAll(/ERROR:\s*\d+:(\d+):/g)].map((m) => +m[1]);
+  return { log, line: lines.length ? lines[0] : -1, count: lines.length || 1 };
+}
+function stageFixed(gl, type, src) {
+  let r = stageErrors(gl, type, src);
+  const firstLog = r.log;
+  for (let round = 0; !r.sh && r.line > 0 && round < 24; round++) {
+    const lines = src.split('\n'), i = r.line - 1, line = lines[i] || '';
+    const spots = [...line.matchAll(INT_LITERAL)].map((m) => m.index + m[1].length + m[2].length);
+    const better = (x) => x.sh || x.line > r.line || (x.line === r.line && x.count < r.count);
+    let next = null;
+    for (const at of spots) {
+      lines[i] = line.slice(0, at) + '.0' + line.slice(at);
+      const cand = lines.join('\n'), x = stageErrors(gl, type, cand);
+      if (better(x)) { next = { src: cand, r: x }; break; }
+    }
+    if (!next && spots.length > 1) {
+      lines[i] = line.replace(INT_LITERAL, '$1$2.0');
+      const cand = lines.join('\n'), x = stageErrors(gl, type, cand);
+      if (better(x)) next = { src: cand, r: x };
+    }
+    if (!next) break;
+    src = next.src;
+    r = next.r;
+  }
+  return r.sh ? r : { log: firstLog };
+}
+function agslLink(gl, fsrc, vsrc) {
+  const v = stageFixed(gl, gl.VERTEX_SHADER, vsrc || '#version 300 es\nin vec2 a2w_pos;\nvoid main() { gl_Position = vec4(a2w_pos, 0.0, 1.0); }\n');
+  if (!v.sh) return { error: v.log };
+  const f = stageFixed(gl, gl.FRAGMENT_SHADER, fsrc);
+  if (!f.sh) { gl.deleteShader(v.sh); return { error: f.log }; }
+  const p = gl.createProgram();
+  gl.attachShader(p, v.sh);
+  gl.attachShader(p, f.sh);
+  gl.bindAttribLocation(p, 0, 'a2w_pos');
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return { error: gl.getProgramInfoLog(p) };
+  return { p };
+}
+// compiles an AGSL program: JSON {id, uniforms: [{n, t, c, color}], children} or {error}
+HW.agslCompile = (src) => {
+  const gl = agslGl();
+  const tr = agslSource(src);
+  if (tr.error) return JSON.stringify({ error: tr.error });
+  if (!gl) return JSON.stringify({ id: -1, uniforms: tr.uniforms, children: tr.children });
+  const linked = agslLink(gl, tr.glsl);
+  if (linked.error) return JSON.stringify({ error: linked.error });
+  const prog = { p: linked.p, uniforms: tr.uniforms, children: tr.children, loc: {} };
+  for (const n of ['a2w_toLocal', 'a2w_size', ...tr.uniforms.map((u) => u.n), ...tr.children, ...tr.children.map((n) => 'a2w_m_' + n)]) {
+    prog.loc[n] = gl.getUniformLocation(linked.p, n);
+  }
+  AGSL.programs.push(prog);
+  return JSON.stringify({ id: AGSL.programs.length - 1, uniforms: tr.uniforms, children: tr.children });
+};
+// a program's uniform values (unset ones are zero)
+function agslUniforms(gl, prog, values) {
+  for (const u of prog.uniforms) {
+    const loc = prog.loc[u.n];
+    if (!loc) continue;
+    const v = values && values[u.n];
+    const ints = /^(int|ivec[234])$/.test(u.t), n = { float: 1, vec2: 2, vec3: 3, vec4: 4, int: 1, ivec2: 2, ivec3: 3, ivec4: 4, mat2: 4, mat3: 9, mat4: 16 }[u.t] || 1;
+    const data = ints ? new Int32Array(n * u.c) : new Float32Array(n * u.c);
+    if (v) data.set(v.slice(0, data.length));
+    if (u.t === 'mat2') gl.uniformMatrix2fv(loc, false, data);
+    else if (u.t === 'mat3') gl.uniformMatrix3fv(loc, false, data);
+    else if (u.t === 'mat4') gl.uniformMatrix4fv(loc, false, data);
+    else gl['uniform' + n + (ints ? 'iv' : 'fv')](loc, data);
+  }
+}
+// a shader description drawn over the whole canvas (device space mapped by toDevice), as a texture's source
+function shaderCanvas(cs, W, H, toDevice) {
+  const oc = newCanvas(W, H), ox = ctxOf(oc);
+  ox.setTransform(toDevice);
+  const st = cs ? shaderStyle(ox, cs, 1) : null;
+  if (st) { ox.fillStyle = st; ox.fillRect(-1e5, -1e5, 2e5, 2e5); }
+  return oc;
+}
+function bindTexture(gl, unit, source) {
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+const mat3Of = (m) => new Float32Array([m.a, m.b, 0, m.c, m.d, 0, m.e, m.f, 1]);
+function agslStyle(c, s) {
+  const prog = AGSL.programs[s.id], gl = AGSL.gl;
+  const W = c.canvas.width, H = c.canvas.height;
+  if (!prog || !gl || !W || !H) return null;
+  const t = c.getTransform(), m = s.m ? new DOMMatrix([s.m[0], s.m[1], s.m[2], s.m[3], s.m[4], s.m[5]]) : new DOMMatrix();
+  const toDevice = t.multiply(m);
+  // the same description drawn again under the same transform reuses its pattern
+  const key = W + ',' + H + ',' + [t.a, t.b, t.c, t.d, t.e, t.f].join(',');
+  if (s.__cache && s.__cache.key === key && s.__cache.ctx === c) return s.__cache.pat;
+  // the children first: each rendered in the local space at the canvas's size, as a texture
+  const textures = prog.children.map((n) => shaderCanvas(s.ch ? s.ch[n] : null, W, H, toDevice));
+  const cv = AGSL.canvas;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(prog.p);
+  gl.uniformMatrix3fv(prog.loc.a2w_toLocal, false, mat3Of(toDevice.inverse()));
+  gl.uniform2f(prog.loc.a2w_size, W, H);
+  agslUniforms(gl, prog, s.u);
+  const made = [];
+  prog.children.forEach((n, i) => {
+    made.push(bindTexture(gl, i, textures[i]));
+    gl.uniform1i(prog.loc[n], i);
+    gl.uniformMatrix3fv(prog.loc['a2w_m_' + n], false, mat3Of(new DOMMatrix().scale(1 / W, 1 / H).multiply(toDevice)));
+  });
+  gl.bindBuffer(gl.ARRAY_BUFFER, AGSL.quad);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.disable(gl.BLEND);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  for (const tex of made) gl.deleteTexture(tex);
+  const out = newCanvas(W, H);
+  ctxOf(out).drawImage(cv, 0, 0);
+  const pat = c.createPattern(out, 'no-repeat');
+  if (pat && pat.setTransform) pat.setTransform(t.inverse());
+  s.__cache = { key, ctx: c, pat };
+  return pat;
+}
+// ------------------------------------------------------------------ Mesh: MeshSpecification's AGSL vertex and fragment
+// programs as one WebGL 2 program. Attributes and Varyings become structs the wrappers fill from the vertex buffer and
+// pass between the stages (position is always a varying); the vertex position goes through the canvas transform, and the
+// fragment's color, if it has one, is blended (as dst) with the paint's color or shader (src) in the given BlendMode.
+const MESH = { programs: [] };
+const MESH_ATTR = ['float', 'vec2', 'vec3', 'vec4', 'vec4'], MESH_VARY = ['float', 'vec2', 'vec3', 'vec4', 'float', 'vec2', 'vec3', 'vec4'];
+const MESH_BLEND = `
+float a2w_lum(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
+vec3 a2w_clipColor(vec3 c) {
+  float l = a2w_lum(c), n = min(min(c.r, c.g), c.b), x = max(max(c.r, c.g), c.b);
+  if (n < 0.0) c = l + (c - l) * l / max(l - n, 1e-6);
+  if (x > 1.0) c = l + (c - l) * (1.0 - l) / max(x - l, 1e-6);
+  return c;
+}
+vec3 a2w_setLum(vec3 c, float l) { return a2w_clipColor(c + (l - a2w_lum(c))); }
+float a2w_sat(vec3 c) { return max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b); }
+vec3 a2w_setSat(vec3 c, float s) {
+  float n = min(min(c.r, c.g), c.b), x = max(max(c.r, c.g), c.b);
+  return x > n ? (c - n) * s / (x - n) : vec3(0.0);
+}
+float a2w_dodge(float s, float d) { return d == 0.0 ? 0.0 : s >= 1.0 ? 1.0 : min(1.0, d / (1.0 - s)); }
+float a2w_burn(float s, float d) { return d >= 1.0 ? 1.0 : s <= 0.0 ? 0.0 : 1.0 - min(1.0, (1.0 - d) / s); }
+float a2w_soft(float s, float d) {
+  float dd = d <= 0.25 ? ((16.0 * d - 12.0) * d + 4.0) * d : sqrt(d);
+  return s <= 0.5 ? d - (1.0 - 2.0 * s) * d * (1.0 - d) : d + (2.0 * s - 1.0) * (dd - d);
+}
+vec3 a2w_mix(int m, vec3 s, vec3 d) {
+  if (m == 14) return s + d - s * d;
+  if (m == 15) return mix(2.0 * s * d, 1.0 - 2.0 * (1.0 - s) * (1.0 - d), step(0.5, d));
+  if (m == 16) return min(s, d);
+  if (m == 17) return max(s, d);
+  if (m == 18) return vec3(a2w_dodge(s.r, d.r), a2w_dodge(s.g, d.g), a2w_dodge(s.b, d.b));
+  if (m == 19) return vec3(a2w_burn(s.r, d.r), a2w_burn(s.g, d.g), a2w_burn(s.b, d.b));
+  if (m == 20) return mix(2.0 * s * d, 1.0 - 2.0 * (1.0 - s) * (1.0 - d), step(0.5, s));
+  if (m == 21) return vec3(a2w_soft(s.r, d.r), a2w_soft(s.g, d.g), a2w_soft(s.b, d.b));
+  if (m == 22) return abs(s - d);
+  if (m == 23) return s + d - 2.0 * s * d;
+  if (m == 25) return a2w_setLum(a2w_setSat(s, a2w_sat(d)), a2w_lum(d));
+  if (m == 26) return a2w_setLum(a2w_setSat(d, a2w_sat(s)), a2w_lum(d));
+  if (m == 27) return a2w_setLum(s, a2w_lum(d));
+  if (m == 28) return a2w_setLum(d, a2w_lum(s));
+  return s * d;
+}
+// BlendMode's order: CLEAR SRC DST SRC_OVER DST_OVER SRC_IN DST_IN SRC_OUT DST_OUT SRC_ATOP DST_ATOP XOR PLUS MODULATE
+// SCREEN OVERLAY DARKEN LIGHTEN COLOR_DODGE COLOR_BURN HARD_LIGHT SOFT_LIGHT DIFFERENCE EXCLUSION MULTIPLY HUE SATURATION
+// COLOR LUMINOSITY; premultiplied s and d
+vec4 a2w_blend(int m, vec4 s, vec4 d) {
+  if (m == 0) return vec4(0.0);
+  if (m == 1) return s;
+  if (m == 2) return d;
+  if (m == 3) return s + d * (1.0 - s.a);
+  if (m == 4) return d + s * (1.0 - d.a);
+  if (m == 5) return s * d.a;
+  if (m == 6) return d * s.a;
+  if (m == 7) return s * (1.0 - d.a);
+  if (m == 8) return d * (1.0 - s.a);
+  if (m == 9) return vec4(s.rgb * d.a + d.rgb * (1.0 - s.a), d.a);
+  if (m == 10) return vec4(d.rgb * s.a + s.rgb * (1.0 - d.a), s.a);
+  if (m == 11) return s * (1.0 - d.a) + d * (1.0 - s.a);
+  if (m == 12) return min(s + d, 1.0);
+  if (m == 13) return s * d;
+  vec3 cs = s.a > 0.0 ? s.rgb / s.a : vec3(0.0), cd = d.a > 0.0 ? d.rgb / d.a : vec3(0.0);
+  vec3 b = a2w_mix(m, cs, cd);
+  return vec4((1.0 - d.a) * s.rgb + (1.0 - s.a) * d.rgb + s.a * d.a * b, s.a + d.a - s.a * d.a);
+}
+`;
+function meshSources(spec, vsrc, fsrc) {
+  const vp = agslPrep(vsrc), fp = agslPrep(fsrc);
+  const vmain = /\bVaryings\s+main\s*\(\s*(?:const\s+)?(?:in\s+)?Attributes\s+(\w+)\s*\)/;
+  const fmain = /\bvec2\s+main\s*\(\s*(?:const\s+)?(?:in\s+)?Varyings\s+(\w+)\s*(?:,\s*out\s+vec4\s+(\w+)\s*)?\)/;
+  if (!vmain.test(vp.t)) return { error: 'error: 1: vertex \'main\' must be declared as: Varyings main(const Attributes)' };
+  const fm = fmain.exec(fp.t);
+  if (!fm) return { error: 'error: 1: fragment \'main\' must be declared as: float2 main(const Varyings) or float2 main(const Varyings, out half4|float4 color)' };
+  const color = !!fm[2];
+  const attrs = 'struct Attributes {\n' + spec.attributes.map((a) => '  ' + MESH_ATTR[a.type] + ' ' + a.name + ';\n').join('') + '};\n';
+  const vary = 'struct Varyings {\n  vec2 position;\n' + spec.varyings.map((v) => '  ' + MESH_VARY[v.type] + ' ' + v.name + ';\n').join('') + '};\n';
+  const head = '#version 300 es\nprecision highp float;\nprecision highp int;\n';
+  const vs = head + spec.attributes.map((a) => 'in ' + MESH_ATTR[a.type] + ' a2w_a_' + a.name + ';\n').join('')
+    + 'out vec2 a2w_v_position;\n' + spec.varyings.map((v) => 'out ' + MESH_VARY[v.type] + ' a2w_v_' + v.name + ';\n').join('')
+    + 'uniform mat3 a2w_toDevice;\nuniform vec2 a2w_size;\n' + AGSL_PRELUDE + attrs + vary + vp.t.replace(vmain, 'Varyings a2w_vmain(Attributes $1)')
+    + '\nvoid main() {\n  Attributes a;\n' + spec.attributes.map((a) => '  a.' + a.name + ' = a2w_a_' + a.name + ';\n').join('')
+    + '  Varyings v = a2w_vmain(a);\n  a2w_v_position = v.position;\n' + spec.varyings.map((v) => '  a2w_v_' + v.name + ' = v.' + v.name + ';\n').join('')
+    + '  vec3 d = a2w_toDevice * vec3(v.position, 1.0);\n  gl_Position = vec4(d.x / a2w_size.x * 2.0 - 1.0, 1.0 - d.y / a2w_size.y * 2.0, 0.0, 1.0);\n}\n';
+  let ft = fp.t.replace(fmain, color ? 'vec2 a2w_fmain(Varyings $1, out vec4 $2)' : 'vec2 a2w_fmain(Varyings $1)');
+  const decl = ft.indexOf('vec2 a2w_fmain');
+  const fs = head + 'in vec2 a2w_v_position;\n' + spec.varyings.map((v) => 'in ' + MESH_VARY[v.type] + ' a2w_v_' + v.name + ';\n').join('')
+    + 'uniform sampler2D a2w_paint;\nuniform mat3 a2w_paintM;\nuniform int a2w_hasPaint;\nuniform vec4 a2w_paintColor;\nuniform int a2w_mode;\nout vec4 a2w_out;\n'
+    + AGSL_PRELUDE + MESH_BLEND + vary + ft.slice(0, decl) + fp.evals + ft.slice(decl)
+    + '\nvoid main() {\n  Varyings v;\n  v.position = a2w_v_position;\n' + spec.varyings.map((v) => '  v.' + v.name + ' = a2w_v_' + v.name + ';\n').join('')
+    + (color ? '  vec4 color = vec4(0.0);\n  vec2 p = a2w_fmain(v, color);\n  color = clamp(color, 0.0, 1.0);\n'
+      + (spec.alphaType === 3 ? '  color.rgb *= color.a;\n' : spec.alphaType === 1 ? '  color.a = 1.0;\n' : '') : '  vec2 p = a2w_fmain(v);\n')
+    + '  vec4 src = a2w_hasPaint != 0 ? texture(a2w_paint, (a2w_paintM * vec3(p, 1.0)).xy) : a2w_paintColor;\n'
+    + (color ? '  a2w_out = clamp(a2w_blend(a2w_mode, src, color), 0.0, 1.0);\n' : '  a2w_out = src;\n') + '}\n';
+  const uniforms = vp.uniforms.slice();
+  for (const u of fp.uniforms) if (!uniforms.some((x) => x.n === u.n)) uniforms.push(u);
+  return { vs, fs, uniforms, color };
+}
+// compiles a MeshSpecification ({attributes: [{type, offset, name}], stride, varyings: [{type, name}]}): JSON {id, uniforms} or {error}
+HW.meshCompile = (specJson, vsrc, fsrc) => {
+  const spec = JSON.parse(specJson), gl = agslGl();
+  const tr = meshSources(spec, vsrc, fsrc);
+  if (tr.error) return JSON.stringify({ error: tr.error });
+  if (!gl) return JSON.stringify({ id: -1, uniforms: tr.uniforms });
+  const linked = agslLink(gl, tr.fs, tr.vs);
+  if (linked.error) return JSON.stringify({ error: linked.error });
+  const prog = { p: linked.p, uniforms: tr.uniforms, spec, loc: {}, attr: [] };
+  for (const n of ['a2w_toDevice', 'a2w_size', 'a2w_paint', 'a2w_paintM', 'a2w_hasPaint', 'a2w_paintColor', 'a2w_mode', ...tr.uniforms.map((u) => u.n)]) {
+    prog.loc[n] = gl.getUniformLocation(linked.p, n);
+  }
+  for (const a of spec.attributes) prog.attr.push({ loc: gl.getAttribLocation(linked.p, 'a2w_a_' + a.name), a });
+  MESH.programs.push(prog);
+  return JSON.stringify({ id: MESH.programs.length - 1, uniforms: tr.uniforms });
+};
+HW.meshDraw = (c, id, bytes, vertexCount, indices, mode, u, blend, p) => {
+  const prog = MESH.programs[id], gl = AGSL.gl;
+  const W = c.canvas.width, H = c.canvas.height;
+  if (!prog || !gl || !W || !H) return;
+  const pa = p ? ((p.color >>> 24) & 255) / 255 : 1;
+  if (pa <= 0) return;
+  const t = c.getTransform();
+  const cv = AGSL.canvas;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(prog.p);
+  gl.uniformMatrix3fv(prog.loc.a2w_toDevice, false, mat3Of(t));
+  gl.uniform2f(prog.loc.a2w_size, W, H);
+  gl.uniform1i(prog.loc.a2w_mode, blend);
+  agslUniforms(gl, prog, u);
+  let tex = null;
+  if (p && p.shader) {
+    tex = bindTexture(gl, 0, shaderCanvas(p.shader, W, H, t));
+    gl.uniform1i(prog.loc.a2w_paint, 0);
+    gl.uniform1i(prog.loc.a2w_hasPaint, 1);
+    gl.uniformMatrix3fv(prog.loc.a2w_paintM, false, mat3Of(new DOMMatrix().scale(1 / W, 1 / H).multiply(t)));
+  } else {
+    const col = p ? p.color : 0xff000000;
+    gl.uniform1i(prog.loc.a2w_hasPaint, 0);
+    gl.uniform4f(prog.loc.a2w_paintColor, ((col >> 16) & 255) / 255, ((col >> 8) & 255) / 255, (col & 255) / 255, 1);
+  }
+  const vb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+  gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STREAM_DRAW);
+  const used = [];
+  for (const { loc, a } of prog.attr) {
+    if (loc < 0) continue;
+    used.push(loc);
+    gl.enableVertexAttribArray(loc);
+    if (a.type === 4) gl.vertexAttribPointer(loc, 4, gl.UNSIGNED_BYTE, true, prog.spec.stride, a.offset);
+    else gl.vertexAttribPointer(loc, a.type + 1, gl.FLOAT, false, prog.spec.stride, a.offset);
+  }
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  const prim = mode === 1 ? gl.TRIANGLE_STRIP : gl.TRIANGLES;
+  let ib = null;
+  if (indices) {
+    ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STREAM_DRAW);
+    gl.drawElements(prim, indices.length, gl.UNSIGNED_SHORT, 0);
+  } else gl.drawArrays(prim, 0, vertexCount);
+  gl.disable(gl.BLEND);
+  for (const loc of used) gl.disableVertexAttribArray(loc);
+  gl.deleteBuffer(vb);
+  if (ib) gl.deleteBuffer(ib);
+  if (tex) gl.deleteTexture(tex);
+  const out = newCanvas(W, H);
+  ctxOf(out).drawImage(cv, 0, 0);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (pa < 1) c.globalAlpha *= pa;
+  if (p) applyCommon(c, p);
+  c.drawImage(out, 0, 0);
+  c.restore();
+};
 function shaderStyle(c, s, pa) {
   const m = s.m, n = s.tx === 1 || s.tx === 2 ? 64 : 0;
   const map = (x, y) => m ? [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]] : [x, y];
@@ -1273,6 +1706,7 @@ function shaderStyle(c, s, pa) {
     if (pat && m && pat.setTransform) pat.setTransform(new DOMMatrix([m[0], m[1], m[2], m[3], m[4], m[5]]));
     return pat;
   }
+  if (s.k === 7) return agslStyle(c, s);
   if (s.k === 5) {
     // compose: shader a, then b over it with the mode, rendered at the canvas's size and laid back in device space
     const W = c.canvas.width, H = c.canvas.height, oc = newCanvas(W, H), ox = ctxOf(oc), t = c.getTransform();
@@ -1293,12 +1727,12 @@ function fillStyle(c, p) {
   const s = p.shader;
   if (!s) return p.css;
   const pa = ((p.color >>> 24) & 255) / 255;
-  return shaderStyle(c, s, s.k === 4 || s.k === 5 ? 1 : pa) || p.css;
+  return shaderStyle(c, s, s.k === 4 || s.k === 5 || s.k === 7 ? 1 : pa) || p.css;
 }
 function paintShape(c, p, draw) {
   applyCommon(c, p);
   const ga = c.globalAlpha, sk = p.shader && p.shader.k;
-  if ((sk === 4 || sk === 5) && (p.color >>> 24) !== 255) c.globalAlpha = ga * ((p.color >>> 24) & 255) / 255;
+  if ((sk === 4 || sk === 5 || sk === 7) && (p.color >>> 24) !== 255) c.globalAlpha = ga * ((p.color >>> 24) & 255) / 255;
   if (p.style === 0 || p.style === 2) { c.fillStyle = fillStyle(c, p); draw(false); }
   if (p.style === 1 || p.style === 2) {
     c.strokeStyle = fillStyle(c, p);
@@ -1729,7 +2163,6 @@ function servedAsset(path) {
 /** the script a page gets first: scripts posted by its WebView (a page of another origin can't be reached
  *  otherwise), and (same origin) window.<name> for each JavaScript interface of its WebView */
 function webBootstrap(id, w) {
-  const names = JSON.stringify([...w.ifaces]);
   return '<script>(function(){addEventListener("message",function(e){if(e.source===parent&&e.data&&typeof e.data.a2wEval==="string")' +
     '{try{(0,eval)(e.data.a2wEval);}catch(x){console.warn("WebView script: "+x);}}});' +
     'var P;try{P=parent.HW&&parent.HW.web;}catch(x){}if(!P)return;P.install(' + id + ',window);})();</' + 'script>';
@@ -3195,6 +3628,8 @@ HW.speech = {
 // ------------------------------------------------------------------ native libraries: the ARM emulator and JNI
 let M;                           // the emulator (Emscripten module)
 const libFiles = new Map();      // "libfoo.so" -> bytes, from lib/<abi>/ in the APK
+let androidLib = null;              // the runtime's libandroid (config.json androidLib), loaded first
+const symFns = new Map();          // libandroid's exports a2w.Jni.sym called
 const loadedLibs = new Set();
 const registeredNatives = new Map();   // "pkg/Cls.name(sig)" -> guest function (RegisterNatives)
 const nativeFns = new Map();     // native method id -> guest function
@@ -3246,10 +3681,44 @@ HW.jni = {
     HW.java.jniBufferMirror(h, g);
     return p;
   },
+  /** the runtime's libandroid (native/libandroid), loaded as libandroid.so before the app's libraries, which link
+   *  against it: false when the app's libraries do not use it (the page has none) */
+  ensureAndroid() {
+    if (loadedLibs.has('libandroid.so')) return true;
+    if (!androidLib || !M) return false;
+    loadedLibs.add('libandroid.so');
+    const p = M._malloc(androidLib.length);
+    M.HEAPU8.set(androidLib, p);
+    const n = cstr('libandroid.so');
+    inJniFrame(() => M._emu_load_lib(p, androidLib.length, n));
+    M._free(n);
+    nativeFns.clear();
+    return true;
+  },
+  /** a function libandroid exports, called as a native method (a2w.Jni.sym): (JNIEnv*, self, words...) */
+  callSym(name, self, slots) {
+    if (!HW.jni.ensureAndroid()) { HW.java.jniThrowUnsatisfied('libandroid is not loaded (calling ' + name + ')'); return 0; }
+    let fn = symFns.get(name);
+    if (fn === undefined) {
+      const c = cstr(name);
+      fn = M._emu_sym(c);
+      M._free(c);
+      if (fn) symFns.set(name, fn);
+    }
+    if (!fn) { HW.java.jniThrowUnsatisfied('libandroid has no ' + name); return 0; }
+    const words = [M._emu_env(), self];
+    for (let i = 0; i < slots.length; i++) words.push(slots[i]);
+    const buf = M._malloc(4 * words.length);
+    M.HEAP32.set(words, buf >> 2);
+    try {
+      return inJniFrame(() => M._emu_call(fn, words.length, buf), true);
+    } finally { M._free(buf); }
+  },
   /** System.loadLibrary(name): false when the APK has no such library for the emulator */
   loadLibrary(name) {
     const file = 'lib' + name + '.so';
     if (loadedLibs.has(file)) return true;
+    HW.jni.ensureAndroid();
     const bytes = libFiles.get(file);
     if (!bytes) { HW.log(6, 'E/apk2web: ' + file + ' is not in the APK for ' + (CONFIG.abi || 'an ABI the emulator runs')); return false; }
     loadedLibs.add(file);
@@ -3274,16 +3743,20 @@ HW.jni = {
         ' (tried ' + n.sym + ' and ' + n.lsym + ')');
       return 0;
     }
+    // the emulator puts them where the ABI does (32-bit ARM: core registers and pairs; arm64: X and V registers)
     const words = [M._emu_env(), self];
-    let k = 0;
+    let kinds = 'ii', k = 0;
     for (const t of argTypes(n.sig)) {
-      if (t === 'J' || t === 'D') { if (words.length & 1) words.push(0); words.push(slots[k], slots[k + 1]); k += 2; }
-      else words.push(slots[k++]);
+      if (t === 'J' || t === 'D') { words.push(slots[k], slots[k + 1]); k += 2; kinds += t === 'J' ? 'j' : 'd'; }
+      else { words.push(slots[k++]); kinds += t === 'F' ? 'f' : 'i'; }
     }
-    const buf = M._malloc(4 * words.length);
+    const ret = n.sig.charCodeAt(n.sig.indexOf(')') + 1);
+    const buf = M._malloc(4 * words.length + kinds.length + 1);
     M.HEAP32.set(words, buf >> 2);
+    const kp = buf + 4 * words.length;
+    M.stringToUTF8(kinds, kp, kinds.length + 1);
     try {
-      return inJniFrame(() => { const r = M._emu_call(fn, words.length, buf); lastHi = M._emu_r1(); return r; }, true);
+      return inJniFrame(() => { const r = M._emu_call_typed(fn, kp, buf, ret); lastHi = M._emu_r1(); return r; }, true);
     } finally { M._free(buf); }
   },
   hi: () => lastHi,
@@ -3349,7 +3822,10 @@ async function boot() {
   for (const c of [glCanvas, uiCanvas]) { c.width = W; c.height = H; }
   HW.config.screen = CONFIG.screen;
   HW.config.sdk = String(CONFIG.sdk || 19);
+  HW.config.abi = CONFIG.abi || '';   // the native ABI the emulator runs (Build.SUPPORTED_ABIS follows it)
   if (CONFIG.version) { HW.config.versionName = CONFIG.version.name || ''; HW.config.versionCode = CONFIG.version.code || 0; }
+  if (CONFIG.signature) { HW.config.signature = CONFIG.signature; HW.config.signatureScheme = CONFIG.signatureScheme || 2; }   // the app's certificate
+  if (CONFIG.gms) HW.config.gms = 1;   // Google Play services (a2w.gms)
   layout();
   progress(0, 'Loading…');
   const loc = pickLocale(CONFIG.locales || [], HW.appSetting('appLocales'));   // the app's own locales (LocaleManager) first
@@ -3371,6 +3847,7 @@ async function boot() {
     const b = await HW.apk.bytes('lib/' + CONFIG.abi + '/' + f);
     if (b) libFiles.set(f, b);
   }
+  if (CONFIG.androidLib) androidLib = await fetchBytes('libandroid.so');
   progress(0.9, 'Starting…');
   M = await createEmu({
     log: (s) => HW.log(4, s),
@@ -3379,6 +3856,7 @@ async function boot() {
     needLibrary: (name) => libFiles.get(name) || null,
   });
   M.registerNative = (key, fn) => { registeredNatives.set(key, fn); nativeFns.clear(); };
+  M.systemProperty = (name) => (HW.java && HW.java.systemProperty ? HW.java.systemProperty(name) : null);   // __system_property_get
   FS = M.FS;
   FS.mkdirTree('/data/app');
   FS.writeFile(APK_PATH, apk);
@@ -3394,12 +3872,16 @@ async function boot() {
   }
   // the emulated device as /proc and /sys describe it: apps and libraries probe the CPU before choosing their code
   FS.mkdirTree('/proc/self');
-  FS.writeFile('/proc/cpuinfo', 'Processor\t: ARMv7 Processor rev 10 (v7l)\nprocessor\t: 0\nBogoMIPS\t: 1000.00\n\n' +
-    'Features\t: swp half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32\nCPU implementer\t: 0x41\n' +
-    'CPU architecture: 7\nCPU variant\t: 0x2\nCPU part\t: 0xc09\nCPU revision\t: 10\n\nHardware\t: apk2web\nRevision\t: 0000\n' +
-    'Serial\t\t: 0000000000000000\n');
+  const a64 = CONFIG.abi === 'arm64-v8a';   // the app's libraries are AArch64 code (the emulator runs one ABI)
+  FS.writeFile('/proc/cpuinfo', a64
+    ? 'processor\t: 0\nBogoMIPS\t: 50.00\nFeatures\t: fp asimd aes pmull sha1 sha2 crc32 atomics\nCPU implementer\t: 0x41\n' +
+      'CPU architecture: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n\nHardware\t: apk2web\n'
+    : 'Processor\t: ARMv7 Processor rev 10 (v7l)\nprocessor\t: 0\nBogoMIPS\t: 1000.00\n\n' +
+      'Features\t: swp half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32\nCPU implementer\t: 0x41\n' +
+      'CPU architecture: 7\nCPU variant\t: 0x2\nCPU part\t: 0xc09\nCPU revision\t: 10\n\nHardware\t: apk2web\nRevision\t: 0000\n' +
+      'Serial\t\t: 0000000000000000\n');
   FS.writeFile('/proc/meminfo', 'MemTotal:        1048576 kB\nMemFree:          524288 kB\nBuffers:               0 kB\nCached:           262144 kB\n');
-  FS.writeFile('/proc/version', 'Linux version 3.4.0 (apk2web) #1 SMP PREEMPT\n');
+  FS.writeFile('/proc/version', a64 ? 'Linux version 4.19.0 (apk2web) #1 SMP PREEMPT\n' : 'Linux version 3.4.0 (apk2web) #1 SMP PREEMPT\n');
   FS.writeFile('/proc/stat', 'cpu  100 0 100 10000 0 0 0 0 0 0\ncpu0 100 0 100 10000 0 0 0 0 0 0\nbtime 0\nprocesses 1\nprocs_running 1\n');
   FS.writeFile('/proc/uptime', '1000.00 1000.00\n');
   FS.writeFile('/proc/self/cmdline', PKG + '\0');
@@ -3408,6 +3890,7 @@ async function boot() {
   for (const f of ['present', 'possible', 'online']) FS.writeFile('/sys/devices/system/cpu/' + f, '0\n');
   FS.writeFile('/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq', '1000000\n');
   restoreFiles(files);
+  if (a64) M._emu_set_a64(1);
   M._emu_init();
   if (CONFIG.imports && CONFIG.imports.length) { const n = cstr(CONFIG.imports.join('\n')); M._emu_declare_imports(n); M._free(n); }
   const gl = glCanvas.getContext('webgl2', { alpha: false, depth: true, stencil: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });

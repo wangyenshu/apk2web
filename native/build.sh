@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the ARM emulator (emu.mjs + emu.wasm) with Emscripten.
+# Build the ARM emulator (emu.mjs + emu.wasm: ARMv7 and AArch64) with Emscripten.
 set -e
 OUT=$(realpath -m "${1:-$(dirname "$0")}")
 cd "$(dirname "$0")"
@@ -11,7 +11,7 @@ command -v emcc >/dev/null 2>&1 || { echo "emcc not found: install Emscripten (e
 OPT=${OPT:--O3}
 Z=(zlib/adler32.c zlib/compress.c zlib/crc32.c zlib/deflate.c zlib/gzclose.c zlib/gzlib.c zlib/gzread.c zlib/gzwrite.c zlib/infback.c
    zlib/inffast.c zlib/inflate.c zlib/inftrees.c zlib/trees.c zlib/uncompr.c zlib/zutil.c)
-emcc "$OPT" -g1 -Wall -Wno-unused-function -Izlib -DHAVE_UNISTD_H cpu.c elf.c host.c softfloat.c gl.c jni.c main.c "${Z[@]}" \
+emcc "$OPT" -g1 -Wall -Wno-unused-function -Izlib -DHAVE_UNISTD_H cpu.c a64.c elf.c host.c softfloat.c gl.c jni.c main.c "${Z[@]}" \
   --js-library library_gltable.js --js-library library_gl.js --js-library library_jni.js \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 -sMAXIMUM_MEMORY=2147483648 -sSTACK_SIZE=8388608 \
   -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createEmu -sFORCE_FILESYSTEM=1 -lidbfs.js \

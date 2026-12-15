@@ -306,11 +306,11 @@
 + writeToParcel(Parcel, int): void  [API 1+]
 ```
 
-## RasterizerSpan — declaration; API 1-25, removed in 26 (0 +, 0 *, 0 ~, 2 -)
+## RasterizerSpan — framework; API 1-25, removed in 26 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- RasterizerSpan(Rasterizer)  [API 1-25, removed in 26]
-- getRasterizer(): Rasterizer  [API 1-25, removed in 26]
++ RasterizerSpan(Rasterizer)  [API 1-25, removed in 26]
++ getRasterizer(): Rasterizer  [API 1-25, removed in 26]
 ```
 
 ## RelativeSizeSpan — framework; API 1+ (7 +, 0 *, 2 ~, 0 -)

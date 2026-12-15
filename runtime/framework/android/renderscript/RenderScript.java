@@ -101,6 +101,51 @@ public class RenderScript {
   @Override protected void finalize() throws Throwable { super.finalize(); }
 
   void validate() { if (mDestroyed) throw new RSInvalidStateException("Calling RS with no Context active."); }
+
+  // ---------------------------------------------------------------- graphics (RenderScriptGL, the Program*, Mesh,
+  // Font and FileA3D objects): the page's driver has none, as drivers since RenderScript's graphics went away: a
+  // graphics context cannot be created (RenderScriptGL throws RSDriverException), and graphics objects built on a
+  // compute context are not created in the driver (id 0), so they keep only what their builders set.
+  /** for RenderScriptGL */
+  RenderScript(Context ctx) { this(ctx, ContextType.NORMAL, CREATE_FLAG_NONE); }
+  ProgramStore mProgramStore_BLEND_NONE_DEPTH_TEST, mProgramStore_BLEND_NONE_DEPTH_NO_DEPTH;
+  ProgramStore mProgramStore_BLEND_ALPHA_DEPTH_TEST, mProgramStore_BLEND_ALPHA_DEPTH_NO_DEPTH;
+  ProgramRaster mProgramRaster_CULL_BACK, mProgramRaster_CULL_FRONT, mProgramRaster_CULL_NONE;
+  long safeID(BaseObj o) { return o == null ? 0 : o.getID(this); }
+  long nDeviceCreate() { return 0; }
+  long nContextCreateGL(long dev, int ver, int sdkVer, int colorMin, int colorPref, int alphaMin, int alphaPref, int depthMin,
+      int depthPref, int stencilMin, int stencilPref, int samplesMin, int samplesPref, float samplesQ, int dpi) { return 0; }
+  void nContextSetSurface(int w, int h, android.view.Surface sur) { }
+  void nContextSetSurfaceTexture(int w, int h, android.graphics.SurfaceTexture sur) { }
+  void nContextPause() { }
+  void nContextResume() { }
+  void nContextBindRootScript(long script) { }
+  void nContextBindProgramStore(long pfs) { }
+  void nContextBindProgramFragment(long pf) { }
+  void nContextBindProgramVertex(long pv) { }
+  void nContextBindProgramRaster(long pr) { }
+  long nProgramStoreCreate(boolean r, boolean g, boolean b, boolean a, boolean depthMask, boolean dither, int srcMode, int dstMode,
+      int depthFunc) { validate(); return 0; }
+  long nProgramRasterCreate(boolean pointSprite, int cullMode) { validate(); return 0; }
+  void nProgramBindConstants(long pv, int slot, long mID) { validate(); }
+  void nProgramBindTexture(long vpf, int slot, long a) { validate(); }
+  void nProgramBindSampler(long vpf, int slot, long s) { validate(); }
+  long nProgramFragmentCreate(String shader, String[] texNames, long[] params) { validate(); return 0; }
+  long nProgramVertexCreate(String shader, String[] texNames, long[] params) { validate(); return 0; }
+  long nMeshCreate(long[] vtx, long[] idx, int[] prim) { validate(); return 0; }
+  int nMeshGetVertexBufferCount(long id) { validate(); return 0; }
+  int nMeshGetIndexCount(long id) { validate(); return 0; }
+  void nMeshGetVertices(long id, long[] vtxIds, int vtxIdCount) { validate(); }
+  void nMeshGetIndices(long id, long[] idxIds, int[] primitives, int vtxIdCount) { validate(); }
+  long nFontCreateFromFile(String fileName, float size, int dpi) { validate(); return 0; }
+  long nFontCreateFromAssetStream(String name, float size, int dpi, long assetStream) { validate(); return 0; }
+  long nFontCreateFromAsset(android.content.res.AssetManager mgr, String path, float size, int dpi) { validate(); return 0; }
+  long nFileA3DCreateFromAssetStream(long assetStream) { validate(); return 0; }
+  long nFileA3DCreateFromFile(String path) { validate(); return 0; }
+  long nFileA3DCreateFromAsset(android.content.res.AssetManager mgr, String path) { validate(); return 0; }
+  int nFileA3DGetNumIndexEntries(long fileA3D) { validate(); return 0; }
+  void nFileA3DGetIndexEntries(long fileA3D, int numEntries, int[] IDs, String[] names) { validate(); }
+  long nFileA3DGetEntryByIndex(long fileA3D, int index) { validate(); return 0; }
   long register(BaseObj o) {
     long id;
     synchronized (RenderScript.class) { id = sNextId++; }

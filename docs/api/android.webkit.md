@@ -94,10 +94,10 @@
 + setCookie(String, String, ValueCallback): void  [API 21+]
 ```
 
-## CookieSyncManager — framework; API 1+, deprecated in 21 (5 +, 0 *, 3 ~, 1 -)
+## CookieSyncManager — framework; API 1+, deprecated in 21 (6 +, 0 *, 3 ~, 0 -)
 
 ```
-- CookieSyncManager(Context, String)  [API 1-27, removed in 28]
++ CookieSyncManager(Context, String)  [API 1-27, removed in 28]
 + createInstance(Context): CookieSyncManager [static]  [API 1+, deprecated in 29]
 + getInstance(): CookieSyncManager [static]  [API 1+, deprecated in 29]
 + mDataBase [field]  [API 21-27, removed in 28]
@@ -164,7 +164,7 @@
 ```
 + cancel(): void  [API 1+]
 + confirm(): void  [API 1+]
-- mProxy [field]  [API 1-7, removed in 8]
++ mProxy [field]  [API 1-7, removed in 8]
 + mResult [field]  [API 1-15, removed in 16]
 + wakeUp(): void  [API 1-15, removed in 16]
 ```

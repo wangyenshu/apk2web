@@ -93,7 +93,7 @@ public abstract class Connection extends android.telecom.Conferenceable {
   public static final int VERIFICATION_STATUS_PASSED = 1;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public Connection(a2w.Hidden hidden) { super((a2w.Hidden) null); }
-  @a2w.NotImplemented public Connection() { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.Connection.<init>"); }
+  @a2w.Absent public Connection() { this((a2w.Hidden) null); }
   @a2w.Absent public static java.lang.String capabilitiesToString(int capabilities) { return null; }
   @a2w.Absent public static android.telecom.Connection createCanceledConnection() { return null; }
   @a2w.Absent public static android.telecom.Connection createFailedConnection(android.telecom.DisconnectCause disconnectCause) { return null; }
@@ -223,7 +223,7 @@ public abstract class Connection extends android.telecom.Conferenceable {
     public static final int SESSION_MODIFY_REQUEST_TIMED_OUT = 4;
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public VideoProvider(a2w.Hidden hidden) { }
-    @a2w.NotImplemented public VideoProvider() { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.Connection.VideoProvider.<init>"); }
+    public VideoProvider() { super(); }
     @a2w.Absent public void changeCameraCapabilities(android.telecom.VideoProfile.CameraCapabilities cameraCapabilities) {  }
     @a2w.Absent public void changePeerDimensions(int width, int height) {  }
     @a2w.Absent public void changeVideoQuality(int videoQuality) {  }

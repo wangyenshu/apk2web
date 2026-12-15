@@ -16,8 +16,8 @@ import os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AJ = sys.argv[1]
 CLASSES = ['GLES10', 'GLES11', 'GLES10Ext', 'GLES11Ext', 'GLES20', 'GLES30', 'GLES31', 'GLES31Ext', 'GLES32']
-# the emulator's GL imports (native code): GLES 1 and 2 only (native/gl_table.h is compiled into the prebuilt emulator)
-NATIVE_CLASSES = ['GLES10', 'GLES11', 'GLES10Ext', 'GLES11Ext', 'GLES20']
+# the emulator's GL imports (native code): GLES 1 to 3.2 (native/gl_table.h is compiled into the prebuilt emulator)
+NATIVE_CLASSES = CLASSES
 EXTENDS = {'GLES11': 'GLES10', 'GLES30': 'GLES20', 'GLES31': 'GLES30', 'GLES32': 'GLES31'}
 IFACES = ['GL', 'GL10', 'GL10Ext', 'GL11', 'GL11Ext', 'GL11ExtensionPack']
 CORE = open(os.path.join(ROOT, 'runtime', 'site', 'gles.js')).read()
@@ -110,6 +110,10 @@ JAVA_OVERRIDE = {
 }
 
 
+# overloads of earlier API levels that android.jar no longer declares, after the class's own methods
+REMOVED = {'GLES20': '  /** (API 8-20) the overload whose name was a byte, which cannot hold it: the lengths and types are returned */\n  public static void glGetActiveAttrib(int a0, int a1, int a2, java.nio.IntBuffer a3, java.nio.IntBuffer a4, java.nio.IntBuffer a5, byte a6) {\n    GLBridge.activeInfoByte(false, a0, a1, a2, a3, a4, a5);\n  }\n\n  /** (API 8-20) the overload whose name was a byte, which cannot hold it: the lengths and types are returned */\n  public static void glGetActiveUniform(int a0, int a1, int a2, java.nio.IntBuffer a3, java.nio.IntBuffer a4, java.nio.IntBuffer a5, byte a6) {\n    GLBridge.activeInfoByte(true, a0, a1, a2, a3, a4, a5);\n  }\n\n  /** (API 8-20) the overload whose source was a byte, which cannot hold it: the length is returned */\n  public static void glGetShaderSource(int a0, int a1, java.nio.IntBuffer a2, byte a3) {\n    GLBridge.shaderSourceByte(a0, a1, a2);\n  }\n'}
+
+
 def java_method(cls, ret, name, params):
     ov = JAVA_OVERRIDE.get((name, len(params)))
     if ov:
@@ -188,6 +192,7 @@ def gen_class(cls):
         m, n = java_method(cls, ret, name, params)
         lines.append(m)
         if n: natives.append(n)
+    if cls in REMOVED: lines.append(REMOVED[cls].rstrip('\n') + '\n')
     lines += natives + ['}', '']
     open(os.path.join(ROOT, 'runtime', 'framework', 'android', 'opengl', cls + '.java'), 'w').write('\n'.join(lines))
     return methods
@@ -237,15 +242,59 @@ def gen_impl():
     open(os.path.join(ROOT, 'runtime', 'framework', 'android', 'opengl', 'GLImpl.java'), 'w').write('\n'.join(lines))
 
 
-# native: one entry per C function (GLES 1 and 2), argument kinds from the Buffer overload (or the array one)
+# native: one entry per C function (GLES 1 to 3.2), argument kinds from the Buffer overload (or the array one); the C
+# signatures the Java ones don't follow are spelled out here (checked against the Khronos headers)
 NATIVE_SPECIAL = {
     'glShaderSource': 'iipp', 'glGetShaderInfoLog': 'iipp', 'glGetProgramInfoLog': 'iipp', 'glGetShaderSource': 'iipp',
     'glGetActiveAttrib': 'iiipppp', 'glGetActiveUniform': 'iiipppp', 'glGetString': 'i',
     'glGetAttribLocation': 'is', 'glGetUniformLocation': 'is', 'glBindAttribLocation': 'iis',
     'glVertexAttribPointer': 'iiibip', 'glDrawElements': 'iiip', 'glVertexPointer': 'iiip', 'glColorPointer': 'iiip',
     'glNormalPointer': 'iip', 'glTexCoordPointer': 'iiip', 'glPointSizePointerOES': 'iip', 'glGetPointerv': 'ip',
+    # GLES 3.0: mapped buffers (a copy in the emulator heap), pointer arrays, out-strings, draws whose index pointer
+    # is an offset when an element buffer is bound
+    'glMapBufferRange': 'iiii', 'glUnmapBuffer': 'i', 'glFlushMappedBufferRange': 'iii', 'glGetBufferPointerv': 'iip',
+    'glGetBufferParameteriv': 'iip', 'glGetBufferParameteri64v': 'iip', 'glGetStringi': 'ii',
+    'glTransformFeedbackVaryings': 'iipi', 'glGetTransformFeedbackVarying': 'iiipppp', 'glGetUniformIndices': 'iipp',
+    'glGetActiveUniformBlockName': 'iiipp', 'glGetProgramBinary': 'iippp', 'glProgramBinary': 'iipi',
+    'glDrawElementsInstanced': 'iiipi', 'glDrawRangeElements': 'iiiiip', 'glGetVertexAttribPointerv': 'iip',
+    # GLES 3.1 / 3.2 and KHR_debug calls WebGL has no counterpart of: they report nothing
+    'glDebugMessageCallback': 'pp', 'glDebugMessageInsert': 'iiiiip', 'glGetDebugMessageLog': 'iipppppp',
+    'glGetObjectLabel': 'iiipp', 'glObjectPtrLabel': 'pip', 'glGetObjectPtrLabel': 'pipp',
+    'glGetProgramPipelineInfoLog': 'iipp', 'glGetProgramResourceName': 'iiiipp',
+    # extension calls native code finds with eglGetProcAddress
+    'glMapBufferOES': 'ii', 'glPushGroupMarkerEXT': 'ip', 'glPopGroupMarkerEXT': '', 'glInsertEventMarkerEXT': 'ip',
 }
-NATIVE_RET = {'glGetString': 's'}
+NATIVE_RET = {'glGetString': 's', 'glGetStringi': 's', 'glMapBufferRange': 'i', 'glMapBufferOES': 'i', 'glUnmapBuffer': 'i'}
+# extension names of calls GLES 3 made core (same C signature): library_gl.js calls the core one
+NATIVE_ALIASES = {
+    'glGenVertexArraysOES': 'glGenVertexArrays', 'glBindVertexArrayOES': 'glBindVertexArray',
+    'glDeleteVertexArraysOES': 'glDeleteVertexArrays', 'glIsVertexArrayOES': 'glIsVertexArray',
+    'glDiscardFramebufferEXT': 'glInvalidateFramebuffer', 'glReadBufferNV': 'glReadBuffer',
+    'glMapBufferRangeEXT': 'glMapBufferRange', 'glFlushMappedBufferRangeEXT': 'glFlushMappedBufferRange',
+    'glUnmapBufferOES': 'glUnmapBuffer', 'glGetBufferPointervOES': 'glGetBufferPointerv',
+    'glProgramBinaryOES': 'glProgramBinary', 'glGetProgramBinaryOES': 'glGetProgramBinary',
+    'glTexStorage2DEXT': 'glTexStorage2D', 'glTexStorage3DEXT': 'glTexStorage3D', 'glGetInteger64vEXT': 'glGetInteger64v',
+    'glProgramParameteriEXT': 'glProgramParameteri', 'glGetIntegeri_vEXT': 'glGetIntegeri_v',
+    'glGetGraphicsResetStatusEXT': 'glGetGraphicsResetStatus', 'glReadnPixelsEXT': 'glReadnPixels',
+    'glGetnUniformfvEXT': 'glGetnUniformfv', 'glGetnUniformivEXT': 'glGetnUniformiv',
+}
+for v in ('EXT', 'ANGLE', 'NV'):
+    for c in ('glDrawArraysInstanced', 'glDrawElementsInstanced', 'glVertexAttribDivisor'): NATIVE_ALIASES[c + v] = c
+for v in ('EXT', 'NV'): NATIVE_ALIASES['glDrawBuffers' + v] = 'glDrawBuffers'
+for v in ('EXT', 'ANGLE', 'APPLE', 'NV', 'IMG'): NATIVE_ALIASES['glRenderbufferStorageMultisample' + v] = 'glRenderbufferStorageMultisample'
+for v in ('ANGLE', 'NV'): NATIVE_ALIASES['glBlitFramebuffer' + v] = 'glBlitFramebuffer'
+for c in ('glTexImage3D', 'glTexSubImage3D', 'glCopyTexSubImage3D', 'glCompressedTexImage3D', 'glCompressedTexSubImage3D'):
+    NATIVE_ALIASES[c + 'OES'] = c
+for c in ('glGenQueries', 'glDeleteQueries', 'glIsQuery', 'glBeginQuery', 'glEndQuery', 'glGetQueryiv', 'glGetQueryObjectuiv'):
+    NATIVE_ALIASES[c + 'EXT'] = c
+for c in ('glFenceSync', 'glClientWaitSync', 'glWaitSync', 'glDeleteSync', 'glIsSync', 'glGetSynciv', 'glGetInteger64v'):
+    NATIVE_ALIASES[c + 'APPLE'] = c
+for c in ('glEnablei', 'glDisablei', 'glIsEnabledi', 'glBlendEquationi', 'glBlendEquationSeparatei', 'glBlendFunci',
+          'glBlendFuncSeparatei', 'glColorMaski'):
+    NATIVE_ALIASES[c + 'OES'] = c
+for c in ('glDebugMessageCallback', 'glDebugMessageInsert', 'glGetDebugMessageLog', 'glGetObjectLabel', 'glObjectPtrLabel',
+          'glGetObjectPtrLabel', 'glGetPointerv'):
+    NATIVE_ALIASES[c + 'KHR'] = c
 
 
 def native_sig(params):
@@ -274,11 +323,14 @@ for c in CLASSES:
 for i in IFACES: gen_iface(i, statics)
 gen_impl()
 for n, s in NATIVE_SPECIAL.items(): natives[n] = (s, NATIVE_RET.get(n, natives.get(n, ('', 'i'))[1] if n in natives else 'i'))
+for n in [n for n in natives if n.startswith('glProgramUniform')]: NATIVE_ALIASES[n + 'EXT'] = n
+for a, n in NATIVE_ALIASES.items(): natives[a] = natives[n]
 names = sorted(natives)
 with open(os.path.join(ROOT, 'native', 'gl_table.h'), 'w') as f:
-    f.write('// Generated by tools/gen_gl.py: the GLES functions native code can import (name, number of arguments).\n')
-    f.write('static const struct { const char *name; int nargs; } GL_TABLE[] = {\n')
-    for n in names: f.write('  {"%s", %d},\n' % (n, len(natives[n][0])))
+    f.write('// Generated by tools/gen_gl.py: the GLES functions native code can import (name, number of arguments, argument\n')
+    f.write('// kinds as in library_gltable.js: f float, the others integer or pointer words).\n')
+    f.write('static const struct { const char *name; int nargs; const char *kinds; } GL_TABLE[] = {\n')
+    for n in names: f.write('  {"%s", %d, "%s"},\n' % (n, len(natives[n][0]), natives[n][0]))
     f.write('};\n')
 with open(os.path.join(ROOT, 'native', 'library_gltable.js'), 'w') as f:
     f.write('// Generated by tools/gen_gl.py: argument kinds (i int, f float, b boolean, p pointer, s string) and result\n')

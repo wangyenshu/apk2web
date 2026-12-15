@@ -6,7 +6,7 @@ package android.media.tv;
 public class TvRecordingClient {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TvRecordingClient(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public TvRecordingClient(android.content.Context context, java.lang.String tag, android.media.tv.TvRecordingClient.RecordingCallback callback, android.os.Handler handler) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvRecordingClient.<init>"); }
+  @a2w.Absent public TvRecordingClient(android.content.Context context, java.lang.String tag, android.media.tv.TvRecordingClient.RecordingCallback callback, android.os.Handler handler) { this((a2w.Hidden) null); }
   @a2w.Absent public void pauseRecording() {  }
   @a2w.Absent public void pauseRecording(android.os.Bundle params) {  }
   @a2w.Absent public void release() {  }
@@ -24,7 +24,7 @@ public class TvRecordingClient {
   public static abstract class RecordingCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public RecordingCallback(a2w.Hidden hidden) { }
-    public RecordingCallback() { this((a2w.Hidden) null); }
+    public RecordingCallback() { super(); }
     public void onConnectionFailed(java.lang.String inputId) { }
     public void onDisconnected(java.lang.String inputId) { }
     public void onError(int error) { }

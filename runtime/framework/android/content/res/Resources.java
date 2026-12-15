@@ -64,10 +64,92 @@ public class Resources {
   public String getResourceTypeName(int id) { String n = nameOf(id); return n.substring(0, n.indexOf('/')); }
   public String getResourceEntryName(int id) { String n = nameOf(id); return n.substring(n.indexOf('/') + 1); }
 
+  // ---------------------------------------------------------------- resource loaders (API 30)
+  // The loaders' simple values (strings, numbers, colors, dimensions, fractions) and files (drawable bitmaps, raw files)
+  // override the app's for the getters below, the most recently added loader and provider first; values that layouts,
+  // styles and theme attributes name are the app's own.
+  private final java.util.ArrayList<android.content.res.loader.ResourcesLoader> mLoaders = new java.util.ArrayList<>();
+  private final android.content.res.loader.ResourcesLoader.UpdateCallbacks mLoaderCallbacks = loader -> clearLoaderCaches();
+  private void clearLoaderCaches() {
+    colorCache.clear();
+    drawableCache.clear();
+    themedCache.clear();
+  }
+  public void addLoaders(android.content.res.loader.ResourcesLoader... loaders) {
+    synchronized (mLoaders) {
+      boolean changed = false;
+      for (android.content.res.loader.ResourcesLoader l : loaders) {
+        java.util.Objects.requireNonNull(l);
+        if (mLoaders.contains(l)) continue;
+        mLoaders.add(l);
+        l.registerOnProvidersChangedCallback(this, mLoaderCallbacks);
+        changed = true;
+      }
+      if (changed) clearLoaderCaches();
+    }
+  }
+  public void removeLoaders(android.content.res.loader.ResourcesLoader... loaders) {
+    synchronized (mLoaders) {
+      boolean changed = false;
+      for (android.content.res.loader.ResourcesLoader l : loaders) {
+        if (mLoaders.remove(l)) { l.unregisterOnProvidersChangedCallback(this); changed = true; }
+      }
+      if (changed) clearLoaderCaches();
+    }
+  }
+  /** @hide */
+  public void clearLoaders() {
+    synchronized (mLoaders) {
+      for (android.content.res.loader.ResourcesLoader l : mLoaders) l.unregisterOnProvidersChangedCallback(this);
+      mLoaders.clear();
+      clearLoaderCaches();
+    }
+  }
+  /** @hide */
+  public java.util.List<android.content.res.loader.ResourcesLoader> getLoaders() {
+    synchronized (mLoaders) { return new java.util.ArrayList<>(mLoaders); }
+  }
+  /** a loader's value of a resource and the source it came from */
+  private static final class Loaded {
+    final a2w.ResTable.Value v;
+    final ApkAssets src;
+    Loaded(a2w.ResTable.Value v, ApkAssets src) { this.v = v; this.src = src; }
+    boolean is(int lo, int hi) { return v.type >= lo && v.type <= hi; }
+  }
+  private Loaded loaded(int id) {
+    java.util.List<android.content.res.loader.ResourcesLoader> ls;
+    synchronized (mLoaders) {
+      if (mLoaders.isEmpty()) return null;
+      ls = new java.util.ArrayList<>(mLoaders);
+    }
+    Configuration c = getConfiguration();
+    int dpi = getDisplayMetrics().densityDpi;
+    for (int i = ls.size() - 1; i >= 0; i--) {
+      java.util.List<ApkAssets> as = ls.get(i).getApkAssets();
+      for (int j = as.size() - 1; j >= 0; j--) {
+        a2w.ResTable.Value v = as.get(j).value(id, c, dpi);
+        if (v != null) return new Loaded(v, as.get(j));
+      }
+    }
+    return null;
+  }
+  private byte[] loadedFile(Loaded l) {
+    if (l == null || l.v.type != TypedValue.TYPE_STRING || l.v.string == null) return null;
+    try { return l.src.file(l.v.string); } catch (java.io.IOException e) { return null; }
+  }
+
   // ---------------------------------------------------------------- values
   public CharSequence getText(int id) throws NotFoundException { return getString(id); }
-  public CharSequence getText(int id, CharSequence def) { String s = id == 0 ? null : Res.string(id); return s == null ? def : s; }
+  public CharSequence getText(int id, CharSequence def) {
+    Loaded l = id == 0 ? null : loaded(id);
+    if (l != null && (l.v.type == TypedValue.TYPE_STRING || l.v.type == TypedValue.TYPE_REFERENCE)) return getString(id);
+    String s = id == 0 ? null : Res.string(id);
+    return s == null ? def : s;
+  }
   public String getString(int id) throws NotFoundException {
+    Loaded l = loaded(id);
+    if (l != null && l.v.type == TypedValue.TYPE_STRING && l.v.string != null) return l.v.string;
+    if (l != null && l.v.type == TypedValue.TYPE_REFERENCE && l.v.data != 0) return getString(l.v.data);
     String s = Res.string(id);
     if (s == null) {
       if (Values.isFramework(id)) return fwString(id);
@@ -136,18 +218,39 @@ public class Resources {
     return r;
   }
   public TypedArray obtainTypedArray(int id) throws NotFoundException { return new TypedArray(this, getStringArray(id), null); }
-  public int getInteger(int id) throws NotFoundException { return Res.integer(id); }
-  public boolean getBoolean(int id) throws NotFoundException { return Res.bool(id); }
+  public int getInteger(int id) throws NotFoundException {
+    Loaded l = loaded(id);
+    if (l != null && l.is(TypedValue.TYPE_FIRST_INT, TypedValue.TYPE_LAST_INT)) return l.v.data;
+    if (l != null && l.v.type == TypedValue.TYPE_REFERENCE && l.v.data != 0) return getInteger(l.v.data);
+    return Res.integer(id);
+  }
+  public boolean getBoolean(int id) throws NotFoundException {
+    Loaded l = loaded(id);
+    if (l != null && l.is(TypedValue.TYPE_FIRST_INT, TypedValue.TYPE_LAST_INT)) return l.v.data != 0;
+    if (l != null && l.v.type == TypedValue.TYPE_REFERENCE && l.v.data != 0) return getBoolean(l.v.data);
+    return Res.bool(id);
+  }
   public float getDimension(int id) throws NotFoundException {
+    Loaded l = loaded(id);
+    if (l != null && l.v.type == TypedValue.TYPE_DIMENSION) return TypedValue.complexToDimension(l.v.data, getDisplayMetrics());
+    if (l != null && l.v.type == TypedValue.TYPE_REFERENCE && l.v.data != 0) return getDimension(l.v.data);
     String d = Res.dimen(id);
     if (d == null) throw new NotFoundException("Resource ID #0x" + Integer.toHexString(id) + " type #0x5 is not valid");
     return Values.dimension(d);
   }
   public int getDimensionPixelSize(int id) throws NotFoundException { return Values.dimensionPixelSize(getDimension(id)); }
   public int getDimensionPixelOffset(int id) throws NotFoundException { return Values.dimensionPixelOffset(getDimension(id)); }
-  public float getFraction(int id, int base, int pbase) { return 0; }
+  public float getFraction(int id, int base, int pbase) {
+    Loaded l = loaded(id);
+    if (l != null && l.v.type == TypedValue.TYPE_FRACTION) return TypedValue.complexToFraction(l.v.data, base, pbase);
+    if (l != null && l.v.type == TypedValue.TYPE_REFERENCE && l.v.data != 0) return getFraction(l.v.data, base, pbase);
+    return 0;
+  }
 
   public int getColor(int id) throws NotFoundException {
+    Loaded ld = loaded(id);
+    if (ld != null && ld.is(TypedValue.TYPE_FIRST_COLOR_INT, TypedValue.TYPE_LAST_COLOR_INT)) return ld.v.data;
+    if (ld != null && ld.v.type == TypedValue.TYPE_REFERENCE && ld.v.data != 0) return getColor(ld.v.data);
     String c = Res.color(id);
     if (c == null && Values.isFramework(id) && Res.colorList(id) == null) return fwColor(id);
     if (c != null) return colorValue(c);
@@ -170,6 +273,10 @@ public class Resources {
     return 0xff000000;
   }
   public ColorStateList getColorStateList(int id) throws NotFoundException {
+    Loaded ld = loaded(id);
+    if (ld != null && (ld.is(TypedValue.TYPE_FIRST_COLOR_INT, TypedValue.TYPE_LAST_COLOR_INT) || ld.v.type == TypedValue.TYPE_REFERENCE)) {
+      return ColorStateList.valueOf(getColor(id));
+    }
     ColorStateList l = colorCache.get(id);
     if (l != null) return l;
     String c = Res.color(id);
@@ -186,7 +293,18 @@ public class Resources {
     return l;
   }
 
+  /** a loader's drawable: a bitmap file of its source, or a color */
+  private Drawable loadedDrawable(Loaded l, int id) {
+    if (l.is(TypedValue.TYPE_FIRST_COLOR_INT, TypedValue.TYPE_LAST_COLOR_INT)) return new android.graphics.drawable.ColorDrawable(l.v.data);
+    if (l.v.type == TypedValue.TYPE_REFERENCE && l.v.data != 0) return getDrawable(l.v.data);
+    byte[] b = loadedFile(l);
+    android.graphics.Bitmap bm = b == null ? null : android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
+    if (bm == null) throw new NotFoundException("Resource ID #0x" + Integer.toHexString(id) + " from a resources loader is not a bitmap");
+    return new android.graphics.drawable.BitmapDrawable(this, bm);
+  }
   public Drawable getDrawable(int id) throws NotFoundException {
+    Loaded l = loaded(id);
+    if (l != null) return loadedDrawable(l, id);
     Drawable.ConstantState cs = drawableCache.get(id);
     if (cs != null) return cs.newDrawable(this);
     Drawable d = Drawables.load(this, id);
@@ -197,7 +315,7 @@ public class Resources {
   }
   /** a drawable whose XML may name theme attributes (?attr/colorControlNormal): resolved against t */
   public Drawable getDrawable(int id, Theme t) {
-    if (t == null) return getDrawable(id);
+    if (t == null || loaded(id) != null) return getDrawable(id);
     HashMap<Integer, Drawable.ConstantState> cache = themedCache.get(t);
     if (cache == null) { cache = new HashMap<>(); themedCache.put(t, cache); }
     Drawable.ConstantState cs = cache.get(id);
@@ -245,6 +363,20 @@ public class Resources {
     } finally { Drawables.theme = was; }
   }
   public float getFloat(int id) { TypedValue v = new TypedValue(); getValue(id, v, true); return v.type == TypedValue.TYPE_FLOAT ? v.getFloat() : v.data; }
+  /** a loader's value as a TypedValue (references followed when asked) */
+  private boolean loadedValue(int id, TypedValue out, boolean resolveRefs) {
+    Loaded l = loaded(id);
+    if (l == null) return false;
+    if (l.v.type == TypedValue.TYPE_REFERENCE && resolveRefs && l.v.data != 0) { getValue(l.v.data, out, true); return true; }
+    out.resourceId = id;
+    out.assetCookie = 1;
+    out.type = l.v.type;
+    out.data = l.v.data;
+    out.string = l.v.string;
+    out.density = 0;
+    out.changingConfigurations = 0;
+    return true;
+  }
 
   public android.graphics.Movie getMovie(int id) { return null; }
   /** a font resource: a font file, or a font-family XML (its first font) */
@@ -265,6 +397,7 @@ public class Resources {
 
   /** TypedValue for a resource: for drawables the file inside the APK, like the real asset path. */
   public void getValue(int id, TypedValue out, boolean resolveRefs) throws NotFoundException {
+    if (loadedValue(id, out, resolveRefs)) return;
     out.resourceId = id;
     out.assetCookie = 1;
     out.string = null;
@@ -312,6 +445,9 @@ public class Resources {
   public void getValue(String name, TypedValue out, boolean resolveRefs) { getValue(getIdentifier(name, null, null), out, resolveRefs); }
   public InputStream openRawResource(int id) throws NotFoundException { return openRawResource(id, new TypedValue()); }
   public InputStream openRawResource(int id, TypedValue v) throws NotFoundException {
+    Loaded l = loaded(id);
+    byte[] lf = loadedFile(l);
+    if (lf != null) { loadedValue(id, v, true); return new a2w.jdk.FileInputStream(lf, 0, lf.length); }
     getValue(id, v, true);
     if (v.string == null) throw new NotFoundException("Resource ID #0x" + Integer.toHexString(id));
     byte[] d = assets.readEntry(v.string.toString());

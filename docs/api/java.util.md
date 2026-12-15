@@ -624,7 +624,7 @@
 + toArray(Object[]): Object[]  [API 1+]
 ```
 
-## Collections — TeaVM class library; API 1+ (68 +, 0 *, 0 ~, 3 -)
+## Collections — TeaVM class library; API 1+ (71 +, 0 *, 0 ~, 0 -)
 
 ```
 + EMPTY_LIST [field]  [API 1+]
@@ -695,9 +695,9 @@
 + unmodifiableMap(Map): Map [static]  [API 1+]
 + unmodifiableNavigableMap(NavigableMap): NavigableMap [static]  [API 26+]
 + unmodifiableNavigableSet(NavigableSet): NavigableSet [static]  [API 26+]
-- unmodifiableSequencedCollection(SequencedCollection): SequencedCollection [static]  [API 35+]
-- unmodifiableSequencedMap(SequencedMap): SequencedMap [static]  [API 35+]
-- unmodifiableSequencedSet(SequencedSet): SequencedSet [static]  [API 35+]
++ unmodifiableSequencedCollection(SequencedCollection): SequencedCollection [static]  [API 35+]
++ unmodifiableSequencedMap(SequencedMap): SequencedMap [static]  [API 35+]
++ unmodifiableSequencedSet(SequencedSet): SequencedSet [static]  [API 35+]
 + unmodifiableSet(Set): Set [static]  [API 1+]
 + unmodifiableSortedMap(SortedMap): SortedMap [static]  [API 1+]
 + unmodifiableSortedSet(SortedSet): SortedSet [static]  [API 1+]

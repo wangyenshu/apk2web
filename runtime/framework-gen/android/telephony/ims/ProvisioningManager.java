@@ -19,7 +19,7 @@ public class ProvisioningManager {
   public static abstract class FeatureProvisioningCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public FeatureProvisioningCallback(a2w.Hidden hidden) { }
-    public FeatureProvisioningCallback() { this((a2w.Hidden) null); }
+    public FeatureProvisioningCallback() { super(); }
     public abstract void onFeatureProvisioningChanged(int p0, int p1, boolean p2);
     public abstract void onRcsFeatureProvisioningChanged(int p0, int p1, boolean p2);
   }

@@ -946,10 +946,10 @@
 + useCaches [field]  [API 1+]
 ```
 
-## URLDecoder — TeaVM class library; API 1+ (3 +, 0 *, 0 ~, 1 -)
+## URLDecoder — TeaVM class library; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- URLDecoder()  [API 1+]
++ URLDecoder()  [API 1+]
 + decode(String): String [static]  [API 1+, deprecated in 15]
 + decode(String, Charset): String [static]  [API 33+]
 + decode(String, String): String [static]  [API 1+]

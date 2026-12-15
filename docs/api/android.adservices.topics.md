@@ -14,20 +14,20 @@
 * toString(): String  [API 35+]
 ```
 
-## GetTopicsRequest — declaration; API 34+ (0 +, 1 *, 0 ~, 1 -)
+## GetTopicsRequest — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-* getAdsSdkName(): String  [API 34+]
-- shouldRecordObservation(): boolean  [API 34+]
++ getAdsSdkName(): String  [API 34+]
++ shouldRecordObservation(): boolean  [API 34+]
 ```
 
-## GetTopicsRequest.Builder — declaration; API 34+ (0 +, 3 *, 0 ~, 1 -)
+## GetTopicsRequest.Builder — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): GetTopicsRequest  [API 34+]
-* setAdsSdkName(String): GetTopicsRequest.Builder  [API 34+]
-- setShouldRecordObservation(boolean): GetTopicsRequest.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): GetTopicsRequest  [API 34+]
++ setAdsSdkName(String): GetTopicsRequest.Builder  [API 34+]
++ setShouldRecordObservation(boolean): GetTopicsRequest.Builder  [API 34+]
 ```
 
 ## GetTopicsResponse — declaration; API 34+ (0 +, 4 *, 0 ~, 0 -)
@@ -59,10 +59,10 @@
 * toString(): String  [API 34+]
 ```
 
-## TopicsManager — declaration; API 34+ (0 +, 0 *, 0 ~, 2 -)
+## TopicsManager — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- get(Context): TopicsManager [static]  [API 34+]
-- getTopics(GetTopicsRequest, Executor, OutcomeReceiver): void  [API 34+]
++ get(Context): TopicsManager [static]  [API 34+]
++ getTopics(GetTopicsRequest, Executor, OutcomeReceiver): void  [API 34+]
 ```
 

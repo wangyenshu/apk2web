@@ -7,7 +7,7 @@ public abstract class CallScreeningService extends android.app.Service {
   public static final java.lang.String SERVICE_INTERFACE = "android.telecom.CallScreeningService";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public CallScreeningService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public CallScreeningService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.CallScreeningService.<init>"); }
+  public CallScreeningService() { super(); }
   @a2w.Absent public android.os.IBinder onBind(android.content.Intent intent) { return null; }
   public abstract void onScreenCall(android.telecom.Call.Details p0);
   @a2w.Absent public boolean onUnbind(android.content.Intent intent) { return false; }
@@ -46,7 +46,7 @@ public abstract class CallScreeningService extends android.app.Service {
       private boolean a2w$skipNotification;
       /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
       public Builder(a2w.Hidden hidden) { }
-      @a2w.Derived public Builder() { this((a2w.Hidden) null); }
+      public Builder() { super(); }
       @a2w.Derived public android.telecom.CallScreeningService.CallResponse build() { android.telecom.CallScreeningService.CallResponse x = new android.telecom.CallScreeningService.CallResponse((a2w.Hidden) null); x.a2w$callComposerAttachmentsToShow = this.a2w$callComposerAttachmentsToShow; x.a2w$disallowCall = this.a2w$disallowCall; x.a2w$rejectCall = this.a2w$rejectCall; x.a2w$silenceCall = this.a2w$silenceCall; x.a2w$skipCallLog = this.a2w$skipCallLog; x.a2w$skipNotification = this.a2w$skipNotification; return x; }
       @a2w.Derived public android.telecom.CallScreeningService.CallResponse.Builder setCallComposerAttachmentsToShow(int callComposerAttachmentsToShow) { this.a2w$callComposerAttachmentsToShow = callComposerAttachmentsToShow; return this; }
       @a2w.Derived public android.telecom.CallScreeningService.CallResponse.Builder setDisallowCall(boolean shouldDisallowCall) { this.a2w$disallowCall = shouldDisallowCall; return this; }

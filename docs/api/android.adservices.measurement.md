@@ -26,24 +26,24 @@
 * setStart(Instant): DeletionRequest.Builder  [API 34+]
 ```
 
-## MeasurementManager — declaration; API 34+ (0 +, 0 *, 0 ~, 15 -)
+## MeasurementManager — framework; API 34+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- deleteRegistrations(DeletionRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- deleteRegistrations(DeletionRequest, Executor, OutcomeReceiver): void  [API 34+]
-- get(Context): MeasurementManager [static]  [API 34+]
-- getMeasurementApiStatus(Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- getMeasurementApiStatus(Executor, OutcomeReceiver): void  [API 34+]
-- registerSource(SourceRegistrationRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- registerSource(SourceRegistrationRequest, Executor, OutcomeReceiver): void  [API 35+]
-- registerSource(Uri, InputEvent, Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- registerSource(Uri, InputEvent, Executor, OutcomeReceiver): void  [API 34+]
-- registerTrigger(Uri, Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- registerTrigger(Uri, Executor, OutcomeReceiver): void  [API 34+]
-- registerWebSource(WebSourceRegistrationRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- registerWebSource(WebSourceRegistrationRequest, Executor, OutcomeReceiver): void  [API 34+]
-- registerWebTrigger(WebTriggerRegistrationRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- registerWebTrigger(WebTriggerRegistrationRequest, Executor, OutcomeReceiver): void  [API 34+]
++ deleteRegistrations(DeletionRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ deleteRegistrations(DeletionRequest, Executor, OutcomeReceiver): void  [API 34+]
++ get(Context): MeasurementManager [static]  [API 34+]
++ getMeasurementApiStatus(Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ getMeasurementApiStatus(Executor, OutcomeReceiver): void  [API 34+]
++ registerSource(SourceRegistrationRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ registerSource(SourceRegistrationRequest, Executor, OutcomeReceiver): void  [API 35+]
++ registerSource(Uri, InputEvent, Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ registerSource(Uri, InputEvent, Executor, OutcomeReceiver): void  [API 34+]
++ registerTrigger(Uri, Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ registerTrigger(Uri, Executor, OutcomeReceiver): void  [API 34+]
++ registerWebSource(WebSourceRegistrationRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ registerWebSource(WebSourceRegistrationRequest, Executor, OutcomeReceiver): void  [API 34+]
++ registerWebTrigger(WebTriggerRegistrationRequest, Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ registerWebTrigger(WebTriggerRegistrationRequest, Executor, OutcomeReceiver): void  [API 34+]
 ```
 
 ## SourceRegistrationRequest — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
@@ -86,31 +86,31 @@
 * setDebugKeyAllowed(boolean): WebSourceParams.Builder  [API 34+]
 ```
 
-## WebSourceRegistrationRequest — declaration; API 34+ (0 +, 4 *, 0 ~, 6 -)
+## WebSourceRegistrationRequest — framework; API 34+ (9 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- describeContents(): int  [API 34+]
-- equals(Object): boolean  [API 34+]
-* getAppDestination(): Uri  [API 34+]
-* getInputEvent(): InputEvent  [API 34+]
-- getSourceParams(): List  [API 34+]
-- getTopOriginUri(): Uri  [API 34+]
-* getVerifiedDestination(): Uri  [API 34+]
-* getWebDestination(): Uri  [API 34+]
-- hashCode(): int  [API 34+]
-- writeToParcel(Parcel, int): void  [API 34+]
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getAppDestination(): Uri  [API 34+]
++ getInputEvent(): InputEvent  [API 34+]
++ getSourceParams(): List  [API 34+]
++ getTopOriginUri(): Uri  [API 34+]
++ getVerifiedDestination(): Uri  [API 34+]
++ getWebDestination(): Uri  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## WebSourceRegistrationRequest.Builder — declaration; API 34+ (0 +, 5 *, 0 ~, 1 -)
+## WebSourceRegistrationRequest.Builder — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(List, Uri)  [API 34+]
-* build(): WebSourceRegistrationRequest  [API 34+]
-* setAppDestination(Uri): WebSourceRegistrationRequest.Builder  [API 34+]
-* setInputEvent(InputEvent): WebSourceRegistrationRequest.Builder  [API 34+]
-* setVerifiedDestination(Uri): WebSourceRegistrationRequest.Builder  [API 34+]
-* setWebDestination(Uri): WebSourceRegistrationRequest.Builder  [API 34+]
++ Builder(List, Uri)  [API 34+]
++ build(): WebSourceRegistrationRequest  [API 34+]
++ setAppDestination(Uri): WebSourceRegistrationRequest.Builder  [API 34+]
++ setInputEvent(InputEvent): WebSourceRegistrationRequest.Builder  [API 34+]
++ setVerifiedDestination(Uri): WebSourceRegistrationRequest.Builder  [API 34+]
++ setWebDestination(Uri): WebSourceRegistrationRequest.Builder  [API 34+]
 ```
 
 ## WebTriggerParams — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)
@@ -133,22 +133,22 @@
 * setDebugKeyAllowed(boolean): WebTriggerParams.Builder  [API 34+]
 ```
 
-## WebTriggerRegistrationRequest — declaration; API 34+ (0 +, 0 *, 0 ~, 6 -)
+## WebTriggerRegistrationRequest — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- describeContents(): int  [API 34+]
-- equals(Object): boolean  [API 34+]
-- getDestination(): Uri  [API 34+]
-- getTriggerParams(): List  [API 34+]
-- hashCode(): int  [API 34+]
-- writeToParcel(Parcel, int): void  [API 34+]
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ getDestination(): Uri  [API 34+]
++ getTriggerParams(): List  [API 34+]
++ hashCode(): int  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## WebTriggerRegistrationRequest.Builder — declaration; API 34+ (0 +, 0 *, 0 ~, 2 -)
+## WebTriggerRegistrationRequest.Builder — framework; API 34+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(List, Uri)  [API 34+]
-- build(): WebTriggerRegistrationRequest  [API 34+]
++ Builder(List, Uri)  [API 34+]
++ build(): WebTriggerRegistrationRequest  [API 34+]
 ```
 

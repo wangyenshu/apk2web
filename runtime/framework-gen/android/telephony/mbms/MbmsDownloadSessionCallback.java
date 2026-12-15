@@ -6,7 +6,7 @@ package android.telephony.mbms;
 public class MbmsDownloadSessionCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public MbmsDownloadSessionCallback(a2w.Hidden hidden) { }
-  public MbmsDownloadSessionCallback() { this((a2w.Hidden) null); }
+  public MbmsDownloadSessionCallback() { super(); }
   public void onError(int errorCode, java.lang.String message) { }
   public void onFileServicesUpdated(java.util.List<android.telephony.mbms.FileServiceInfo> services) { }
   public void onMiddlewareReady() { }

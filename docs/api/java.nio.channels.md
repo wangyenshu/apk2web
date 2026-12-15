@@ -205,14 +205,14 @@
 + write(ByteBuffer[], int, int): long  [API 1+]
 ```
 
-## FileChannel — framework (a2w.jdk.nio.channels.FileChannel); API 1+ (22 +, 0 *, 0 ~, 1 -)
+## FileChannel — framework (a2w.jdk.nio.channels.FileChannel); API 1+ (23 +, 0 *, 0 ~, 0 -)
 
 ```
 + FileChannel()  [API 1+]
 + force(boolean): void  [API 1+]
 + lock(): FileLock  [API 1+]
 + lock(long, long, boolean): FileLock  [API 1+]
-- map(FileChannel.MapMode, long, long): MappedByteBuffer  [API 1+]
++ map(FileChannel.MapMode, long, long): MappedByteBuffer  [API 1+]
 + open(Path, OpenOption[]): FileChannel [static]  [API 26+]
 + open(Path, Set, FileAttribute[]): FileChannel [static]  [API 26+]
 + position(): long  [API 1+]

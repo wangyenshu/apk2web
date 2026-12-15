@@ -9,7 +9,7 @@ public abstract class HostNfcFService extends android.app.Service {
   public static final java.lang.String SERVICE_META_DATA = "android.nfc.cardemulation.host_nfcf_service";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public HostNfcFService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public HostNfcFService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.nfc.cardemulation.HostNfcFService.<init>"); }
+  public HostNfcFService() { super(); }
   @a2w.Absent public final android.os.IBinder onBind(android.content.Intent intent) { return null; }
   public abstract void onDeactivated(int p0);
   public abstract byte[] processNfcFPacket(byte[] p0, android.os.Bundle p1);

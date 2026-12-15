@@ -15,6 +15,7 @@ public final class RenderEffect {
   BlendMode mode;
   ColorFilter filter;
   Shader shader;
+  String childName;
   Shader.TileMode edge;
   private RenderEffect(int kind) { this.kind = kind; }
 
@@ -65,8 +66,11 @@ public final class RenderEffect {
     return e;
   }
   public static RenderEffect createRuntimeShaderEffect(RuntimeShader shader, String uniformShaderName) {
+    if (shader == null) throw new NullPointerException("RuntimeShader must not be null");
+    if (uniformShaderName == null) throw new NullPointerException("uniformShaderName must not be null");
     RenderEffect e = new RenderEffect(RUNTIME_SHADER);
     e.shader = shader;
+    e.childName = uniformShaderName;
     return e;
   }
 
@@ -106,7 +110,16 @@ public final class RenderEffect {
         c.drawRect(0, 0, w, h, p);
         break;
       }
-      default: c.drawBitmap(content, 0, 0, null); break;   // a runtime shader: the input unchanged
+      case RUNTIME_SHADER: {
+        // the content as the named child of a copy of the program, which then fills the bitmap
+        RuntimeShader rs = new RuntimeShader((RuntimeShader) shader);
+        if (rs.hasChild(childName)) rs.setInputShader(childName, new BitmapShader(content, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        Paint p = new Paint();
+        p.setShader(rs);
+        c.drawRect(0, 0, w, h, p);
+        break;
+      }
+      default: c.drawBitmap(content, 0, 0, null); break;
     }
     return out;
   }

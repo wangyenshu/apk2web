@@ -311,6 +311,15 @@ public abstract class Context {
       case "android.telephony.SubscriptionManager": return "telephony_subscription_service";
       case "android.app.StatusBarManager": return "statusbar";
       case "android.media.midi.MidiManager": return "midi";
+      case "android.app.sdksandbox.SdkSandboxManager": return "sdk_sandbox";
+      case "android.adservices.adid.AdIdManager": return "adid_service";
+      case "android.adservices.appsetid.AppSetIdManager": return "appsetid_service";
+      case "android.adservices.topics.TopicsManager": return "topics_service";
+      case "android.adservices.measurement.MeasurementManager": return "measurement_service";
+      case "android.adservices.customaudience.CustomAudienceManager": return "custom_audience_service";
+      case "android.adservices.adselection.AdSelectionManager": return "ad_selection_service";
+      case "android.adservices.signals.ProtectedSignalsManager": return "protected_signals_service";
+      case "android.adservices.ondevicepersonalization.OnDevicePersonalizationManager": return "on_device_personalization_service";
       case "android.os.HardwarePropertiesManager": return "hardware_properties";
       case "android.app.GameManager": return "game";
       case "android.os.health.SystemHealthManager": return "systemhealth";

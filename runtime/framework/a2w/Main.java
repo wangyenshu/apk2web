@@ -18,7 +18,7 @@ public final class Main {
     String pkg = Res.pkg();
     String[][] props = {{"java.vm.name", "Dalvik"}, {"java.runtime.name", "Android Runtime"}, {"java.runtime.version", "0.9"}, {"java.vm.version", "2.1.0"}, {"java.vm.vendor", "The Android Project"},
         {"java.vendor", "The Android Project"}, {"java.version", "0"}, {"java.specification.version", "0.9"},
-        {"os.name", "Linux"}, {"os.arch", "armv7l"}, {"os.version", "3.4.0"}, {"file.separator", "/"}, {"path.separator", ":"},
+        {"os.name", "Linux"}, {"os.arch", "arm64-v8a".equals(Host.config("abi")) ? "aarch64" : "armv7l"}, {"os.version", "3.4.0"}, {"file.separator", "/"}, {"path.separator", ":"},
         {"line.separator", "\n"}, {"file.encoding", "UTF-8"}, {"user.dir", "/"}, {"user.home", ""}, {"user.name", "u0_a42"},
         {"java.io.tmpdir", "/data/data/" + pkg + "/cache"}, {"java.home", "/system"}, {"java.class.path", "."},
         {"http.agent", "Dalvik/2.1.0 (Linux; U; Android " + android.os.Build.VERSION.RELEASE + "; apk2web)"},
@@ -53,6 +53,8 @@ public final class Main {
     return m == null ? "started" : m.toString();
   }
   @JSExport public static String debugUnimplemented() { return Stubs.report(); }
+  /** a system property for native code (__system_property_get): the value, or "" */
+  @JSExport public static String systemProperty(String key) { return android.os.SystemProperties.get(key); }
   @JSExport public static void onFrame() { Thread t = asMain(); try { Events.onFrame(); } finally { FiberSupport.resume(t); } }
   @JSExport public static void onTouch(int action, int id, float x, float y) { Thread t = asMain(); try { Events.onTouch(action, id, x, y); } finally { FiberSupport.resume(t); } }
   @JSExport public static void onKey(int code, boolean down, int repeat, int meta) { Thread t = asMain(); try { Events.onKey(code, down, repeat, meta); } finally { FiberSupport.resume(t); } }

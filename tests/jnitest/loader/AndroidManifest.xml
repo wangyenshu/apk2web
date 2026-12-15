@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A resources-only APK for the resource loader checks (assets/loader.apk and loader.arsc, built by build.sh with the
+     app's resource ids): values that a ResourcesLoader puts over the app's own. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.a2w.jnitest">
+  <application android:hasCode="false" />
+</manifest>

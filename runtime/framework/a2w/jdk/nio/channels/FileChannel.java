@@ -14,8 +14,10 @@ import java.util.Set;
 
 /**
  * java.nio.channels.FileChannel: a channel over a file's bytes with a position (shared with the stream or
- * RandomAccessFile it came from), positional reads and writes, transfers and locks. Mapping a file into memory is not
- * offered (TeaVM's buffers cannot be MappedByteBuffers).
+ * RandomAccessFile it came from), positional reads and writes, transfers and locks. A mapped region is a heap buffer
+ * holding the region's bytes (TeaVM's buffers cannot be MappedByteBuffers: the linker makes apps' MappedByteBuffer a
+ * ByteBuffer, and a2w.jdk.Compat has its methods); a read-write mapping's changes reach the file at force() and when
+ * the channel closes (a2w.jdk.nio.channels.Mappings).
  */
 public abstract class FileChannel extends a2w.jdk.nio.channels.spi.AbstractInterruptibleChannel
     implements java.nio.channels.SeekableByteChannel, GatheringByteChannel, ScatteringByteChannel {
@@ -53,7 +55,10 @@ public abstract class FileChannel extends a2w.jdk.nio.channels.spi.AbstractInter
   public abstract FileLock tryLock(long position, long size, boolean shared) throws IOException;
   public final FileLock tryLock() throws IOException { return tryLock(0L, Long.MAX_VALUE, false); }
 
-  /** how a region would be mapped into memory */
+  /** the region's bytes in memory (a MappedByteBuffer to apps) */
+  public abstract ByteBuffer map(MapMode mode, long position, long size) throws IOException;
+
+  /** how a region is mapped into memory */
   public static class MapMode {
     public static final MapMode READ_ONLY = new MapMode("READ_ONLY");
     public static final MapMode READ_WRITE = new MapMode("READ_WRITE");

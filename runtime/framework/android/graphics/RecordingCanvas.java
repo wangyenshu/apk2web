@@ -22,6 +22,7 @@ public final class RecordingCanvas extends Canvas {
   @Override public void setDensity(int density) {}   // display lists draw at the canvas's density
   @Override public int getMaximumBitmapWidth() { return 16384; }
   @Override public int getMaximumBitmapHeight() { return 16384; }
+  @Override public void drawMesh(Mesh mesh, BlendMode blendMode, Paint paint) { super.drawMesh(mesh, blendMode, paint); }
   /** (hidden API) a region's area */
   public void drawRegion(Region region, Paint paint) { if (region != null && !region.isEmpty()) drawPath(region.getBoundaryPath(), paint); }
 }

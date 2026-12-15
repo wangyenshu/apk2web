@@ -142,7 +142,7 @@ total = 0
 for src, name, flt in BUNDLES:
     try:
         node, nofallback = load(src)
-    except Exception as e:
+    except Exception:
         if src.startswith(('locales/', 'zone/', 'rbnf/', 'lang/', 'region/', 'curr/', 'unit/')):
             continue   # an English sublocale without data in this tree
         raise

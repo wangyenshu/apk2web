@@ -7,7 +7,7 @@ public class UsbRequest {
   /** (state of the property clientData, not part of the API) */ public java.lang.Object a2w$clientData;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public UsbRequest(a2w.Hidden hidden) { }
-  @a2w.Derived public UsbRequest() { this((a2w.Hidden) null); }
+  public UsbRequest() { super(); }
   @a2w.Absent public boolean cancel() { return false; }
   @a2w.Absent public void close() {  }
   @a2w.Absent protected void finalize() throws java.lang.Throwable {  }

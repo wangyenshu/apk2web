@@ -116,7 +116,7 @@ def classes(src, b):
         qual = '.'.join(outer + [name])
         # the class's own body: fields and its constructor (not those of nested classes)
         nested = [(d[1], d[2]) for d in decls if d[1] > open_ and d[2] < close]
-        def own(pos): return not any(a < pos < z for a, z in nested)
+        def own(pos, nested=nested): return not any(a < pos < z for a, z in nested)
         fields = {}
         for fm in re.finditer(r'@(?:SafeParcelable\.)?Field\s*\(([^)]*)\)', b[open_:close]):
             pos = open_ + fm.start()
@@ -162,7 +162,7 @@ def nested_types(b):
             k += 1
         decls.append((m.start(), open_, k, m.group(2)))
     out = {}
-    for start, open_, close, name in decls:
+    for start, _open, close, name in decls:
         outer = [d[3] for d in sorted(decls) if d[1] < start and d[2] > close]
         if outer: out.setdefault(name, '.'.join(outer + [name]))
     return out

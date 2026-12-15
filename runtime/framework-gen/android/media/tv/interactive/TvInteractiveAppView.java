@@ -12,9 +12,9 @@ public class TvInteractiveAppView extends android.view.ViewGroup {
   public static final java.lang.String ERROR_KEY_METHOD_NAME = "method_name";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TvInteractiveAppView(a2w.Hidden hidden) { super((android.content.Context) null); }
-  @a2w.NotImplemented public TvInteractiveAppView(android.content.Context context) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.interactive.TvInteractiveAppView.<init>"); }
-  @a2w.NotImplemented public TvInteractiveAppView(android.content.Context context, android.util.AttributeSet attrs) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.interactive.TvInteractiveAppView.<init>"); }
-  @a2w.NotImplemented public TvInteractiveAppView(android.content.Context context, android.util.AttributeSet attrs, int defStyleAttr) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.interactive.TvInteractiveAppView.<init>"); }
+  public TvInteractiveAppView(android.content.Context context) { super(context); }
+  public TvInteractiveAppView(android.content.Context context, android.util.AttributeSet attrs) { super(context, attrs); }
+  public TvInteractiveAppView(android.content.Context context, android.util.AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); }
   @a2w.Absent public void clearCallback() {  }
   @a2w.Absent public void clearOnUnhandledInputEventListener() {  }
   @a2w.Absent public void createBiInteractiveApp(android.net.Uri biIAppUri, android.os.Bundle params) {  }
@@ -67,7 +67,7 @@ public class TvInteractiveAppView extends android.view.ViewGroup {
   public static abstract class TvInteractiveAppCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public TvInteractiveAppCallback(a2w.Hidden hidden) { }
-    public TvInteractiveAppCallback() { this((a2w.Hidden) null); }
+    public TvInteractiveAppCallback() { super(); }
     public void onBiInteractiveAppCreated(java.lang.String iAppServiceId, android.net.Uri biIAppUri, java.lang.String biIAppId) { }
     public void onPlaybackCommandRequest(java.lang.String iAppServiceId, java.lang.String cmdType, android.os.Bundle parameters) { }
     public void onRequestAvailableSpeeds(java.lang.String iAppServiceId) { }

@@ -180,7 +180,7 @@ public class Region implements Parcelable {
     for (int i = 0; i < na; i += 4) {
       int x0 = Arrays.binarySearch(xs, a[i]), x1 = Arrays.binarySearch(xs, a[i + 2]);
       int y0 = Arrays.binarySearch(ys, a[i + 1]), y1 = Arrays.binarySearch(ys, a[i + 3]);
-      for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) g[y * w + x] |= bit;
+      for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) g[y * w + x] = (byte) (g[y * w + x] | bit);
     }
   }
   private static boolean keep(int c, Op op) {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="loader_probe">From the loader</string>
+  <color name="loader_probe">#ff336699</color>
+  <dimen name="loader_probe">7dp</dimen>
+  <integer name="loader_probe">42</integer>
+  <bool name="loader_probe">true</bool>
+  <drawable name="loader_image">#ff0000ff</drawable>
+</resources>

@@ -2,10 +2,10 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## SipAudioCall — declaration; API 9+, deprecated in 31 (20 +, 0 *, 0 ~, 1 -)
+## SipAudioCall — declaration; API 9+, deprecated in 31 (21 +, 0 *, 0 ~, 0 -)
 
 ```
-- SipAudioCall(Context, SipProfile)  [API 9+, deprecated in 31]
++ SipAudioCall(Context, SipProfile)  [API 9+, deprecated in 31]
 + answerCall(int): void  [API 9+, deprecated in 31]
 + attachCall(SipSession, String): void  [API 9+, deprecated in 31]
 + close(): void  [API 9+, deprecated in 31]
@@ -104,12 +104,12 @@
 * writeToParcel(Parcel, int): void  [API 9+]
 ```
 
-## SipProfile.Builder — declaration; API 9+, deprecated in 31 (1 +, 11 *, 0 ~, 1 -)
+## SipProfile.Builder — declaration; API 9+, deprecated in 31 (2 +, 11 *, 0 ~, 0 -)
 
 ```
 * Builder(SipProfile)  [API 9+, deprecated in 31]
 * Builder(String)  [API 9+, deprecated in 31]
-- Builder(String, String)  [API 9+, deprecated in 31]
++ Builder(String, String)  [API 9+, deprecated in 31]
 * build(): SipProfile  [API 9+, deprecated in 31]
 * setAuthUserName(String): SipProfile.Builder  [API 12+, deprecated in 31]
 * setAutoRegistration(boolean): SipProfile.Builder  [API 9+, deprecated in 31]

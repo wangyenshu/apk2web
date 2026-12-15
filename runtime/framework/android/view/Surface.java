@@ -78,6 +78,8 @@ public class Surface implements Parcelable {
     return owner == null || owner.mSurfaceExists;
   }
 
+  /** (runtime) the SurfaceView whose surface this is, or null */
+  public View a2w$owner() { return owner; }
   public Canvas lockCanvas(Rect dirty) { return a2w$lockCanvas(0, 0); }
   /** (runtime) a SurfaceTexture's producer of a known size (a video's): its buffers take that size */
   public Canvas a2w$lockCanvas(int width, int height) {

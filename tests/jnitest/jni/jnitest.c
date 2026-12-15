@@ -1,4 +1,5 @@
-// Native half of the apk2web JNI conformance test (ARMv5TE, built with clang; libc comes from the emulator's host).
+// Native half of the apk2web JNI conformance test (ARMv5TE and AArch64, built with clang; libc comes from the
+// emulator's host).
 #include <jni.h>
 
 int snprintf(char *, __SIZE_TYPE__, const char *, ...);
@@ -6,6 +7,9 @@ int strcmp(const char *, const char *);
 int open(const char *, int, ...);
 int *__errno(void);
 char *strerror(int);
+int __system_property_get(const char *, char *);
+__SIZE_TYPE__ __strlen_chk(const char *, __SIZE_TYPE__);
+int __snprintf_chk(char *, __SIZE_TYPE__, int, __SIZE_TYPE__, const char *, ...);
 
 
 static char out[4096];
@@ -111,6 +115,22 @@ JNIEXPORT jstring JNICALL Java_com_a2w_jnitest_MainActivity_nativeRun(JNIEnv *en
   int fd = open("/no/such/dir/file", 0);
   int err = *__errno();
   check("errno in Linux numbering (ENOENT = 2)", fd == -1 && err == 2 && !strcmp(strerror(2), "No such file or directory"));
+
+  // the device's ABI is the library's (system property and Build), and code built with _FORTIFY_SOURCE links
+  char abi[92] = "", b[32];
+  __system_property_get("ro.product.cpu.abi", abi);
+  jclass bc = (*env)->FindClass(env, "android/os/Build");
+  jfieldID fa = bc ? (*env)->GetStaticFieldID(env, bc, "CPU_ABI", "Ljava/lang/String;") : 0;
+  jstring ja = fa ? (jstring)(*env)->GetStaticObjectField(env, bc, fa) : 0;
+  const char *jac = ja ? (*env)->GetStringUTFChars(env, ja, 0) : "";
+#ifdef __aarch64__
+  const char *want = "arm64-v8a";
+#else
+  const char *want = "armeabi-v7a";
+#endif
+  check("Build.CPU_ABI and ro.product.cpu.abi name the library's ABI", !strcmp(abi, want) && !strcmp(jac, want));
+  __snprintf_chk(b, sizeof b, 0, sizeof b, "%s:%d", "fortify", 2);
+  check("FORTIFY functions (__strlen_chk, __snprintf_chk)", __strlen_chk(b, sizeof b) == 9 && !strcmp(b, "fortify:2"));
   return (*env)->NewStringUTF(env, out);
 }
 

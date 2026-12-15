@@ -36,6 +36,9 @@ public final class Host {
   public static native void share(String text, String title);
   @JSBody(params = {"x", "y", "w", "h"}, script = "HW.gl.place(x, y, w, h);")
   public static native void glPlace(int x, int y, int w, int h);
+  /** the GL canvas over a surface, its buffers bw x bh (a native window's setBuffersGeometry) */
+  @JSBody(params = {"x", "y", "w", "h", "bw", "bh"}, script = "HW.gl.place(x, y, w, h, bw, bh);")
+  public static native void glPlace(int x, int y, int w, int h, int bw, int bh);
   /** the page's theme color (the browser's toolbar), from Window.setStatusBarColor */
   @JSBody(params = "c", script = "var m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }"
       + " m.content = '#' + ('000000' + (c & 0xffffff).toString(16)).slice(-6);")
@@ -97,6 +100,12 @@ public final class Host {
   public static native int apkMethod(String name);
   @JSBody(params = {"n"}, script = "var e = HW.apk.entry(n); return e ? e.usize : -1;")
   public static native int apkSize(String name);
+  /** whether Java code is running for native code (a JNI call from the emulator): it cannot suspend (sleep, wait) */
+  @JSBody(script = "return typeof HW !== 'undefined' && !!HW.inNative && HW.inNative();")
+  public static native boolean inNative();
+  /** where an entry's data starts in the APK file (-1: none) */
+  @JSBody(params = {"n"}, script = "return HW.apk.offset(n);")
+  public static native int apkOffset(String name);
   @JSBody(params = {"n"}, script = "return HW.apk.raw(n);")
   static native Int8Array apkRawJS(String name);
   @JSBody(params = {"p"}, script = "return HW.apk.list(p);")

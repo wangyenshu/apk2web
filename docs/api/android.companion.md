@@ -176,13 +176,13 @@
 + writeToParcel(Parcel, int): void  [API 26+]
 ```
 
-## WifiDeviceFilter.Builder — framework; API 26+ (6 +, 0 *, 0 ~, 1 -)
+## WifiDeviceFilter.Builder — framework; API 26+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
 + Builder()  [API 26+]
 + build(): WifiDeviceFilter  [API 26+]
 + checkNotUsed(): void  [API 28-28, removed in 29]
-- markUsed(): void  [API 28-28, removed in 29]
++ markUsed(): void  [API 28-28, removed in 29]
 + setBssid(MacAddress): WifiDeviceFilter.Builder  [API 30+]
 + setBssidMask(MacAddress): WifiDeviceFilter.Builder  [API 30+]
 + setNamePattern(Pattern): WifiDeviceFilter.Builder  [API 26+]

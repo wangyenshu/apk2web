@@ -10,7 +10,7 @@ Each file is fetched at the pinned commit of its repository (cached in .cache/ao
 The result usually needs hand edits (native methods, hidden dependencies); those are made in runtime/framework and
 listed in the file's header.
 """
-import argparse, base64, os, re, sys, time, urllib.error, urllib.request
+import argparse, base64, os, re, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PINS = {   # repository -> commit
@@ -35,7 +35,10 @@ PINS = {   # repository -> commit
     'platform/packages/modules/Bluetooth': '888558ec2d589a8193886140d9dd17b19b54b5b6',   # 2024-10-08
     'platform/packages/modules/Permission': 'd7374497d3ac1a1257af7df777e7fdf5a4a46501',   # 2024-08-09
     # libphonenumber 8.13.39 as AOSP repackages it (com.android.i18n.phonenumbers; Apache License 2.0)
+    'platform/frameworks/opt/net/voip': '92e8eaa7ff670e584a61efbc7cac81360d7e1a80',   # android15-release, 2023-10-07
+    'platform/external/apache-http': '1e5fcc92ec9a335c8e6bae67630278988e5f0662',   # android15-release, 2024-04-30 (Apache License 2.0)
     'platform/external/libphonenumber': '5096f223825860ab38a488496efd6fb37a15c388',   # android15-release, 2024-06-15
+    'platform/ndk': '99de7583356a3ae1af2686e0659b646bdacb88c7',   # ndk-r27-release, 2025-06-25 (native_app_glue)
 }
 LICENSES = {'platform/external/icu': 'Unicode license (ICU)'}
 STRIP_PACKAGES = ('android.annotation.', 'android.compat.annotation.', 'dalvik.annotation.', 'com.android.internal.annotations.',
@@ -46,10 +49,10 @@ STRIP_ALWAYS = {'UnsupportedAppUsage', 'FlaggedApi', 'SystemApi', 'TestApi', 'No
                 'SuppressLint', 'VisibleForTesting', 'GuardedBy', 'CriticalNative', 'FastNative', 'DrawableRes', 'StringRes',
                 'IdRes', 'LayoutRes', 'AttrRes', 'StyleRes', 'ColorRes', 'DimenRes', 'AnimRes', 'AnimatorRes', 'XmlRes', 'RawRes',
                 'MenuRes', 'BoolRes', 'IntegerRes', 'ArrayRes', 'PluralsRes', 'FractionRes', 'AnyRes', 'StyleableRes', 'Dimension',
-                'CurrentTimeMillisLong', 'ElapsedRealtimeLong', 'DurationMillisLong', 'BytesLong', 'CheckResult', 'IntegerRes',
+                'CurrentTimeMillisLong', 'ElapsedRealtimeLong', 'DurationMillisLong', 'BytesLong', 'CheckResult',
                 'Keep', 'NonUiContext', 'UiContext', 'DisplayContext', 'SdkConstant', 'Widget', 'RequiresFeature', 'SystemService',
                 'ChangeId', 'EnabledAfter', 'EnabledSince', 'Disabled', 'Overridable', 'CallbackExecutor', 'MinSdkVersion',
-                'TestApi', 'Hide', 'KeepForWeakReference', 'PermissionManuallyEnforced', 'RequiresNoPermission',
+                'Hide', 'KeepForWeakReference', 'PermissionManuallyEnforced', 'RequiresNoPermission',
                 'EnforcePermission', 'SuppressWarnings_', 'RavenwoodKeepWholeClass', 'RavenwoodKeep', 'IgnoreUnderRavenwood',
                 'RemotableViewMethod', 'InspectableProperty', 'ViewDebug.ExportedProperty', 'ExportedProperty', 'ViewDebug.CapturedViewProperty',
                 'CapturedViewProperty', 'ViewDebug.IntToString', 'ViewDebug.FlagToString', 'Column'}

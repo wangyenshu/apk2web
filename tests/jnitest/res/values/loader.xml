@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's values of the resources a ResourcesLoader replaces (loader/res, ResLoaderChecks). -->
+<resources>
+  <string name="loader_probe">From the app</string>
+  <color name="loader_probe">#ff000000</color>
+  <dimen name="loader_probe">1dp</dimen>
+  <integer name="loader_probe">1</integer>
+  <bool name="loader_probe">false</bool>
+  <drawable name="loader_image">#ff00ff00</drawable>
+</resources>

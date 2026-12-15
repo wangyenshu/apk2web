@@ -261,6 +261,12 @@ public final class WifiDeviceFilter implements DeviceFilter<ScanResult> {
                     mBssidMask);
         }
 
+        /** (API 28) marks the builder used, as {@link #build} does: it can be neither changed nor built after */
+        public void markUsed() {
+            checkNotUsed();
+            mBuilderFieldsSet |= 0x8;
+        }
+
         private void checkNotUsed() {
             if ((mBuilderFieldsSet & 0x8) != 0) {
                 throw new IllegalStateException(

@@ -60,39 +60,39 @@
 * setSeller(AdTechIdentifier): AdSelectionFromOutcomesConfig.Builder  [API 35+]
 ```
 
-## AdSelectionManager — declaration; API 34+ (0 +, 0 *, 0 ~, 10 -)
+## AdSelectionManager — framework; API 34+ (10 +, 0 *, 0 ~, 0 -)
 
 ```
-- get(Context): AdSelectionManager [static]  [API 34+]
-- getAdSelectionData(GetAdSelectionDataRequest, Executor, OutcomeReceiver): void  [API 35+]
-- getTestAdSelectionManager(): TestAdSelectionManager  [API 34+]
-- persistAdSelectionResult(PersistAdSelectionResultRequest, Executor, OutcomeReceiver): void  [API 35+]
-- reportEvent(ReportEventRequest, Executor, OutcomeReceiver): void  [API 35+]
-- reportImpression(ReportImpressionRequest, Executor, OutcomeReceiver): void  [API 34+]
-- selectAds(AdSelectionConfig, Executor, OutcomeReceiver): void  [API 34+]
-- selectAds(AdSelectionFromOutcomesConfig, Executor, OutcomeReceiver): void  [API 35+]
-- setAppInstallAdvertisers(SetAppInstallAdvertisersRequest, Executor, OutcomeReceiver): void  [API 35+]
-- updateAdCounterHistogram(UpdateAdCounterHistogramRequest, Executor, OutcomeReceiver): void  [API 35+]
++ get(Context): AdSelectionManager [static]  [API 34+]
++ getAdSelectionData(GetAdSelectionDataRequest, Executor, OutcomeReceiver): void  [API 35+]
++ getTestAdSelectionManager(): TestAdSelectionManager  [API 34+]
++ persistAdSelectionResult(PersistAdSelectionResultRequest, Executor, OutcomeReceiver): void  [API 35+]
++ reportEvent(ReportEventRequest, Executor, OutcomeReceiver): void  [API 35+]
++ reportImpression(ReportImpressionRequest, Executor, OutcomeReceiver): void  [API 34+]
++ selectAds(AdSelectionConfig, Executor, OutcomeReceiver): void  [API 34+]
++ selectAds(AdSelectionFromOutcomesConfig, Executor, OutcomeReceiver): void  [API 35+]
++ setAppInstallAdvertisers(SetAppInstallAdvertisersRequest, Executor, OutcomeReceiver): void  [API 35+]
++ updateAdCounterHistogram(UpdateAdCounterHistogramRequest, Executor, OutcomeReceiver): void  [API 35+]
 ```
 
-## AdSelectionOutcome — declaration; API 34+ (0 +, 4 *, 0 ~, 1 -)
+## AdSelectionOutcome — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- NO_OUTCOME [field]  [API 35+]
-* equals(Object): boolean  [API 34+]
-* getAdSelectionId(): long  [API 34+]
-* getRenderUri(): Uri  [API 34+]
-- hasOutcome(): boolean  [API 35+]
-* hashCode(): int  [API 34+]
++ NO_OUTCOME [field]  [API 35+]
++ equals(Object): boolean  [API 34+]
++ getAdSelectionId(): long  [API 34+]
++ getRenderUri(): Uri  [API 34+]
++ hasOutcome(): boolean  [API 35+]
++ hashCode(): int  [API 34+]
 ```
 
-## AdSelectionOutcome.Builder — declaration; API 34+ (0 +, 4 *, 0 ~, 0 -)
+## AdSelectionOutcome.Builder — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 34+]
-* build(): AdSelectionOutcome  [API 34+]
-* setAdSelectionId(long): AdSelectionOutcome.Builder  [API 34+]
-* setRenderUri(Uri): AdSelectionOutcome.Builder  [API 34+]
++ Builder()  [API 34+]
++ build(): AdSelectionOutcome  [API 34+]
++ setAdSelectionId(long): AdSelectionOutcome.Builder  [API 34+]
++ setRenderUri(Uri): AdSelectionOutcome.Builder  [API 34+]
 ```
 
 ## AdWithBid — declaration; API 35+ (0 +, 7 *, 0 ~, 0 -)
@@ -128,25 +128,25 @@
 * getTrustedScoringSignals(): AdSelectionSignals  [API 34+]
 ```
 
-## DecisionLogic — declaration; API 35+ (0 +, 0 *, 0 ~, 7 -)
+## DecisionLogic — framework; API 35+ (6 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-- DecisionLogic(String)  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-- getLogic(): String  [API 35+]
-- hashCode(): int  [API 35+]
-- toString(): String  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
++ DecisionLogic(String)  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getLogic(): String  [API 35+]
++ hashCode(): int  [API 35+]
++ toString(): String  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
-## GetAdSelectionDataOutcome — declaration; API 35+ (0 +, 0 *, 0 ~, 3 -)
+## GetAdSelectionDataOutcome — framework; API 35+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- getAdSelectionData(): byte[]  [API 35+]
-- getAdSelectionDataId(): long  [API 35+]
-- getAdSelectionId(): long  [API 35+, deprecated in 35]
++ getAdSelectionData(): byte[]  [API 35+]
++ getAdSelectionDataId(): long  [API 35+]
++ getAdSelectionId(): long  [API 35+, deprecated in 35]
 ```
 
 ## GetAdSelectionDataRequest — declaration; API 35+ (0 +, 2 *, 0 ~, 0 -)
@@ -165,17 +165,17 @@
 * setSeller(AdTechIdentifier): GetAdSelectionDataRequest.Builder  [API 35+]
 ```
 
-## PerBuyerDecisionLogic — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
+## PerBuyerDecisionLogic — framework; API 35+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 35+]
-- EMPTY [field]  [API 35+]
-* PerBuyerDecisionLogic(Map)  [API 35+]
-* describeContents(): int  [API 35+]
-* equals(Object): boolean  [API 35+]
-* getPerBuyerLogicMap(): Map  [API 35+]
-* hashCode(): int  [API 35+]
-* writeToParcel(Parcel, int): void  [API 35+]
++ EMPTY [field]  [API 35+]
++ PerBuyerDecisionLogic(Map)  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getPerBuyerLogicMap(): Map  [API 35+]
++ hashCode(): int  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
 ## PersistAdSelectionResultRequest — declaration; API 35+ (0 +, 4 *, 0 ~, 0 -)
@@ -198,11 +198,11 @@
 * setSeller(AdTechIdentifier): PersistAdSelectionResultRequest.Builder  [API 35+]
 ```
 
-## RemoveAdSelectionFromOutcomesOverrideRequest — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## RemoveAdSelectionFromOutcomesOverrideRequest — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- RemoveAdSelectionFromOutcomesOverrideRequest(AdSelectionFromOutcomesConfig)  [API 35+]
-- getAdSelectionFromOutcomesConfig(): AdSelectionFromOutcomesConfig  [API 35+]
++ RemoveAdSelectionFromOutcomesOverrideRequest(AdSelectionFromOutcomesConfig)  [API 35+]
++ getAdSelectionFromOutcomesConfig(): AdSelectionFromOutcomesConfig  [API 35+]
 ```
 
 ## RemoveAdSelectionOverrideRequest — declaration; API 34+ (0 +, 2 *, 0 ~, 0 -)
@@ -212,26 +212,26 @@
 * getAdSelectionConfig(): AdSelectionConfig  [API 34+]
 ```
 
-## ReportEventRequest — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
+## ReportEventRequest — framework; API 35+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* getAdSelectionId(): long  [API 35+]
-* getData(): String  [API 35+]
-* getInputEvent(): InputEvent  [API 35+]
-* getKey(): String  [API 35+]
-* getReportingDestinations(): int  [API 35+]
++ getAdSelectionId(): long  [API 35+]
++ getData(): String  [API 35+]
++ getInputEvent(): InputEvent  [API 35+]
++ getKey(): String  [API 35+]
++ getReportingDestinations(): int  [API 35+]
 ```
 
-## ReportEventRequest.Builder — declaration; API 35+ (0 +, 6 *, 0 ~, 1 -)
+## ReportEventRequest.Builder — framework; API 35+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(long, String, String, int)  [API 35+]
-* build(): ReportEventRequest  [API 35+]
-* setAdSelectionId(long): ReportEventRequest.Builder  [API 35+]
-* setData(String): ReportEventRequest.Builder  [API 35+]
-* setInputEvent(InputEvent): ReportEventRequest.Builder  [API 35+]
-* setKey(String): ReportEventRequest.Builder  [API 35+]
-* setReportingDestinations(int): ReportEventRequest.Builder  [API 35+]
++ Builder(long, String, String, int)  [API 35+]
++ build(): ReportEventRequest  [API 35+]
++ setAdSelectionId(long): ReportEventRequest.Builder  [API 35+]
++ setData(String): ReportEventRequest.Builder  [API 35+]
++ setInputEvent(InputEvent): ReportEventRequest.Builder  [API 35+]
++ setKey(String): ReportEventRequest.Builder  [API 35+]
++ setReportingDestinations(int): ReportEventRequest.Builder  [API 35+]
 ```
 
 ## ReportImpressionRequest — declaration; API 34+ (0 +, 4 *, 0 ~, 0 -)
@@ -284,15 +284,15 @@
 * setSignature(byte[]): SignedContextualAds.Builder  [API 35+]
 ```
 
-## TestAdSelectionManager — declaration; API 34+ (0 +, 0 *, 0 ~, 6 -)
+## TestAdSelectionManager — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- overrideAdSelectionConfigRemoteInfo(AddAdSelectionOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
-- overrideAdSelectionFromOutcomesConfigRemoteInfo(AddAdSelectionFromOutcomesOverrideRequest, Executor, OutcomeReceiver): void  [API 35+]
-- removeAdSelectionConfigRemoteInfoOverride(RemoveAdSelectionOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
-- removeAdSelectionFromOutcomesConfigRemoteInfoOverride(RemoveAdSelectionFromOutcomesOverrideRequest, Executor, OutcomeReceiver): void  [API 35+]
-- resetAllAdSelectionConfigRemoteOverrides(Executor, OutcomeReceiver): void  [API 34+]
-- resetAllAdSelectionFromOutcomesConfigRemoteOverrides(Executor, OutcomeReceiver): void  [API 35+]
++ overrideAdSelectionConfigRemoteInfo(AddAdSelectionOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
++ overrideAdSelectionFromOutcomesConfigRemoteInfo(AddAdSelectionFromOutcomesOverrideRequest, Executor, OutcomeReceiver): void  [API 35+]
++ removeAdSelectionConfigRemoteInfoOverride(RemoveAdSelectionOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
++ removeAdSelectionFromOutcomesConfigRemoteInfoOverride(RemoveAdSelectionFromOutcomesOverrideRequest, Executor, OutcomeReceiver): void  [API 35+]
++ resetAllAdSelectionConfigRemoteOverrides(Executor, OutcomeReceiver): void  [API 34+]
++ resetAllAdSelectionFromOutcomesConfigRemoteOverrides(Executor, OutcomeReceiver): void  [API 35+]
 ```
 
 ## UpdateAdCounterHistogramRequest — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)

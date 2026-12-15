@@ -1762,6 +1762,11 @@ public class VoiceInteractionSession implements KeyEvent.Callback, ComponentCall
         doOnCreate();
     }
 
+    /** (API 21-22) the session's creation with its arguments, which this release does not pass */
+    public void onCreate(Bundle args) {
+        doOnCreate();
+    }
+
     private void doOnCreate() {
         mTheme = mTheme != 0 ? mTheme
                 : a2w.Values.frameworkId("style/Theme.DeviceDefault.VoiceInteractionSession");

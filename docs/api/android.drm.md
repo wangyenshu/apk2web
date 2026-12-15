@@ -116,11 +116,11 @@
 + onError(DrmManagerClient, DrmErrorEvent): void  [API 11+, deprecated in 30]
 ```
 
-## DrmManagerClient.OnEventListener — framework; API 11+, deprecated in 30 (1 +, 0 *, 0 ~, 1 -)
+## DrmManagerClient.OnEventListener — framework; API 11+, deprecated in 30 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + onEvent(DrmManagerClient, DrmEvent): void  [API 12+, deprecated in 30]
-- onEvent(DrmManagerClient, DrmEvent, HashMap): void  [API 11-11, removed in 12]
++ onEvent(DrmManagerClient, DrmEvent, HashMap): void  [API 11-11, removed in 12]
 ```
 
 ## DrmManagerClient.OnInfoListener — framework; API 11+, deprecated in 30 (1 +, 0 *, 0 ~, 0 -)

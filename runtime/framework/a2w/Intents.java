@@ -18,7 +18,7 @@ public final class Intents {
       if (c.getPackageName() != null && !c.getPackageName().equals(Res.pkg())) return out;
       String cls = Res.componentClass(kind, c.getClassName());
       if (cls != null) out.add(cls);
-      else if (Reflection.known(c.getClassName())) out.add(c.getClassName());   // not in the manifest, but present
+      else if (Reflection.known(c.getClassName()) && isKind(kind, c.getClassName())) out.add(c.getClassName());   // not in the manifest, but present
       return out;
     }
     if (intent.getPackage() != null && !intent.getPackage().equals(Res.pkg())) return out;
@@ -28,6 +28,14 @@ public final class Intents {
     String r = Res.resolveIntent(kind, intent.getAction(), cats.toString(), d == null ? null : d.getScheme(), d == null ? null : d.getHost(), intent.getType());
     if (r != null && !r.isEmpty()) for (String s : Res.split(r)) out.add(s);
     return out;
+  }
+  /** a class not in the manifest is a component of the kind asked for only if it is one (an activity is no service) */
+  static boolean isKind(String kind, String name) {
+    Class<?> k;
+    try { k = Reflection.forName(name); } catch (ClassNotFoundException e) { return false; }
+    Class<?> base = kind.equals(SERVICES) ? android.app.Service.class : kind.equals(RECEIVERS) ? android.content.BroadcastReceiver.class
+        : kind.equals(PROVIDERS) ? android.content.ContentProvider.class : android.app.Activity.class;
+    return base.isAssignableFrom(k);
   }
   public static String resolveOne(String kind, Intent intent) {
     List<String> l = resolve(kind, intent);

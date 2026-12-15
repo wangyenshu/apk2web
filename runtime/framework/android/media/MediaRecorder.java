@@ -198,6 +198,9 @@ public class MediaRecorder implements AudioRouting, AudioRecordingMonitor, Micro
   public void setOutputFile(a2w.jdk.FileDescriptor fd) throws IllegalStateException { mFd = fd; mPath = null; }
   public void setOutputFile(File file) { mPath = file.getAbsolutePath(); mFd = null; }
   public void setOutputFile(String path) throws IllegalStateException { mPath = path; mFd = null; }
+  /** (API 11-15) the time lapse auxiliary output, which AOSP's release of the call already ignored */
+  @Deprecated public void setAuxiliaryOutputFile(a2w.jdk.FileDescriptor fd) { }
+  @Deprecated public void setAuxiliaryOutputFile(String path) { }
   public void setNextOutputFile(a2w.jdk.FileDescriptor fd) throws IOException { throw new IOException("setNextOutputFile: not supported"); }
   public void setNextOutputFile(File file) throws IOException { mNextFile = file; }
   public void setPreviewDisplay(android.view.Surface sv) {}

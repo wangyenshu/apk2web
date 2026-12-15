@@ -23,7 +23,7 @@ public final class SignalStrengthUpdateRequest implements android.os.Parcelable 
     private java.util.Collection<android.telephony.SignalThresholdInfo> a2w$signalThresholdInfos;
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Builder(a2w.Hidden hidden) { }
-    @a2w.Derived public Builder() { this((a2w.Hidden) null); }
+    public Builder() { super(); }
     @a2w.Derived public android.telephony.SignalStrengthUpdateRequest build() { android.telephony.SignalStrengthUpdateRequest x = new android.telephony.SignalStrengthUpdateRequest((a2w.Hidden) null); x.a2w$reportingRequestedWhileIdle = this.a2w$reportingRequestedWhileIdle; x.a2w$signalThresholdInfos = this.a2w$signalThresholdInfos; return x; }
     @a2w.Derived public android.telephony.SignalStrengthUpdateRequest.Builder setReportingRequestedWhileIdle(boolean isReportingRequestedWhileIdle) { this.a2w$reportingRequestedWhileIdle = isReportingRequestedWhileIdle; return this; }
     @a2w.Derived public android.telephony.SignalStrengthUpdateRequest.Builder setSignalThresholdInfos(java.util.Collection<android.telephony.SignalThresholdInfo> signalThresholdInfos) { this.a2w$signalThresholdInfos = signalThresholdInfos; return this; }

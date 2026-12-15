@@ -20,6 +20,6 @@ public final class Statics {
     }
 
     public static java.util.Random randomFrom(RandomGenerator generator) {
-        return RandomWrapper.from(generator);
+        return RandomWrapper.wrap(generator);
     }
 }

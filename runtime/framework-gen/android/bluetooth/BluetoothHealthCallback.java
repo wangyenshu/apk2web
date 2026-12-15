@@ -6,7 +6,7 @@ package android.bluetooth;
 public abstract class BluetoothHealthCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BluetoothHealthCallback(a2w.Hidden hidden) { }
-  public BluetoothHealthCallback() { this((a2w.Hidden) null); }
+  public BluetoothHealthCallback() { super(); }
   public void onHealthAppConfigurationStatusChange(android.bluetooth.BluetoothHealthAppConfiguration config, int status) { }
   public void onHealthChannelStateChange(android.bluetooth.BluetoothHealthAppConfiguration config, android.bluetooth.BluetoothDevice device, int prevState, int newState, android.os.ParcelFileDescriptor fd, int channelId) { }
 }

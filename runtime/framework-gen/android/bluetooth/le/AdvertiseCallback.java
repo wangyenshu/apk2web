@@ -11,7 +11,7 @@ public abstract class AdvertiseCallback {
   public static final int ADVERTISE_FAILED_TOO_MANY_ADVERTISERS = 2;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public AdvertiseCallback(a2w.Hidden hidden) { }
-  public AdvertiseCallback() { this((a2w.Hidden) null); }
+  public AdvertiseCallback() { super(); }
   public void onStartFailure(int errorCode) { }
   public void onStartSuccess(android.bluetooth.le.AdvertiseSettings settingsInEffect) { }
 }

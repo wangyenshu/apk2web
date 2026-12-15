@@ -33,7 +33,7 @@ public abstract class TvInteractiveAppService extends android.app.Service {
   public static final java.lang.String TIME_SHIFT_COMMAND_TYPE_SET_PLAYBACK_PARAMS = "set_playback_params";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TvInteractiveAppService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public TvInteractiveAppService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.interactive.TvInteractiveAppService.<init>"); }
+  public TvInteractiveAppService() { super(); }
   @a2w.Absent public final void notifyStateChanged(int type, int state, int error) {  }
   public void onAppLinkCommand(android.os.Bundle command) { }
   @a2w.Absent public final android.os.IBinder onBind(android.content.Intent intent) { return null; }
@@ -45,7 +45,7 @@ public abstract class TvInteractiveAppService extends android.app.Service {
   public static abstract class Session implements android.view.KeyEvent.Callback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Session(a2w.Hidden hidden) { }
-    @a2w.NotImplemented public Session(android.content.Context context) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.interactive.TvInteractiveAppService.Session.<init>"); }
+    @a2w.Absent public Session(android.content.Context context) { this((a2w.Hidden) null); }
     @a2w.Absent public boolean isMediaViewEnabled() { return false; }
     @a2w.Absent public void layoutSurface(int left, int top, int right, int bottom) {  }
     @a2w.Absent public void notifyAdBufferReady(android.media.tv.AdBuffer buffer) {  }

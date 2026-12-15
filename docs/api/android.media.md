@@ -859,21 +859,21 @@
 + setAttribute(String, String): void  [API 5+]
 ```
 
-## FaceDetector — declaration; API 1+ (0 +, 0 *, 0 ~, 3 -)
+## FaceDetector — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- FaceDetector(int, int, int)  [API 1+]
-- finalize(): void  [API 1+]
-- findFaces(Bitmap, FaceDetector.Face[]): int  [API 1+]
++ FaceDetector(int, int, int)  [API 1+]
++ finalize(): void  [API 1+]
++ findFaces(Bitmap, FaceDetector.Face[]): int  [API 1+]
 ```
 
-## FaceDetector.Face — declaration; API 1+ (0 +, 0 *, 0 ~, 4 -)
+## FaceDetector.Face — framework; API 1+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- confidence(): float  [API 1+]
-- eyesDistance(): float  [API 1+]
-- getMidPoint(PointF): void  [API 1+]
-- pose(int): float  [API 1+]
++ confidence(): float  [API 1+]
++ eyesDistance(): float  [API 1+]
++ getMidPoint(PointF): void  [API 1+]
++ pose(int): float  [API 1+]
 ```
 
 ## Image — framework; API 19+ (14 +, 0 *, 0 ~, 0 -)
@@ -980,31 +980,31 @@
 + onImageReleased(ImageWriter): void  [API 23+]
 ```
 
-## JetPlayer — declaration; API 3+ (0 +, 0 *, 0 ~, 19 -)
+## JetPlayer — framework; API 3+ (18 +, 0 *, 1 ~, 0 -)
 
 ```
-- clearQueue(): boolean  [API 3+]
-- clone(): Object  [API 3+]
-- closeJetFile(): boolean  [API 3+]
-- finalize(): void  [API 3+]
-- getJetPlayer(): JetPlayer [static]  [API 3+]
-- getMaxTracks(): int [static]  [API 3+]
-- loadJetFile(AssetFileDescriptor): boolean  [API 3+]
-- loadJetFile(String): boolean  [API 3+]
-- pause(): boolean  [API 3+]
-- play(): boolean  [API 3+]
-- queueJetSegment(int, int, int, int, int, byte): boolean  [API 3+]
-- queueJetSegmentMuteArray(int, int, int, int, boolean[], byte): boolean  [API 3+]
-- release(): void  [API 3+]
-- setEventListener(JetPlayer.OnJetEventListener): void  [API 3+]
-- setEventListener(JetPlayer.OnJetEventListener, Handler): void  [API 3+]
-- setMuteArray(boolean[], boolean): boolean  [API 3+]
-- setMuteFlag(int, boolean, boolean): boolean  [API 3+]
-- setMuteFlags(int, boolean): boolean  [API 3+]
-- triggerClip(int): boolean  [API 3+]
++ clearQueue(): boolean  [API 3+]
+~ clone(): Object  [API 3+]
++ closeJetFile(): boolean  [API 3+]
++ finalize(): void  [API 3+]
++ getJetPlayer(): JetPlayer [static]  [API 3+]
++ getMaxTracks(): int [static]  [API 3+]
++ loadJetFile(AssetFileDescriptor): boolean  [API 3+]
++ loadJetFile(String): boolean  [API 3+]
++ pause(): boolean  [API 3+]
++ play(): boolean  [API 3+]
++ queueJetSegment(int, int, int, int, int, byte): boolean  [API 3+]
++ queueJetSegmentMuteArray(int, int, int, int, boolean[], byte): boolean  [API 3+]
++ release(): void  [API 3+]
++ setEventListener(JetPlayer.OnJetEventListener): void  [API 3+]
++ setEventListener(JetPlayer.OnJetEventListener, Handler): void  [API 3+]
++ setMuteArray(boolean[], boolean): boolean  [API 3+]
++ setMuteFlag(int, boolean, boolean): boolean  [API 3+]
++ setMuteFlags(int, boolean): boolean  [API 3+]
++ triggerClip(int): boolean  [API 3+]
 ```
 
-## JetPlayer.OnJetEventListener — declaration; API 3+ (4 +, 0 *, 0 ~, 0 -)
+## JetPlayer.OnJetEventListener — framework; API 3+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + onJetEvent(JetPlayer, short, byte, byte, byte, byte): void  [API 3+]
@@ -2231,7 +2231,7 @@
 + writeToParcel(Parcel, int): void  [API 16+]
 ```
 
-## MediaRecorder — framework; API 1+ (54 +, 0 *, 5 ~, 2 -)
+## MediaRecorder — framework; API 1+ (54 +, 0 *, 7 ~, 0 -)
 
 ```
 + MediaRecorder()  [API 1+, deprecated in 31]
@@ -2261,8 +2261,8 @@
 + setAudioProfile(EncoderProfiles.AudioProfile): void  [API 31+]
 + setAudioSamplingRate(int): void  [API 8+]
 + setAudioSource(int): void  [API 1+]
-- setAuxiliaryOutputFile(FileDescriptor): void  [API 11-15, removed in 16, deprecated in 15]
-- setAuxiliaryOutputFile(String): void  [API 11-15, removed in 16, deprecated in 15]
+~ setAuxiliaryOutputFile(FileDescriptor): void  [API 11-15, removed in 16, deprecated in 15]
+~ setAuxiliaryOutputFile(String): void  [API 11-15, removed in 16, deprecated in 15]
 + setCamera(Camera): void  [API 3+, deprecated in 21]
 ~ setCaptureRate(double): void  [API 11+]
 + setInputSurface(Surface): void  [API 23+]

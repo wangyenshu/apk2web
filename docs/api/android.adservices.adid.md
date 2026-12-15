@@ -13,11 +13,11 @@
 * toString(): String  [API 34+]
 ```
 
-## AdIdManager — declaration; API 34+ (0 +, 0 *, 0 ~, 3 -)
+## AdIdManager — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- get(Context): AdIdManager [static]  [API 34+]
-- getAdId(Executor, AdServicesOutcomeReceiver): void  [API 35+]
-- getAdId(Executor, OutcomeReceiver): void  [API 34+]
++ get(Context): AdIdManager [static]  [API 34+]
++ getAdId(Executor, AdServicesOutcomeReceiver): void  [API 35+]
++ getAdId(Executor, OutcomeReceiver): void  [API 34+]
 ```
 

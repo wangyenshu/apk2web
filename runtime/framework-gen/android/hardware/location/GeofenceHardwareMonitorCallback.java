@@ -6,6 +6,6 @@ package android.hardware.location;
 public abstract class GeofenceHardwareMonitorCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public GeofenceHardwareMonitorCallback(a2w.Hidden hidden) { }
-  public GeofenceHardwareMonitorCallback() { this((a2w.Hidden) null); }
+  public GeofenceHardwareMonitorCallback() { super(); }
   public void onMonitoringSystemChange(int monitoringType, boolean available, android.location.Location location) { }
 }

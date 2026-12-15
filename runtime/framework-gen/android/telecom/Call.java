@@ -81,7 +81,7 @@ public final class Call {
     public static final int HANDOVER_FAILURE_USER_REJECTED = 3;
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Callback(a2w.Hidden hidden) { }
-    public Callback() { this((a2w.Hidden) null); }
+    public Callback() { super(); }
     public void onCallDestroyed(android.telecom.Call call) { }
     public void onCannedTextResponsesLoaded(android.telecom.Call call, java.util.List<java.lang.String> cannedTextResponses) { }
     public void onChildrenChanged(android.telecom.Call call, java.util.List<android.telecom.Call> children) { }

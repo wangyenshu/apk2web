@@ -20,7 +20,7 @@ PY
 CP=$(printf '%s\n' "$CP" | tail -1)   # (the last line: Maven may have logged before it)
 ASM=$(tr ':' '\n' < tools/jarproc/target/cp.txt | grep '/asm-9\|/asm-commons-9\|/asm-tree-9' | paste -sd:)
 find runtime/framework runtime/framework-gen runtime/gen-placeholder -name '*.java' > "$T/src.txt"
-javac -nowarn -encoding UTF-8 --release 17 -cp "$CP" -d "$T/fw" @"$T/src.txt"
+javac -nowarn -encoding UTF-8 --release 21 -cp "$CP" -d "$T/fw" @"$T/src.txt"
 javac -cp "$ASM" -d "$T/tool" tools/apicheck/ApiCheck.java
 CLASSLIB=${CP%%:*}
 java -cp "$T/tool:$ASM" ApiCheck "$AJ" "$T/fw" "$CLASSLIB" runtime/framework tools/jarproc/src/main/java/jp/Link.java \

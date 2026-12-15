@@ -19,12 +19,12 @@
 + transceive(byte[]): byte[]  [API 10+]
 ```
 
-## MifareClassic — declaration; API 10+ (22 +, 2 *, 0 ~, 0 -)
+## MifareClassic — framework; API 10+ (22 +, 2 *, 0 ~, 0 -)
 
 ```
-- KEY_DEFAULT [field]  [API 10+]
-- KEY_MIFARE_APPLICATION_DIRECTORY [field]  [API 10+]
-- KEY_NFC_FORUM [field]  [API 10+]
++ KEY_DEFAULT [field]  [API 10+]
++ KEY_MIFARE_APPLICATION_DIRECTORY [field]  [API 10+]
++ KEY_NFC_FORUM [field]  [API 10+]
 + authenticateSectorWithKeyA(int, byte[]): boolean  [API 10+]
 + authenticateSectorWithKeyB(int, byte[]): boolean  [API 10+]
 + blockToSector(int): int  [API 10+]
@@ -170,7 +170,7 @@
 + transceive(byte[]): byte[]  [API 10+]
 ```
 
-## TagTechnology — declaration; API 10+ (4 +, 0 *, 0 ~, 0 -)
+## TagTechnology — framework; API 10+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
 + close(): void  [API 10+]

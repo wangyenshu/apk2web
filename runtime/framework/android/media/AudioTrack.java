@@ -286,7 +286,7 @@ public class AudioTrack extends PlayerBase implements AudioRouting, VolumeAutoma
       if (mMode == MODE_STREAM && mBufferSizeInBytes == 0) {
         int bytesPerSample = 1;
         if (AudioFormat.isEncodingLinearFrames(mFormat.getEncoding())) {
-          try { bytesPerSample = mFormat.getBytesPerSample(mFormat.getEncoding()); } catch (IllegalArgumentException e) { }
+          try { bytesPerSample = AudioFormat.getBytesPerSample(mFormat.getEncoding()); } catch (IllegalArgumentException e) { }
         }
         mBufferSizeInBytes = mFormat.getChannelCount() * bytesPerSample;
       }

@@ -19,11 +19,14 @@ public class Build {
   public static final boolean IS_DEBUGGABLE = false, IS_ENG = false, IS_USERDEBUG = false, IS_USER = true;
   public static final String USER = "web";
   public static final String HOST = "web";
-  // the emulator runs ARMv7-A (VFPv4, NEON) and ARMv5TE code
-  public static final String CPU_ABI = "armeabi-v7a";
-  public static final String[] SUPPORTED_ABIS = {"armeabi-v7a", "armeabi"}, SUPPORTED_32_BIT_ABIS = {"armeabi-v7a", "armeabi"},
-      SUPPORTED_64_BIT_ABIS = {};
-  public static final String CPU_ABI2 = "armeabi";
+  // the emulator runs ARMv7-A (VFPv4, NEON) and ARMv5TE code, or AArch64 code: one of them per page (the app's
+  // libraries' ABI), which is what the device supports
+  static final boolean ARM64 = "arm64-v8a".equals(a2w.Host.config("abi"));
+  public static final String CPU_ABI = ARM64 ? "arm64-v8a" : "armeabi-v7a";
+  public static final String[] SUPPORTED_ABIS = ARM64 ? new String[] {"arm64-v8a"} : new String[] {"armeabi-v7a", "armeabi"},
+      SUPPORTED_32_BIT_ABIS = ARM64 ? new String[0] : new String[] {"armeabi-v7a", "armeabi"},
+      SUPPORTED_64_BIT_ABIS = ARM64 ? new String[] {"arm64-v8a"} : new String[0];
+  public static final String CPU_ABI2 = ARM64 ? "" : "armeabi";
   public static final String BOOTLOADER = "unknown";
   public static final String RADIO = "unknown";
   public static final long TIME = 0;

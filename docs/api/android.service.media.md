@@ -2,14 +2,14 @@
 
 `+` implemented, `*` derived from the declaration (a data class or builder: stores and returns values), `~` empty or constant body, `-` missing (a stub that logs and returns a default). "declaration": the class is declared from the SDK (runtime/framework-gen). Constants are not listed. See [API.md](../API.md).
 
-## CameraPrewarmService — declaration; API 23+ (2 +, 0 *, 0 ~, 3 -)
+## CameraPrewarmService — framework; API 23+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- CameraPrewarmService()  [API 23+]
-- onBind(Intent): IBinder  [API 23+]
++ CameraPrewarmService()  [API 23+]
++ onBind(Intent): IBinder  [API 23+]
 + onCooldown(boolean): void  [API 23+]
 + onPrewarm(): void  [API 23+]
-- onUnbind(Intent): boolean  [API 23+]
++ onUnbind(Intent): boolean  [API 23+]
 ```
 
 ## MediaBrowserService — framework; API 21+ (13 +, 0 *, 1 ~, 0 -)

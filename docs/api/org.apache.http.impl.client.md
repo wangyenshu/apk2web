@@ -145,27 +145,27 @@
 + DefaultRedirectHandler()  [API 1-22, removed in 23]
 ```
 
-## DefaultRequestDirector — framework; API 1-22, removed in 23, deprecated in 22 (1 +, 0 *, 1 ~, 7 -)
+## DefaultRequestDirector — framework; API 1-22, removed in 23, deprecated in 22 (8 +, 0 *, 1 ~, 0 -)
 
 ```
 + DefaultRequestDirector(HttpRequestExecutor, ClientConnectionManager, ConnectionReuseStrategy, ConnectionKeepAliveStrategy, HttpRoutePlanner, HttpProcessor, HttpRequestRetryHandler, RedirectHandler, AuthenticationHandler, AuthenticationHandler, UserTokenHandler, HttpParams)  [API 1-22, removed in 23]
 + connManager [field]  [API 1-22, removed in 23]
-- createConnectRequest(HttpRoute, HttpContext): HttpRequest  [API 1-22, removed in 23]
-- createTunnelToProxy(HttpRoute, int, HttpContext): boolean  [API 1-22, removed in 23]
-- createTunnelToTarget(HttpRoute, HttpContext): boolean  [API 1-22, removed in 23]
-- determineRoute(HttpHost, HttpRequest, HttpContext): HttpRoute  [API 1-22, removed in 23]
-- establishRoute(HttpRoute, HttpContext): void  [API 1-22, removed in 23]
-- handleResponse(RoutedRequest, HttpResponse, HttpContext): RoutedRequest  [API 1-22, removed in 23]
++ createConnectRequest(HttpRoute, HttpContext): HttpRequest  [API 1-22, removed in 23]
+~ createTunnelToProxy(HttpRoute, int, HttpContext): boolean  [API 1-22, removed in 23]
++ createTunnelToTarget(HttpRoute, HttpContext): boolean  [API 1-22, removed in 23]
++ determineRoute(HttpHost, HttpRequest, HttpContext): HttpRoute  [API 1-22, removed in 23]
++ establishRoute(HttpRoute, HttpContext): void  [API 1-22, removed in 23]
++ handleResponse(RoutedRequest, HttpResponse, HttpContext): RoutedRequest  [API 1-22, removed in 23]
 + httpProcessor [field]  [API 1-22, removed in 23]
 + keepAliveStrategy [field]  [API 1-22, removed in 23]
-- managedConn [field]  [API 1-22, removed in 23]
++ managedConn [field]  [API 1-22, removed in 23]
 + params [field]  [API 1-22, removed in 23]
 + redirectHandler [field]  [API 1-22, removed in 23]
-~ releaseConnection(): void  [API 1-22, removed in 23]
++ releaseConnection(): void  [API 1-22, removed in 23]
 + requestExec [field]  [API 1-22, removed in 23]
 + retryHandler [field]  [API 1-22, removed in 23]
 + reuseStrategy [field]  [API 1-22, removed in 23]
-- rewriteRequestURI(RequestWrapper, HttpRoute): void  [API 1-22, removed in 23]
++ rewriteRequestURI(RequestWrapper, HttpRoute): void  [API 1-22, removed in 23]
 + routePlanner [field]  [API 1-22, removed in 23]
 ```
 

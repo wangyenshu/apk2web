@@ -655,4 +655,14 @@ public class MockPackageManager extends PackageManager {
             int uid, byte[] certificate, int type) {
         throw new UnsupportedOperationException();
     }
+
+    /** (API 1-27) the package's intent filters */
+    public java.util.List<android.content.IntentFilter> getAllIntentFilters(String packageName) {
+        throw new UnsupportedOperationException();
+    }
+
+    /** (API 1-9) */
+    public void setPackageObbPath(String packageName, String path) {
+        throw new UnsupportedOperationException();
+    }
 }

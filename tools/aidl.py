@@ -6,7 +6,7 @@ tools/aosp.py (which writes them like Java sources):
 
   python3 -I tools/aidl.py --header 'platform/packages/modules/Wifi@63706364976a' OUT_DIR FILE.aidl...
 """
-import argparse, os, re, sys
+import argparse, os, re
 
 
 def strip_comments(s):
@@ -25,7 +25,7 @@ def convert(src, origin):
     m = re.search(r'\b(oneway\s+)?interface\s+(\w+)\s*\{(.*)\}', s, re.S)
     if not m:
         return None
-    oneway_all, name, body = bool(m.group(1)), m.group(2), m.group(3)
+    name, body = m.group(2), m.group(3)   # (oneway: the Java interface is the same)
     consts, methods = [], []
     for member in body.split(';'):
         member = ' '.join(member.split())

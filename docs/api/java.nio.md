@@ -365,24 +365,24 @@
 + wrap(long[], int, int): LongBuffer [static]  [API 1+]
 ```
 
-## MappedByteBuffer — missing; API 1+ (0 +, 0 *, 0 ~, 15 -)
+## MappedByteBuffer — TeaVM class library; API 1+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- clear(): Buffer  [API 1+]
-- compact(): ByteBuffer  [API 1+]
-- duplicate(): ByteBuffer  [API 1+]
-- flip(): Buffer  [API 1+]
-- force(): MappedByteBuffer  [API 1+]
-- force(int, int): MappedByteBuffer  [API 35+]
-- isLoaded(): boolean  [API 1+]
-- limit(int): Buffer  [API 1+]
-- load(): MappedByteBuffer  [API 1+]
-- mark(): Buffer  [API 1+]
-- position(int): Buffer  [API 1+]
-- reset(): Buffer  [API 1+]
-- rewind(): Buffer  [API 1+]
-- slice(): ByteBuffer  [API 1+]
-- slice(int, int): MappedByteBuffer  [API 34+]
++ clear(): Buffer  [API 1+]
++ compact(): ByteBuffer  [API 1+]
++ duplicate(): ByteBuffer  [API 1+]
++ flip(): Buffer  [API 1+]
++ force(): MappedByteBuffer  [API 1+]
++ force(int, int): MappedByteBuffer  [API 35+]
++ isLoaded(): boolean  [API 1+]
++ limit(int): Buffer  [API 1+]
++ load(): MappedByteBuffer  [API 1+]
++ mark(): Buffer  [API 1+]
++ position(int): Buffer  [API 1+]
++ reset(): Buffer  [API 1+]
++ rewind(): Buffer  [API 1+]
++ slice(): ByteBuffer  [API 1+]
++ slice(int, int): MappedByteBuffer  [API 34+]
 ```
 
 ## ReadOnlyBufferException — TeaVM class library; API 1+ (1 +, 0 *, 0 ~, 0 -)

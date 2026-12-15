@@ -732,6 +732,9 @@ public final class Compat {
   public static <E> java.util.NavigableSet<E> Collections_unmodifiableNavigableSet(java.util.NavigableSet<E> s) { return a2w.jdk.util.Wrap.unmodifiableSet(s); }
   public static <K, V> java.util.SortedMap<K, V> Collections_unmodifiableSortedMap(java.util.SortedMap<K, ? extends V> m) { return a2w.jdk.util.Wrap.unmodifiableMap(m); }
   public static <E> java.util.SortedSet<E> Collections_unmodifiableSortedSet(java.util.SortedSet<E> s) { return a2w.jdk.util.Wrap.unmodifiableSet(s); }
+  public static <T> java.util.SequencedCollection<T> Collections_unmodifiableSequencedCollection(java.util.SequencedCollection<? extends T> c) { return a2w.jdk.util.Sequenced.collection(c); }
+  public static <T> java.util.SequencedSet<T> Collections_unmodifiableSequencedSet(java.util.SequencedSet<? extends T> s) { return a2w.jdk.util.Sequenced.set(s); }
+  public static <K, V> java.util.SequencedMap<K, V> Collections_unmodifiableSequencedMap(java.util.SequencedMap<? extends K, ? extends V> m) { return a2w.jdk.util.Sequenced.map(m); }
 
   // ---- java.util.concurrent.ConcurrentHashMap: the bulk operations run sequentially (the parallelism threshold is unused)
   public static <K, V> java.util.Enumeration<K> ConcurrentHashMap_keys(java.util.concurrent.ConcurrentHashMap<K, V> m) { return java.util.Collections.enumeration(new java.util.ArrayList<>(((java.util.Map<K, V>) m).keySet())); }
@@ -1223,6 +1226,18 @@ public final class Compat {
   }
 
   // ---- java.nio.ByteBuffer
+  // ---- java.nio.MappedByteBuffer: the linker makes it a ByteBuffer (FileChannel.map's heap buffer, a2w.jdk.nio.channels.Mappings)
+  public static java.nio.ByteBuffer ByteBuffer_force(java.nio.ByteBuffer b) {
+    try { a2w.jdk.nio.channels.Mappings.force(b); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+    return b;
+  }
+  public static java.nio.ByteBuffer ByteBuffer_force(java.nio.ByteBuffer b, int index, int length) {
+    try { a2w.jdk.nio.channels.Mappings.force(b, index, length); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+    return b;
+  }
+  /** a mapping's bytes are always in memory */
+  public static boolean ByteBuffer_isLoaded(java.nio.ByteBuffer b) { return true; }
+  public static java.nio.ByteBuffer ByteBuffer_load(java.nio.ByteBuffer b) { return b; }
   public static java.nio.ByteBuffer ByteBuffer_slice(java.nio.ByteBuffer b, int index, int length) {
     java.util.Objects.checkFromIndexSize(index, length, b.limit());
     java.nio.ByteBuffer d = b.duplicate();
@@ -1949,6 +1964,10 @@ public final class Compat {
     if (c[0] == 'B' && c[1] == 'M') return "image/bmp";
     return null;
   }
+  /** Android's deprecated public constructor (URLDecoder has only static methods): TeaVM's own, private there */
+  public static java.net.URLDecoder URLDecoder_new() { return Privileged.newURLDecoder(); }
+  /** protected PrintWriter.clearError, which TeaVM's PrintWriter lacks: clears its private error flag */
+  public static void PrintWriter_clearError(java.io.PrintWriter w) { Privileged.clearError(w); }
   public static String URLDecoder_decode(String s, java.nio.charset.Charset charset) {
     try { return java.net.URLDecoder.decode(s, charset.name()); } catch (java.io.UnsupportedEncodingException e) { throw new IllegalArgumentException(e); }
   }

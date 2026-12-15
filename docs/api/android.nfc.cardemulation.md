@@ -28,10 +28,10 @@
 + unsetPreferredService(Activity): boolean  [API 21+]
 ```
 
-## HostApduService — declaration; API 19+ (6 +, 0 *, 0 ~, 1 -)
+## HostApduService — declaration; API 19+ (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- HostApduService()  [API 19+]
++ HostApduService()  [API 19+]
 + notifyUnhandled(): void  [API 19+]
 + onBind(Intent): IBinder  [API 19+]
 + onDeactivated(int): void  [API 19+]
@@ -40,10 +40,10 @@
 + sendResponseApdu(byte[]): void  [API 19+]
 ```
 
-## HostNfcFService — declaration; API 24+ (4 +, 0 *, 0 ~, 1 -)
+## HostNfcFService — declaration; API 24+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- HostNfcFService()  [API 24+]
++ HostNfcFService()  [API 24+]
 + onBind(Intent): IBinder  [API 24+]
 + onDeactivated(int): void  [API 24+]
 + processNfcFPacket(byte[], Bundle): byte[]  [API 24+]
@@ -70,11 +70,11 @@
 + onBind(Intent): IBinder  [API 19+]
 ```
 
-## PollingFrame — declaration; API 35+ (8 +, 0 *, 0 ~, 0 -)
+## PollingFrame — framework; API 35+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-+ describeContents(): int  [API 35+]
++ CREATOR [field]  [API 35+]
+~ describeContents(): int  [API 35+]
 + getData(): byte[]  [API 35+]
 + getTimestamp(): long  [API 35+]
 + getTriggeredAutoTransact(): boolean  [API 35+]

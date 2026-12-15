@@ -31,7 +31,7 @@ public class FingerprintManager {
   public static abstract class AuthenticationCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public AuthenticationCallback(a2w.Hidden hidden) { }
-    public AuthenticationCallback() { this((a2w.Hidden) null); }
+    public AuthenticationCallback() { super(); }
     public void onAuthenticationError(int errorCode, java.lang.CharSequence errString) { }
     public void onAuthenticationFailed() { }
     public void onAuthenticationHelp(int helpCode, java.lang.CharSequence helpString) { }

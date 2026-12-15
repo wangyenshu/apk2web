@@ -179,11 +179,11 @@
 + getObbInfo(String): ObbInfo [static]  [API 9+]
 ```
 
-## Resources — framework; API 1+ (52 +, 0 *, 4 ~, 2 -)
+## Resources — framework; API 1+ (55 +, 0 *, 3 ~, 0 -)
 
 ```
 + Resources(AssetManager, DisplayMetrics, Configuration)  [API 1+, deprecated in 25]
-- addLoaders(ResourcesLoader[]): void  [API 30+]
++ addLoaders(ResourcesLoader[]): void  [API 30+]
 ~ finishPreloading(): void  [API 1+]
 ~ flushLayoutCache(): void  [API 1+]
 + getAnimation(int): XmlResourceParser  [API 1+]
@@ -205,7 +205,7 @@
 + getDrawableForDensity(int, int, Resources.Theme): Drawable  [API 21+]
 + getFloat(int): float  [API 29+]
 + getFont(int): Typeface  [API 26+]
-~ getFraction(int, int, int): float  [API 3+]
++ getFraction(int, int, int): float  [API 3+]
 + getIdentifier(String, String, String): int  [API 1+]
 + getIntArray(int): int[]  [API 1+]
 + getInteger(int): int  [API 1+]
@@ -238,7 +238,7 @@
 + parseBundleExtra(String, AttributeSet, Bundle): void  [API 3+]
 + parseBundleExtras(XmlResourceParser, Bundle): void  [API 3+]
 + registerResourcePaths(String, ApplicationInfo): void [static]  [API 35+]
-- removeLoaders(ResourcesLoader[]): void  [API 30+]
++ removeLoaders(ResourcesLoader[]): void  [API 30+]
 + updateConfiguration(Configuration, DisplayMetrics): void  [API 1+, deprecated in 25]
 ```
 

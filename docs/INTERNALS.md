@@ -33,7 +33,8 @@ android-4.1.1.4 jar (for shapes and constant values). It resolves every class, m
   class is added, with its constant value from the template jar.
 * JDK classes TeaVM lacks are renamed to `a2w.jdk.*` (declared in `runtime/framework-gen` or written in
   `runtime/framework`). `org.threeten.bp` (TeaVM's `java.time`) is linked as `java.time`. JDK members TeaVM lacks are redirected to
-  `a2w.jdk.Compat.<Class>_<method>` when it has them, else to stubs. Hand-written replacements under
+  `a2w.jdk.Compat.<Class>_<method>` when it has them, else to stubs (Java 21's `Collections.unmodifiableSequenced*`
+  views are `a2w.jdk.util.Sequenced`'s). Hand-written replacements under
   `runtime/framework/a2w/jdk/` (path without `java/`) replace TeaVM's class of the same name (for example
   `java.util.concurrent`, `MessageDigest`, reflection); `javax.xml.parsers`, `javax.xml.transform`, `org.xml.sax`,
   `org.w3c.dom`, `javax.xml.validation` and `javax.crypto` are renamed to `a2w.xml.*` and `a2w.jdk.crypto.*` (javac
@@ -50,7 +51,10 @@ android-4.1.1.4 jar (for shapes and constant values). It resolves every class, m
   (`list.parallelStream()` to `Compat.Collection_parallelStream`, `findLoadedClass(name)` in an app's `ClassLoader` to
   `Compat.ClassLoader_findLoadedClass`); before, a subclass of the app's got a stub. A final JDK class's constructor
   with no copy constructor to hand `Compat.X_new`'s value to has its allocation replaced by the factory call
-  (`new Formatter(file)`; with dex code's register, the register holds the value). A framework class whose JDK
+  (`new Formatter(file)`; with dex code's register, the register holds the value; an object made only for its
+  constructor, kept nowhere, has the factory's value dropped). A constructor TeaVM's class lacks whose parameters
+  are subtypes of another's (`new CoderMalfunctionError(exception)`, TeaVM's takes a `Throwable`) calls that one,
+  and the API report counts it as implemented. A framework class whose JDK
   superclass's constructors are package-private (`java.util.IllegalFormatException`) is written extending that
   class's superclass and marked `@a2w.Super`, and the linker makes it extend the named class.
 * `Thread.start()` and `isAlive()` called by app or framework code go through `Compat`, which keeps the threads
@@ -164,7 +168,8 @@ class library so it compiles with them. Bodies:
   that store them; `equals`, `hashCode`, `toString`, `describeContents`, `writeToParcel`, `CREATOR` and `clone` over
   them; constructors whose parameters name public fields assign those fields;
 * classes of a feature the page does not have (`tools/genapi-absent.txt`, `@a2w.Absent`): what a device without it
-  answers;
+  answers; their constructors make the object as on such a device, passing on to the superclass's constructor of
+  the same parameters where there is one (a `TvView(Context)` is a view, a `TvInputService()` a service);
 * everything else is a stub (`@a2w.NotImplemented`) that logs once and returns a default.
 
 A class written in `runtime/framework` replaces its declaration; `tools/genapi.sh` is rerun after framework changes.
@@ -182,9 +187,11 @@ classes.
 
 ## Framework (`runtime/framework`)
 
-Java implementation of the Android API over browser services in `runtime/site/hw.js`. Main parts:
+Java implementation of the Android API over browser services in `runtime/site/hw.js`, compiled for Java 21 (the
+level of android.jar's JDK types: Java 21's sequenced collections are in its signatures). Main parts:
 
-* `a2w.ActivityThread`: activity stack and lifecycle, intents (resolved against the manifest), services, broadcasts,
+* `a2w.ActivityThread`: activity stack and lifecycle, intents (resolved against the manifest; an explicit intent
+  for a class the manifest lacks resolves when the class is a component of the kind asked for), services, broadcasts,
   content providers. `a2w.Windows`/`a2w.ViewRoot`: window stacking, layout, drawing and input per frame
   (`requestAnimationFrame`); `Choreographer` callbacks run at the start of each frame.
 * Splash screen: `a2w.Splash` gives the page's first activity a starting window (`TYPE_APPLICATION_STARTING`, above
@@ -268,7 +275,38 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   attributes (`attrs`, kept by `tools/build_res.py`) and meta-data, requested permissions, enabled states set at run time
   (resolution skips disabled components), the platform's permission and permission-group table, the page's features
   (touch, the sensors and location the page has, WebGL 2 as OpenGL ES 3.0) and an instant-app cookie in preferences.
-  Other packages are unknown (`NameNotFoundException`); installer and system calls throw `SecurityException`.
+  Other packages are unknown (`NameNotFoundException`), except Google Play services' (below); installer and system
+  calls throw `SecurityException`. The app's signature is the certificate the converter found in the package it was
+  given (`signing_certificate` in `apk2web.py`: the v2 block's first signer, else v3's, else the JAR signature's PKCS #7
+  certificates; for split sets the splits' and for app bundles the bundle's own, since merged APKs are re-signed), passed in `config.json` (`signature`, `signatureScheme`), also in `signingInfo`.
+* Google Play services (`a2w.gms`, when `config.json` has `gms`: the converter sets it when the app's classes refer to
+  `com/google/android/gms/` or `com/google/firebase/`; `--gms`/`--no-gms`): microG's GmsCore as the client libraries
+  in the app see it. `Gms` gives `com.google.android.gms`, `com.google.android.gsf` (one shared uid) and
+  `com.android.vending` package and application infos (system apps, microG 0.3.18's version codes, Google's platform
+  certificate from microG's `fake_signature`, so `GooglePlayServicesUtilLight`'s signature and version checks pass),
+  their uids and services for `PackageManager`, and a package context (the app's context under their name; its class
+  loader finds `com.google.android.gms.common.security.ProviderInstallerImpl`, which `ProviderInstaller` loads by
+  name). `ActivityThread` sends intents for those packages to `Gms`: binding to a service gives its binder (or fails,
+  so the client falls back), started services and broadcasts are push registrations, and activities finish with
+  `RESULT_CANCELED`. The services are `Binder`s that read and write the parcels of microG's AIDL interfaces
+  (transaction code = method number + 1) with microG's `SafeParcelReader`/`SafeParcelWriter` (ported by
+  `tools/microg.py`, pinned tag) and `SafeParcels` (objects written field by field for the app's own creators, fields
+  read by id): `Broker` (`IGmsServiceBroker.getService`: the service's binder through `IGmsCallbacks`, with a
+  `ConnectionInfo` that lists its features when the client takes one, else `API_UNAVAILABLE`), `LocationService`
+  (`IGoogleLocationManagerService` with microG's feature list, so clients use the newer receiver-based calls; the
+  older `LocationRequestUpdateData` calls too; over `LocationManager`'s GPS and network providers, results to
+  `ILocationCallback`, `ILocationListener` or a pending intent with `EXTRA_LOCATION_RESULT_BYTES`), `AdvertisingIdService`
+  and `Push` (a messenger for `MessengerIpcClient` requests, intents with `google.messenger` or a broadcast reply).
+  Calls into the app's binders are posted to the main thread and made as Google Play services' uid
+  (`Binder.a2w$asCaller`), as from another process. The Play Store's services (`Vending`, microG vending-app's AIDL protocols) answer Play's libraries:
+  `IInAppReviewService` (a no-op review: `is_review_no_op`), `IAppUpdateService` (no update), `IGetInstallReferrerService`
+  (an organic install), `IIntegrityService` and `IExpressIntegrityService` (`PLAY_STORE_ACCOUNT_NOT_FOUND`),
+  `ISplitInstallService` and `IAssetModuleService` (modules and packs not in the app are unavailable; no sessions).
+  Modules and asset packs the converter merged into the APK (`config.json` `fusedModules`, from the splits' manifests'
+  `split` attributes) are the app's `com.android.dynamic.apk.fused.modules` metadata, as bundletool writes it into
+  standalone APKs: feature delivery counts them installed and asset delivery finds them in the app's assets, without
+  asking the Play Store. An app bundle becomes its universal APK, and the asset packs a universal APK leaves out
+  (on-demand, fast-follow: from the bundle's APKs for the emulated device) are merged into it as splits are.
 * APK archives: `a2w.ApkArchive` reads an APK file in the page's file system (`getPackageArchiveInfo`, the
   `PackageInstaller`): AndroidManifest.xml from its binary XML (string pool, resource map, elements and typed
   attributes; android: attributes found by resource id, so obfuscated names still read), and values of
@@ -306,6 +344,14 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   the element, its `style`, the default style (`defStyleAttr` in the theme, else `defStyleRes`), then the theme. A
   context without a theme gets the platform default for the app's target API level. Platform themes, colors and
   layouts are in `runtime/res` (public ids from android.jar in `fwids.txt`, private ones in `fwids-private.txt`).
+  Resource loaders: an `ApkAssets` (hidden) reads an APK's or a directory's `resources.arsc` (`a2w.ResTable`: the
+  table's packages, types, configurations and entries, the best entry for the current configuration as AssetManager
+  picks it) or a fabricated overlay's entries; `Resources`' direct getters (`getString`, `getText`, `getInteger`,
+  `getBoolean`, `getDimension*`, `getFraction`, `getColor`, `getColorStateList`, `getDrawable`, `getValue`,
+  `openRawResource`) ask the loaders, last added first, before the app's own resources. Layouts, styles and theme
+  attributes still come from the app's table. `OverlayManager.commit` keeps the app's fabricated overlays as JSON
+  (`.frro` with the entries, `.idmap` with the resolved ids) under its `.self_target` directory
+  (`com.android.internal.content.om.OverlayManagerImpl`), and `OverlayInfo`s are read back from it.
 * Drawing: `Canvas` over the 2D canvas API; offscreen bitmaps are canvases. `Canvas` tracks the clip's device
   bounds per save level (for `getClipBounds` and `quickReject`); the page's clip can only shrink, so `UNION`, `XOR`
   and `REVERSE_DIFFERENCE` clips are not applied. A perspective matrix (`Camera`, `View.setRotationX/Y`) is drawn as
@@ -313,6 +359,16 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   Shaders become canvas gradients and patterns (`hw.js shaderStyle`): local matrices map a linear gradient exactly
   and a radial one by the matrix's scale; `REPEAT` and `MIRROR` repeat the color stops 64 times each way; `CLAMP`
   bitmap patterns leave the outside empty; `ComposeShader` renders both shaders at the canvas's size for each draw.
+  `RuntimeShader` and `Mesh` translate AGSL to GLSL ES 3.00 (`hw.js agslPrep`): SkSL's type names become GLSL's,
+  `main` becomes a function a generated `main` calls, a `uniform shader` becomes a texture of that shader rendered
+  at the canvas's size and `eval(p)` a lookup where `p` lands on the canvas, and since SkSL converts int literals
+  where floats are wanted, a stage that fails to compile has the literals of its failing line made float ones, one
+  at a time, while that moves the error on. A runtime shader renders, per draw (cached per transform), at the
+  canvas's size into a WebGL 2 canvas whose pixels become the paint's pattern; its uniforms are read from the
+  program when it compiles, so the setters fail as Skia's builder does. A mesh's `Attributes` and `Varyings` become
+  structs the wrappers fill and pass between the stages; the vertices go through the canvas transform, the
+  fragment's color is blended (as the destination) with the paint's color or shader in the `BlendMode` (all 29, in
+  GLSL), and the result is laid on the canvas with the paint's alpha and compositing.
   Path effects other than a lone dash (which is the canvas's line dash) are applied to the geometry in Java, on the
   flattened contours, as Skia does: corners rounded with quadratics, discrete jitter with Skia's generator seeded by
   the contour's length, stamps (filled) every advance, composed and summed effects; `Paint.getFillPath` applies them
@@ -325,8 +381,14 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   `compress` uses the browser's encoder. `BitmapFactory` reads a compiled nine-patch's `npTc`, `npLb` and `npOl`
   chunks (scaled with the bitmap); `NinePatch` stretches like Skia's lattice. `Picture` records into a bitmap.
   `Movie` and `AnimatedImageDrawable` decode GIFs in Java. OpenGL ES: `gles.js` over WebGL 2, 1.1
-  emulated with generated shaders; `GLES30` and the WebGL 2 parts of `GLES31`/`GLES32` for Java (native code gets
-  1.1 and 2.0); `EGL14` over the `EGL10` implementation. Java bindings generated by `tools/gen_gl.py`.
+  emulated with generated shaders; `GLES30` and the WebGL 2 parts of `GLES31`/`GLES32` for Java and native code;
+  `EGL14` over the `EGL10` implementation. Java bindings and the native import table generated by `tools/gen_gl.py`.
+  Client vertex arrays (float and integer) and element buffers are kept per vertex array object; with a pixel buffer
+  bound, upload and read pointers are offsets. ETC2 and EAC (GLES 3 core formats, ETC1 their subset) are decoded to
+  RGB8/RGBA8/sRGB or R16F/RG16F textures when the browser has no `WEBGL_compressed_texture_etc`, for compressed
+  images, sub-images and texture storage alike. Fences report finished: WebGL runs commands in order, and the browser
+  signals them only between tasks, so a wait loop would never end. Program binaries have no formats (apps compile from
+  source); primitive restart is always on; texture swizzles are ignored (WebGL 2 has none).
   `EGL15` and `EGLExt` (AOSP's, their natives in Java over `EGL14`'s handles): fence and native fence syncs are
   signaled when made, as the page's GL calls are done when they return (a native fence has no fd to dup, so its
   `SyncFence` is empty); the platform display is the default display; images of a context's textures are handles EGL
@@ -385,6 +447,9 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   `java.util.concurrent` block and wake as on a device. A thread that runs 40 ms without blocking yields
   (`a2w.Preempt`, inserted in app code only, so framework code runs without interruption; atomics and
   `compareAndSetState` rely on that). `jp.teavm.FiberFix` (a TeaVM plugin) fixes `Object.wait` in large programs.
+  It also lets `a2w.jdk.Privileged` reach members TeaVM's class library keeps private: each nested class stands in
+  for the class its name spells (`java_io_PrintWriter`), and its allocations, constructor calls, casts and field
+  accesses become the real class's (`PrintWriter.clearError` clears the private error flag; `new URLDecoder()`).
   `AbstractQueuedSynchronizer` queues waiters on one monitor and backs `ReentrantLock`, `ReentrantReadWriteLock` and
   `Semaphore` as in the JDK; `ForkJoinPool` serves one queue with up to `parallelism` workers (a worker joining a task
   runs it or other queued tasks); `CompletableFuture` runs async stages on the common pool, or a thread per task when
@@ -566,6 +631,42 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   (ACTION_DREAM_SETTINGS) is a dialog to choose one, open its `settingsActivity` (its `android.service.dream`
   metadata) and "Start now"; `cmd dreams start-dreaming` and `stop-dreaming` do as the shell's. A dream is bound,
   attached with the manager's window token (`IDreamService`) and unbound when it finishes or is stopped.
+* Media effects: `android.media.effect` without the filter framework (filterfw and its native GL environment): each
+  effect (`android.media.effect.effects`, AOSP's class names, made by `EffectFactory` without reflection, an app's
+  own by its class name) is a `GlEffect`, which runs the AOSP filter's fragment shaders (from the filter's source, with
+  its parameters' arithmetic) through filterfw's vertex shader, source
+  and target regions, into a texture of its own through a framebuffer, then copies the result to the output texture
+  (allocated at the result's size, so the input may be the output). The context checks and the saved framebuffer,
+  program and array buffer bindings are `EffectContext`'s. Auto-fix reads the input's pixels for its histogram,
+  grain draws its noise first, red eye draws its mask on a bitmap.
+* JetPlayer: AOSP's Java class over `a2w.Jet`, which is Sonivox's JET (jet.c: the three-segment queue, segment
+  states, repeats, end-of-loop markers, mute flags applied now or at the next repeat, clip triggers, the app's events
+  80-83 with the segment's user id) and the native JetPlayer's render thread (blocks of 128 frames at 22.05 kHz
+  stereo into an AudioTrack, JET processing after each, the status updates it compares). The segments are Standard
+  MIDI Files parsed into one time-ordered event list each (tempo changes applied as they come); notes of muted tracks
+  do not start, and a track newly muted releases its notes. The synthesizer has 32 voices: oscillators by General
+  MIDI family with envelopes, channel volume, expression, pan and pitch bend, drums on channel 10 from noise and
+  falling sines.
+* RTP: `android.net.rtp`'s Java classes are AOSP's; librtp_jni's parts are the runtime's. A stream's socket is a
+  DatagramSocket on a random even port. A group runs a thread that every 20 ms reads the microphone (AudioRecord, 8
+  kHz), takes each stream's received frame from a small jitter buffer (by RTP timestamp), plays their sum
+  (AudioTrack) and sends each stream the microphone plus the other streams (G.711 mu-law or A-law, in RTP packets of
+  its own SSRC and sequence); modes mute the microphone, hold everything, or keep a stream to sending or receiving.
+  DTMF goes out as RFC 2833 events (200 ms of the event, then three end packets) on streams with a DTMF type.
+* Wallpapers: `a2w.Wallpapers` is WallpaperManagerService's and the window manager's wallpaper part. The wallpaper's
+  window (TYPE_WALLPAPER, under every window, not focusable or touchable) shows while the topmost window that covers
+  the screen has FLAG_SHOW_WALLPAPER (a theme's `windowShowWallpaper`; such a window is not opaque to the frame loop)
+  or no activity is left (the home screen); the decision is posted after each window change. It is the live
+  wallpaper's engine (the component WallpaperManager keeps; setting an image for the system wallpaper clears it) or
+  else the image, drawn as ImageWallpaper does. A live wallpaper is bound like a dream; its `onBind` is a
+  `WallpaperService.Connection` whose `attach` creates an engine (`onCreateEngine`), whose surface is a SurfaceView
+  (`EngineView`) and whose `onCreate` gets its holder before the surface exists. The engine hears of the surface
+  before the holder's other callbacks, then redraw (with the `Callback2`s), visibility (once the surface exists),
+  and offsets (the window manager's defaults, centered with no steps, until an app sets them). Touches on a window
+  that shows the wallpaper are copied to an engine that enabled them (the input dispatcher's duplicate to wallpaper).
+  The live wallpaper picker's preview (ACTION_CHANGE_LIVE_WALLPAPER for one of the app's wallpapers,
+  ACTION_LIVE_WALLPAPER_CHOOSER's list, or the page's start without a launcher activity) is a window over the app with
+  a preview engine of its own, "Set wallpaper" and the wallpaper's settings activity; back cancels it.
 * Speech recognition: AOSP's `SpeechRecognizer` (with its implementation and proxy), `RecognitionService`,
   `RecognizerIntent`, the support and model download classes and their binder interfaces, over
   `a2w.RecognitionManager` (SpeechRecognitionManagerServiceImpl's part for the app): a session binds the recognizer
@@ -575,6 +676,11 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   speech start and end, interim and final results (with confidences) and errors (as SpeechRecognizer's) back; no
   RMS levels or audio buffers. There is no on-device recognizer. `PermissionChecker` checks the app's permissions
   for data delivery (RECORD_AUDIO for recognizers), and a context's `getAttributionSource()` is the app's.
+* `AltitudeConverter` is AOSP's with its geoid model: the map parameters and S2 tiles of AOSP's assets are generated
+  into `a2w.GeoidData` (`tools/geoiddata.py`) and read by AOSP's `GeoidMap` through a small protobuf reader
+  (`nano.ProtoReader`, in place of the generated nano protos). `FaceDetector` asks the Shape Detection API's
+  `FaceDetector` (`hw.js detectFaces`) for the faces in the bitmap's pixels, waiting for its promise (`@Async`); the
+  midpoint is between the eyes it marks (the box's center without them).
 * Location odds: AOSP's `Address`, `GpsStatus` and `GpsSatellite` (from GNSS statuses), `SettingInjectorService`;
   `Geocoder` as without a geocode provider (`isPresent()` false; the location service answers an error with no
   message: an empty list, the listener's `onError(null)`), after the requests' argument checks. `getGpsStatus` is
@@ -700,7 +806,12 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   `WifiManager` is the runtime's (the page's connection as an unnamed network); there is no Wi-Fi Aware, Direct
   or RTT hardware, so their services are absent (`getSystemService` returns null), as on a device without them.
 * Network: `java.net.URL` (http, https) and Apache HTTP client requests go through XMLHttpRequest; requests the
-  browser refuses (no network, DNS, CORS) throw `IOException`. With a ResponseCache installed, `XhrConnection` does
+  browser refuses (no network, DNS, CORS) throw `IOException`. The client's `DefaultRequestDirector` executes through
+  it; its protected route, tunnel, redirect and authentication steps are AOSP's (external/apache-http), for subclasses
+  that call them. The thread-safe connection manager's package (`impl.conn.tsccm`: `ConnPoolByRoute`, its route pools,
+  waiting threads and entries, `ThreadSafeClientConnManager`) is AOSP's as a whole, so that its locks and conditions
+  stay on the framework's side of the linker's JDK renames (the bundled 4.0.1 client's copy lacks Android's
+  `maxTotalConnections`); recycled sockets are not tagged for `TrafficStats`. With a ResponseCache installed, `XhrConnection` does
   what OkHttp's CacheStrategy does for a GET: a fresh stored response (max-age, Expires, the Last-Modified heuristic,
   the Vary headers matched) is served, a stale one is revalidated with If-None-Match or If-Modified-Since (a 304
   serves and refreshes it), only-if-cached without one answers 504, cacheable responses are stored, and unsafe
@@ -745,6 +856,15 @@ Java implementation of the Android API over browser services in `runtime/site/hw
   gets the media keys no window handled, and is mirrored to `navigator.mediaSession` (metadata, artwork, state,
   position), whose actions arrive as media buttons (seeking as a transport control). Listing other sessions needs
   MEDIA_CONTENT_CONTROL, so `getActiveSessions` throws SecurityException as for any app.
+* MIDI: `android.media.midi` is AOSP's, with `a2w.MidiService` doing MidiService's part in the app's process: it
+  reads the app's `MidiDeviceService` meta-data and `MidiUmpDeviceService` property (`<property>` elements reach the
+  runtime from `build_res.py` for `PackageManager.getProperty`) into virtual devices, binds a device's service while
+  a client has it open and unbinds it (the server's `onClose`) when the last one closes, and keeps device status for
+  the callbacks. AOSP passes a port to its client as one end of a SOCK_SEQPACKET socket pair read by the port's
+  thread; here it is a `MidiLink`, a queue of packets with the same end-of-stream and broken-pipe behaviour, so
+  `MidiDeviceServer`, `MidiInputPort`, `MidiOutputPort` and `MidiDevice.connectPorts` keep AOSP's structure.
+  `a2w.WebMidi` registers the page's Web MIDI ports with `MidiManager.createDeviceServer`, one USB device per
+  manufacturer and name; timestamps are mapped between `System.nanoTime` and the page's clock.
 * Audio effects: `android.media.audiofx` is AOSP's, with its natives in `EffectEngine` (hidden), which does
   AudioFlinger's and the effect libraries' parts in the app's process: the descriptors of the platform's software
   effects (the NXP bundle's equalizer, bass boost, virtualizer and reverbs, AOSP's loudness enhancer, dynamics
@@ -1061,7 +1181,12 @@ Java implementation of the Android API over browser services in `runtime/site/hw
 * Files and descriptors: TeaVM's `RandomAccessFile` never wrote back what it buffered, so app code's (and
   `android.system.Os`'s open files) is `a2w.jdk.io.RandomAccessFile`, which writes the file when it closes (and after
   each write in rws/rwd mode). Its `FileChannel`, a `FileInputStream`'s and `FileChannel.open`'s share their position
-  with the file; locks are kept per file in the page. `Os` has AF_UNIX socket pairs besides pipes, and FIONREAD.
+  with the file; locks are kept per file in the page. `FileChannel.map` copies the region into a heap buffer: the
+  linker makes apps' `MappedByteBuffer` a `ByteBuffer` (`Link.PREFERRED_REMAP`; TeaVM's buffers cannot be
+  subclassed outside `java.nio`), and `force`, `load` and `isLoaded` are `Compat`'s. A read-write mapping
+  (`a2w.jdk.nio.channels.Mappings`, keyed by the backing array, so duplicates and slices share it) is written to the
+  file at `force()` and when its channel closes (after that, by reopening the file); a private mapping's changes stay
+  in memory, and a mapping past the end of a writable file grows it. `Os` has AF_UNIX socket pairs besides pipes, and FIONREAD.
   `ParcelFileDescriptor` is a stored file (opened through `Os` when its number or offset matters), bytes in the page,
   or an `Os` descriptor (pipes, socket pairs, dup, fromFd, adoptFd); reliable pairs and files opened with a listener
   share a status, so `checkError` and `OnCloseListener` learn how the other side closed. `AssetFileDescriptor` and its
@@ -1210,6 +1335,10 @@ Java implementation of the Android API over browser services in `runtime/site/hw
 * RenderScript: allocations hold little-endian bytes in the element's layout; the intrinsics and BLAS run in Java with
   the arithmetic of the AOSP reference CPU driver (`frameworks/rs/cpu_ref`), BLAS with CBLAS row-major semantics.
   `ScriptGroup` (both builders) runs its kernels in dependency order with intermediate allocations.
+  The graphics classes (API 11-17) are AOSP's over driver calls that a driver without graphics answers: a
+  `RenderScriptGL` context is not created (`RSDriverException`, as AOSP throws when `nContextCreateGL` fails), A3D
+  files and fonts do not load, and programs and meshes built on a compute context are made with no driver object
+  (id 0), so they keep what their builders set.
 * Accessibility: `AccessibilityNodeInfo`, `AccessibilityEvent`, `AccessibilityRecord`, `AccessibilityWindowInfo` and
   `AccessibilityNodeProvider` are AOSP's. The app's own direct connection: `AccessibilityInteractionClient` (hidden in
   AOSP) answers its queries from the views of the app's windows (`a2w.Windows`), finding views by their accessibility
@@ -1433,9 +1562,176 @@ Java implementation of the Android API over browser services in `runtime/site/hw
 
 ## Native code (`native/`)
 
-An ARMv7-A interpreter in C, built with Emscripten: ARM, Thumb-2, ARMv6 media instructions, VFPv4, NEON, ARMv5TE.
-`tests/armv7` compares it with qemu-arm. Libraries load on demand (`System.loadLibrary`, `dlopen`, `DT_NEEDED`) and
-link against host implementations of libc, libm, libdl, liblog, libz, GLES 1/2 and EGL; `dlopen` handles have
-bionic's `soinfo` layout. A missing host function logs once and fails with `ENOSYS`. The host provides preemptive
-threads, pthread synchronisation, signals, `mmap`, the ARM kernel helpers and `/proc` files, with Linux error numbers.
-JNI implements every `JNIEnv` function; direct buffers are mirrored and synchronised at native-call boundaries.
+An ARMv7-A interpreter in C, built with Emscripten: ARM, Thumb-2, ARMv6 media instructions, VFPv4, NEON, ARMv5TE;
+and an AArch64 interpreter (`a64.c`, `a64_fp.inc`, `a64_simd.inc`). `tests/armv7` and `tests/arm64` compare them with
+qemu-arm and qemu-aarch64. Libraries load on demand (`System.loadLibrary`, `dlopen`, `DT_NEEDED`) and link against
+host implementations of libc, libm, libdl, liblog, libz, GLES 1 to 3 and EGL; 32-bit `dlopen` handles have bionic's
+`soinfo` layout (64-bit ones are opaque, as on Android 7 and later). A missing host function logs once and fails
+with `ENOSYS`. The host provides preemptive threads, pthread synchronisation, signals, `mmap`, the ARM kernel helpers
+and `/proc` files, with Linux error numbers. JNI implements every `JNIEnv` function; direct buffers are mirrored and
+synchronised at native-call boundaries. Symbols are looked up through a hash table per library, built on first use.
+A library's references bind to the host (the platform's libraries), its own definitions, then the other libraries in
+load order (its dependencies are loaded before it), as Android's linker looks: two libraries each with their own copy
+of a static library keep their own. `dlopen` of a file built for the other
+ABI fails (`dlerror`) rather than stopping the page, for apps that try their libraries for each ABI in turn. A
+finished thread's stack (and TLS area) is freed when the next thread starts; its result stays for `pthread_join`.
+Signal sets (`sigemptyset`, `sigaddset`...) are real, so that masks built with them (garbage collectors' suspend
+masks) hold what the code put in them. ARM code's signal frame has an ARM `ucontext_t` (`uc_mcontext` with the
+registers, CPSR and fault address, the mask, and the VFP frame in `uc_regspace`), and sigreturn restores from it, so a
+handler can change the context.
+
+Faults: the interpreters' loads and stores (`R8`..`R32` in cpu.c, `ld*`/`st*` in a64.c, NEON's) go through
+`mem_chk`, one compare: an address below 1 KB (nothing lives there: a null pointer and its fields) or past the end of
+memory goes to `mem_bad`, which notes the instruction's first bad address and sets the running CPU's stop flag bit 2
+(so the run loop's existing check sees it), and lets the access go to the low page as before or, past the end, where
+WebAssembly would trap, to a scratch area. The run loop then calls `host_fault`: from code outside the app's libraries
+(generated code: Mono's JIT uses such faults as its null checks) with a `SIGSEGV` handler installed, the handler runs
+with `si_addr` the address and the context's pc the instruction's (its other registers as the instruction left them);
+in the libraries' own code the access is logged (eight times) and execution goes on, so that a gap in the emulation
+(a function returning null where a device's returns memory) does not send a game to its crash reporter. A jump out of
+memory raises `SIGSEGV` and an instruction the interpreters don't know `SIGILL` when the app has a handler, else they
+stop the page as before. Instruction fetches are not checked per access (the run loop checks the pc's range).
+The host also has bionic's `_FORTIFY_SOURCE` entry points (`__memcpy_chk`, `__strlen_chk`, `__vsnprintf_chk`,
+`__open_2`, `__read_chk`...: the work unchecked), liblog's buffer and assertion functions, `arc4random_buf` and
+`getentropy` (the page's `crypto.getRandomValues`), and the system property functions (`__system_property_get`,
+`_find`, `_read`, `_read_callback`), whose values are Java's `SystemProperties` (through `Module.systemProperty`).
+GL calls (`gl.c`) go through one hook per function of `gl_table.h` (GLES 1 to 3.2 and the extension names of what
+GLES 3 made core, `glBindVertexArrayOES`, `glDrawArraysInstancedEXT`...), which hands the raw argument words to
+`library_gl.js`; it reads them by kind and calls `gles.js`. Calls whose C form differs from the Java one are
+written there: `glMapBufferRange` maps a 64-byte aligned copy in the emulator heap (read from the buffer unless the
+range is invalidated, written back at unmap or at each explicit flush), pointer arrays (`glShaderSource`,
+`glTransformFeedbackVaryings`, `glGetUniformIndices`) are read with the ABI's pointer size, and draws take their
+index pointer as an offset when an element buffer is bound. EGL contexts are GLES 1, 2 or 3.0 (`EGL_KHR_create_context`
+3.1 and later fail with `EGL_BAD_MATCH`, so engines retry with 3.0); the context's version picks the version strings.
+Vulkan is a loader without a driver: `vkCreateInstance` returns `VK_ERROR_INCOMPATIBLE_DRIVER`, and there are no
+layers or instance extensions.
+
+### arm64-v8a
+
+The page runs one ABI (`config.json` `abi`): for `arm64-v8a` it calls `emu_set_a64` before `emu_init`, and every
+thread's CPU is in AArch64 state. The device then reports a 64-bit ARM device (`Build.SUPPORTED_ABIS` and
+`SUPPORTED_64_BIT_ABIS` `arm64-v8a`, `ro.product.cpu.abilist64`, `os.arch` `aarch64`, an AArch64 `/proc/cpuinfo`),
+and the converter gives the page the AArch64 build of libandroid.
+
+* CPU: X0-X30, SP, V0-V31, NZCV, FPCR, FPSR and TPIDR_EL0 beside the ARMv7 state in `Cpu`. Instructions decode by
+  their top-level groups; floating point follows the architecture's rules for NaNs (propagation, default NaN),
+  flush-to-zero (inputs, and results tiny before rounding), the estimate tables of FRECPE/FRSQRTE, fused
+  FRECPS/FRSQRTS and round-to-odd FCVTXN, with host arithmetic in round-to-nearest. System registers EL0 code reads
+  (CTR_EL0, DCZID_EL0, MIDR_EL1 and the ID registers as Linux emulates them, the counters) report a Cortex-A53-like
+  core with the features `getauxval(AT_HWCAP)` and `/proc/cpuinfo` list. Pointer authentication hints are NOPs (no
+  keys), as on cores without it.
+* Hooks: `UDF #(0x8000 | id)` (`A64_HOOK_BASE`) in place of the ARM undefined-instruction stubs. A hook reads its
+  arguments through the ABI: `arg` (X0-X7, then 8-byte stack slots), `Args` for functions with floating-point or
+  64-bit arguments (`a_dbl`, `a_flt`, `a_i64`: soft-float register pairs for ARM code, V registers for AArch64),
+  `retl`/`retp` for `long` and pointer-sized results, `rdp`/`wrp` for pointer-sized guest words; `guest_call64` calls
+  guest code with typed arguments (used for native methods through `emu_call_typed`).
+* Varargs: `Va` reads AAPCS64 variadic arguments from X and V registers and the stack, or from a `va_list` structure
+  (`__stack`, `__gr_top`, `__vr_top`, `__gr_offs`, `__vr_offs`); printf's `l`, `z`, `t` and `p` are 64-bit, `L` a
+  128-bit long double; scanf writes 8-byte longs.
+* Layouts that differ for LP64: `struct stat` (128 bytes), `timespec`/`timeval`, `struct tm` (`tm_gmtoff` at 40),
+  `pthread_attr_t`, `struct sigaction` (`sa_flags` first), `sigset_t`, `iovec`, `FILE` (`__sF` entries of 152 bytes;
+  `stdin`, `stdout` and `stderr` are exported too), `Dl_info`, `dl_phdr_info`, `jmp_buf` (x19-x30, SP, D8-D15, FPCR),
+  `div_t`/`ldiv_t` results in registers, and zlib's `z_stream` (112 bytes: the host's stream is kept in its `state`
+  field, and the public fields are copied in and out around each call). JNI's function tables have 8-byte entries
+  and `JNINativeMethod` is 24 bytes; float and double results come back in V0.
+* Loader: ELF64 with RELA, RELR and Android's APS2 packed relocations (which 32-bit libraries may have too), `IRELATIVE`, and thread-local storage:
+  bionic's layout (TPIDR_EL0 points at the TLS slots, slot 5 the stack guard), static TLS blocks after them at offsets
+  fixed as each library loads (128 KB in all, initialized in every thread, also ones already running), `TPREL64`,
+  `DTPMOD64`/`DTPREL64` with `__tls_get_addr`, and `TLSDESC` through a resolver hook that returns the offset. A
+  library's offset is fixed before its relocations (which use it) and its template copied into the running threads
+  after them (a thread-local pointer to a global is relocated in the template). ARM code has the same areas
+  (TPIDRURO; slot 0 the thread pointer itself): `TLS_DTPMOD32`, `TLS_DTPOFF32` and `TLS_TPOFF32` (REL: the addends in
+  place), `__tls_get_addr` and `__aeabi_read_tp`; Android 10's NDK makes such libraries (earlier ones emulate TLS in
+  the library).
+  `dl_iterate_phdr` gives the program headers, which libunwind uses to find `.eh_frame_hdr`.
+* Signals: the frame has a `siginfo` and an arm64 `ucontext_t` (registers, SP, PC, PSTATE, and the `fpsimd_context`
+  with V0-V31), and sigreturn restores from it, as the kernel does, so a handler can change the context.
+
+### libandroid (`native/libandroid`)
+
+The NDK's libandroid is ARM code too (`android.c`, `audio.c`, `camera.c` and `media.c`, built by `build.sh` with
+clang against its own headers in `include/`, which give bionic's and the NDK's layouts, with the NDK's OpenSL ES,
+AAudio, camera and media headers as Khronos and AOSP publish them; `liba2wandroid.so` is the 32-bit prebuilt and
+`liba2wandroid64.so` the AArch64 one for `arm64-v8a` apps, `SOURCE_HASH` their sources' hash, and the converter
+rebuilds the one it needs with clang when they differ). When the app's libraries import anything it
+exports, or name the libraries that engines open themselves (`libaaudio.so`, `libOpenSLES.so`: Oboe, FMOD;
+`libcamera2ndk.so`, `libmediandk.so`), the converter puts it in the site as `libandroid.so` (`config.json` `androidLib`), passes it to the linker
+with the app's libraries (its strings name `a2w.NativeBridge`'s methods, which then are in the JNI table) and leaves
+its exports out of the imports the emulator declares; the page loads it before the first app library, so theirs link
+against it, and `dlopen("libandroid.so")` finds it (and `dlsym` on the handle of `libaaudio.so`, `libOpenSLES.so`, `libcamera2ndk.so` or `libmediandk.so`
+finds their functions in it).
+
+* It reaches Java through JNI: `a2w.NativeBridge`'s static methods (`na*`, distinct names and signatures, so that no
+  other member joins the JNI table) answer for windows, the activity, input queues, assets, the configuration,
+  sensors and the main thread's looper. Java reaches it through its exported `a2w_*` functions, called as native
+  methods (`a2w.Jni.sym`, `HW.jni.callSym`): `(JNIEnv*, self, words...)`.
+* Waiting: one mutex and one condition variable that every change signals (the host's threads are cooperative and
+  a blocked call is retried); `ALooper_pollOnce` waits on it until one of its fds is ready, a frame callback is due,
+  it is woken or its time is up. Loopers are per thread (a pthread key); the main thread's runs from a Java handler,
+  a frame at a time, while it has fds or frame callbacks (the main thread cannot block).
+* Pipes: the host has none, so libandroid keeps in-memory pipes behind fds from 0x40000, which the looper can watch.
+  A native activity's library gets libandroid's `pipe`, `pipe2`, `read`, `write`, `close`, `poll`, `fcntl` (and
+  their `_chk` forms) in place of the host's: `a2w_na_load` rewrites its GOT entries (R_ARM_GLOB_DAT and JUMP_SLOT,
+  or R_AARCH64_GLOB_DAT and JUMP_SLOT, of those undefined symbols), found from the ELF header at its base (`dladdr`). Other fds pass through to the host. Its
+  `eglSwapBuffers` waits for the next 16.7 ms frame on threads other than the main one, as a device's buffer queue
+  makes a rendering thread wait.
+* `NativeActivity` is AOSP's, its natives calling `a2w_na_*` (`loadNativeCode` dlopens the library, rebinds it and
+  calls its entry with an `ANativeActivity` whose callbacks the library sets). `PhoneWindow.takeSurface` puts an
+  `a2w.NativeSurfaceView` under the content, whose holder's callbacks are the activity's (and whose surface changes
+  ask for a redraw); `takeInputQueue` gives the activity an `InputQueue` when the window is added and destroys it when
+  it is removed, and the decor sends key, touch and generic motion events there first. An event native code finishes
+  unhandled comes back through the decor on the main thread (so back finishes the activity).
+* Input events cross as int arrays (`NativeBridge.pack`, `parse_event`): key fields, or a motion's pointers and every
+  non-zero axis of each sample, history first; times in nanoseconds. `AInputEvent_toJava` and `AMotionEvent_fromJava`
+  go the other way. `AInputQueue_preDispatchEvent` never takes an event (there is no IME pre-dispatch).
+* Native windows are surfaces (`ANativeWindow_fromSurface`, one per `Surface`, reference counted). Their size is the
+  view's (or `setBuffersGeometry`'s); their format the holder's (`SurfaceView`'s RGB_565 by default, a native
+  activity's window format: OPAQUE as RGBX_8888, translucent formats as RGBA_8888). GL draws to the page's GL canvas,
+  which the surface's frame client places over the view with its buffers at the buffers' size;
+  `ANativeWindow_lock` gives a buffer in emulator memory, and `unlockAndPost` copies it to Java, converts it to ARGB
+  and draws it scaled into the view's software buffer (after which the GL canvas is not shown over it).
+* Assets are read whole through `AssetManager.open`; `AAsset_openFileDescriptor` opens the APK file (the page's file
+  system has it) for an asset stored uncompressed. `AConfiguration_fromAssetManager` reads the app's configuration;
+  `match`, `isBetterThan` and `diff` follow `ResTable_config`'s order in short. Sensors are the page's
+  (`SensorManager`), their events queued for the looper (512 at most, the oldest dropped). The choreographer's
+  callbacks run at 16.7 ms vsync boundaries from their thread's looper; refresh rate callbacks hear 60 Hz once.
+* Audio (`audio.c`): OpenSL ES (Android's profile) and AAudio over `NativeBridge.naAudio*`. PCM is converted to and
+  from 16-bit samples (8, 16, 24, 32-bit integer and float, either byte order; more than two channels: the first two)
+  and played on an `AudioTrack` or recorded from an `AudioRecord`. Every playing or recording stream has a thread that
+  moves its PCM and calls the app's callbacks, as Android's audio threads do: the track's blocking write paces it to
+  the playback (the emulator waits out what `AudioTrack` asks for), and recording threads read what is there and wait
+  between reads. OpenSL ES objects are structs of interfaces (vtable pointer, owner) with the interfaces each kind can
+  have; a required one it can't have fails creation with `SL_RESULT_FEATURE_UNSUPPORTED`, as Android's does. Buffer
+  queue players play from the queue (a buffer's callback once it is written to the track); players of a URI or an
+  fd's range (`SLDataLocator_AndroidFD`, read through the host's `pread`) are `MediaPlayer`s fed the bytes, with
+  prefetch status, duration, seeking, whole-file loops and the end event; a player whose sink is a buffer queue
+  decodes (`MediaExtractor` and `MediaCodec` on a Java thread, 16-bit PCM handed over as the queue takes it, its
+  format in Android's metadata keys); recorders fill the queue from the microphone. Volume, stereo position, mute and
+  solo are the track's gains; reverbs, effect sends and the playback rate keep their settings without changing the
+  sound. AAudio streams are shared-mode streams of the device's rate (unless asked for another) with bursts of the
+  page's buffer size, a data callback thread or blocking reads and writes, and Android's states, timestamps and
+  underrun counts.
+* Callbacks Java starts (image readers, cameras, codecs in asynchronous mode, DRM events) reach native code on one
+  Java thread, `NdkCallbacks` (`NativeBridge.prepare`, started when a library is loaded from Java, since starting a
+  looper's thread waits for it and Java called from native code cannot wait), where the app's callbacks run as on a
+  device's camera and codec threads.
+* Camera (`camera.c`): camera2's NDK over Java's camera2 (`NativeBridge.naCamera*`). Metadata is Java's values by key
+  name, as the NDK's tags and types (`camera_tags.inc`, generated from `NdkCameraMetadataTags.h`; values cross as int
+  arrays of type, count and words), the stream configuration map as the scaler's configuration and duration tables;
+  a request's template settings are Java's templates, and its settings go back by name as the keys' Java types.
+  `openCamera` returns at once (the camera opens as on a device); sessions and requests made before it is open wait
+  in Java. A submission keeps copies of its requests (the app may free its own), one Java capture per request of a
+  burst, and its sequence's end once all of them ended. Image readers are Java's `ImageReader`s; an image's planes
+  are copied from Java when first asked for.
+* Media (`media.c`): libmediandk over Java's media classes (`NativeBridge.naFormat*`, `naCodec*`, `naExtractor*`,
+  `naMuxer*`, `naCrypto`, `naDrm*`). Formats are native tables of typed entries (as `AMessage`), converted when they
+  cross (a rect as Java's `-left/-top/-right/-bottom` keys; Java's crop keys also as the rect `crop`). Work that may
+  wait on the page (finding and starting a codec, opening a source, writing a muxer's file) runs as a `Later` on a
+  Java thread of its own (`NdkMedia`), which the caller polls; dequeues poll Java without waiting until their
+  timeout. A codec's buffers are native copies: an input buffer's bytes go to Java's when it is queued, an output
+  buffer's come from Java's when first asked for. Sources given as fds (read with `pread`, the fd's offset kept) or
+  as the app's data sources are read whole and opened as bytes; a URI source is opened by Java. A muxer writes a file
+  of the app's cache and copies it to the app's fd when it stops. DRM is Java's `MediaDrm` (ClearKey): what calls
+  hand back (key requests, URLs, property values, session ids) stays with the `AMediaDrm` until the next such call
+  or the session's close, as AOSP keeps it. The key names (`AMEDIAFORMAT_KEY_*`) are exported data, as the NDK's
+  are (`media_keys.inc`, generated from AOSP's sources).

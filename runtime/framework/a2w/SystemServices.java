@@ -69,6 +69,15 @@ public final class SystemServices {
       case "telephony_subscription_service": o = new android.telephony.SubscriptionManager((a2w.Hidden) null); break;
       case "statusbar": o = new android.app.StatusBarManager((a2w.Hidden) null); break;
       case "midi": o = new android.media.midi.MidiManager((a2w.Hidden) null); break;
+      case "sdk_sandbox": o = new android.app.sdksandbox.SdkSandboxManager(ctx, a2w.SdkSandboxService.get()); break;
+      case "adid_service": o = new android.adservices.adid.AdIdManager((a2w.Hidden) null); break;
+      case "appsetid_service": o = new android.adservices.appsetid.AppSetIdManager((a2w.Hidden) null); break;
+      case "topics_service": o = new android.adservices.topics.TopicsManager((a2w.Hidden) null); break;
+      case "measurement_service": o = new android.adservices.measurement.MeasurementManager((a2w.Hidden) null); break;
+      case "custom_audience_service": o = new android.adservices.customaudience.CustomAudienceManager((a2w.Hidden) null); break;
+      case "ad_selection_service": o = new android.adservices.adselection.AdSelectionManager((a2w.Hidden) null); break;
+      case "protected_signals_service": o = new android.adservices.signals.ProtectedSignalsManager((a2w.Hidden) null); break;
+      case "on_device_personalization_service": o = new android.adservices.ondevicepersonalization.OnDevicePersonalizationManager((a2w.Hidden) null); break;
       case "hardware_properties": o = new android.os.HardwarePropertiesManager((a2w.Hidden) null); break;
       case "game": o = new android.app.GameManager((a2w.Hidden) null); break;
       case "systemhealth": o = new android.os.health.SystemHealthManager((a2w.Hidden) null); break;

@@ -2128,27 +2128,27 @@
 + writeToParcel(Parcel, int): void  [API 34+]
 ```
 
-## NativeActivity — declaration; API 9+ (0 +, 0 *, 0 ~, 18 -)
+## NativeActivity — framework; API 9+ (18 +, 0 *, 0 ~, 0 -)
 
 ```
-- NativeActivity()  [API 9+]
-- onConfigurationChanged(Configuration): void  [API 9+]
-- onCreate(Bundle): void  [API 9+]
-- onDestroy(): void  [API 9+]
-- onGlobalLayout(): void  [API 9+]
-- onInputQueueCreated(InputQueue): void  [API 9+]
-- onInputQueueDestroyed(InputQueue): void  [API 9+]
-- onLowMemory(): void  [API 9+]
-- onPause(): void  [API 9+]
-- onResume(): void  [API 9+]
-- onSaveInstanceState(Bundle): void  [API 9+]
-- onStart(): void  [API 9+]
-- onStop(): void  [API 9+]
-- onWindowFocusChanged(boolean): void  [API 9+]
-- surfaceChanged(SurfaceHolder, int, int, int): void  [API 9+]
-- surfaceCreated(SurfaceHolder): void  [API 9+]
-- surfaceDestroyed(SurfaceHolder): void  [API 9+]
-- surfaceRedrawNeeded(SurfaceHolder): void  [API 9+]
++ NativeActivity()  [API 9+]
++ onConfigurationChanged(Configuration): void  [API 9+]
++ onCreate(Bundle): void  [API 9+]
++ onDestroy(): void  [API 9+]
++ onGlobalLayout(): void  [API 9+]
++ onInputQueueCreated(InputQueue): void  [API 9+]
++ onInputQueueDestroyed(InputQueue): void  [API 9+]
++ onLowMemory(): void  [API 9+]
++ onPause(): void  [API 9+]
++ onResume(): void  [API 9+]
++ onSaveInstanceState(Bundle): void  [API 9+]
++ onStart(): void  [API 9+]
++ onStop(): void  [API 9+]
++ onWindowFocusChanged(boolean): void  [API 9+]
++ surfaceChanged(SurfaceHolder, int, int, int): void  [API 9+]
++ surfaceCreated(SurfaceHolder): void  [API 9+]
++ surfaceDestroyed(SurfaceHolder): void  [API 9+]
++ surfaceRedrawNeeded(SurfaceHolder): void  [API 9+]
 ```
 
 ## Notification — framework; API 1+ (23 +, 0 *, 1 ~, 0 -)
@@ -3438,14 +3438,14 @@
 + writeToParcel(Parcel, int): void  [API 7+]
 ```
 
-## WallpaperManager — framework; API 5+ (36 +, 0 *, 8 ~, 0 -)
+## WallpaperManager — framework; API 5+ (41 +, 0 *, 3 ~, 0 -)
 
 ```
 + addOnColorsChangedListener(WallpaperManager.OnColorsChangedListener, Handler): void  [API 27+]
 + clear(): void  [API 5+]
 + clear(int): void  [API 24+]
 + clearWallpaper(): void  [API 28+]
-~ clearWallpaperOffsets(IBinder): void  [API 5+]
++ clearWallpaperOffsets(IBinder): void  [API 5+]
 ~ forgetLoadedWallpaper(): void  [API 14+]
 + getBuiltInDrawable(): Drawable  [API 19+]
 + getBuiltInDrawable(int): Drawable  [API 24+]
@@ -3462,7 +3462,7 @@
 + getWallpaperColors(int): WallpaperColors  [API 27+]
 + getWallpaperFile(int): ParcelFileDescriptor  [API 24+]
 + getWallpaperId(int): int  [API 24+]
-~ getWallpaperInfo(): WallpaperInfo  [API 7+]
++ getWallpaperInfo(): WallpaperInfo  [API 7+]
 + getWallpaperInfo(int): WallpaperInfo  [API 34+]
 + hasResourceWallpaper(int): boolean  [API 17+]
 ~ isSetWallpaperAllowed(): boolean  [API 24+]
@@ -3472,7 +3472,7 @@
 + peekFastDrawable(): Drawable  [API 5+]
 + peekFastDrawable(int): Drawable  [API 34+]
 + removeOnColorsChangedListener(WallpaperManager.OnColorsChangedListener): void  [API 27+]
-~ sendWallpaperCommand(IBinder, String, int, int, int, Bundle): void  [API 7+]
++ sendWallpaperCommand(IBinder, String, int, int, int, Bundle): void  [API 7+]
 + setBitmap(Bitmap): void  [API 5+]
 + setBitmap(Bitmap, Rect, boolean): int  [API 24+]
 + setBitmap(Bitmap, Rect, boolean, int): int  [API 24+]
@@ -3482,8 +3482,8 @@
 + setStream(InputStream): void  [API 5+]
 + setStream(InputStream, Rect, boolean): int  [API 24+]
 + setStream(InputStream, Rect, boolean, int): int  [API 24+]
-~ setWallpaperOffsetSteps(float, float): void  [API 7+]
-~ setWallpaperOffsets(IBinder, float, float): void  [API 5+]
++ setWallpaperOffsetSteps(float, float): void  [API 7+]
++ setWallpaperOffsets(IBinder, float, float): void  [API 5+]
 + suggestDesiredDimensions(int, int): void  [API 5+]
 ```
 

@@ -48,6 +48,7 @@ final class Gen {
   final List<String[]> methods = new ArrayList<>();    // cls, name, desc, static?, private?
   final Set<String> methodNamesWanted = new TreeSet<>();
   final Set<String> fieldNamesWanted = new TreeSet<>();
+  final Set<String> appStrings = new HashSet<>();   // the identifier-like strings in the app's code
   final Set<String> ctorClassesWanted = new TreeSet<>();
   final Set<String> junitCases = new TreeSet<>();   // the app's JUnit 3 test cases
   final Map<String, List<StringBuilder>> packedInts = new LinkedHashMap<>();
@@ -159,8 +160,10 @@ final class Gen {
               }
           }
           if (n instanceof LdcInsnNode ld) {
-            if (ld.cst instanceof String s && s.length() < 200 && CLASS_NAME.matcher(s).matches()) want.add(s);
-            else if (ld.cst instanceof Type t && t.getSort() == Type.OBJECT) literals.add(t.getInternalName());
+            if (ld.cst instanceof String s) {
+              if (s.length() < 200 && CLASS_NAME.matcher(s).matches()) want.add(s);
+              if (!s.isEmpty() && s.length() < 80 && Character.isJavaIdentifierStart(s.charAt(0)) && s.chars().allMatch(Character::isJavaIdentifierPart)) appStrings.add(s);
+            } else if (ld.cst instanceof Type t && t.getSort() == Type.OBJECT) literals.add(t.getInternalName());
           } else if (n instanceof MethodInsnNode mi && (mi.owner.equals("android/animation/ObjectAnimator") || mi.owner.equals("android/animation/PropertyValuesHolder"))
               && (mi.name.startsWith("of") || mi.name.equals("setPropertyName"))) {
             // ObjectAnimator.ofFloat(target, "alpha", ...): the property's setter and getter are called by name
@@ -454,6 +457,20 @@ final class Gen {
               && (c.origin == Link.APP || (m.access & Opcodes.ACC_PUBLIC) != 0))
             methods.add(new String[] {c.name, m.name, m.desc, (m.access & Opcodes.ACC_STATIC) != 0 ? "1" : "0", (m.access & Opcodes.ACC_PRIVATE) != 0 ? "1" : "0"});
       }
+    // a framework class outside the platform's packages that the app names in a string (one that Google Play services'
+    // package context has, loaded by name): its public methods the app's strings name too, which it calls by
+    // reflection through a helper (ProviderInstallerImpl.reportRequestStats2)
+    for (String s : want) {
+      Link.CI c = L.world.get(s.replace('.', '/'));
+      if (c == null || c.origin != Link.FW || c.node == null || c.name.startsWith("android/") || c.name.startsWith("java")
+          || c.name.startsWith("a2w/")) continue;
+      for (MethodNode m : c.node.methods) {
+        if ((m.access & Opcodes.ACC_PUBLIC) == 0 || m.name.startsWith("<") || !appStrings.contains(m.name)) continue;
+        boolean have = false;
+        for (String[] e : methods) if (e[0].equals(c.name) && e[1].equals(m.name) && e[2].equals(m.desc)) { have = true; break; }
+        if (!have) methods.add(new String[] {c.name, m.name, m.desc, (m.access & Opcodes.ACC_STATIC) != 0 ? "1" : "0", "0"});
+      }
+    }
     // the JDK classes' methods method handles look up (their classes have no class file here: the names they declare)
     for (String[] hl : handleLookups) {
       Link.CI c = L.world.get(hl[0]);

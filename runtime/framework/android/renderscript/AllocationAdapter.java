@@ -87,4 +87,17 @@ public class AllocationAdapter extends Allocation {
     return aa;
   }
   @Deprecated @Override public synchronized void resize(int dimX) { throw new RSInvalidStateException("Resize not allowed for Adapters."); }
+
+  // API 11-13: the adapter's own forms of Allocation's calls of the time (renamed since: copy1DRangeFrom,
+  // copy2DRangeFrom, setFromFieldPacker, copyTo)
+  public void subData1D(int off, int count, int[] d) { copy1DRangeFrom(off, count, d); }
+  public void subData1D(int off, int count, short[] d) { copy1DRangeFrom(off, count, d); }
+  public void subData1D(int off, int count, byte[] d) { copy1DRangeFrom(off, count, d); }
+  public void subData1D(int off, int count, float[] d) { copy1DRangeFrom(off, count, d); }
+  public void subData2D(int xoff, int yoff, int w, int h, int[] d) { copy2DRangeFrom(xoff, yoff, w, h, d); }
+  public void subData2D(int xoff, int yoff, int w, int h, float[] d) { copy2DRangeFrom(xoff, yoff, w, h, d); }
+  public void subData(int xoff, FieldPacker fp) { setFromFieldPacker(xoff, fp); }
+  public void subElementData(int xoff, int component_number, FieldPacker fp) { setFromFieldPacker(xoff, component_number, fp); }
+  public void readData(int[] d) { copyTo(d); }
+  public void readData(float[] d) { copyTo(d); }
 }

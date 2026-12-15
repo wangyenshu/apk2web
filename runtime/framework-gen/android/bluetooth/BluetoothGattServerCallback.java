@@ -6,7 +6,7 @@ package android.bluetooth;
 public abstract class BluetoothGattServerCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BluetoothGattServerCallback(a2w.Hidden hidden) { }
-  public BluetoothGattServerCallback() { this((a2w.Hidden) null); }
+  public BluetoothGattServerCallback() { super(); }
   public void onCharacteristicReadRequest(android.bluetooth.BluetoothDevice device, int requestId, int offset, android.bluetooth.BluetoothGattCharacteristic characteristic) { }
   public void onCharacteristicWriteRequest(android.bluetooth.BluetoothDevice device, int requestId, android.bluetooth.BluetoothGattCharacteristic characteristic, boolean preparedWrite, boolean responseNeeded, int offset, byte[] value) { }
   public void onConnectionStateChange(android.bluetooth.BluetoothDevice device, int status, int newState) { }

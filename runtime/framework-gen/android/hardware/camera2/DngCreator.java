@@ -7,7 +7,7 @@ public final class DngCreator implements java.lang.AutoCloseable {
   public static final int MAX_THUMBNAIL_DIMENSION = 256;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public DngCreator(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public DngCreator(android.hardware.camera2.CameraCharacteristics characteristics, android.hardware.camera2.CaptureResult metadata) { this((a2w.Hidden) null); a2w.Stubs.hit("android.hardware.camera2.DngCreator.<init>"); }
+  @a2w.Absent public DngCreator(android.hardware.camera2.CameraCharacteristics characteristics, android.hardware.camera2.CaptureResult metadata) { this((a2w.Hidden) null); }
   @a2w.Absent public void close() {  }
   @a2w.Absent protected void finalize() throws java.lang.Throwable {  }
   @a2w.Absent public android.hardware.camera2.DngCreator setDescription(java.lang.String description) { return null; }

@@ -47,30 +47,30 @@
 * hashCode(): int  [API 35+]
 ```
 
-## EventLogRecord — declaration; API 35+ (0 +, 4 *, 0 ~, 5 -)
+## EventLogRecord — framework; API 35+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-* getData(): ContentValues  [API 35+]
-* getRequestLogRecord(): RequestLogRecord  [API 35+]
-* getRowIndex(): int  [API 35+]
-- getTime(): Instant  [API 35+]
-* getType(): int  [API 35+]
-- hashCode(): int  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getData(): ContentValues  [API 35+]
++ getRequestLogRecord(): RequestLogRecord  [API 35+]
++ getRowIndex(): int  [API 35+]
++ getTime(): Instant  [API 35+]
++ getType(): int  [API 35+]
++ hashCode(): int  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
-## EventLogRecord.Builder — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)
+## EventLogRecord.Builder — framework; API 35+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 35+]
-* build(): EventLogRecord  [API 35+]
-* setData(ContentValues): EventLogRecord.Builder  [API 35+]
-* setRequestLogRecord(RequestLogRecord): EventLogRecord.Builder  [API 35+]
-* setRowIndex(int): EventLogRecord.Builder  [API 35+]
-* setType(int): EventLogRecord.Builder  [API 35+]
++ Builder()  [API 35+]
++ build(): EventLogRecord  [API 35+]
++ setData(ContentValues): EventLogRecord.Builder  [API 35+]
++ setRequestLogRecord(RequestLogRecord): EventLogRecord.Builder  [API 35+]
++ setRowIndex(int): EventLogRecord.Builder  [API 35+]
++ setType(int): EventLogRecord.Builder  [API 35+]
 ```
 
 ## EventOutput — declaration; API 35+ (0 +, 3 *, 0 ~, 0 -)
@@ -89,11 +89,11 @@
 * setEventLogRecord(EventLogRecord): EventOutput.Builder  [API 35+]
 ```
 
-## EventUrlProvider — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## EventUrlProvider — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- createEventTrackingUrlWithRedirect(PersistableBundle, Uri): Uri  [API 35+]
-- createEventTrackingUrlWithResponse(PersistableBundle, byte[], String): Uri  [API 35+]
++ createEventTrackingUrlWithRedirect(PersistableBundle, Uri): Uri  [API 35+]
++ createEventTrackingUrlWithResponse(PersistableBundle, byte[], String): Uri  [API 35+]
 ```
 
 ## ExecuteInput — declaration; API 35+ (0 +, 2 *, 0 ~, 0 -)
@@ -142,14 +142,14 @@
 * setPopulationName(String): FederatedComputeInput.Builder  [API 35+]
 ```
 
-## FederatedComputeScheduler — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## FederatedComputeScheduler — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- cancel(FederatedComputeInput): void  [API 35+]
-- schedule(FederatedComputeScheduler.Params, FederatedComputeInput): void  [API 35+]
++ cancel(FederatedComputeInput): void  [API 35+]
++ schedule(FederatedComputeScheduler.Params, FederatedComputeInput): void  [API 35+]
 ```
 
-## FederatedComputeScheduler.Params — declaration; API 35+ (0 +, 2 *, 0 ~, 0 -)
+## FederatedComputeScheduler.Params — framework; API 35+ (0 +, 2 *, 0 ~, 0 -)
 
 ```
 * Params(TrainingInterval)  [API 35+]
@@ -202,43 +202,43 @@
 * setRecommendedNumThreads(int): InferenceInput.Params.Builder  [API 35+]
 ```
 
-## InferenceOutput — declaration; API 35+ (0 +, 3 *, 0 ~, 0 -)
+## InferenceOutput — framework; API 35+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-* equals(Object): boolean  [API 35+]
-* getDataOutputs(): Map  [API 35+]
-* hashCode(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getDataOutputs(): Map  [API 35+]
++ hashCode(): int  [API 35+]
 ```
 
-## InferenceOutput.Builder — declaration; API 35+ (0 +, 3 *, 0 ~, 1 -)
+## InferenceOutput.Builder — framework; API 35+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 35+]
-- addDataOutput(int, Object): InferenceOutput.Builder  [API 35+]
-* build(): InferenceOutput  [API 35+]
-* setDataOutputs(Map): InferenceOutput.Builder  [API 35+]
++ Builder()  [API 35+]
++ addDataOutput(int, Object): InferenceOutput.Builder  [API 35+]
++ build(): InferenceOutput  [API 35+]
++ setDataOutputs(Map): InferenceOutput.Builder  [API 35+]
 ```
 
-## IsolatedService — declaration; API 35+ (2 +, 0 *, 0 ~, 9 -)
+## IsolatedService — framework; API 35+ (11 +, 0 *, 0 ~, 0 -)
 
 ```
-- IsolatedService()  [API 35+]
-- getEventUrlProvider(RequestToken): EventUrlProvider  [API 35+]
-- getFederatedComputeScheduler(RequestToken): FederatedComputeScheduler  [API 35+]
-- getLocalData(RequestToken): MutableKeyValueStore  [API 35+]
-- getLogReader(RequestToken): LogReader  [API 35+]
-- getModelManager(RequestToken): ModelManager  [API 35+]
-- getRemoteData(RequestToken): KeyValueStore  [API 35+]
-- getUserData(RequestToken): UserData  [API 35+]
-- onBind(Intent): IBinder  [API 35+]
++ IsolatedService()  [API 35+]
++ getEventUrlProvider(RequestToken): EventUrlProvider  [API 35+]
++ getFederatedComputeScheduler(RequestToken): FederatedComputeScheduler  [API 35+]
++ getLocalData(RequestToken): MutableKeyValueStore  [API 35+]
++ getLogReader(RequestToken): LogReader  [API 35+]
++ getModelManager(RequestToken): ModelManager  [API 35+]
++ getRemoteData(RequestToken): KeyValueStore  [API 35+]
++ getUserData(RequestToken): UserData  [API 35+]
++ onBind(Intent): IBinder  [API 35+]
 + onCreate(): void  [API 35+]
 + onRequest(RequestToken): IsolatedWorker  [API 35+]
 ```
 
-## IsolatedServiceException — declaration; API 35+ (0 +, 0 *, 0 ~, 1 -)
+## IsolatedServiceException — framework; API 35+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- IsolatedServiceException(int)  [API 35+]
++ IsolatedServiceException(int)  [API 35+]
 ```
 
 ## IsolatedWorker — declaration; API 35+ (6 +, 0 *, 0 ~, 0 -)
@@ -259,17 +259,17 @@
 + keySet(): Set  [API 35+]
 ```
 
-## LogReader — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## LogReader — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getJoinedEvents(Instant, Instant): List  [API 35+]
-- getRequests(Instant, Instant): List  [API 35+]
++ getJoinedEvents(Instant, Instant): List  [API 35+]
++ getRequests(Instant, Instant): List  [API 35+]
 ```
 
-## ModelManager — declaration; API 35+ (0 +, 0 *, 0 ~, 1 -)
+## ModelManager — framework; API 35+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- run(InferenceInput, Executor, OutcomeReceiver): void  [API 35+]
++ run(InferenceInput, Executor, OutcomeReceiver): void  [API 35+]
 ```
 
 ## MutableKeyValueStore — declaration; API 35+ (2 +, 0 *, 0 ~, 0 -)
@@ -279,24 +279,24 @@
 + remove(String): byte[]  [API 35+]
 ```
 
-## OnDevicePersonalizationException — declaration; API 35+ (0 +, 0 *, 0 ~, 1 -)
+## OnDevicePersonalizationException — framework; API 35+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- getErrorCode(): int  [API 35+]
++ getErrorCode(): int  [API 35+]
 ```
 
-## OnDevicePersonalizationManager — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## OnDevicePersonalizationManager — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- execute(ComponentName, PersistableBundle, Executor, OutcomeReceiver): void  [API 35+]
-- requestSurfacePackage(SurfacePackageToken, IBinder, int, int, int, Executor, OutcomeReceiver): void  [API 35+]
++ execute(ComponentName, PersistableBundle, Executor, OutcomeReceiver): void  [API 35+]
++ requestSurfacePackage(SurfacePackageToken, IBinder, int, int, int, Executor, OutcomeReceiver): void  [API 35+]
 ```
 
-## OnDevicePersonalizationManager.ExecuteResult — declaration; API 35+ (0 +, 0 *, 0 ~, 2 -)
+## OnDevicePersonalizationManager.ExecuteResult — framework; API 35+ (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getOutputData(): byte[]  [API 35+]
-- getSurfacePackageToken(): SurfacePackageToken  [API 35+]
++ getOutputData(): byte[]  [API 35+]
++ getSurfacePackageToken(): SurfacePackageToken  [API 35+]
 ```
 
 ## RenderInput — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)
@@ -349,28 +349,28 @@
 * setKeys(List): RenderingConfig.Builder  [API 35+]
 ```
 
-## RequestLogRecord — declaration; API 35+ (0 +, 1 *, 0 ~, 5 -)
+## RequestLogRecord — framework; API 35+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-* getRows(): List  [API 35+]
-- getTime(): Instant  [API 35+]
-- hashCode(): int  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getRows(): List  [API 35+]
++ getTime(): Instant  [API 35+]
++ hashCode(): int  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
-## RequestLogRecord.Builder — declaration; API 35+ (0 +, 4 *, 0 ~, 0 -)
+## RequestLogRecord.Builder — framework; API 35+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 35+]
-* addRow(ContentValues): RequestLogRecord.Builder  [API 35+]
-* build(): RequestLogRecord  [API 35+]
-* setRows(List): RequestLogRecord.Builder  [API 35+]
++ Builder()  [API 35+]
++ addRow(ContentValues): RequestLogRecord.Builder  [API 35+]
++ build(): RequestLogRecord  [API 35+]
++ setRows(List): RequestLogRecord.Builder  [API 35+]
 ```
 
-## RequestToken — declaration; API 35+ (0 +, 0 *, 0 ~, 0 -)
+## RequestToken — framework; API 35+ (0 +, 0 *, 0 ~, 0 -)
 
 ## SurfacePackageToken — declaration; API 35+ (0 +, 0 *, 0 ~, 0 -)
 
@@ -438,22 +438,22 @@
 * setSchedulingMode(int): TrainingInterval.Builder  [API 35+]
 ```
 
-## UserData — declaration; API 35+ (0 +, 0 *, 0 ~, 12 -)
+## UserData — framework; API 35+ (11 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-- describeContents(): int  [API 35+]
-- equals(Object): boolean  [API 35+]
-- getAppInfos(): Map  [API 35+]
-- getAvailableStorageBytes(): long  [API 35+]
-- getBatteryPercentage(): int  [API 35+]
-- getCarrier(): String  [API 35+]
-- getDataNetworkType(): int  [API 35+]
-- getNetworkCapabilities(): NetworkCapabilities  [API 35+]
-- getOrientation(): int  [API 35+]
-- getTimezoneUtcOffset(): Duration  [API 35+]
-- hashCode(): int  [API 35+]
-- writeToParcel(Parcel, int): void  [API 35+]
++ CREATOR [field]  [API 35+]
+~ describeContents(): int  [API 35+]
++ equals(Object): boolean  [API 35+]
++ getAppInfos(): Map  [API 35+]
++ getAvailableStorageBytes(): long  [API 35+]
++ getBatteryPercentage(): int  [API 35+]
++ getCarrier(): String  [API 35+]
++ getDataNetworkType(): int  [API 35+]
++ getNetworkCapabilities(): NetworkCapabilities  [API 35+]
++ getOrientation(): int  [API 35+]
++ getTimezoneUtcOffset(): Duration  [API 35+]
++ hashCode(): int  [API 35+]
++ writeToParcel(Parcel, int): void  [API 35+]
 ```
 
 ## WebTriggerInput — declaration; API 35+ (0 +, 5 *, 0 ~, 0 -)

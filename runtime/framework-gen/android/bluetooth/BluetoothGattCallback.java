@@ -6,7 +6,7 @@ package android.bluetooth;
 public abstract class BluetoothGattCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public BluetoothGattCallback(a2w.Hidden hidden) { }
-  public BluetoothGattCallback() { this((a2w.Hidden) null); }
+  public BluetoothGattCallback() { super(); }
   public void onCharacteristicChanged(android.bluetooth.BluetoothGatt gatt, android.bluetooth.BluetoothGattCharacteristic characteristic) { }
   public void onCharacteristicChanged(android.bluetooth.BluetoothGatt gatt, android.bluetooth.BluetoothGattCharacteristic characteristic, byte[] value) { }
   public void onCharacteristicRead(android.bluetooth.BluetoothGatt gatt, android.bluetooth.BluetoothGattCharacteristic characteristic, int status) { }

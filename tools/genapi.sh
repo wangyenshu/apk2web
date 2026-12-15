@@ -60,7 +60,7 @@ get() { grep "^$1=" "$T/deps.txt" | tail -1 | cut -d= -f2-; }
 # previous generation's JDK renames (a2w.jdk.*) as a source path whose classes are not written out
 find runtime/framework runtime/gen-placeholder -name '*.java' > "$T/src.txt"
 mkdir -p "$T/gensrc" && ln -s "$PWD/runtime/framework-gen/a2w" "$T/gensrc/a2w"
-javac -nowarn -encoding UTF-8 --release 17 -cp "$(get CP):$CUR" -sourcepath "$T/gensrc" -implicit:none -d "$T/fw" @"$T/src.txt"
+javac -nowarn -encoding UTF-8 --release 21 -cp "$(get CP):$CUR" -sourcepath "$T/gensrc" -implicit:none -d "$T/fw" @"$T/src.txt"
 args=(--fw "$T/fw" --jdk "$(get CLASSLIB)" --versions "$AV" --out "${GEN_OUT:-runtime/framework-gen}" --absent tools/genapi-absent.txt --sdk-jar "$CUR" --sdk-jar "$AJ")
 for j in "$@"; do args+=(--sdk-jar "$j"); done
 IFS=: read -r -a t <<< "$(get TEMPLATES)"
@@ -73,4 +73,4 @@ for l in "${applibs[@]}"; do [ -n "$l" ] && args+=(--applib "$l"); done
 java -cp "$(get LINKER)" jp.GenApi "${args[@]}"
 # the generated sources must compile with the framework
 find runtime/framework "${GEN_OUT:-runtime/framework-gen}" runtime/gen-placeholder -name '*.java' > "$T/all.txt"
-javac -nowarn -Xmaxerrs 100000 -encoding UTF-8 --release 17 -cp "$(get CP)" -d "$T/all" @"$T/all.txt"
+javac -nowarn -Xmaxerrs 100000 -encoding UTF-8 --release 21 -cp "$(get CP)" -d "$T/all" @"$T/all.txt"

@@ -1,4 +1,4 @@
-// OpenGL ES 1.1 and 2.0 over WebGL 2, shared by the app's Java code (android.opengl.GLES10/11/20, GL10 & co.)
+// OpenGL ES 1.1, 2.0 and 3.0 over WebGL 2, shared by the app's Java code (android.opengl.GLES10/11/20/30, GL10 & co.)
 // and its native code (the emulator's GL imports). Object names are GLES integers; data pointers arrive as
 // (bytes, offset) pairs: a Java array or buffer copied to a byte array, or the emulator's heap and a guest pointer.
 // GLES 1.1's fixed-function pipeline is emulated with generated shaders.
@@ -38,7 +38,7 @@ export function createGLES(gl, log = console.warn) {
   };
   // uniform locations: per program, name -> int
   const progLocs = new Map(), locObjs = [null];
-  let curProgram = 0, arrayBuf = 0, elemBuf = 0, unpackAlign = 4, packAlign = 4, activeTex = 0;
+  let curProgram = 0, arrayBuf = 0, elemBuf = 0, packBuf = 0, unpackBuf = 0, unpackAlign = 4, packAlign = 4, activeTex = 0;
   // ---- external textures (a SurfaceTexture's): WebGL has none, so they are 2D textures the frames are uploaded to,
   // sampled as sampler2D; the shaders' extension directive goes (its line stays, empty, so line numbers hold)
   const ext = (t) => (t === 0x8D65 ? 0x0DE1 : t);
@@ -46,7 +46,12 @@ export function createGLES(gl, log = console.warn) {
     : src.replace(/^[ \t]*#[ \t]*extension[ \t]+GL_OES_EGL_image_external(_essl3)?[ \t]*:[^\n]*$/gm, '').replace(/\bsamplerExternalOES\b/g, 'sampler2D'));
   // ---- client-side arrays (GLES lets vertex data and indices live in app memory; WebGL doesn't)
   const MAXA = Math.min(16, gl.getParameter(gl.MAX_VERTEX_ATTRIBS));
-  const attribs = []; for (let i = 0; i < MAXA; i++) attribs.push({ enabled: false, client: null, off: 0, size: 4, type: 0x1406, norm: false, stride: 0, buf: 0 });
+  const newAttribs = () => Array.from({ length: MAXA }, () => ({ enabled: false, client: null, off: 0, size: 4, type: 0x1406, norm: false, stride: 0, buf: 0, int: false }));
+  // per vertex array object: its client arrays and element buffer (a VAO keeps both)
+  let vao = { attribs: newAttribs(), elem: 0 }, attribs = vao.attribs;
+  const vaos = new Map([[0, vao]]);
+  // client memory that is the emulator's heap: after the heap grew, its current view (G.heap, from library_gl.js)
+  const live = (u8) => (u8 && u8.byteLength === 0 && G.heap ? G.heap() : u8);
   const scratch = []; for (let i = 0; i < MAXA; i++) scratch.push(gl.createBuffer());
   const scratchIdx = gl.createBuffer();
   function clientAttribs(first, count) {
@@ -56,10 +61,10 @@ export function createGLES(gl, log = console.warn) {
       if (!a.enabled || !a.client) continue;
       // vertices 0 .. first+count-1, so client and buffer-object attributes share vertex numbers
       const elem = a.size * (TYPE_SIZE[a.type] || 4), stride = a.stride || elem;
-      const bytes = Math.max(0, Math.min(stride * (first + count - 1) + elem, a.client.byteLength - a.off));
+      const u8 = live(a.client), bytes = Math.max(0, Math.min(stride * (first + count - 1) + elem, u8.byteLength - a.off));
       gl.bindBuffer(gl.ARRAY_BUFFER, scratch[i]);
-      gl.bufferData(gl.ARRAY_BUFFER, u8view(a.client, a.off, bytes), gl.STREAM_DRAW);
-      gl.vertexAttribPointer(i, a.size, a.type, a.norm, a.stride, 0);
+      gl.bufferData(gl.ARRAY_BUFFER, u8view(u8, a.off, bytes), gl.STREAM_DRAW);
+      if (a.int) gl.vertexAttribIPointer(i, a.size, a.type, a.stride, 0); else gl.vertexAttribPointer(i, a.size, a.type, a.norm, a.stride, 0);
       used = true;
     }
     if (used) gl.bindBuffer(gl.ARRAY_BUFFER, get(arrayBuf, 'buffer'));
@@ -88,35 +93,157 @@ export function createGLES(gl, log = console.warn) {
     if (format === BGRA) { const c = new Uint8Array(v); for (let i = 0; i + 3 < c.length; i += 4) { const t = c[i]; c[i] = c[i + 2]; c[i + 2] = t; } return c; }
     return v;
   }
-  // ETC1 (GL_ETC1_RGB8_OES): WebGL has ETC2, a superset, on some devices; else decode to RGB
+  // ---- compressed formats. ETC2 and EAC are GLES 3 core formats (ETC1 is a subset), but WebGL 2 has them only with
+  // WEBGL_compressed_texture_etc (most desktop browsers don't): without it they are decoded to plain textures, RGB8 /
+  // RGBA8 / sRGB ones for the color formats, R16F / RG16F for the 11-bit EAC ones
   const etc = gl.getExtension('WEBGL_compressed_texture_etc');
   const s3tc = gl.getExtension('WEBGL_compressed_texture_s3tc');
-  gl.getExtension('EXT_color_buffer_float');
-  function decodeETC1(src, w, h) {
-    const out = new Uint8Array(w * h * 3), T = [[2, 8, -2, -8], [5, 17, -5, -17], [9, 29, -9, -29], [13, 42, -13, -42], [18, 60, -18, -60], [24, 80, -24, -80], [33, 106, -33, -106], [47, 183, -47, -183]];
-    const c = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
-    let p = 0;
-    for (let by = 0; by < h; by += 4) for (let bx = 0; bx < w; bx += 4, p += 8) {
-      const hi = (src[p] << 24 | src[p + 1] << 16 | src[p + 2] << 8 | src[p + 3]) >>> 0, lo = (src[p + 4] << 24 | src[p + 5] << 16 | src[p + 6] << 8 | src[p + 7]) >>> 0;
-      const diff = hi & 2, flip = hi & 1, t1 = (hi >>> 5) & 7, t2 = (hi >>> 2) & 7;
-      let r1, g1, b1, r2, g2, b2;
-      if (diff) {
-        const ext5 = (v) => (v << 3) | (v >> 2), sd = (v) => (v & 4 ? v - 8 : v);
-        const R = (hi >>> 27) & 31, G = (hi >>> 19) & 31, B = (hi >>> 11) & 31;
-        r1 = ext5(R); g1 = ext5(G); b1 = ext5(B);
-        r2 = ext5((R + sd((hi >>> 24) & 7)) & 31); g2 = ext5((G + sd((hi >>> 16) & 7)) & 31); b2 = ext5((B + sd((hi >>> 8) & 7)) & 31);
-      } else {
-        const ext4 = (v) => (v << 4) | v;
-        r1 = ext4((hi >>> 28) & 15); r2 = ext4((hi >>> 24) & 15); g1 = ext4((hi >>> 20) & 15); g2 = ext4((hi >>> 16) & 15); b1 = ext4((hi >>> 12) & 15); b2 = ext4((hi >>> 8) & 15);
+  const astc = gl.getExtension('WEBGL_compressed_texture_astc');
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const floatLinear = gl.getExtension('OES_texture_float_linear');
+  const cbFloat = gl.getExtension('EXT_color_buffer_float');
+  const cbHalf = gl.getExtension('EXT_color_buffer_half_float');
+  // format -> [internal format, format, type, components, block bytes]
+  const ETC = {
+    0x8D64: [0x8051, 0x1907, 0x1401, 3, 8],    // ETC1_RGB8_OES -> RGB8
+    0x9274: [0x8051, 0x1907, 0x1401, 3, 8],    // COMPRESSED_RGB8_ETC2
+    0x9275: [0x8C41, 0x1907, 0x1401, 3, 8],    // COMPRESSED_SRGB8_ETC2 -> SRGB8
+    0x9276: [0x8058, 0x1908, 0x1401, 4, 8],    // COMPRESSED_RGB8_PUNCHTHROUGH_ALPHA1_ETC2 -> RGBA8
+    0x9277: [0x8C43, 0x1908, 0x1401, 4, 8],    // ... SRGB8 -> SRGB8_ALPHA8
+    0x9278: [0x8058, 0x1908, 0x1401, 4, 16],   // COMPRESSED_RGBA8_ETC2_EAC
+    0x9279: [0x8C43, 0x1908, 0x1401, 4, 16],   // COMPRESSED_SRGB8_ALPHA8_ETC2_EAC
+    0x9270: [0x822D, 0x1903, 0x140B, 1, 8],    // COMPRESSED_R11_EAC -> R16F
+    0x9271: [0x822D, 0x1903, 0x140B, 1, 8],    // COMPRESSED_SIGNED_R11_EAC
+    0x9272: [0x822F, 0x8227, 0x140B, 2, 16],   // COMPRESSED_RG11_EAC -> RG16F
+    0x9273: [0x822F, 0x8227, 0x140B, 2, 16],   // COMPRESSED_SIGNED_RG11_EAC
+  };
+  const softETC = (f) => (!etc && ETC[f]) || null;
+  // GL_COMPRESSED_TEXTURE_FORMATS: ETC1, ETC2 / EAC, and S3TC (DXT1-5) and ASTC (the 14 block sizes, RGBA and sRGB) when
+  // the browser has them
+  const compressedFormats = () => [0x8D64, 0x9274, 0x9275, 0x9276, 0x9277, 0x9278, 0x9279, 0x9270, 0x9271, 0x9272, 0x9273]
+    .concat(s3tc ? [0x83F0, 0x83F1, 0x83F2, 0x83F3] : [], astc ? Array.from({ length: 28 }, (_, i) => (i < 14 ? 0x93B0 + i : 0x93D0 + i - 14)) : []);
+  // compressed bytes: the app's, or (a pixel unpack buffer bound) read from the buffer
+  function compressedData(size, u8, off) {
+    if (!unpackBuf) return u8view(u8, off, size) || new Uint8Array(0);
+    const b = new Uint8Array(size);
+    gl.getBufferSubData(gl.PIXEL_UNPACK_BUFFER, off, b);
+    return b;
+  }
+  // an upload of decoded pixels: tightly packed, from client memory
+  function plainUpload(fn) {
+    const keys = [gl.UNPACK_ALIGNMENT, gl.UNPACK_ROW_LENGTH, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS, gl.UNPACK_IMAGE_HEIGHT, gl.UNPACK_SKIP_IMAGES];
+    const saved = keys.map((k) => gl.getParameter(k));
+    keys.forEach((k, i) => gl.pixelStorei(k, i ? 0 : 1));
+    if (unpackBuf) gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+    try { fn(); } finally {
+      keys.forEach((k, i) => gl.pixelStorei(k, saved[i]));
+      if (unpackBuf) gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, get(unpackBuf, 'buffer'));
+    }
+  }
+  const ETC_T = [[2, 8, -2, -8], [5, 17, -5, -17], [9, 29, -9, -29], [13, 42, -13, -42], [18, 60, -18, -60], [24, 80, -24, -80], [33, 106, -33, -106], [47, 183, -47, -183]];
+  const ETC_D = [3, 6, 11, 16, 23, 32, 41, 64];
+  const EAC_T = [[-3, -6, -9, -15, 2, 5, 8, 14], [-3, -7, -10, -13, 2, 6, 9, 12], [-2, -5, -8, -13, 1, 4, 7, 12], [-2, -4, -6, -13, 1, 3, 5, 12],
+    [-3, -6, -8, -12, 2, 5, 7, 11], [-3, -7, -9, -11, 2, 6, 8, 10], [-4, -7, -8, -11, 3, 6, 7, 10], [-3, -5, -8, -11, 2, 4, 7, 10],
+    [-2, -6, -8, -10, 1, 5, 7, 9], [-2, -5, -8, -10, 1, 4, 7, 9], [-2, -4, -8, -10, 1, 3, 7, 9], [-2, -5, -7, -10, 1, 4, 6, 9],
+    [-3, -4, -7, -10, 2, 3, 6, 9], [-1, -2, -3, -10, 0, 1, 2, 9], [-4, -6, -8, -9, 3, 5, 7, 8], [-3, -5, -7, -9, 2, 4, 6, 8]];
+  const c8 = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+  // one ETC1/ETC2 color block (8 bytes at p) -> px: 16 x RGBA, pixel i at x = i >> 2, y = i & 3 (the indices run down
+  // the columns); punch: RGB8_PUNCHTHROUGH_ALPHA1, whose bit 33 says opaque instead of differential
+  function etcBlock(src, p, px, punch) {
+    const hi = (src[p] << 24 | src[p + 1] << 16 | src[p + 2] << 8 | src[p + 3]) >>> 0, lo = (src[p + 4] << 24 | src[p + 5] << 16 | src[p + 6] << 8 | src[p + 7]) >>> 0;
+    const diff = punch || (hi & 2), opaque = !punch || (hi & 2), flip = hi & 1;
+    const x4 = (v) => (v << 4) | v, x5 = (v) => (v << 3) | (v >> 2), x6 = (v) => (v << 2) | (v >> 4), x7 = (v) => (v << 1) | (v >> 6);
+    const sd = (v) => (v & 4 ? v - 8 : v);
+    const idx = (i) => (((lo >>> (i + 16)) & 1) << 1) | ((lo >>> i) & 1);
+    const put = (i, r, g, b, a = 255) => { const o = i * 4; px[o] = c8(r); px[o + 1] = c8(g); px[o + 2] = c8(b); px[o + 3] = a; };
+    // T and H modes: four paint colors; without the opaque bit, index 2 is transparent black
+    const paint = (P) => { for (let i = 0; i < 16; i++) { const k = idx(i); if (!opaque && k === 2) put(i, 0, 0, 0, 0); else put(i, P[k][0], P[k][1], P[k][2]); } };
+    let r1, g1, b1, r2, g2, b2;
+    if (diff) {
+      const R = (hi >>> 27) & 31, G = (hi >>> 19) & 31, B = (hi >>> 11) & 31;
+      const R2 = R + sd((hi >>> 24) & 7), G2 = G + sd((hi >>> 16) & 7), B2 = B + sd((hi >>> 8) & 7);
+      if (R2 < 0 || R2 > 31) {   // T mode
+        const c1 = [x4(((hi >>> 27) & 3) << 2 | ((hi >>> 24) & 3)), x4((hi >>> 20) & 15), x4((hi >>> 16) & 15)];
+        const c2 = [x4((hi >>> 12) & 15), x4((hi >>> 8) & 15), x4((hi >>> 4) & 15)];
+        const d = ETC_D[((hi >>> 2) & 3) << 1 | (hi & 1)];
+        paint([c1, c2.map((v) => v + d), c2, c2.map((v) => v - d)]);
+        return;
       }
+      if (G2 < 0 || G2 > 31) {   // H mode
+        const R1 = (hi >>> 27) & 15, G1 = ((hi >>> 24) & 7) << 1 | ((hi >>> 20) & 1), B1 = ((hi >>> 19) & 1) << 3 | ((hi >>> 15) & 7);
+        const Rb = (hi >>> 11) & 15, Gb = (hi >>> 7) & 15, Bb = (hi >>> 3) & 15;
+        const d = ETC_D[((hi >>> 2) & 1) << 2 | (hi & 1) << 1 | ((R1 << 8 | G1 << 4 | B1) >= (Rb << 8 | Gb << 4 | Bb) ? 1 : 0)];
+        const c1 = [x4(R1), x4(G1), x4(B1)], c2 = [x4(Rb), x4(Gb), x4(Bb)];
+        paint([c1.map((v) => v + d), c1.map((v) => v - d), c2.map((v) => v + d), c2.map((v) => v - d)]);
+        return;
+      }
+      if (B2 < 0 || B2 > 31) {   // planar mode: three colors, interpolated over the block (always opaque)
+        const ro = x6((hi >>> 25) & 63), go = x7(((hi >>> 24) & 1) << 6 | ((hi >>> 17) & 63)), bo = x6(((hi >>> 16) & 1) << 5 | ((hi >>> 11) & 3) << 3 | ((hi >>> 7) & 7));
+        const rh = x6(((hi >>> 2) & 31) << 1 | (hi & 1)), gh = x7((lo >>> 25) & 127), bh = x6((lo >>> 19) & 63);
+        const rv = x6((lo >>> 13) & 63), gv = x7((lo >>> 6) & 127), bv = x6(lo & 63);
+        for (let i = 0; i < 16; i++) {
+          const x = i >> 2, y = i & 3;
+          put(i, (x * (rh - ro) + y * (rv - ro) + 4 * ro + 2) >> 2, (x * (gh - go) + y * (gv - go) + 4 * go + 2) >> 2, (x * (bh - bo) + y * (bv - bo) + 4 * bo + 2) >> 2);
+        }
+        return;
+      }
+      r1 = x5(R); g1 = x5(G); b1 = x5(B); r2 = x5(R2); g2 = x5(G2); b2 = x5(B2);
+    } else {
+      r1 = x4((hi >>> 28) & 15); r2 = x4((hi >>> 24) & 15); g1 = x4((hi >>> 20) & 15); g2 = x4((hi >>> 16) & 15); b1 = x4((hi >>> 12) & 15); b2 = x4((hi >>> 8) & 15);
+    }
+    // individual / differential: two sub-blocks (side by side, or one above the other when flipped), each a base
+    // color and a modifier table; without the opaque bit index 2 is transparent and index 0 the base color
+    const t1 = (hi >>> 5) & 7, t2 = (hi >>> 2) & 7;
+    for (let i = 0; i < 16; i++) {
+      const x = i >> 2, y = i & 3, second = flip ? y >= 2 : x >= 2, k = idx(i);
+      if (!opaque && k === 2) { put(i, 0, 0, 0, 0); continue; }
+      const m = !opaque && k === 0 ? 0 : ETC_T[second ? t2 : t1][k];
+      put(i, (second ? r2 : r1) + m, (second ? g2 : g1) + m, (second ? b2 : b1) + m);
+    }
+  }
+  // one EAC block (8 bytes at p): the 3-bit modifier index of pixel i, and the block's base, multiplier and table
+  const eacIdx = (src, p, i) => (i < 8 ? ((src[p + 2] << 16 | src[p + 3] << 8 | src[p + 4]) >>> (21 - 3 * i)) : ((src[p + 5] << 16 | src[p + 6] << 8 | src[p + 7]) >>> (21 - 3 * (i - 8)))) & 7;
+  function eac8(src, p, out) {   // the alpha of RGBA8_ETC2_EAC: 16 bytes
+    const base = src[p], mul = src[p + 1] >> 4, t = EAC_T[src[p + 1] & 15];
+    for (let i = 0; i < 16; i++) out[i] = c8(base + t[eacIdx(src, p, i)] * mul);
+  }
+  function eac11(src, p, signed, out) {   // R11 / signed R11: 16 floats
+    const mul = src[p + 1] >> 4, t = EAC_T[src[p + 1] & 15];
+    let base = src[p];
+    if (signed) { if (base > 127) base -= 256; if (base === -128) base = -127; }
+    for (let i = 0; i < 16; i++) {
+      const m = t[eacIdx(src, p, i)] * (mul ? mul * 8 : 1);
+      if (signed) { const v = base * 8 + m; out[i] = (v < -1023 ? -1023 : v > 1023 ? 1023 : v) / 1023; }
+      else { const v = base * 8 + 4 + m; out[i] = (v < 0 ? 0 : v > 2047 ? 2047 : v) / 2047; }
+    }
+  }
+  const hf = new Float32Array(1), hu = new Uint32Array(hf.buffer);
+  function half(v) {   // float -> IEEE half (the EAC values: within [-1, 1])
+    hf[0] = v;
+    const x = hu[0], sign = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112, m = x & 0x7FFFFF;
+    if (e <= 0) return e < -10 ? sign : sign | (((m | 0x800000) >> (1 - e)) + 0x1000) >> 13;
+    return e >= 31 ? sign | 0x7C00 : sign | ((e << 10) + ((m + 0x1000) >> 13));
+  }
+  // a w x h (x d layers) image in one of the ETC formats -> tightly packed pixels of its decoded format
+  function decodeETC(fmt, src, w, h, d) {
+    const [, , type, ch, bsz] = ETC[fmt], n = w * h * ch;
+    const out = type === 0x140B ? new Uint16Array(n * d) : new Uint8Array(n * d);
+    const px = new Uint8Array(64), a8 = new Uint8Array(16), r = new Float32Array(16), g = new Float32Array(16);
+    const signed = fmt === 0x9271 || fmt === 0x9273;
+    let p = 0;
+    for (let z = 0; z < d; z++) for (let by = 0; by < h; by += 4) for (let bx = 0; bx < w; bx += 4, p += bsz) {
+      if (p + bsz > src.length) return out;   // short data: the rest stays 0
+      if (fmt === 0x9278 || fmt === 0x9279) { eac8(src, p, a8); etcBlock(src, p + 8, px, false); }
+      else if (fmt === 0x9270 || fmt === 0x9271) eac11(src, p, signed, r);
+      else if (fmt === 0x9272 || fmt === 0x9273) { eac11(src, p, signed, r); eac11(src, p + 8, signed, g); }
+      else etcBlock(src, p, px, fmt === 0x9276 || fmt === 0x9277);
       for (let i = 0; i < 16; i++) {
-        const x = i >> 2, y = i & 3;   // pixel indices run down the columns
-        if (bx + x >= w || by + y >= h) continue;
-        const second = flip ? y >= 2 : x >= 2;
-        const idx = (((lo >>> (i + 16)) & 1) << 1) | ((lo >>> i) & 1);   // 0: +a, 1: +b, 2: -a, 3: -b
-        const d = T[second ? t2 : t1][idx];
-        const o = ((by + y) * w + bx + x) * 3;
-        out[o] = c((second ? r2 : r1) + d); out[o + 1] = c((second ? g2 : g1) + d); out[o + 2] = c((second ? b2 : b1) + d);
+        const x = bx + (i >> 2), y = by + (i & 3);
+        if (x >= w || y >= h) continue;
+        const o = z * n + (y * w + x) * ch;
+        if (ch === 1) out[o] = half(r[i]);
+        else if (ch === 2) { out[o] = half(r[i]); out[o + 1] = half(g[i]); }
+        else { out[o] = px[i * 4]; out[o + 1] = px[i * 4 + 1]; out[o + 2] = px[i * 4 + 2]; if (ch === 4) out[o + 3] = bsz === 16 ? a8[i] : px[i * 4 + 3]; }
       }
     }
     return out;
@@ -130,7 +257,7 @@ export function createGLES(gl, log = console.warn) {
     bindAttribLocation(p, i, name) { gl.bindAttribLocation(get(p, 'program'), i, name); },
     bindBuffer(t, b) {
       const o = b ? named(b, 'buffer', () => gl.createBuffer()) : null;
-      if (t === 0x8892) arrayBuf = b; else if (t === 0x8893) elemBuf = b;
+      if (t === 0x8892) arrayBuf = b; else if (t === 0x8893) elemBuf = vao.elem = b; else if (t === 0x88EB) packBuf = b; else if (t === 0x88EC) unpackBuf = b;
       gl.bindBuffer(t, o);
     },
     bindFramebuffer(t, f) { gl.bindFramebuffer(t, f ? named(f, 'fb', () => gl.createFramebuffer()) : null); },
@@ -154,23 +281,24 @@ export function createGLES(gl, log = console.warn) {
       if (!gl.getShaderParameter(get(s, 'shader'), gl.COMPILE_STATUS)) log('W/GLES: shader: ' + gl.getShaderInfoLog(get(s, 'shader')));
     },
     compressedTexImage2D(t, level, ifmt, w, h, border, size, u8, off) {
-      const data = u8view(u8, off, size);
-      if (ifmt === 0x8D64) {   // ETC1
-        if (etc) { gl.compressedTexImage2D(t, level, etc.COMPRESSED_RGB8_ETC2, w, h, 0, data); return; }
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-        gl.texImage2D(t, level, gl.RGB, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, decodeETC1(data, w, h));
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, unpackAlign);
-        return;
-      }
-      try { gl.compressedTexImage2D(t, level, ifmt, w, h, 0, data); } catch (e) { warn('compressed format 0x' + ifmt.toString(16) + ' is not supported by this browser'); }
+      const S = softETC(ifmt);
+      if (S) { const px = decodeETC(ifmt, compressedData(size, u8, off), w, h, 1); plainUpload(() => gl.texImage2D(t, level, S[0], w, h, 0, S[1], S[2], px)); return; }
+      if (ifmt === 0x8D64) ifmt = etc.COMPRESSED_RGB8_ETC2;   // ETC1 is a subset of ETC2
+      try { if (unpackBuf) gl.compressedTexImage2D(t, level, ifmt, w, h, 0, size, off); else gl.compressedTexImage2D(t, level, ifmt, w, h, 0, u8view(u8, off, size)); }
+      catch (e) { warn('compressed format 0x' + ifmt.toString(16) + ' is not supported by this browser'); }
     },
-    compressedTexSubImage2D(t, level, x, y, w, h, fmt, size, u8, off) { try { gl.compressedTexSubImage2D(t, level, x, y, w, h, fmt, u8view(u8, off, size)); } catch (e) { warn('compressedTexSubImage2D 0x' + fmt.toString(16)); } },
+    compressedTexSubImage2D(t, level, x, y, w, h, fmt, size, u8, off) {
+      const S = softETC(fmt);
+      if (S) { const px = decodeETC(fmt, compressedData(size, u8, off), w, h, 1); plainUpload(() => gl.texSubImage2D(t, level, x, y, w, h, S[1], S[2], px)); return; }
+      try { if (unpackBuf) gl.compressedTexSubImage2D(t, level, x, y, w, h, fmt, size, off); else gl.compressedTexSubImage2D(t, level, x, y, w, h, fmt, u8view(u8, off, size)); }
+      catch (e) { warn('compressedTexSubImage2D 0x' + fmt.toString(16)); }
+    },
     copyTexImage2D: (t, l, f, x, y, w, h, b) => gl.copyTexImage2D(ext(t), l, f, x, y, w, h, 0),
     copyTexSubImage2D: (t, l, xo, yo, x, y, w, h) => gl.copyTexSubImage2D(ext(t), l, xo, yo, x, y, w, h),
     createProgram: () => add(gl.createProgram(), 'program'),
     createShader: (t) => add(gl.createShader(t), 'shader'),
     cullFace: (m) => gl.cullFace(m),
-    deleteBuffers(n, u8, off) { const ids = i32view(u8, off, n); for (const id of ids) { if (is(id, 'buffer')) { gl.deleteBuffer(get(id, 'buffer')); del(id, 'buffer'); } if (arrayBuf === id) arrayBuf = 0; if (elemBuf === id) elemBuf = 0; } },
+    deleteBuffers(n, u8, off) { const ids = i32view(u8, off, n); for (const id of ids) { if (is(id, 'buffer')) { gl.deleteBuffer(get(id, 'buffer')); del(id, 'buffer'); } if (arrayBuf === id) arrayBuf = 0; if (elemBuf === id) elemBuf = vao.elem = 0; if (packBuf === id) packBuf = 0; if (unpackBuf === id) unpackBuf = 0; } },
     deleteFramebuffers(n, u8, off) { for (const id of i32view(u8, off, n)) if (is(id, 'fb')) { gl.deleteFramebuffer(get(id, 'fb')); del(id, 'fb'); } },
     deleteProgram(p) { if (is(p, 'program')) { gl.deleteProgram(get(p, 'program')); progLocs.delete(p); del(p, 'program'); } },
     deleteRenderbuffers(n, u8, off) { for (const id of i32view(u8, off, n)) if (is(id, 'rb')) { gl.deleteRenderbuffer(get(id, 'rb')); del(id, 'rb'); } },
@@ -180,7 +308,7 @@ export function createGLES(gl, log = console.warn) {
     depthMask: (f) => gl.depthMask(!!f),
     depthRangef: (n, f) => gl.depthRange(n, f),
     detachShader: (p, s) => gl.detachShader(get(p, 'program'), get(s, 'shader')),
-    disable(c) { if (fixedCaps.has(c)) ff.caps[c] = false; else gl.disable(c); },
+    disable(c) { if (fixedCaps.has(c)) ff.caps[c] = false; else if (c === 0x8D69) warn('primitive restart is always on in WebGL 2'); else gl.disable(c); },
     disableVertexAttribArray(i) { if (i < MAXA) attribs[i].enabled = false; gl.disableVertexAttribArray(i); },
     drawArrays(mode, first, count) {
       if (ffActive()) ffPrepare();
@@ -189,6 +317,7 @@ export function createGLES(gl, log = console.warn) {
     },
     drawElements(mode, count, type, u8, off) {
       if (ffActive()) ffPrepare();
+      if (u8 && elemBuf) { u8 = null; }   // an offset into the bound element buffer
       if (u8) {   // indices in client memory
         const n = count * (TYPE_SIZE[type] || 2);
         if (attribsClient()) clientAttribs(0, maxIndex(u8, off, count, type) + 1);
@@ -201,7 +330,7 @@ export function createGLES(gl, log = console.warn) {
         gl.drawElements(mode, count, type, off);
       }
     },
-    enable(c) { if (fixedCaps.has(c)) ff.caps[c] = true; else gl.enable(c); },
+    enable(c) { if (fixedCaps.has(c)) ff.caps[c] = true; else if (c !== 0x8D69) gl.enable(c); },   // PRIMITIVE_RESTART_FIXED_INDEX: always on in WebGL 2
     enableVertexAttribArray(i) { if (i < MAXA) attribs[i].enabled = true; gl.enableVertexAttribArray(i); },
     finish: () => gl.finish(),
     flush: () => gl.flush(),
@@ -228,11 +357,16 @@ export function createGLES(gl, log = console.warn) {
     },
     getv(pname) {
       switch (pname) {
+        case 0x87FE: return 0;           // NUM_PROGRAM_BINARY_FORMATS
+        case 0x87FF: return [];          // PROGRAM_BINARY_FORMATS
+        case 0x8DFA: return 1;           // SHADER_COMPILER
+        case 0x88ED: return packBuf;     // PIXEL_PACK_BUFFER_BINDING
+        case 0x88EF: return unpackBuf;
         case 0x8DFB: return gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS);
         case 0x8DFD: return gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS);
         case 0x8DFC: return gl.getParameter(gl.MAX_VARYING_VECTORS);
-        case 0x86A2: return 1;           // NUM_COMPRESSED_TEXTURE_FORMATS
-        case 0x86A3: return [0x8D64];    // COMPRESSED_TEXTURE_FORMATS: ETC1
+        case 0x86A2: return compressedFormats().length;   // NUM_COMPRESSED_TEXTURE_FORMATS
+        case 0x86A3: return compressedFormats();
         case 0x8B9A: return 0x1401;      // IMPLEMENTATION_COLOR_READ_TYPE
         case 0x8B9B: return 0x1908;      // IMPLEMENTATION_COLOR_READ_FORMAT
         case 0x8DF9: return 0;           // NUM_SHADER_BINARY_FORMATS
@@ -263,7 +397,8 @@ export function createGLES(gl, log = console.warn) {
     },
     getProgramiv(p, pname, u8, off) {
       let v;
-      if (pname === 0x8B84) v = (gl.getProgramInfoLog(get(p, 'program')) || '').length + 1;            // INFO_LOG_LENGTH
+      if (pname === 0x8741 || pname === 0x8257) v = 0;   // PROGRAM_BINARY_LENGTH, PROGRAM_BINARY_RETRIEVABLE_HINT: no binary formats
+      else if (pname === 0x8B84) v = (gl.getProgramInfoLog(get(p, 'program')) || '').length + 1;            // INFO_LOG_LENGTH
       else if (pname === 0x8B87) v = Math.max(0, ...Array.from({ length: gl.getProgramParameter(get(p, 'program'), gl.ACTIVE_UNIFORMS) }, (_, i) => gl.getActiveUniform(get(p, 'program'), i).name.length + 1));
       else if (pname === 0x8B8A) v = Math.max(0, ...Array.from({ length: gl.getProgramParameter(get(p, 'program'), gl.ACTIVE_ATTRIBUTES) }, (_, i) => gl.getActiveAttrib(get(p, 'program'), i).name.length + 1));
       else v = gl.getProgramParameter(get(p, 'program'), pname);
@@ -285,9 +420,11 @@ export function createGLES(gl, log = console.warn) {
       switch (name) {
         case 0x1F00: return 'apk2web';
         case 0x1F01: return 'WebGL 2';
-        case 0x1F02: return ffUsed ? 'OpenGL ES-CM 1.1' : clientVersion >= 3 ? 'OpenGL ES 3.0 (WebGL 2)' : 'OpenGL ES 2.0 (WebGL 2)';
+        case 0x1F02: return clientVersion >= 3 ? 'OpenGL ES 3.0 (WebGL 2)' : clientVersion === 1 || ffUsed ? 'OpenGL ES-CM 1.1' : 'OpenGL ES 2.0 (WebGL 2)';
         case 0x8B8C: return clientVersion >= 3 ? 'OpenGL ES GLSL ES 3.00' : 'OpenGL ES GLSL ES 1.00';
-        case 0x1F03: return 'GL_OES_compressed_ETC1_RGB8_texture GL_OES_rgb8_rgba8 GL_OES_depth24 GL_OES_element_index_uint GL_OES_packed_depth_stencil GL_OES_texture_npot GL_OES_vertex_array_object GL_OES_standard_derivatives GL_OES_draw_texture GL_OES_framebuffer_object GL_OES_point_sprite GL_OES_blend_subtract GL_OES_blend_func_separate GL_OES_matrix_get GL_EXT_texture_format_BGRA8888 GL_OES_EGL_image_external' + (s3tc ? ' GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1' : '');
+        case 0x1F03: return 'GL_OES_compressed_ETC1_RGB8_texture GL_OES_rgb8_rgba8 GL_OES_depth24 GL_OES_element_index_uint GL_OES_packed_depth_stencil GL_OES_texture_npot GL_OES_vertex_array_object GL_OES_standard_derivatives GL_OES_draw_texture GL_OES_framebuffer_object GL_OES_point_sprite GL_OES_blend_subtract GL_OES_blend_func_separate GL_OES_matrix_get GL_EXT_texture_format_BGRA8888 GL_OES_EGL_image_external' + (s3tc ? ' GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1' : '')
+          + (astc ? ' GL_KHR_texture_compression_astc_ldr' : '') + (aniso ? ' GL_EXT_texture_filter_anisotropic' : '') + (floatLinear ? ' GL_OES_texture_float_linear' : '')
+          + (clientVersion >= 3 && cbFloat ? ' GL_EXT_color_buffer_float' : '') + (cbHalf ? ' GL_EXT_color_buffer_half_float' : '') + (indexed ? ' GL_OES_draw_buffers_indexed GL_EXT_draw_buffers_indexed' : '');
         default: setErr(0x500); return null;
       }
     },
@@ -309,7 +446,7 @@ export function createGLES(gl, log = console.warn) {
     getVertexAttribiv(i, pname, u8, off) { const v = gl.getVertexAttrib(i, pname); writeI32(u8, off, v && typeof v === 'object' ? (v.length ? Array.from(v) : [idOf(v)]) : [+v]); },
     hint: (t, m) => { if (t !== 0x0C50 && t !== 0x0C51 && t !== 0x0C52 && t !== 0x0C53 && t !== 0x0C54) gl.hint(t, m); },
     isBuffer: (b) => is(b, 'buffer'),
-    isEnabled: (c) => (fixedCaps.has(c) ? !!ff.caps[c] : gl.isEnabled(c)),
+    isEnabled: (c) => (fixedCaps.has(c) ? !!ff.caps[c] : c === 0x8D69 || gl.isEnabled(c)),
     isFramebuffer: (f) => is(f, 'fb'),
     isProgram: (p) => is(p, 'program'),
     isRenderbuffer: (r) => is(r, 'rb'),
@@ -324,7 +461,7 @@ export function createGLES(gl, log = console.warn) {
     pixelStorei(pname, v) { if (pname === 0x0CF5) unpackAlign = v; if (pname === 0x0D05) packAlign = v; gl.pixelStorei(pname, v); },
     polygonOffset: (f, u) => gl.polygonOffset(f, u),
     readPixels(x, y, w, h, fmt, type, u8, off) {
-      if (!u8) { gl.readPixels(x, y, w, h, fmt, type, off); return; }   // into the bound pixel pack buffer
+      if (!u8 || packBuf) { gl.readPixels(x, y, w, h, fmt, type, off); return; }   // into the bound pixel pack buffer
       const n = texBytes(w, h, fmt, type, packAlign);
       if (fmt === 0x1908 && type === 0x1401) { gl.readPixels(x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, u8view(u8, off, n)); return; }
       // other formats: read RGBA bytes, convert row by row
@@ -360,7 +497,7 @@ export function createGLES(gl, log = console.warn) {
       if (ifmt !== fmt && !(ifmt > 0x8000)) ifmt = fmt;   // GLES requires them equal; old code passes 3/4 or GL_RGBA8
       if (ifmt === 3) ifmt = gl.RGB; else if (ifmt === 4) ifmt = gl.RGBA;
       if (type === 0x8D61) type = gl.HALF_FLOAT;
-      gl.texImage2D(ext(t), level, ifmt, w, h, 0, fmt, type, pixels(u8, off, w, h, fmt, type));
+      gl.texImage2D(ext(t), level, ifmt, w, h, 0, fmt, type, unpackBuf ? off : pixels(u8, off, w, h, fmt, type));
     },
     /** a page image (android.graphics.Bitmap) as a texture: GLUtils.texImage2D */
     texImageSource(t, level, ifmt, type, img, premultiplied) {
@@ -370,26 +507,39 @@ export function createGLES(gl, log = console.warn) {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     },
     texSubImageSource(t, level, x, y, img, fmt, type) { gl.texSubImage2D(ext(t), level, x, y, fmt || gl.RGBA, type || gl.UNSIGNED_BYTE, img); },
-    texParameterf(t, p, v) { t = ext(t); if (p === 0x8191) { if (v) gl.generateMipmap(t); return; } if (p === 0x84FE) return; gl.texParameterf(t, p, v); },
+    texParameterf(t, p, v) { t = ext(t); if (p === 0x8191) { if (v) gl.generateMipmap(t); return; } if (p === 0x84FE && !aniso) return; gl.texParameterf(t, p, v); },
     texParameterfv(t, p, u8, off) { G.texParameterf(t, p, f32view(u8, off, 1)[0]); },
-    texParameteri(t, p, v) { t = ext(t); if (p === 0x8191) { if (v) genMipmapOn.add(t); return; } gl.texParameteri(t, p, v); },
+    texParameteri(t, p, v) {
+      t = ext(t);
+      if (p === 0x8191) { if (v) genMipmapOn.add(t); return; }
+      if (p >= 0x8E42 && p <= 0x8E45) { if (v !== 0x1903 + p - 0x8E42) warn('texture swizzles (WebGL 2 has none: the texture is sampled unswizzled)'); return; }
+      if (p === 0x84FE && !aniso) return;
+      gl.texParameteri(t, p, v);
+    },
     texParameteriv(t, p, u8, off) { G.texParameteri(t, p, i32view(u8, off, 1)[0]); },
     texSubImage2D(t, level, x, y, w, h, fmt, type, u8, off) {
       if (fmt === BGRA) fmt = gl.RGBA;
-      gl.texSubImage2D(ext(t), level, x, y, w, h, fmt, type, pixels(u8, off, w, h, fmt, type));
+      gl.texSubImage2D(ext(t), level, x, y, w, h, fmt, type, unpackBuf ? off : pixels(u8, off, w, h, fmt, type));
     },
     useProgram(p) { curProgram = p; gl.useProgram(get(p, 'program')); },
     validateProgram: (p) => gl.validateProgram(get(p, 'program')),
     vertexAttribPointer(i, size, type, norm, stride, u8, off) {
       if (i >= MAXA) return;
       const a = attribs[i];
-      Object.assign(a, { size, type, norm: !!norm, stride, client: arrayBuf ? null : u8, off });
+      Object.assign(a, { size, type, norm: !!norm, stride, client: arrayBuf ? null : u8, off, int: false });
       if (arrayBuf || !u8) gl.vertexAttribPointer(i, size, type, !!norm, stride, off);
     },
     viewport: (x, y, w, h) => gl.viewport(x, y, w, h),
   };
   const genMipmapOn = new Set();
   G.elementBufferBound = () => elemBuf !== 0;
+  // the buffer bound to a target (-1: no such target in WebGL 2)
+  const BINDING = { 0x8F36: 0x8F36, 0x8F37: 0x8F37, 0x8A11: 0x8A28, 0x8C8E: 0x8C8F };
+  G.boundBuffer = (t) => (t === 0x8892 ? arrayBuf : t === 0x8893 ? elemBuf : t === 0x88EB ? packBuf : t === 0x88EC ? unpackBuf
+    : t in BINDING ? Math.max(0, sp('buffer').objs.indexOf(gl.getParameter(BINDING[t]))) : -1);
+  // glGetVertexAttribPointerv: a client array's pointer, or the offset into its buffer
+  G.vertexAttribPointerOf = (i) => (i < MAXA && attribs[i].client ? attribs[i].off : gl.getVertexAttribOffset(i, 0x8645));
+  G.decodeETC = decodeETC;   // (checked against the browser's own ETC2 decoder where it has one)
   G.setError = (e) => setErr(e);
   G.warnOnce = warn;
   const attribsClient = () => attribs.some((a) => a.enabled && a.client);
@@ -409,10 +559,19 @@ export function createGLES(gl, log = console.warn) {
     'isFramebuffer', 'isRenderbuffer', 'renderbufferStorage', 'blendEquation', 'blendEquationSeparate', 'blendFuncSeparate']) G[k + 'OES'] = G[k];
   // vertex array objects (GLES 3 / OES_vertex_array_object)
   G.genVertexArrays = G.genVertexArraysOES = (n, u8, off) => { const ids = []; for (let i = 0; i < n; i++) ids.push(add(gl.createVertexArray(), 'vao')); writeI32(u8, off, ids); };
-  G.bindVertexArray = G.bindVertexArrayOES = (v) => gl.bindVertexArray(v ? named(v, 'vao', () => gl.createVertexArray()) : null);
-  G.deleteVertexArrays = G.deleteVertexArraysOES = (n, u8, off) => { for (const id of i32view(u8, off, n)) if (is(id, 'vao')) { gl.deleteVertexArray(get(id, 'vao')); del(id, 'vao'); } };
+  G.bindVertexArray = G.bindVertexArrayOES = (v) => {
+    gl.bindVertexArray(v ? named(v, 'vao', () => gl.createVertexArray()) : null);
+    if (!vaos.has(v)) vaos.set(v, { attribs: newAttribs(), elem: 0 });
+    vao = vaos.get(v); attribs = vao.attribs; elemBuf = vao.elem;
+  };
+  G.deleteVertexArrays = G.deleteVertexArraysOES = (n, u8, off) => {
+    for (const id of i32view(u8, off, n)) if (is(id, 'vao')) {
+      if (vaos.get(id) === vao) G.bindVertexArray(0);   // deleting the bound one binds the default
+      gl.deleteVertexArray(get(id, 'vao')); del(id, 'vao'); vaos.delete(id);
+    }
+  };
   G.isVertexArray = G.isVertexArrayOES = (v) => is(v, 'vao');
-  G.mapBufferOES = () => { warn('glMapBufferOES'); return 0; };
+
 
   // ================================================================ GLES 3.0 (WebGL 2)
   const writeI64 = (u8, off, vals) => { const dv = new DataView(u8.buffer, u8.byteOffset); for (let i = 0; i < vals.length; i++) { const v = Number(vals[i]) || 0; dv.setUint32(off + 8 * i, v >>> 0, true); dv.setInt32(off + 8 * i + 4, Math.floor(v / 4294967296), true); } };
@@ -426,14 +585,14 @@ export function createGLES(gl, log = console.warn) {
     readBuffer: (m) => gl.readBuffer(m),
     drawRangeElements(mode, start, end, count, type, u8, off) { G.drawElements(mode, count, type, u8, off); },
     texImage3D(t, level, ifmt, w, h, d, border, fmt, type, u8, off) {
-      if (!u8) { gl.texImage3D(t, level, ifmt, w, h, d, 0, fmt, type, off); return; }
+      if (!u8 || unpackBuf) { gl.texImage3D(t, level, ifmt, w, h, d, 0, fmt, type, off); return; }
       const n = texBytes(w, h, fmt, type) * Math.max(1, d);
       const v = u8view(u8, off, n);
       const data = type === 0x1406 ? new Float32Array(v.buffer.slice(v.byteOffset, v.byteOffset + n)) : type === 0x1403 || type === 0x140B || type === 0x8D61 || type === 0x8363 || type === 0x8033 || type === 0x8034 ? new Uint16Array(v.buffer.slice(v.byteOffset, v.byteOffset + n + (n & 1))) : type === 0x1405 || type === 0x1404 || type === 0x8C3B || type === 0x8C3E || type === 0x8368 || type === 0x84FA ? new Uint32Array(v.buffer.slice(v.byteOffset, v.byteOffset + n)) : v;
       gl.texImage3D(t, level, ifmt, w, h, d, 0, fmt, type, type === 0x1404 ? new Int32Array(data.buffer) : data);
     },
     texSubImage3D(t, level, x, y, z, w, h, d, fmt, type, u8, off) {
-      if (!u8) { gl.texSubImage3D(t, level, x, y, z, w, h, d, fmt, type, off); return; }
+      if (!u8 || unpackBuf) { gl.texSubImage3D(t, level, x, y, z, w, h, d, fmt, type, off); return; }
       const n = texBytes(w, h, fmt, type) * Math.max(1, d);
       const v = u8view(u8, off, n);
       const data = type === 0x1406 ? new Float32Array(v.buffer.slice(v.byteOffset, v.byteOffset + n)) : type === 0x1403 || type === 0x140B || type === 0x8D61 || type === 0x8363 || type === 0x8033 || type === 0x8034 ? new Uint16Array(v.buffer.slice(v.byteOffset, v.byteOffset + n + (n & 1))) : type === 0x1405 || type === 0x8C3B || type === 0x8C3E || type === 0x8368 || type === 0x84FA ? new Uint32Array(v.buffer.slice(v.byteOffset, v.byteOffset + n)) : v;
@@ -441,15 +600,21 @@ export function createGLES(gl, log = console.warn) {
     },
     copyTexSubImage3D: (t, level, xo, yo, zo, x, y, w, h) => gl.copyTexSubImage3D(t, level, xo, yo, zo, x, y, w, h),
     compressedTexImage3D(t, level, ifmt, w, h, d, border, size, u8, off) {
+      const S = softETC(ifmt);
+      if (S) { const px = decodeETC(ifmt, compressedData(size, u8, off), w, h, d); plainUpload(() => gl.texImage3D(t, level, S[0], w, h, d, 0, S[1], S[2], px)); return; }
+      if (unpackBuf) u8 = null;
       try { if (u8) gl.compressedTexImage3D(t, level, ifmt, w, h, d, 0, u8view(u8, off, size)); else gl.compressedTexImage3D(t, level, ifmt, w, h, d, 0, size, off); }
       catch (e) { warn('compressed 3D format 0x' + ifmt.toString(16) + ' is not supported by this browser'); }
     },
     compressedTexSubImage3D(t, level, x, y, z, w, h, d, fmt, size, u8, off) {
+      const S = softETC(fmt);
+      if (S) { const px = decodeETC(fmt, compressedData(size, u8, off), w, h, d); plainUpload(() => gl.texSubImage3D(t, level, x, y, z, w, h, d, S[1], S[2], px)); return; }
+      if (unpackBuf) u8 = null;
       try { if (u8) gl.compressedTexSubImage3D(t, level, x, y, z, w, h, d, fmt, u8view(u8, off, size)); else gl.compressedTexSubImage3D(t, level, x, y, z, w, h, d, fmt, size, off); }
       catch (e) { warn('compressedTexSubImage3D 0x' + fmt.toString(16)); }
     },
-    texStorage2D: (t, levels, ifmt, w, h) => gl.texStorage2D(t, levels, ifmt, w, h),
-    texStorage3D: (t, levels, ifmt, w, h, d) => gl.texStorage3D(t, levels, ifmt, w, h, d),
+    texStorage2D: (t, levels, ifmt, w, h) => gl.texStorage2D(t, levels, softETC(ifmt) ? softETC(ifmt)[0] : ifmt, w, h),
+    texStorage3D: (t, levels, ifmt, w, h, d) => gl.texStorage3D(t, levels, softETC(ifmt) ? softETC(ifmt)[0] : ifmt, w, h, d),
     // queries
     genQueries: genIn('query', () => gl.createQuery()),
     deleteQueries: delIn('query', (o) => gl.deleteQuery(o)),
@@ -493,8 +658,8 @@ export function createGLES(gl, log = console.warn) {
     // vertex attributes
     vertexAttribIPointer(i, size, type, stride, u8, off) {
       if (i >= MAXA) return;
-      if (!arrayBuf && u8) { warn('glVertexAttribIPointer with client memory'); return; }
-      gl.vertexAttribIPointer(i, size, type, stride, off);
+      Object.assign(attribs[i], { size, type, norm: false, stride, client: arrayBuf ? null : u8, off, int: true });
+      if (arrayBuf || !u8) gl.vertexAttribIPointer(i, size, type, stride, off);
     },
     vertexAttribDivisor: (i, d) => gl.vertexAttribDivisor(i, d),
     vertexAttribI4i: (i, x, y, z, w) => gl.vertexAttribI4i(i, x, y, z, w),
@@ -506,6 +671,7 @@ export function createGLES(gl, log = console.warn) {
     // drawing
     drawArraysInstanced(mode, first, count, n) { if (ffActive()) ffPrepare(); clientAttribs(first, count); gl.drawArraysInstanced(mode, first, count, n); },
     drawElementsInstanced(mode, count, type, u8, off, n) {
+      if (u8 && elemBuf) u8 = null;
       if (u8) {
         if (attribsClient()) clientAttribs(0, maxIndex(u8, off, count, type) + 1);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scratchIdx);
@@ -551,9 +717,11 @@ export function createGLES(gl, log = console.warn) {
     fenceSync: (cond, flags) => add(gl.fenceSync(cond, flags), 'sync'),
     isSync: (s) => is(s, 'sync'),
     deleteSync(s) { if (is(s, 'sync')) { gl.deleteSync(get(s, 'sync')); del(s, 'sync'); } },
-    clientWaitSync: (s, flags, timeout) => gl.clientWaitSync(get(s, 'sync'), flags & 1, 0),
+    // WebGL runs the commands in order, so whatever the app reads next sees the fenced work done; a fence not yet
+    // signalled (the browser signals them between tasks) is reported finished, so a wait loop doesn't spin
+    clientWaitSync(s, flags, timeout) { const r = gl.clientWaitSync(get(s, 'sync'), flags & 1, 0); return r === 0x911B ? 0x911C : r; },
     waitSync: (s, flags, timeout) => gl.waitSync(get(s, 'sync'), 0, -1),
-    getSynciv(s, pname, n, lu8, loff, u8, off) { const v = gl.getSyncParameter(get(s, 'sync'), pname); if (n > 0) writeI32(u8, off, [v | 0]); if (lu8) writeI32(lu8, loff, [n > 0 ? 1 : 0]); },
+    getSynciv(s, pname, n, lu8, loff, u8, off) { const v = pname === 0x9114 ? 0x9119 : gl.getSyncParameter(get(s, 'sync'), pname); if (n > 0) writeI32(u8, off, [v | 0]); if (lu8) writeI32(lu8, loff, [n > 0 ? 1 : 0]); },
   });
   for (const n of [1, 2, 3, 4]) {
     G['uniform' + n + 'ui'] = (l, ...v) => gl['uniform' + n + 'ui'](locObjs[l] || null, ...v.map((x) => x >>> 0));

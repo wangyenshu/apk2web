@@ -63,15 +63,15 @@
 * setUserBiddingSignals(AdSelectionSignals): CustomAudience.Builder  [API 34+]
 ```
 
-## CustomAudienceManager — declaration; API 34+ (0 +, 0 *, 0 ~, 6 -)
+## CustomAudienceManager — framework; API 34+ (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- fetchAndJoinCustomAudience(FetchAndJoinCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 35+]
-- get(Context): CustomAudienceManager [static]  [API 34+]
-- getTestCustomAudienceManager(): TestCustomAudienceManager  [API 34+]
-- joinCustomAudience(JoinCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 34+]
-- leaveCustomAudience(LeaveCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 34+]
-- scheduleCustomAudienceUpdate(ScheduleCustomAudienceUpdateRequest, Executor, AdServicesOutcomeReceiver): void  [API 34+]
++ fetchAndJoinCustomAudience(FetchAndJoinCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 35+]
++ get(Context): CustomAudienceManager [static]  [API 34+]
++ getTestCustomAudienceManager(): TestCustomAudienceManager  [API 34+]
++ joinCustomAudience(JoinCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 34+]
++ leaveCustomAudience(LeaveCustomAudienceRequest, Executor, OutcomeReceiver): void  [API 34+]
++ scheduleCustomAudienceUpdate(ScheduleCustomAudienceUpdateRequest, Executor, AdServicesOutcomeReceiver): void  [API 34+]
 ```
 
 ## FetchAndJoinCustomAudienceRequest — declaration; API 35+ (0 +, 8 *, 0 ~, 0 -)
@@ -196,12 +196,12 @@
 * setUpdateUri(Uri): ScheduleCustomAudienceUpdateRequest.Builder  [API 1+]
 ```
 
-## TestCustomAudienceManager — declaration; API 34+ (0 +, 0 *, 0 ~, 3 -)
+## TestCustomAudienceManager — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- overrideCustomAudienceRemoteInfo(AddCustomAudienceOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
-- removeCustomAudienceRemoteInfoOverride(RemoveCustomAudienceOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
-- resetAllCustomAudienceOverrides(Executor, OutcomeReceiver): void  [API 34+]
++ overrideCustomAudienceRemoteInfo(AddCustomAudienceOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
++ removeCustomAudienceRemoteInfoOverride(RemoveCustomAudienceOverrideRequest, Executor, OutcomeReceiver): void  [API 34+]
++ resetAllCustomAudienceOverrides(Executor, OutcomeReceiver): void  [API 34+]
 ```
 
 ## TrustedBiddingData — declaration; API 34+ (0 +, 6 *, 0 ~, 0 -)

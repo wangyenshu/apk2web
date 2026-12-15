@@ -29,7 +29,7 @@ public class ImsMmTelManager implements android.telephony.ims.RegistrationManage
   public static class CapabilityCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public CapabilityCallback(a2w.Hidden hidden) { }
-    public CapabilityCallback() { this((a2w.Hidden) null); }
+    public CapabilityCallback() { super(); }
     public void onCapabilitiesStatusChanged(android.telephony.ims.feature.MmTelFeature.MmTelCapabilities capabilities) { }
   }
 }

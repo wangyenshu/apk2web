@@ -311,6 +311,8 @@ public final class ApiReport {
         if (name.equals("<init>") && sub != null && sub.methods.containsKey("<init>" + desc)) return IMPL;
         // a final class's constructor made by Compat.X_new and the class's copy constructor (Link.redirectCtor)
         if (name.equals("<init>") && compat != null && compat.methods.containsKey(simple + "_new" + desc.substring(0, desc.indexOf(')') + 1) + "L" + pc.name + ";")) return IMPL;
+        // a constructor whose parameters are supertypes of the call's, which the linker calls instead (Link.redirectCtor)
+        if (name.equals("<init>") && L.widerConstructor(pc, desc) != null) return IMPL;
       }
       return MISSING;
     }

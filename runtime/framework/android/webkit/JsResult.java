@@ -36,6 +36,8 @@ public class JsResult {
     // This is the caller of the prompt and is the object that is waiting.
 
     private final ResultReceiver mReceiver;
+    /** (API 1-7: the WebView's callback proxy, a hidden class) the receiver the result goes to */
+    protected final ResultReceiver mProxy;
     // This is a basic result of a confirm or prompt dialog.
     private boolean mResult;
 
@@ -61,6 +63,7 @@ public class JsResult {
 
     public JsResult(ResultReceiver receiver) {
         mReceiver = receiver;
+        mProxy = receiver;
     }
 
     /**

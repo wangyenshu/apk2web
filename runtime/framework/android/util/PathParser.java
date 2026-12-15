@@ -178,7 +178,7 @@ public class PathParser {
     double dx = (x0 - x1) / 2.0, dy = (y0 - y1) / 2.0;
     double x1p = cos * dx + sin * dy, y1p = -sin * dx + cos * dy;
     double lambda = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry);
-    if (lambda > 1) { double s = Math.sqrt(lambda); rx *= s; ry *= s; }
+    if (lambda > 1) { double s = Math.sqrt(lambda); rx = (float) (rx * s); ry = (float) (ry * s); }
     double num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
     double den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
     double coef = den == 0 ? 0 : Math.sqrt(Math.max(0, num / den));

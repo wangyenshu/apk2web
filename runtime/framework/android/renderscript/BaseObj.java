@@ -32,6 +32,9 @@ public class BaseObj {
     return mID;
   }
   void checkValid() { if (mID == 0) throw new RSIllegalArgumentException("Invalid object."); }
+  final dalvik.system.CloseGuard guard = dalvik.system.CloseGuard.get();
+  /** the object's state from the driver (its name): the page's graphics objects have none there */
+  void updateFromNative() { mRS.validate(); }
 
   public void setName(String name) {
     if (name == null) throw new RSIllegalArgumentException("setName requires a string of non-zero length.");

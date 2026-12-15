@@ -825,10 +825,10 @@
 * writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## SignalStrengthUpdateRequest.Builder — declaration; API 31+ (0 +, 4 *, 0 ~, 0 -)
+## SignalStrengthUpdateRequest.Builder — declaration; API 31+ (1 +, 3 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 31+]
++ Builder()  [API 31+]
 * build(): SignalStrengthUpdateRequest  [API 31+]
 * setReportingRequestedWhileIdle(boolean): SignalStrengthUpdateRequest.Builder  [API 31+]
 * setSignalThresholdInfos(Collection): SignalStrengthUpdateRequest.Builder  [API 31+]
@@ -851,10 +851,10 @@
 * writeToParcel(Parcel, int): void  [API 31+]
 ```
 
-## SignalThresholdInfo.Builder — declaration; API 31+ (0 +, 6 *, 0 ~, 0 -)
+## SignalThresholdInfo.Builder — declaration; API 31+ (1 +, 5 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 31+]
++ Builder()  [API 31+]
 * build(): SignalThresholdInfo  [API 31+]
 * setHysteresisDb(int): SignalThresholdInfo.Builder  [API 34+]
 * setRadioAccessNetworkType(int): SignalThresholdInfo.Builder  [API 31+]

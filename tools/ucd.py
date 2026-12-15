@@ -118,7 +118,7 @@ def main():
     java.append('  /** canonical combining class runs */')
     java.append('  public static final String COMBINING_CLASS = %s;' % chunks(packed_runs(runs(ccc))))
     # mirroring glyphs and paired brackets (sparse: sorted pairs)
-    bmg, bpb, bpt = [], [], []
+    bmg, bpb = [], []
     for lo, hi, p in c:
         for cp in range(lo, hi):
             if 'bmg' in p and p['bmg'] not in ('<code point>', ''): bmg.append((cp, int(p['bmg'], 16)))

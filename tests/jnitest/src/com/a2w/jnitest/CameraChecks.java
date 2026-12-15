@@ -35,6 +35,9 @@ final class CameraChecks {
 
   static final String LEGACY = "legacy camera: Camera.open, parameters, preview into a SurfaceTexture, preview callbacks, autofocus, takePicture";
 
+  /** the camera checks are done with the cameras (the native camera check waits for it) */
+  static final java.util.concurrent.CountDownLatch DONE = new java.util.concurrent.CountDownLatch(1);
+
   static void run(MainActivity t) {
     new Thread(() -> {
       StringBuilder b = new StringBuilder();
@@ -53,6 +56,7 @@ final class CameraChecks {
       try { rok = recording(t, rb); } catch (Throwable e) { android.util.Log.e("JNITEST", "camera recording", e); rb.append(" recording=").append(e); rok = false; }
       final boolean rpass = rok;
       new Handler(Looper.getMainLooper()).post(() -> t.check(RECORDING, rpass, rb.toString()));
+      DONE.countDown();
     }, "camera-checks").start();
   }
 

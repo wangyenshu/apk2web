@@ -6,6 +6,6 @@ package android.telephony.mbms;
 public class DownloadStatusListener {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public DownloadStatusListener(a2w.Hidden hidden) { }
-  public DownloadStatusListener() { this((a2w.Hidden) null); }
+  public DownloadStatusListener() { super(); }
   public void onStatusUpdated(android.telephony.mbms.DownloadRequest request, android.telephony.mbms.FileInfo fileInfo, int status) { }
 }

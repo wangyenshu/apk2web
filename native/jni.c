@@ -12,7 +12,9 @@
 #define R32(a) (*(uint32_t *)(uintptr_t)(a))
 
 uint32_t jni_env, jni_vm;
+// the function tables: 32-bit entries for ARM code, 64-bit for a64 (JNIEnv* and JavaVM* point at a pointer to one)
 static uint32_t env_table[234], vm_table[8];
+static uint64_t env_table64[234], vm_table64[8];
 static uint32_t env_ptr, vm_ptr;
 
 // ---- library_jni.js
@@ -116,9 +118,10 @@ static int collect(Cpu *c, const char *sig, int mode, int first, uint32_t *out, 
       }
       continue;
     }
-    if (t == 'J' || t == 'D') { uint64_t u = va64(&va); out[n++] = (uint32_t)u; out[n++] = (uint32_t)(u >> 32); }
+    if (t == 'J') { uint64_t u = va64(&va); out[n++] = (uint32_t)u; out[n++] = (uint32_t)(u >> 32); }
+    else if (t == 'D') { uint64_t u = vad(&va); out[n++] = (uint32_t)u; out[n++] = (uint32_t)(u >> 32); }
     else if (t == 'F') {   // promoted to double through "..."
-      uint64_t u = va64(&va);
+      uint64_t u = vad(&va);
       double d; memcpy(&d, &u, 8);
       float f = (float)d; uint32_t v; memcpy(&v, &f, 4);
       out[n++] = v;
@@ -127,15 +130,31 @@ static int collect(Cpu *c, const char *sig, int mode, int first, uint32_t *out, 
   return n;
 }
 
+// a64: integers and references in X0, float and double in V0
 static void put_result(Cpu *c, char kind, uint32_t lo) {
+  if (c->a64) {
+    switch (kind) {
+      case 'V': break;
+      case 'J': c->x[0] = lo | (uint64_t)jj_hi() << 32; break;
+      case 'D': c->vr[0][0] = lo | (uint64_t)jj_hi() << 32; c->vr[0][1] = 0; break;
+      case 'F': c->vr[0][0] = lo; c->vr[0][1] = 0; break;
+      case 'Z': c->x[0] = lo & 0xFF; break;
+      case 'B': c->x[0] = (uint64_t)(int64_t)(int8_t)lo; break;
+      case 'C': c->x[0] = lo & 0xFFFF; break;
+      case 'S': c->x[0] = (uint64_t)(int64_t)(int16_t)lo; break;
+      case 'I': c->x[0] = (uint64_t)(int64_t)(int32_t)lo; break;
+      default: c->x[0] = lo;   // a reference (handle)
+    }
+    return;
+  }
   switch (kind) {
     case 'V': break;
-    case 'J': case 'D': c->r[0] = lo; c->r[1] = jj_hi(); break;
-    case 'Z': c->r[0] = lo & 0xFF; break;
-    case 'B': c->r[0] = (uint32_t)(int32_t)(int8_t)lo; break;
-    case 'C': c->r[0] = lo & 0xFFFF; break;
-    case 'S': c->r[0] = (uint32_t)(int32_t)(int16_t)lo; break;
-    default: c->r[0] = lo;
+    case 'J': case 'D': ret32(c, lo); c->r[1] = jj_hi(); break;
+    case 'Z': ret32(c, lo & 0xFF); break;
+    case 'B': ret32(c, (uint32_t)(int32_t)(int8_t)lo); break;
+    case 'C': ret32(c, lo & 0xFFFF); break;
+    case 'S': ret32(c, (uint32_t)(int32_t)(int16_t)lo); break;
+    default: ret32(c, lo);
   }
 }
 static char ret_kind(const char *sig) { char k = strchr(sig, ')')[1]; return k == '[' ? 'L' : k; }
@@ -148,7 +167,8 @@ static void call(Cpu *c, int mode, int nonvirtual) {
   if (t && t->jni_resume) {   // the call is done; its caller waits out what the Java side asked for, then gets the result
     if (!host_sleep_for(c, t->jni_wait)) return;
     t->jni_resume = 0;
-    c->r[0] = t->jni_r0; c->r[1] = t->jni_r1;
+    if (c->a64) { c->x[0] = t->jni_r0 | (uint64_t)t->jni_r1 << 32; c->vr[0][0] = t->jni_v0; c->vr[0][1] = 0; }
+    else { ret32(c, t->jni_r0); c->r[1] = t->jni_r1; }
     return;
   }
   uint32_t target = arg(c, 1);
@@ -160,7 +180,9 @@ static void call(Cpu *c, int mode, int nonvirtual) {
   put_result(c, ret_kind(sig), jj_call(id, target, slots, n));
   double wait = jj_take_wait();
   if (wait > 0 && t) {
-    t->jni_r0 = c->r[0]; t->jni_r1 = c->r[1]; t->jni_wait = wait; t->jni_resume = 1;
+    if (c->a64) { t->jni_r0 = (uint32_t)c->x[0]; t->jni_r1 = (uint32_t)(c->x[0] >> 32); t->jni_v0 = c->vr[0][0]; }
+    else { t->jni_r0 = c->r[0]; t->jni_r1 = c->r[1]; }
+    t->jni_wait = wait; t->jni_resume = 1;
     if (host_sleep_for(c, wait)) { t->jni_resume = 0; }   // (already over)
   }
 }
@@ -177,78 +199,85 @@ static void new_object(Cpu *c, int mode) {
   uint32_t id = arg(c, 2);
   uint32_t slots[64];
   int n = collect(c, msig(id), mode, 3, slots, 64);
-  c->r[0] = jj_new_object(id, slots, n);
+  ret32(c, jj_new_object(id, slots, n));
 }
 static void NewObject(Cpu *c) { new_object(c, ARGS_VARARGS); }
 static void NewObjectV(Cpu *c) { new_object(c, ARGS_VALIST); }
 static void NewObjectA(Cpu *c) { new_object(c, ARGS_JVALUES); }
-static void AllocObject(Cpu *c) { c->r[0] = jj_alloc_object(arg(c, 1)); }
+static void AllocObject(Cpu *c) { ret32(c, jj_alloc_object(arg(c, 1))); }
 
 // ---- members
 static void get_member(Cpu *c, int method) {
   const char *name = G(arg(c, 2)), *sig = G(arg(c, 3));
   uint32_t id = jj_member(arg(c, 1), name, sig, method);
   if (id) remember(method ? &mids : &fids, method ? &nmids : &nfids, id, sig);
-  c->r[0] = id;
+  ret32(c, id);
 }
 static void GetMethodID(Cpu *c) { get_member(c, 1); }
 static void GetFieldID(Cpu *c) { get_member(c, 0); }
 
 // Get<T>Field(env, obj, id) / GetStatic<T>Field(env, cls, id)
 static void GetField(Cpu *c) { uint32_t id = arg(c, 2); put_result(c, fkind(id), jj_get_field(id, arg(c, 1))); }
-// Set<T>Field(env, obj, id, value): a 64-bit value can't start in r3, so it is on the stack
+// Set<T>Field(env, obj, id, value): a 64-bit value can't start in r3, so it is on the stack (a64: X3, or V0 for
+// float and double)
 static void SetField(Cpu *c) {
   uint32_t id = arg(c, 2);
   char k = fkind(id);
+  if (c->a64) {
+    uint64_t v = k == 'F' || k == 'D' ? c->vr[0][0] : c->x[3];
+    if (k == 'F') v &= 0xFFFFFFFFu;
+    jj_set_field(id, arg(c, 1), (uint32_t)v, k == 'J' || k == 'D' ? (uint32_t)(v >> 32) : 0);
+    return;
+  }
   if (k == 'J' || k == 'D') { uint64_t v = arg64(c, 4); jj_set_field(id, arg(c, 1), (uint32_t)v, (uint32_t)(v >> 32)); }
   else jj_set_field(id, arg(c, 1), arg(c, 3), 0);
 }
 
 // ---- classes, objects, references
-static void GetVersion(Cpu *c) { c->r[0] = 0x00010006; }
-static void DefineClass(Cpu *c) { jj_throw_new(jj_find_class("java/lang/UnsupportedOperationException"), "DefineClass"); c->r[0] = 0; }
-static void FindClass(Cpu *c) { c->r[0] = jj_find_class(G(arg(c, 1))); }
-static void GetSuperclass(Cpu *c) { c->r[0] = jj_superclass(arg(c, 1)); }
-static void IsAssignableFrom(Cpu *c) { c->r[0] = jj_assignable(arg(c, 1), arg(c, 2)); }
-static void GetObjectClass(Cpu *c) { c->r[0] = jj_object_class(arg(c, 1)); }
-static void IsInstanceOf(Cpu *c) { c->r[0] = jj_instance_of(arg(c, 1), arg(c, 2)); }
-static void NewGlobalRef(Cpu *c) { c->r[0] = jj_new_global(arg(c, 1)); }
+static void GetVersion(Cpu *c) { ret32(c, 0x00010006); }
+static void DefineClass(Cpu *c) { jj_throw_new(jj_find_class("java/lang/UnsupportedOperationException"), "DefineClass"); ret32(c, 0); }
+static void FindClass(Cpu *c) { ret32(c, jj_find_class(G(arg(c, 1)))); }
+static void GetSuperclass(Cpu *c) { ret32(c, jj_superclass(arg(c, 1))); }
+static void IsAssignableFrom(Cpu *c) { ret32(c, jj_assignable(arg(c, 1), arg(c, 2))); }
+static void GetObjectClass(Cpu *c) { ret32(c, jj_object_class(arg(c, 1))); }
+static void IsInstanceOf(Cpu *c) { ret32(c, jj_instance_of(arg(c, 1), arg(c, 2))); }
+static void NewGlobalRef(Cpu *c) { ret32(c, jj_new_global(arg(c, 1))); }
 static void DeleteGlobalRef(Cpu *c) { jj_delete_global(arg(c, 1)); }
 static void DeleteLocalRef(Cpu *c) {}
-static void NewLocalRef(Cpu *c) { c->r[0] = jj_new_local(arg(c, 1)); }
-static void IsSameObject(Cpu *c) { c->r[0] = jj_same(arg(c, 1), arg(c, 2)); }
-static void GetObjectRefType(Cpu *c) { c->r[0] = jj_ref_type(arg(c, 1)); }
-static void PushLocalFrame(Cpu *c) { jj_enter(); c->r[0] = 0; }
-static void PopLocalFrame(Cpu *c) { c->r[0] = jj_pop_frame(arg(c, 1)); }
-static void EnsureLocalCapacity(Cpu *c) { c->r[0] = 0; }
-static void Ok(Cpu *c) { c->r[0] = 0; }
+static void NewLocalRef(Cpu *c) { ret32(c, jj_new_local(arg(c, 1))); }
+static void IsSameObject(Cpu *c) { ret32(c, jj_same(arg(c, 1), arg(c, 2))); }
+static void GetObjectRefType(Cpu *c) { ret32(c, jj_ref_type(arg(c, 1))); }
+static void PushLocalFrame(Cpu *c) { jj_enter(); ret32(c, 0); }
+static void PopLocalFrame(Cpu *c) { ret32(c, jj_pop_frame(arg(c, 1))); }
+static void EnsureLocalCapacity(Cpu *c) { ret32(c, 0); }
+static void Ok(Cpu *c) { ret32(c, 0); }
 
 // ---- exceptions
-static void Throw(Cpu *c) { c->r[0] = jj_throw(arg(c, 1)); }
-static void ThrowNew(Cpu *c) { c->r[0] = jj_throw_new(arg(c, 1), G(arg(c, 2))); }
-static void ExceptionOccurred(Cpu *c) { c->r[0] = jj_exception(); }
-static void ExceptionCheck(Cpu *c) { c->r[0] = jj_exception() != 0; }
+static void Throw(Cpu *c) { ret32(c, jj_throw(arg(c, 1))); }
+static void ThrowNew(Cpu *c) { ret32(c, jj_throw_new(arg(c, 1), G(arg(c, 2)))); }
+static void ExceptionOccurred(Cpu *c) { ret32(c, jj_exception()); }
+static void ExceptionCheck(Cpu *c) { ret32(c, jj_exception() != 0); }
 static void ExceptionDescribe(Cpu *c) { jj_exception_describe(); }
 static void ExceptionClear(Cpu *c) { jj_exception_clear(); }
 static void FatalError(Cpu *c) { fatal("JNI FatalError: %s", (const char *)G(arg(c, 1))); }
 
 // ---- strings
-static void NewString(Cpu *c) { c->r[0] = jj_new_string_utf16(arg(c, 1), arg(c, 2)); }
-static void GetStringLength(Cpu *c) { c->r[0] = jj_string_len(arg(c, 1)); }
-static void GetStringChars(Cpu *c) { if (arg(c, 2)) *(uint8_t *)G(arg(c, 2)) = 1; c->r[0] = jj_string_utf16(arg(c, 1)); }
+static void NewString(Cpu *c) { ret32(c, jj_new_string_utf16(arg(c, 1), arg(c, 2))); }
+static void GetStringLength(Cpu *c) { ret32(c, jj_string_len(arg(c, 1))); }
+static void GetStringChars(Cpu *c) { if (arg(c, 2)) *(uint8_t *)G(arg(c, 2)) = 1; ret32(c, jj_string_utf16(arg(c, 1))); }
 static void ReleaseStringChars(Cpu *c) { free(G(arg(c, 2))); }
-static void NewStringUTF(Cpu *c) { c->r[0] = arg(c, 1) ? jj_new_string_utf(G(arg(c, 1))) : 0; }
-static void GetStringUTFLength(Cpu *c) { c->r[0] = jj_string_utf_len(arg(c, 1)); }
-static void GetStringUTFChars(Cpu *c) { if (arg(c, 2)) *(uint8_t *)G(arg(c, 2)) = 1; c->r[0] = jj_string_utf(arg(c, 1)); }
+static void NewStringUTF(Cpu *c) { ret32(c, arg(c, 1) ? jj_new_string_utf(G(arg(c, 1))) : 0); }
+static void GetStringUTFLength(Cpu *c) { ret32(c, jj_string_utf_len(arg(c, 1))); }
+static void GetStringUTFChars(Cpu *c) { if (arg(c, 2)) *(uint8_t *)G(arg(c, 2)) = 1; ret32(c, jj_string_utf(arg(c, 1))); }
 static void GetStringRegion(Cpu *c) { jj_string_region16(arg(c, 1), arg(c, 2), arg(c, 3), arg(c, 4)); }
 static void GetStringUTFRegion(Cpu *c) { jj_string_region_utf(arg(c, 1), arg(c, 2), arg(c, 3), arg(c, 4)); }
 
 // ---- arrays
 static const char KINDS[8] = {'Z', 'B', 'C', 'S', 'I', 'J', 'F', 'D'};
 static const int SIZES[8] = {1, 1, 2, 2, 4, 8, 4, 8};
-static void GetArrayLength(Cpu *c) { c->r[0] = jj_array_len(arg(c, 1)); }
-static void NewObjectArray(Cpu *c) { c->r[0] = jj_new_object_array(arg(c, 1), arg(c, 2), arg(c, 3)); }
-static void GetObjectArrayElement(Cpu *c) { c->r[0] = jj_get_element(arg(c, 1), arg(c, 2)); }
+static void GetArrayLength(Cpu *c) { ret32(c, jj_array_len(arg(c, 1))); }
+static void NewObjectArray(Cpu *c) { ret32(c, jj_new_object_array(arg(c, 1), arg(c, 2), arg(c, 3))); }
+static void GetObjectArrayElement(Cpu *c) { ret32(c, jj_get_element(arg(c, 1), arg(c, 2))); }
 static void SetObjectArrayElement(Cpu *c) { jj_set_element(arg(c, 1), arg(c, 2), arg(c, 3)); }
 static uint32_t elements(uint32_t h, uint32_t esize, uint32_t is_copy) {
   uint32_t n = jj_array_len(h);
@@ -262,31 +291,31 @@ static void release(uint32_t h, uint32_t buf, uint32_t mode, uint32_t esize) {
   if (mode != 1) free(G(buf));                                        // 2 (ABORT): free only
 }
 #define ARR(i, T) \
-  static void New##T##Array(Cpu *c) { c->r[0] = jj_new_array(KINDS[i], arg(c, 1)); } \
-  static void Get##T##ArrayElements(Cpu *c) { c->r[0] = elements(arg(c, 1), SIZES[i], arg(c, 2)); } \
+  static void New##T##Array(Cpu *c) { ret32(c, jj_new_array(KINDS[i], arg(c, 1))); } \
+  static void Get##T##ArrayElements(Cpu *c) { ret32(c, elements(arg(c, 1), SIZES[i], arg(c, 2))); } \
   static void Release##T##ArrayElements(Cpu *c) { release(arg(c, 1), arg(c, 2), arg(c, 3), SIZES[i]); } \
   static void Get##T##ArrayRegion(Cpu *c) { jj_array_get(arg(c, 1), arg(c, 2), arg(c, 3), arg(c, 4)); } \
   static void Set##T##ArrayRegion(Cpu *c) { jj_array_set(arg(c, 1), arg(c, 2), arg(c, 3), arg(c, 4), SIZES[i]); }
 ARR(0, Boolean) ARR(1, Byte) ARR(2, Char) ARR(3, Short) ARR(4, Int) ARR(5, Long) ARR(6, Float) ARR(7, Double)
-static void GetPrimitiveArrayCritical(Cpu *c) { uint32_t h = arg(c, 1); c->r[0] = elements(h, jj_array_esize(h), arg(c, 2)); }
+static void GetPrimitiveArrayCritical(Cpu *c) { uint32_t h = arg(c, 1); ret32(c, elements(h, jj_array_esize(h), arg(c, 2))); }
 static void ReleasePrimitiveArrayCritical(Cpu *c) { uint32_t h = arg(c, 1); release(h, arg(c, 2), arg(c, 3), jj_array_esize(h)); }
 
 // ---- natives, monitors, VM, buffers
 static void RegisterNatives(Cpu *c) {
   uint32_t cls = arg(c, 1), m = arg(c, 2), n = arg(c, 3);
-  for (uint32_t i = 0; i < n; i++, m += 12) jj_register_native(cls, G(R32(m)), G(R32(m + 4)), R32(m + 8));
-  c->r[0] = 0;
+  for (uint32_t i = 0; i < n; i++, m += 3 * PSZ) jj_register_native(cls, G((uint32_t)rdp(m)), G((uint32_t)rdp(m + PSZ)), (uint32_t)rdp(m + 2 * PSZ));   // JNINativeMethod
+  ret32(c, 0);
 }
-static void GetJavaVM(Cpu *c) { R32(arg(c, 1)) = vm_ptr; c->r[0] = 0; }
+static void GetJavaVM(Cpu *c) { wrp(arg(c, 1), vm_ptr); ret32(c, 0); }
 // direct buffers over native memory: the page mirrors their bytes at native call boundaries, so when the memory is
 // freed the mirror must go (else the next synchronization writes into the heap) — host.c's free/realloc report it
 #define MAX_DIRECT 4096
 static uint32_t direct_lo[MAX_DIRECT];
 static int direct_n;
 static void NewDirectByteBuffer(Cpu *c) {
-  uint32_t a = arg(c, 1), n = (uint32_t)arg64(c, 2);
+  uint32_t a = arg(c, 1), n = (uint32_t)(c->a64 ? argx(c, 2) : arg64(c, 2));
   if (direct_n < MAX_DIRECT) direct_lo[direct_n++] = a;
-  c->r[0] = jj_new_direct_buffer(a, n);
+  ret32(c, jj_new_direct_buffer(a, n));
 }
 void jni_memory_freed(uint32_t p, uint32_t size) {
   if (!direct_n || !p) return;
@@ -295,13 +324,13 @@ void jni_memory_freed(uint32_t p, uint32_t size) {
     if (direct_lo[i] >= p && direct_lo[i] < p + size) { direct_lo[i] = direct_lo[--direct_n]; hit = 1; }
   if (hit) jj_freed(p, size);
 }
-static void GetDirectBufferAddress(Cpu *c) { c->r[0] = jj_direct_address(arg(c, 1)); }
-static void GetDirectBufferCapacity(Cpu *c) { c->r[0] = jj_direct_capacity(arg(c, 1)); c->r[1] = 0; }
+static void GetDirectBufferAddress(Cpu *c) { ret32(c, jj_direct_address(arg(c, 1))); }
+static void GetDirectBufferCapacity(Cpu *c) { ret64(c, jj_direct_capacity(arg(c, 1))); }
 
-static void vm_DestroyJavaVM(Cpu *c) { c->r[0] = 0; }
-static void vm_AttachCurrentThread(Cpu *c) { if (arg(c, 1)) R32(arg(c, 1)) = env_ptr; c->r[0] = 0; }
-static void vm_DetachCurrentThread(Cpu *c) { c->r[0] = 0; }
-static void vm_GetEnv(Cpu *c) { if (arg(c, 1)) R32(arg(c, 1)) = env_ptr; c->r[0] = 0; }
+static void vm_DestroyJavaVM(Cpu *c) { ret32(c, 0); }
+static void vm_AttachCurrentThread(Cpu *c) { if (arg(c, 1)) wrp(arg(c, 1), env_ptr); ret32(c, 0); }
+static void vm_DetachCurrentThread(Cpu *c) { ret32(c, 0); }
+static void vm_GetEnv(Cpu *c) { if (arg(c, 1)) wrp(arg(c, 1), env_ptr); ret32(c, 0); }
 
 static void unimpl(Cpu *c) { fatal("JNI function %s is not implemented", hook_name(current_hook)); }
 
@@ -369,9 +398,13 @@ void jni_init(void) {
   vm_table[5] = hook_stub_address(hook_register("DetachCurrentThread", vm_DetachCurrentThread));
   vm_table[6] = hook_stub_address(hook_register("GetEnv", vm_GetEnv));
   vm_table[7] = vm_table[4];   // AttachCurrentThreadAsDaemon
-  static uint32_t envs, vms;
-  envs = GA(env_table);
-  vms = GA(vm_table);
+  static uint64_t envs, vms;
+  if (emu_a64) {
+    for (int i = 0; i < 234; i++) env_table64[i] = env_table[i];
+    for (int i = 0; i < 8; i++) vm_table64[i] = vm_table[i];
+  }
+  envs = emu_a64 ? GA(env_table64) : GA(env_table);
+  vms = emu_a64 ? GA(vm_table64) : GA(vm_table);
   env_ptr = jni_env = GA(&envs);
   vm_ptr = jni_vm = GA(&vms);
 }

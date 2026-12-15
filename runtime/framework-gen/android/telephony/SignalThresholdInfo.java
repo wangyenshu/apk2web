@@ -41,7 +41,7 @@ public final class SignalThresholdInfo implements android.os.Parcelable {
     private int[] a2w$thresholds;
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Builder(a2w.Hidden hidden) { }
-    @a2w.Derived public Builder() { this((a2w.Hidden) null); }
+    public Builder() { super(); }
     @a2w.Derived public android.telephony.SignalThresholdInfo build() { android.telephony.SignalThresholdInfo x = new android.telephony.SignalThresholdInfo((a2w.Hidden) null); x.a2w$hysteresisDb = this.a2w$hysteresisDb; x.a2w$radioAccessNetworkType = this.a2w$radioAccessNetworkType; x.a2w$signalMeasurementType = this.a2w$signalMeasurementType; x.a2w$thresholds = this.a2w$thresholds; return x; }
     @a2w.Derived public android.telephony.SignalThresholdInfo.Builder setHysteresisDb(int hysteresisDb) { this.a2w$hysteresisDb = hysteresisDb; return this; }
     @a2w.Derived public android.telephony.SignalThresholdInfo.Builder setRadioAccessNetworkType(int ran) { this.a2w$radioAccessNetworkType = ran; return this; }

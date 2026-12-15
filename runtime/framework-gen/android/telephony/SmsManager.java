@@ -188,7 +188,7 @@ public final class SmsManager {
   public static abstract class FinancialSmsCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public FinancialSmsCallback(a2w.Hidden hidden) { }
-    public FinancialSmsCallback() { this((a2w.Hidden) null); }
+    public FinancialSmsCallback() { super(); }
     public abstract void onFinancialSmsMessages(android.database.CursorWindow p0);
   }
 }

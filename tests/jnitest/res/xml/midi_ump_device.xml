@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<devices>
+  <device manufacturer="a2w" product="UMP Loop">
+    <port name="loop" />
+  </device>
+</devices>

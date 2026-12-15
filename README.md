@@ -3,14 +3,15 @@
 Converts an Android app into a static web site:
 
 * Java and Kotlin bytecode is compiled to WebAssembly (TeaVM 0.16, WebAssembly GC).
-* 32-bit ARM native libraries run in an ARM interpreter compiled to WebAssembly.
+* ARM native libraries (32-bit `armeabi-v7a` and `armeabi`, 64-bit `arm64-v8a`) run in an ARM interpreter compiled to
+  WebAssembly.
 * A Java reimplementation of the Android framework draws into an HTML canvas.
 
 The output needs only static file hosting.
 
 ## Requirements
 
-* JDK 17+, Maven, Python 3.
+* JDK 21+, Maven, Python 3.
 * Optional: an `android.jar` (`--android-jar`, or the newest under `$ANDROID_HOME/platforms`). It supplies the shapes
   of classes the framework does not implement.
 * Emscripten, only to rebuild `native/` (`native/prebuilt/` holds a built emulator).
@@ -30,7 +31,8 @@ python3 -m http.server -d OUT          # serve over HTTP; file:// URLs do not wo
 | `--screen WxH@DPI` | device screen (default 800x480@240, rotated to the launcher activity's orientation) |
 | `--orientation land\|port` | orientation (default: the launcher activity's, else portrait) |
 | `--sdk N` | API level the app sees (default `max(19, minSdkVersion)`; resources are resolved for it) |
-| `--abi ABI` | native ABI (default `armeabi-v7a`, else `armeabi`); `--no-native` skips native code |
+| `--abi ABI` | native ABI (default `armeabi-v7a`, else `armeabi`, else `arm64-v8a`); `--no-native` skips native code |
+| `--gms` / `--no-gms` | give the app Google Play services (microG's, below) or not (default: when it uses Google Play services' or Firebase's client libraries) |
 | `--android-jar PATH` | android.jar for class shapes |
 | `--drop PKG` / `--keep PKG` | add to / remove from the SDK packages replaced by no-op stubs (ads, analytics, crash reporting) |
 | `--title TEXT` | page title (default: the app label) |
@@ -51,8 +53,47 @@ databases, external storage) is stored in IndexedDB per package.
 | `.xapk` | APKPure set: APKs merged, `Android/obb/` expansion files kept |
 | `.apkm` | APKMirror set: APKs merged (encrypted files are refused) |
 | `.zip` of APKs | merged (SAI and similar) |
-| `.aab` | universal APK built with bundletool |
+| `.aab` | universal APK built with bundletool, with the on-demand and fast-follow asset packs it leaves out merged in |
 | `.obb` | expansion file, placed at `Android/obb/<package>/main.<version>.<package>.obb` |
+
+Modules and asset packs merged into the app (from split sets and app bundles) are installed as Google's Play libraries
+see them (`com.android.dynamic.apk.fused.modules`, as in bundletool's standalone APKs): feature delivery finds its
+modules installed, and asset delivery finds every pack, on-demand and fast-follow ones too, in the app's assets
+(`getPackLocation`: `APK_ASSETS`, as for install-time packs). Play's download of packs into the app's files
+(`fetch`, then a `STORAGE_FILES` location) is not emulated: apps that read packs from the location's `assetsPath`
+alone, without checking its storage method, don't find them.
+
+The certificate the package is signed with (APK Signature Scheme v2 or v3, else the JAR signature; a split set's, or
+an app bundle's own JAR signature) is the app's signature in `PackageManager` (`signatures`, `signingInfo`,
+`hasSigningCertificate`): apps that check their own signature, and Google's APIs that send it with requests, see the
+original one. An unsigned APK shows a one-byte placeholder.
+
+### Google Play services
+
+Apps built with Google Play services' or Firebase's client libraries find the packages `com.google.android.gms`,
+`com.google.android.gsf` and `com.android.vending` installed, signed with Google's certificate and at the version of
+[microG](https://github.com/microg/GmsCore) 0.3.18.252432, as microG presents them (`a2w.gms`; protocols from microG's
+AIDL files, `tools/microg.py`). The client libraries in the app talk to them unchanged:
+
+| Service | Answers |
+| --- | --- |
+| availability (`GoogleApiAvailability`) | `SUCCESS` |
+| fused location (`FusedLocationProviderClient`, `SettingsClient`) | last and current location, updates to callbacks, listeners and pending intents, availability, settings checks, mock mode, over the page's geolocation |
+| geofences, activity recognition | not available (`GEOFENCE_NOT_AVAILABLE`, `API_NOT_CONNECTED`) |
+| other APIs through the service broker | `API_UNAVAILABLE` (the task fails with an `ApiException`) |
+| advertising id | the zero id, ad tracking limited |
+| push registration (FCM tokens, GCM) | `SERVICE_NOT_AVAILABLE`, as microG answers without a device check-in |
+| `ProviderInstaller` | succeeds (TLS is the browser's) |
+| sign-in, account and Play Store activities | `RESULT_CANCELED` |
+| in-app review (`ReviewManager`) | a no-op review flow (it completes without showing anything, as when Play does not show it) |
+| in-app updates (`AppUpdateManager`) | no update available |
+| install referrer (`InstallReferrerClient`) | an organic install from Google Play, as microG reports it |
+| Play Integrity | `PLAY_STORE_ACCOUNT_NOT_FOUND` (no Google account, so no verdict for the app's server) |
+| feature delivery (`SplitInstallManager`), asset delivery (`AssetPackManager`) | the bundle's modules and asset packs (on-demand and fast-follow too) are installed, merged into the app (packs in its assets); others are unavailable |
+| billing, licensing (LVL) | no service: the billing library reports `BILLING_UNAVAILABLE`; the licensing check cannot connect, and nothing says the app is licensed |
+
+Code that Google Play services load into the app (dynamite modules: Maps, ML Kit's unbundled models, Ads) is not
+there; those APIs fail as on a device without the module.
 
 Output in `OUT/`: `index.html`, `hw.js` (browser side), `gles.js` (OpenGL ES), `app.wasm`, `res.json` (resolved
 resources), `app.apk` (assets, drawables and native libraries are read from it), `emu.js`/`emu.wasm` (ARM
@@ -66,14 +107,14 @@ Pages; `.github/workflows/test.yml` builds and converts the test app.
 
 | Methods | API 19 | API 35 |
 | --- | ---: | ---: |
-| implemented (`+`) | 28,898 | 51,877 |
-| derived data-class accessors (`*`) | 170 | 1,734 |
-| fixed answer (`~`) | 1,385 | 2,537 |
-| missing (`-`) | 129 | 502 |
+| implemented (`+`) | 29,049 | 52,744 |
+| derived data-class accessors (`*`) | 138 | 1,256 |
+| fixed answer (`~`) | 1,395 | 2,650 |
+| missing (`-`) | 0 | 0 |
 | total | 30,582 | 56,650 |
 
-API 19 is the level an app with `minSdkVersion` up to 19 sees. Across levels 1 to 36 (removed APIs included), 727
-of 58,913 methods are missing; 526 of these are in the 1,045 classes declared from the SDK. `+` means a real
+API 19 is the level an app with `minSdkVersion` up to 19 sees. Across levels 1 to 36 (removed APIs included), 0
+of 58,913 methods are missing; 0 of these are in the 799 classes declared from the SDK. `+` means a real
 implementation, not identical behaviour (see [Limits](#limits)). [docs/API.md](docs/API.md) lists every class, method
 and field with its levels and status, and explains how members that differ between levels are linked.
 [docs/INTERNALS.md](docs/INTERNALS.md) describes the converter and the runtime.
@@ -107,11 +148,16 @@ Implemented areas:
   through a page text field; AOSP's movement methods (links, arrow keys, word and line movement, text scrolling)
   and `Selection`.
 * Resources: configuration qualifiers, platform and AppCompat themes, drawables (vector, shape, layer, state, ripple,
-  nine-patch, adaptive icons), color state lists, fonts, assets.
+  nine-patch, adaptive icons), color state lists, fonts, assets. Resource loaders (`ResourcesLoader` with providers
+  from APKs, resource tables, directories and assets providers) and the app's own fabricated overlays
+  (`OverlayManager`, `FabricatedOverlay`) override values, raw files and drawables read through `Resources`' getters.
 * Graphics: `Canvas` on the 2D canvas API, bitmaps, styled text and text layout; `ImageDecoder` (AOSP's, decoding with
-  the page's codecs: target sizes, crops, post-processors, nine-patches, animated GIFs); OpenGL ES 1.1 and 2.0 (Java and
-  native) and 3.0 (Java) on WebGL 2; `SurfaceView` drawn from a thread; `TextureView` and `SurfaceTexture` (canvas,
-  media and GL producers; external textures); `PixelCopy`.
+  the page's codecs: target sizes, crops, post-processors, nine-patches, animated GIFs); OpenGL ES 1.1, 2.0 and 3.0
+  (Java and native code; ETC2 and EAC textures decoded where the browser lacks them) on WebGL 2; `SurfaceView` drawn
+  from a thread; `TextureView` and `SurfaceTexture` (canvas,
+  media and GL producers; external textures); `PixelCopy`; `android.media.effect` (AOSP's image filters' shaders run
+  in the app's GL context: color, tone, vignette, grain, fisheye, flip, crop, rotate, straighten, auto-fix, red eye,
+  bitmap overlay; the background replacer is not supported).
 * Printing: `PrintManager.print` runs the app's `PrintDocumentAdapter` (layout, then every page written) and hands the
   PDF to the browser's print dialog; `PdfDocument` and `PrintedPdfDocument` draw pages on canvases and write PDF files
   (each page an image at 144 dpi); `android.print`'s attributes, media sizes, documents and job information are AOSP's.
@@ -127,13 +173,18 @@ Implemented areas:
   browser's media controls, whose buttons control it); audio effects (AOSP's `android.media.audiofx`: `Equalizer`,
   `BassBoost`, `Virtualizer`, `PresetReverb` and `EnvironmentalReverb`, `LoudnessEnhancer`, `DynamicsProcessing` and
   `Visualizer` process and analyse tracks and players on Web Audio, auxiliary effects take sends, and echo cancellation,
-  gain control and noise suppression set the microphone's constraints); preferences (and `java.util.prefs` in files),
+  gain control and noise suppression set the microphone's constraints); MIDI (`MidiManager` with the app's
+  `MidiDeviceService` and `MidiUmpDeviceService` devices, bound while opened, and the browser's Web MIDI ports as USB
+  devices; AOSP's ports, dispatchers, connections and device status); `JetPlayer` (JET files' segments, queue, mute flags, clips
+  and events, played by a General MIDI synthesizer of the runtime's; a file's DLS instruments are not used); preferences (and `java.util.prefs` in files),
   files (`RandomAccessFile` and `FileChannel` with positional I/O, transfers and locks; `android.system.Os`
   descriptors, pipes and socket pairs; `ParcelFileDescriptor` with reliable pipes, numbers and close listeners;
   AOSP's `FileUtils`), SQLite (sql.js: cursors and statements, `SQLiteRawStatement`, custom scalar and aggregate
   functions); `java.net.URL` and the Apache HTTP client over XMLHttpRequest, with `HttpResponseCache` (or an app's
   `ResponseCache`) consulted as OkHttp does (fresh responses served, stale ones revalidated); `HttpEngine` (Cronet's
-  `UrlRequest` and `BidirectionalStream` callbacks, uploads, cancellation, its URL connections). The network security
+  `UrlRequest` and `BidirectionalStream` callbacks, uploads, cancellation, its URL connections); RTP audio
+  (`android.net.rtp`: a group mixes the microphone, its streams and the speaker every 20 ms, G.711 codecs, RFC 2833 DTMF;
+  over the loopback interface, as other sockets). The network security
   config (`android:networkSecurityConfig`, or the manifest's cleartext default): `NetworkSecurityPolicy`, and the
   trust anchors, pins and debug overrides of the default trust manager (the AndroidNSSP provider, first, as on a
   device); `X509TrustManagerExtensions`, `SslCertificate`, `SslError`; `KeyChain` with an empty credential store.
@@ -150,7 +201,9 @@ Implemented areas:
   gravity, linear acceleration, game, geomagnetic and absolute rotation vectors, orientation, and a magnetic field
   derived from the compass heading), in the app's display frame, with `SensorManager`'s math and `GeomagneticField`;
   location from the browser's geolocation (`gps`, `network`, `fused`, `passive` and test providers, `Criteria`,
-  `LocationRequest`, proximity alerts); vibration and haptic feedback (`navigator.vibrate`); text to speech
+  `LocationRequest`, proximity alerts), mean sea level altitudes (AOSP's `AltitudeConverter` with its geoid map);
+  faces found in bitmaps by the browser's face detector (`FaceDetector`, Shape Detection API; none found without
+  one); vibration and haptic feedback (`navigator.vibrate`); text to speech
   (`speechSynthesis`); notifications as page notifications (the Notification API: channels and groups, styles,
   actions, `recoverBuilder`, clicks to the content intent); `Settings` (the system, secure and global tables with a
   device's defaults and SettingsProvider's write permissions), wake locks (screen locks keep the page's screen on through
@@ -165,7 +218,10 @@ Implemented areas:
   manager: initialization syncs, manual, automatic, upload and periodic syncs, settings kept in the page's storage,
   status observers); `LauncherApps` for the app's launcher activities; wallpapers (`WallpaperManager` keeps the system
   and lock wallpapers an app sets, their ids and files; AOSP's `WallpaperColors` with its quantizers and color
-  scoring); the media store (AOSP's `MediaStore` on an in-process MediaProvider: images, video, audio, downloads and
+  scoring); live wallpapers (the app's `WallpaperService`: the live wallpaper picker's preview, from
+  `ACTION_CHANGE_LIVE_WALLPAPER` or as the page's start when the app has no launcher activity, sets it; the engine
+  then draws behind windows that show the wallpaper and on the home screen, with offsets, commands, touches and
+  colors; the image wallpaper shows there otherwise); the media store (AOSP's `MediaStore` on an in-process MediaProvider: images, video, audio, downloads and
   files in the shared storage's directories with MediaProvider's directory and type rules, pending and trashed items
   and the query arguments that match them, scans of written files, renames that move the file, generations,
   thumbnails, the write, trash, favorite and delete requests as dialogs); the provider contracts (AOSP's
@@ -188,7 +244,10 @@ Implemented areas:
   and signal strengths, scans, APNs, subscription plans, emergency numbers, IMS and MBMS parcels) are AOSP's.
   `PhoneNumberUtils` and `PhoneNumberFormattingTextWatcher` (AOSP's) format, parse and compare numbers with
   libphonenumber and its metadata for every region (as AOSP repackages it). `RenderNode` display lists and `RenderEffect`
-  (blur, offset, color filter, blend, chain, bitmap and shader effects).
+  (blur, offset, color filter, blend, chain, bitmap, shader and runtime shader effects). `RuntimeShader` runs AGSL
+  programs with WebGL 2 (uniforms, color uniforms and child shaders, checked as Skia checks them), and `Mesh` with
+  `MeshSpecification` draws AGSL vertex and fragment programs (`Canvas.drawMesh`, blended with the paint in any
+  `BlendMode`).
 * Java: threads with blocking monitors and `java.util.concurrent`, reflection from per-app tables, XML, JSON,
   `java.time`, Unicode data and character names, `SecurityManager` as on Android (none can be set); `Debug` memory figures from the
   page's heap; JUnit 3 and `android.test`'s assertions and test cases (suites are made from test case
@@ -246,16 +305,58 @@ Implemented areas:
   algorithm (`Bidi`, `ArabicShaping`, and `java.text.Bidi` over it), `BigDecimal`, `MessagePattern`, `Edits`.
 * SDK classes the framework does not implement are declared from `android.jar`: apps that subclass them or read their
   constants link and run, data classes keep their values, and hardware the page lacks answers as on a device without
-  it ([tools/genapi-absent.txt](tools/genapi-absent.txt)).
-* Native code: ARMv7-A, Thumb-2, VFPv4, NEON and ARMv5TE; all `JNIEnv` functions, pthreads, signals, `dlopen`,
-  GLES and EGL, a host libc. Tested engines: Unity 3 (Mono), cocos2d-x, libGDX, SDL, custom C++ engines.
+  it ([tools/genapi-absent.txt](tools/genapi-absent.txt)). The data classes of absent hardware that apps build, parcel
+  or parse themselves are AOSP's: Bluetooth (devices from parcels, LE scan settings, filters, records and results,
+  advertising data, GATT services, codecs), NFC (`NdefRecord`, `NdefMessage`, `Tag`, polling frames), telecom (call
+  audio states, disconnect causes, phone accounts and handles, status hints, video profiles, call attributes,
+  endpoints and exceptions, connection requests), virtual devices, identity documents (`IdentityCredentialStore`
+  answers that there is no secure store; access control profiles, personalization data), lights requests, carrier identifiers
+  and PDUs, the TV input framework's broadcast info requests and responses, ads, recordings, ratings and
+  `TvContract`, `TvInputInfo` (built from the app's TV input service and its meta-data); their services and views
+  (`TvInputService`, `TvView`) are made as on such a device. The SDK sandbox
+  is disabled (`SdkSandboxManager`: SDKs do not load in a sandbox, app-owned SDK interfaces are kept); AdServices
+  (ad id, app set id, topics, measurement, custom audiences, ad selection, protected signals) and on-device
+  personalization have no service: requests fail as AOSP's do when it cannot be found (personalization reports
+  itself disabled), and their data classes are AOSP's; the old
+  Dalvik calls (`VMDebug`, `VMStack`, `Zygote`, which cannot fork) answer as the page can.
+* Native code: ARMv7-A, Thumb-2, VFPv4, NEON and ARMv5TE; AArch64 (ARMv8.0-A with floating point, Advanced SIMD,
+  CRC32, AES, SHA-1, SHA-256 and LSE atomics); all `JNIEnv` functions, pthreads, signals, `dlopen`,
+  `dl_iterate_phdr`, ELF thread-local storage, Android's packed relocations, GLES and EGL, a host libc. An app
+  with libraries for both runs its 32-bit ones (`--abi arm64-v8a` chooses the others). Tested engines: Unity 3
+  (Mono), cocos2d-x, libGDX, SDL, custom C++ engines.
+* `NativeActivity` and the NDK's libandroid: the native activity (with `native_app_glue` as apps build it),
+  `ALooper`, input queues and events, `AConfiguration`, `AAssetManager`, native windows (GL through the page's GL
+  canvas, or software buffers through `ANativeWindow_lock`), sensors, `AChoreographer` and `ATrace`; OpenSL ES
+  (buffer queue players and recorders, players of files, asset fds and URIs, decoding to PCM) and AAudio (callback
+  and blocking streams, output and input, also when loaded with `dlopen` as Oboe and FMOD do), over the page's audio;
+  the camera (camera2's NDK: cameras and their characteristics as NDK metadata, sessions, repeating and single
+  requests with their results) and image readers (`AImageReader`, `AImage` planes), over the page's cameras;
+  libmediandk (`AMediaFormat`, `AMediaCodec` in synchronous and asynchronous mode with output and input surfaces,
+  `AMediaExtractor` over fds, URIs and the app's data sources, `AMediaMuxer`, `AMediaCrypto` and `AMediaDrm` with
+  ClearKey), over the runtime's codecs and containers: ARM or AArch64 code (`native/libandroid`) the page loads before
+  the app's libraries when they use it.
 
 ## Limits
 
-* 32-bit ARM only: native code only for `arm64-v8a` or `x86` gets `UnsatisfiedLinkError`. Native code is
-  interpreted (tens of millions of ARM instructions per second).
-* Not provided: camera, Bluetooth, OpenSL ES, `NativeActivity`, Vulkan, GLES 3 for native code (beyond vertex array objects), GLES 3.1 features WebGL 2 lacks
-  (compute shaders, storage buffers, indirect draws), ELF TLS, packed relocations, network sockets (sockets connect
+* ARM only: native code only for `x86` or `x86_64` gets `UnsatisfiedLinkError`. Native code is interpreted (tens
+  of millions of instructions per second). The AArch64 interpreter has ARMv8.0-A and the extensions above, not the
+  later ones (half-precision arithmetic, dot product, SVE...), which the CPU features it reports leave out; its
+  floating-point arithmetic rounds to nearest (FPCR's other rounding modes apply to conversions and rounding
+  instructions), and neither interpreter keeps the cumulative floating-point exception flags. An instruction or
+  system register outside these, or a raw `svc` system call other than `getpid`, `gettid`, `sched_yield` and the
+  user ids (code that bypasses libc), runs the app's `SIGILL` handler, or without one stops the page with a message.
+  Thread-local storage has 128 KB per thread. A load or store below 1 KB (a null pointer) or past the end of memory
+  runs the app's `SIGSEGV` handler from generated code (a JIT's null checks, as Mono's); in the app's libraries it is
+  logged and goes on (a null pointer reads what the first kilobyte holds), so that an emulation gap does not end in a
+  crash reporter. The registers of a faulting instruction are as it left them (a load's target written, base
+  registers updated), its pc the instruction's.
+* Native media: an `AImage` has no hardware buffer, a muxer cannot append to an existing file, and there are no secure
+  decoders (ClearKey needs none); sources native code passes as fds or its own data sources are read whole before
+  the extractor opens them.
+* Not provided: Bluetooth, OpenSL ES MIDI players, 3D audio and audio effects (their settings are kept),
+  Vulkan (the loader is a device's without a driver: engines fall back to
+  OpenGL ES), GLES 3.1 and 3.2 contexts and what WebGL 2 lacks of them (compute shaders, storage buffers, indirect
+  draws; engines that need GLES 3.1, such as Unreal's mobile renderer, don't run), texture swizzles, network sockets (sockets connect
   only on the loopback interface; TLS sockets too), processes (`Runtime.exec`), other apps' providers, accessibility
   services, autofill, drag and drop out of the app (drags inside it work), an
   on-screen keyboard for custom views. Views don't cast elevation shadows (they do clip to their outlines).
@@ -272,7 +373,7 @@ Implemented areas:
   GNSS), no `Geocoder`.
 * Media: no DRM, codecs or extractors; no offloaded or encoded `AudioTrack` output; `MediaPlayer` cannot send request headers, seeks to the exact
   time whatever the seek mode and does not show timed text. RenderScript runs intrinsics only: compiled scripts
-  (`ScriptC`) fail to load.
+  (`ScriptC`) fail to load, and its graphics (API 11-17: `RenderScriptGL`) have no context (`RSDriverException`).
 * Vibration is on and off only (no amplitude control); browsers vibrate only after the user has interacted with the
   page, and Safari has no vibration API. Text to speech cannot synthesize to a file; voices are the browser's.
 * Night mode changes the configuration only: the converter keeps the day resources (`-night` qualifiers are dropped).
@@ -282,8 +383,8 @@ Implemented areas:
   reloads.
 * Notifications appear only after the user allows them (asked at the first notification), and only one line of text,
   the small or large icon, and clicks reach the page: no custom views, progress bars, action buttons or inline replies.
-  Do Not Disturb policy needs access a converted app never has. Other packages are not visible to the package manager,
-  and nothing can be installed.
+  Do Not Disturb policy needs access a converted app never has. Other packages (but Google Play services') are not visible to the package
+  manager, and nothing can be installed.
 * Perspective transforms (`Camera`, `View.setRotationX/Y`) are drawn as the nearest affine map;
   `drawBitmapMesh` ignores per-vertex colors; `drawVertices` fills each triangle with one color.
 * `android.icu` carries ICU's data for English only: other locales format as the default locale (English), as ICU
@@ -293,6 +394,8 @@ Implemented areas:
   `Collator` uses one root ordering for every locale.
 * Reflection reaches only members the linker sees named (strings, class literals, layouts, manifest, annotations).
 * Keyboard navigation clusters need Meta+Tab, which browsers usually do not deliver.
+* Google Play services answer as described [above](#google-play-services): no Google account, push messages, Maps
+  tiles or other server-backed APIs.
 * Large AndroidX apps take minutes to convert (about five for 8,749 classes) and up to 70% of RAM for TeaVM.
 
 ## Test corpus
@@ -326,17 +429,39 @@ Implemented areas:
 * `tests/jnitest/build.sh ANDROID_JAR BUILD_TOOLS_DIR [org.apache.http.legacy.jar]` (with `optional/android.test.*.jar`
   beside android.jar) builds
   `tests/jnitest/jnitest.apk` (its method handle checks in `classes2.dex`, built for Android 8.0's invoke-polymorphic,
-  and Java resources at the APK's root). Converted and opened, it runs 254 checks: of JNI, the Java library and the platform
+  and Java resources at the APK's root; its native libraries for `armeabi` and `arm64-v8a`). Converted and opened,
+  it runs 274 checks: of JNI, the Java library and the platform
   (resources, themes, text, graphics, widgets, input, services, saved state, sensor and location math, location
   providers, vibration, notifications, package manager, network state, audio and media, RenderScript, accessibility,
-  `java.net` and loopback sockets, `android.icu`, JUnit), 8 of GL and 13 of threads and timing. Those that need page events (sensor events,
+  `java.net` and loopback sockets, `android.icu`, JUnit, a native activity built with `native_app_glue`, native OpenSL ES and AAudio, the native camera and
+  libmediandk), 9 of GL and 13 of threads and timing. Those that need page events (sensor events,
   text to speech, geolocation, network changes) are logged as skipped without them. The log has `JNITEST: SUMMARY` and `THREADS DONE`.
+  Converted with `--abi arm64-v8a`, the same checks run with its AArch64 libraries.
   `node tests/jnitest/run.mjs SITE --synth --tts --geo 52.52,13.405,10 --net-cycle "NETWORK READY"` opens a converted
   site in headless Chrome with synthetic motion events, a speech engine, a geolocation and an offline-online cycle,
   and prints the log. `tests/jnitest/bundle.sh ANDROID_JAR BUILD_TOOLS_DIR
   BUNDLETOOL_JAR` packages it as `.aab`, `.apks`, `.xapk` (with an expansion file: one more check), `.apkm` and `.obb`.
+* `tests/gmstest/build.sh ANDROID_JAR BUILD_TOOLS_DIR` builds `tests/gmstest/gmstest.aab`, an app bundle with an
+  on-demand asset pack, with Google's play-services-base, -basement, -tasks and -location and Play's review,
+  app-update, integrity, feature-delivery, asset-delivery and installreferrer libraries (pinned, checksummed downloads
+  from Google's Maven repository; bundletool builds the bundle). Converted and opened with `--geo 52.52,13.405,10`, it
+  runs 31 checks of Google Play services and the Play Store through those libraries (availability, the packages'
+  identity, the app's own certificate, fused location, settings, mock locations, geofences, `ProviderInstaller`, the
+  advertising id and push registration protocols, a sign-in activity, in-app review and updates, the install
+  referrer, Play Integrity, feature and asset delivery) and logs `GMS DONE`.
+* `tools/lint.sh [--no-java]` runs the static checks: ruff (pyflakes and bugbear rules) on the Python code,
+  shellcheck, ESLint's recommended rules on the page scripts (`ESLINT_DIR`: a folder with ESLint 9 installed), clang
+  syntax checks of the emulator and libandroid with `-Wall -Wextra`, and javac's lint over the framework for the
+  categories that point at bugs. The tree passes the first four; the Java list is ported AOSP code as the platform
+  has it (commented fall-throughs, `MediaRouter`'s return in `finally`, `equals` without `hashCode`).
 * `tests/armv7/check.sh` runs 7,737 ARM and Thumb-2 instruction tests in the emulator and in qemu-arm and compares
-  the results.
+  the results. `tests/arm64/check.sh` does the same for AArch64 against qemu-aarch64: 34,605 results of compiled
+  code, NEON and crypto intrinsics and assembly (memory, atomics, system registers, floating-point special values
+  in every FPCR mode the emulator implements), and 40,000 random data-processing, floating-point and SIMD
+  instructions (`FUZZ_COUNT`, `FUZZ_SEED`) with random register values, compared register by register.
+  `tests/arm64/rtcheck.sh` builds a test of the host libc (formatted I/O, conversions, math, callbacks,
+  `setjmp`, threads and TLS, time and file structures, zlib streams, the dynamic linker, signals, variadic
+  functions, data relocations) as ARMv7 and as AArch64 code, each also with packed relocations, and runs all four.
 * `tools/apicheck.sh ANDROID_JAR` lists framework methods whose return types differ from android.jar's (after the
   linker's JDK renames), and hand-written framework classes that refer to JDK classes the linker renames in app code
   or that TeaVM lacks.
@@ -354,6 +479,8 @@ tools/jarproc/          linker (jp.Link), per-app tables (jp.Gen), API report (j
 tools/genapi.sh         runtime/framework-gen from the SDK (all API levels) and tools/genapi-absent.txt
 tools/aosp.py           ports AOSP sources (pinned commit) into the framework
 tools/aidl.py           AOSP AIDL interfaces as Java for in-process binders
+tools/microg.py         ports microG GmsCore sources (pinned tag) into the framework (a2w.gms)
+tools/lint.sh           static checks (ruff, shellcheck, ESLint, clang, javac -Xlint)
 tools/safeparcel.py     the creators of AOSP's SafeParcelable classes, from their annotations
 tools/ucd.py            a2w.UcdData, a2w.CaseFolding from ICU's Unicode data
 tools/unicode.sh        a2w.UnicodeData (blocks, scripts, bidi classes, emoji) from the JDK's tables
@@ -370,8 +497,9 @@ runtime/framework/      Android framework and JDK additions (Java, written or po
 runtime/framework-gen/  remaining SDK classes, declared from android.jar (generated; stub bodies)
 runtime/res/            framework resources (themes, colors, layouts, strings)
 runtime/site/           page: index.html, hw.js, gles.js, TeaVM runtime, fonts
-native/                 ARM emulator (C, Emscripten), prebuilt/
+native/                 ARM and AArch64 emulator (C, Emscripten), prebuilt/; libandroid/ (ARM and AArch64 builds)
 tests/jnitest/          conformance test app
-tests/armv7/            instruction tests
+tests/armv7/            ARMv7 instruction tests
+tests/arm64/            AArch64 instruction tests (compiled, random), host libc test for both ABIs
 docs/                   API coverage, internals
 ```

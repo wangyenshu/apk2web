@@ -135,10 +135,10 @@
 + requestPermission(UsbDevice, PendingIntent): void  [API 12+]
 ```
 
-## UsbRequest — declaration; API 12+ (7 +, 3 *, 0 ~, 0 -)
+## UsbRequest — declaration; API 12+ (8 +, 2 *, 0 ~, 0 -)
 
 ```
-* UsbRequest()  [API 12+]
++ UsbRequest()  [API 12+]
 + cancel(): boolean  [API 12+]
 + close(): void  [API 12+]
 + finalize(): void  [API 12+]

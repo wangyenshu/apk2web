@@ -58,14 +58,14 @@
 + MockDialogInterface()  [API 1-27, removed in 28]
 ```
 
-## MockPackageManager — framework; API 1-27, removed in 28, deprecated in 24 (1 +, 0 *, 2 ~, 2 -)
+## MockPackageManager — framework; API 1-27, removed in 28, deprecated in 24 (1 +, 0 *, 4 ~, 0 -)
 
 ```
 + MockPackageManager()  [API 1-27, removed in 28]
-- getAllIntentFilters(String): List  [API 23-27, removed in 28]
+~ getAllIntentFilters(String): List  [API 23-27, removed in 28]
 ~ getDefaultBrowserPackageName(int): String  [API 23-23, removed in 24]
 ~ setDefaultBrowserPackageName(String, int): boolean  [API 23-23, removed in 24]
-- setPackageObbPath(String, String): void  [API 9-9, removed in 10]
+~ setPackageObbPath(String, String): void  [API 9-9, removed in 10]
 ```
 
 ## MockResources — framework; API 1-27, removed in 28, deprecated in 24 (1 +, 0 *, 0 ~, 0 -)

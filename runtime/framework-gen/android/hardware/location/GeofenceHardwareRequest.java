@@ -10,7 +10,7 @@ public final class GeofenceHardwareRequest {
   /** (state of the property unknownTimer, not part of the API) */ public int a2w$unknownTimer;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public GeofenceHardwareRequest(a2w.Hidden hidden) { }
-  @a2w.Derived public GeofenceHardwareRequest() { this((a2w.Hidden) null); }
+  public GeofenceHardwareRequest() { super(); }
   @a2w.Absent public static android.hardware.location.GeofenceHardwareRequest createCircularGeofence(double latitude, double longitude, double radius) { return null; }
   @a2w.Derived public int getLastTransition() { return this.a2w$lastTransition; }
   @a2w.Absent public double getLatitude() { return 0d; }

@@ -6,13 +6,13 @@ package android.telephony;
 public final class TelephonyScanManager {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TelephonyScanManager(a2w.Hidden hidden) { }
-  public TelephonyScanManager() { this((a2w.Hidden) null); }
+  public TelephonyScanManager() { super(); }
 
   @a2w.Generated
   public static abstract class NetworkScanCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public NetworkScanCallback(a2w.Hidden hidden) { }
-    public NetworkScanCallback() { this((a2w.Hidden) null); }
+    public NetworkScanCallback() { super(); }
     public void onComplete() { }
     public void onError(int error) { }
     public void onResults(java.util.List<android.telephony.CellInfo> results) { }

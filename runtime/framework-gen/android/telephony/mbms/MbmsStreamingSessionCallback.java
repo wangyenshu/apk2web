@@ -6,7 +6,7 @@ package android.telephony.mbms;
 public class MbmsStreamingSessionCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public MbmsStreamingSessionCallback(a2w.Hidden hidden) { }
-  public MbmsStreamingSessionCallback() { this((a2w.Hidden) null); }
+  public MbmsStreamingSessionCallback() { super(); }
   public void onError(int errorCode, java.lang.String message) { }
   public void onMiddlewareReady() { }
   public void onStreamingServicesUpdated(java.util.List<android.telephony.mbms.StreamingServiceInfo> services) { }

@@ -12,15 +12,17 @@ public class Binder implements IBinder {
   public Binder() {}
   public Binder(String descriptor) { mDescriptor = descriptor; }
 
-  public static final int getCallingPid() { Integer u = sSystemCaller.get(); return u != null ? 0 : Process.myPid(); }
+  public static final int getCallingPid() { Integer u = sSystemCaller.get(); return u == null ? Process.myPid() : u == Process.SYSTEM_UID ? 0 : u - 8000; }
   public static final int getCallingUid() { Integer u = sSystemCaller.get(); return u != null ? u : Process.myUid(); }
   public static final int getCallingUidOrThrow() { return getCallingUid(); }
-  /** the runtime's system services calling the app's components as the system (SYSTEM_UID), on this thread */
+  /** the runtime's system services (or Google Play services) calling the app's components, on this thread: their uid */
   private static final ThreadLocal<Integer> sSystemCaller = new ThreadLocal<>();
   /** (runtime) runs the action as a call from the system (Binder.getCallingUid is SYSTEM_UID meanwhile) */
-  public static <T> T a2w$asSystem(java.util.function.Supplier<T> action) {
+  public static <T> T a2w$asSystem(java.util.function.Supplier<T> action) { return a2w$asCaller(Process.SYSTEM_UID, action); }
+  /** (runtime) runs the action as a call from another app's process (Google Play services': a2w.gms) */
+  public static <T> T a2w$asCaller(int uid, java.util.function.Supplier<T> action) {
     Integer old = sSystemCaller.get();
-    sSystemCaller.set(Process.SYSTEM_UID);
+    sSystemCaller.set(uid);
     try {
       return action.get();
     } finally {

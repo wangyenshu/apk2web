@@ -7,3 +7,8 @@ tests/jnitest/build/
 tests/jnitest/jnitest.apk
 __pycache__/
 tests/armv7/build/
+tests/arm64/build/
+tests/gmstest/build/
+tests/gmstest/gmstest.apk
+tests/gmstest/gmstest.aab
+tests/gmstest/gmstest.apk.idsig

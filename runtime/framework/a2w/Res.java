@@ -72,6 +72,17 @@ public final class Res {
       + " var c = l.find(function(x){return x.name == cls}); if (!c) return null; m = c.meta || {}; }"
       + " var out = []; for (var k in m) { out.push(k, m[k] == null ? '' : String(m[k])); } return out.join('\\u0001');")
   public static native String metaJoined(String kind, String cls);
+  /** the &lt;property&gt; elements of the application (kind "application") or of a component, joined as name, kind
+   *  ("r" a resource reference, "v" a value), value triples; null when there is no such component */
+  @JSBody(params = {"kind", "cls"}, script = "var m; if (kind == 'application') m = HW.res.props || {}; else {"
+      + " var l = kind == 'activities' ? HW.res.activities : (HW.res.components || {})[kind] || [];"
+      + " var c = l.find(function(x){return x.name == cls}); if (!c) return null; m = c.props || {}; }"
+      + " var out = []; for (var k in m) { out.push(k, m[k][0], m[k][1] == null ? '' : String(m[k][1])); } return out.join('\\u0001');")
+  public static native String propsJoined(String kind, String cls);
+  /** the class names of a kind of component ("activities", "services", "receivers", "providers"), joined */
+  @JSBody(params = {"kind"}, script = "var l = kind == 'activities' ? HW.res.activities : (HW.res.components || {})[kind] || [];"
+      + " return l.map(function(x){return x.name}).join('\\u0001');")
+  public static native String componentNames(String kind);
   @JSBody(script = "return HW.res.package;")
   public static native String pkg();
   @JSBody(script = "return HW.res.components && HW.res.components.application || null;")

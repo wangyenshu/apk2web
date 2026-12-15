@@ -6,9 +6,9 @@ package android.media.tv;
 public class TvView extends android.view.ViewGroup {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TvView(a2w.Hidden hidden) { super((android.content.Context) null); }
-  @a2w.NotImplemented public TvView(android.content.Context context) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvView.<init>"); }
-  @a2w.NotImplemented public TvView(android.content.Context context, android.util.AttributeSet attrs) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvView.<init>"); }
-  @a2w.NotImplemented public TvView(android.content.Context context, android.util.AttributeSet attrs, int defStyleAttr) { this((a2w.Hidden) null); a2w.Stubs.hit("android.media.tv.TvView.<init>"); }
+  public TvView(android.content.Context context) { super(context); }
+  public TvView(android.content.Context context, android.util.AttributeSet attrs) { super(context, attrs); }
+  public TvView(android.content.Context context, android.util.AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); }
   @a2w.Absent protected void dispatchDraw(android.graphics.Canvas canvas) {  }
   @a2w.Absent public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) { return false; }
   @a2w.Absent public boolean dispatchKeyEvent(android.view.KeyEvent event) { return false; }
@@ -59,7 +59,7 @@ public class TvView extends android.view.ViewGroup {
   public static abstract class TimeShiftPositionCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public TimeShiftPositionCallback(a2w.Hidden hidden) { }
-    public TimeShiftPositionCallback() { this((a2w.Hidden) null); }
+    public TimeShiftPositionCallback() { super(); }
     public void onTimeShiftCurrentPositionChanged(java.lang.String inputId, long timeMs) { }
     public void onTimeShiftStartPositionChanged(java.lang.String inputId, long timeMs) { }
   }
@@ -68,7 +68,7 @@ public class TvView extends android.view.ViewGroup {
   public static abstract class TvInputCallback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public TvInputCallback(a2w.Hidden hidden) { }
-    public TvInputCallback() { this((a2w.Hidden) null); }
+    public TvInputCallback() { super(); }
     public void onAitInfoUpdated(java.lang.String inputId, android.media.tv.AitInfo aitInfo) { }
     public void onAudioPresentationSelected(java.lang.String inputId, int presentationId, int programId) { }
     public void onAudioPresentationsChanged(java.lang.String inputId, java.util.List<android.media.AudioPresentation> audioPresentations) { }

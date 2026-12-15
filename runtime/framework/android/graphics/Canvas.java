@@ -534,5 +534,15 @@ public class Canvas {
       } else drawPath(t, paint);
     }
   }
+  /**
+   * the mesh's triangles, its fragment colors blended with the paint's color or shader (MODULATE when blendMode is
+   * null). Like the platform, a software canvas (one drawing into a Bitmap) refuses meshes; the window's canvas and
+   * a RenderNode's take them.
+   */
+  public void drawMesh(Mesh mesh, BlendMode blendMode, Paint paint) {
+    if (bitmap != null && !isHardwareAccelerated()) throw new RuntimeException("software rendering doesn't support meshes");
+    if (mesh == null || paint == null) throw new NullPointerException();
+    mesh.draw(ctx, blendMode, paint);
+  }
   public enum VertexMode { TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN }
 }

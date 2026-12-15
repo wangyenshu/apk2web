@@ -277,7 +277,7 @@
 + translate(float, float, float): void  [API 1+]
 ```
 
-## Canvas — framework; API 1+ (113 +, 0 *, 9 ~, 1 -)
+## Canvas — framework; API 1+ (114 +, 0 *, 9 ~, 0 -)
 
 ```
 + Canvas()  [API 1+]
@@ -326,7 +326,7 @@
 + drawLine(float, float, float, float, Paint): void  [API 1+]
 + drawLines(float[], Paint): void  [API 1+]
 + drawLines(float[], int, int, Paint): void  [API 1+]
-- drawMesh(Mesh, BlendMode, Paint): void  [API 34+]
++ drawMesh(Mesh, BlendMode, Paint): void  [API 34+]
 + drawOval(RectF, Paint): void  [API 1+]
 + drawOval(float, float, float, float, Paint): void  [API 21+]
 + drawPaint(Paint): void  [API 1+]
@@ -1059,51 +1059,51 @@
 + translate(float, float, float): Matrix44  [API 35+]
 ```
 
-## Mesh — declaration; API 34+ (0 +, 0 *, 0 ~, 15 -)
+## Mesh — framework; API 34+ (15 +, 0 *, 0 ~, 0 -)
 
 ```
-- Mesh(MeshSpecification, int, Buffer, int, RectF)  [API 34+]
-- Mesh(MeshSpecification, int, Buffer, int, ShortBuffer, RectF)  [API 34+]
-- setColorUniform(String, Color): void  [API 34+]
-- setColorUniform(String, int): void  [API 34+]
-- setColorUniform(String, long): void  [API 34+]
-- setFloatUniform(String, float): void  [API 34+]
-- setFloatUniform(String, float, float): void  [API 34+]
-- setFloatUniform(String, float, float, float): void  [API 34+]
-- setFloatUniform(String, float, float, float, float): void  [API 34+]
-- setFloatUniform(String, float[]): void  [API 34+]
-- setIntUniform(String, int): void  [API 34+]
-- setIntUniform(String, int, int): void  [API 34+]
-- setIntUniform(String, int, int, int): void  [API 34+]
-- setIntUniform(String, int, int, int, int): void  [API 34+]
-- setIntUniform(String, int[]): void  [API 34+]
++ Mesh(MeshSpecification, int, Buffer, int, RectF)  [API 34+]
++ Mesh(MeshSpecification, int, Buffer, int, ShortBuffer, RectF)  [API 34+]
++ setColorUniform(String, Color): void  [API 34+]
++ setColorUniform(String, int): void  [API 34+]
++ setColorUniform(String, long): void  [API 34+]
++ setFloatUniform(String, float): void  [API 34+]
++ setFloatUniform(String, float, float): void  [API 34+]
++ setFloatUniform(String, float, float, float): void  [API 34+]
++ setFloatUniform(String, float, float, float, float): void  [API 34+]
++ setFloatUniform(String, float[]): void  [API 34+]
++ setIntUniform(String, int): void  [API 34+]
++ setIntUniform(String, int, int): void  [API 34+]
++ setIntUniform(String, int, int, int): void  [API 34+]
++ setIntUniform(String, int, int, int, int): void  [API 34+]
++ setIntUniform(String, int[]): void  [API 34+]
 ```
 
-## MeshSpecification — declaration; API 34+ (0 +, 0 *, 0 ~, 3 -)
+## MeshSpecification — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- make(MeshSpecification.Attribute[], int, MeshSpecification.Varying[], String, String): MeshSpecification [static]  [API 34+]
-- make(MeshSpecification.Attribute[], int, MeshSpecification.Varying[], String, String, ColorSpace): MeshSpecification [static]  [API 34+]
-- make(MeshSpecification.Attribute[], int, MeshSpecification.Varying[], String, String, ColorSpace, int): MeshSpecification [static]  [API 34+]
++ make(MeshSpecification.Attribute[], int, MeshSpecification.Varying[], String, String): MeshSpecification [static]  [API 34+]
++ make(MeshSpecification.Attribute[], int, MeshSpecification.Varying[], String, String, ColorSpace): MeshSpecification [static]  [API 34+]
++ make(MeshSpecification.Attribute[], int, MeshSpecification.Varying[], String, String, ColorSpace, int): MeshSpecification [static]  [API 34+]
 ```
 
-## MeshSpecification.Attribute — declaration; API 34+ (0 +, 5 *, 0 ~, 0 -)
+## MeshSpecification.Attribute — framework; API 34+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Attribute(int, int, String)  [API 34+]
-* getName(): String  [API 34+]
-* getOffset(): int  [API 34+]
-* getType(): int  [API 34+]
-* toString(): String  [API 34+]
++ Attribute(int, int, String)  [API 34+]
++ getName(): String  [API 34+]
++ getOffset(): int  [API 34+]
++ getType(): int  [API 34+]
++ toString(): String  [API 34+]
 ```
 
-## MeshSpecification.Varying — declaration; API 34+ (0 +, 4 *, 0 ~, 0 -)
+## MeshSpecification.Varying — framework; API 34+ (4 +, 0 *, 0 ~, 0 -)
 
 ```
-* Varying(int, String)  [API 34+]
-* getName(): String  [API 34+]
-* getType(): int  [API 34+]
-* toString(): String  [API 34+]
++ Varying(int, String)  [API 34+]
++ getName(): String  [API 34+]
++ getType(): int  [API 34+]
++ toString(): String  [API 34+]
 ```
 
 ## Movie — framework; API 1+, deprecated in 28 (10 +, 0 *, 1 ~, 0 -)
@@ -1687,7 +1687,7 @@
 + Rasterizer()  [API 1-25, removed in 26]
 ```
 
-## RecordingCanvas — framework; API 29+ (56 +, 0 *, 7 ~, 1 -)
+## RecordingCanvas — framework; API 29+ (57 +, 0 *, 7 ~, 0 -)
 
 ```
 ~ disableZ(): void  [API 29+]
@@ -1712,7 +1712,7 @@
 + drawLine(float, float, float, float, Paint): void  [API 29+]
 + drawLines(float[], Paint): void  [API 29+]
 + drawLines(float[], int, int, Paint): void  [API 29+]
-- drawMesh(Mesh, BlendMode, Paint): void  [API 29+]
++ drawMesh(Mesh, BlendMode, Paint): void  [API 29+]
 + drawOval(RectF, Paint): void  [API 29+]
 + drawOval(float, float, float, float, Paint): void  [API 29+]
 + drawPaint(Paint): void  [API 29+]
@@ -2005,25 +2005,25 @@
 + setUseCompositingLayer(boolean, Paint): boolean  [API 29+]
 ```
 
-## RuntimeShader — declaration; API 33+ (0 +, 0 *, 0 ~, 16 -)
+## RuntimeShader — framework; API 33+ (16 +, 0 *, 0 ~, 0 -)
 
 ```
-- RuntimeShader(String)  [API 33+]
-- setColorUniform(String, Color): void  [API 33+]
-- setColorUniform(String, int): void  [API 33+]
-- setColorUniform(String, long): void  [API 33+]
-- setFloatUniform(String, float): void  [API 33+]
-- setFloatUniform(String, float, float): void  [API 33+]
-- setFloatUniform(String, float, float, float): void  [API 33+]
-- setFloatUniform(String, float, float, float, float): void  [API 33+]
-- setFloatUniform(String, float[]): void  [API 33+]
-- setInputBuffer(String, BitmapShader): void  [API 33+]
-- setInputShader(String, Shader): void  [API 33+]
-- setIntUniform(String, int): void  [API 33+]
-- setIntUniform(String, int, int): void  [API 33+]
-- setIntUniform(String, int, int, int): void  [API 33+]
-- setIntUniform(String, int, int, int, int): void  [API 33+]
-- setIntUniform(String, int[]): void  [API 33+]
++ RuntimeShader(String)  [API 33+]
++ setColorUniform(String, Color): void  [API 33+]
++ setColorUniform(String, int): void  [API 33+]
++ setColorUniform(String, long): void  [API 33+]
++ setFloatUniform(String, float): void  [API 33+]
++ setFloatUniform(String, float, float): void  [API 33+]
++ setFloatUniform(String, float, float, float): void  [API 33+]
++ setFloatUniform(String, float, float, float, float): void  [API 33+]
++ setFloatUniform(String, float[]): void  [API 33+]
++ setInputBuffer(String, BitmapShader): void  [API 33+]
++ setInputShader(String, Shader): void  [API 33+]
++ setIntUniform(String, int): void  [API 33+]
++ setIntUniform(String, int, int): void  [API 33+]
++ setIntUniform(String, int, int, int): void  [API 33+]
++ setIntUniform(String, int, int, int, int): void  [API 33+]
++ setIntUniform(String, int[]): void  [API 33+]
 ```
 
 ## Shader — framework; API 1+ (3 +, 0 *, 0 ~, 0 -)

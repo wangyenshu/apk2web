@@ -938,7 +938,7 @@
 + writeBytes(byte[]): void  [API 34+]
 ```
 
-## PrintWriter — TeaVM class library; API 1+ (46 +, 0 *, 0 ~, 1 -)
+## PrintWriter — TeaVM class library; API 1+ (47 +, 0 *, 0 ~, 0 -)
 
 ```
 + PrintWriter(File)  [API 1+]
@@ -956,7 +956,7 @@
 + append(CharSequence, int, int): PrintWriter  [API 1+]
 + append(char): PrintWriter  [API 1+]
 + checkError(): boolean  [API 1+]
-- clearError(): void  [API 9+]
++ clearError(): void  [API 9+]
 + close(): void  [API 1+]
 + flush(): void  [API 1+]
 + format(Locale, String, Object[]): PrintWriter  [API 1+]

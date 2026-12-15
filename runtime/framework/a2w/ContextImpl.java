@@ -143,6 +143,7 @@ public final class ContextImpl extends Context {
   public int checkCallingOrSelfPermission(String p) { return PackageManager.PERMISSION_GRANTED; }
   public Context createPackageContext(String pkg, int flags) throws PackageManager.NameNotFoundException {
     if (getPackageName().equals(pkg)) return this;
+    if (a2w.gms.Gms.isPackage(pkg)) return a2w.gms.Gms.packageContext(this, pkg);   // Google Play services' (microG's)
     throw new PackageManager.NameNotFoundException(pkg);
   }
 }

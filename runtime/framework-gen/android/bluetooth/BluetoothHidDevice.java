@@ -44,7 +44,7 @@ public final class BluetoothHidDevice implements android.bluetooth.BluetoothProf
   public static abstract class Callback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Callback(a2w.Hidden hidden) { }
-    public Callback() { this((a2w.Hidden) null); }
+    public Callback() { super(); }
     public void onAppStatusChanged(android.bluetooth.BluetoothDevice pluggedDevice, boolean registered) { }
     public void onConnectionStateChanged(android.bluetooth.BluetoothDevice device, int state) { }
     public void onGetReport(android.bluetooth.BluetoothDevice device, byte type, byte id, int bufferSize) { }

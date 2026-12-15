@@ -25,7 +25,7 @@ public class SurfaceView extends View {
     public void setType(int t) {}
     public void setFixedSize(int w, int h) {}
     public void setSizeFromLayout() {}
-    public void setFormat(int f) {}
+    public void setFormat(int f) { mFormat = f; }
     public void setKeepScreenOn(boolean k) {}
     public Canvas lockCanvas() { return lock(); }
     public Canvas lockCanvas(Rect d) { return lock(); }
@@ -38,6 +38,14 @@ public class SurfaceView extends View {
   public SurfaceView(Context c, AttributeSet a, int d) { super(c, a, d); setWillNotDraw(false); mSurface.owner = this; }
   public SurfaceView(Context c, AttributeSet a, int d, int r) { this(c, a, d); }
   public SurfaceHolder getHolder() { return mHolder; }
+  /** the holder's pixel format (PixelFormat.RGB_565 until setFormat, as on Android) */
+  int mFormat = android.graphics.PixelFormat.RGB_565;
+  /** (runtime) the format the holder asked for */
+  public int a2w$format() { return mFormat; }
+  /** (runtime) whether the surface exists (the view is attached and has a size) */
+  public boolean a2w$surfaceExists() { return mSurfaceExists; }
+  /** (runtime) after the holder's callbacks heard of a new or resized surface */
+  protected void a2w$surfaceChanged() {}
   /** the view an EGL window (a SurfaceHolder, Surface or SurfaceView) draws into, or null */
   public static View viewOf(Object window) {
     if (window instanceof SurfaceView) return (View) window;
@@ -202,7 +210,8 @@ public class SurfaceView extends View {
   }
   /** a thread other than the main one waits (the page draws and handles input meanwhile) */
   static void pace(long ms) {
-    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return;
+    // (nor Java code native code called: it cannot suspend, and libandroid paces native windows itself)
+    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper() || a2w.Host.inNative()) return;
     try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
   }
   @Override protected void dispatchDraw(Canvas c) {}
@@ -224,5 +233,6 @@ public class SurfaceView extends View {
     SurfaceHolder.Callback[] cbs = mCallbacks.toArray(new SurfaceHolder.Callback[0]);
     if (!mSurfaceExists) { mSurfaceExists = true; for (SurfaceHolder.Callback c : cbs) c.surfaceCreated(mHolder); }
     for (SurfaceHolder.Callback c : cbs) c.surfaceChanged(mHolder, android.graphics.PixelFormat.RGBA_8888, getWidth(), getHeight());
+    a2w$surfaceChanged();
   }
 }

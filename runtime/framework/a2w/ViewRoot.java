@@ -131,7 +131,8 @@ public final class ViewRoot implements ViewParent {
   public boolean isVisible() { return visible; }
   public boolean isFullscreenOpaque() {
     return lp.width == ViewGroup.LayoutParams.MATCH_PARENT && lp.height == ViewGroup.LayoutParams.MATCH_PARENT
-        && lp.format == android.graphics.PixelFormat.OPAQUE && lp.alpha >= 1;
+        && lp.format == android.graphics.PixelFormat.OPAQUE && lp.alpha >= 1
+        && (lp.flags & WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER) == 0;   // (the wallpaper shows through it)
   }
 
   void attach() {

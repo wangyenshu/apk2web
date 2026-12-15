@@ -8,11 +8,19 @@
 static Thread main_t;
 static int ready;
 
+/** arm64-v8a libraries: call before emu_init (the page runs one ABI) */
+EMSCRIPTEN_KEEPALIVE void emu_set_a64(int on) {
+  if (ready) return;
+  emu_a64 = on;
+  EM_ASM({ Module.a64 = !!$0; }, on);   // (for library_gl.js: arrays of pointers)
+}
+EMSCRIPTEN_KEEPALIVE int emu_is_a64(void) { return emu_a64; }
+
 EMSCRIPTEN_KEEPALIVE void emu_init(void) {
   if (ready) return;
   ready = 1;
   host_init();
-  softfloat_imports();
+  if (!emu_a64) softfloat_imports();
   elf_host_init();
   gl_init();
   jni_init();
@@ -21,6 +29,13 @@ EMSCRIPTEN_KEEPALIVE void emu_init(void) {
   main_t.stack = GA(aligned_alloc(16, main_t.stack_size));
   main_t.cpu.thread = &main_t;
   main_t.cpu.r[13] = main_t.stack + main_t.stack_size - 256;
+  main_t.tp = elf_tls_area(&main_t);
+  if (emu_a64) {
+    main_t.cpu.a64 = 1;
+    main_t.cpu.excl = 1;
+    main_t.cpu.x[31] = main_t.stack + main_t.stack_size - 256;
+    main_t.cpu.tpidr = main_t.tp;
+  } else main_t.cpu.tls = main_t.tp;
 }
 
 /** System.loadLibrary: load a library (and the ones it needs), run constructors, then its JNI_OnLoad.
@@ -53,11 +68,47 @@ EMSCRIPTEN_KEEPALIVE void emu_declare_imports(const char *names) {
 }
 EMSCRIPTEN_KEEPALIVE uint32_t emu_env(void) { return jni_env; }
 EMSCRIPTEN_KEEPALIVE double emu_icount(void) { return (double)main_t.cpu.icount; }
+static uint32_t last_hi;
+/** a call with 32-bit integer or pointer arguments (zero-extended for a64 code) */
 EMSCRIPTEN_KEEPALIVE uint32_t emu_call(uint32_t fn, int nargs, const uint32_t *args) {
-  return guest_call(&main_t.cpu, fn, nargs, args);
+  uint32_t r = guest_call(&main_t.cpu, fn, nargs, args);
+  last_hi = emu_a64 ? (uint32_t)(main_t.cpu.x[0] >> 32) : main_t.cpu.r[1];
+  return r;
 }
-/** r1 of the last emu_call: the high word of a 64-bit result */
-EMSCRIPTEN_KEEPALIVE uint32_t emu_r1(void) { return main_t.cpu.r[1]; }
+/** a call with typed arguments, as a native method gets them: kinds has one letter per argument (i int, reference or
+ *  pointer: one word; j long and d double: two words, low first; f float: one word of bits), words the values; ret is
+ *  the result's JNI type letter. Arguments go where the ABI puts them (AAPCS soft-float: core registers, 64-bit values
+ *  in even-odd pairs, then the stack; AAPCS64: X and V registers, then the stack). Returns the low word of the result
+ *  (a float's bits; emu_r1 has the high word of a long or double) */
+EMSCRIPTEN_KEEPALIVE uint32_t emu_call_typed(uint32_t fn, const char *kinds, const uint32_t *w, int ret) {
+  Cpu *c = &main_t.cpu;
+  int p = 0;
+  if (emu_a64) {
+    uint64_t a[64];
+    char k[65];
+    int n = 0;
+    for (const char *q = kinds; *q && n < 64; q++) {
+      if (*q == 'j' || *q == 'd') { a[n] = w[p] | (uint64_t)w[p + 1] << 32; k[n++] = *q == 'd' ? 'd' : 'i'; p += 2; }
+      else { a[n] = w[p++]; k[n++] = *q == 'f' ? 'f' : 'i'; }
+    }
+    k[n] = 0;
+    uint64_t r = guest_call64(c, fn, n, a, k);
+    if (ret == 'F' || ret == 'D') r = c->vr[0][0];
+    last_hi = (uint32_t)(r >> 32);
+    return (uint32_t)r;
+  }
+  uint32_t a[128];
+  int n = 0;
+  for (const char *q = kinds; *q && n < 126; q++) {
+    if (*q == 'j' || *q == 'd') { if (n & 1) a[n++] = 0; a[n++] = w[p++]; a[n++] = w[p++]; }
+    else a[n++] = w[p++];
+  }
+  uint32_t r = guest_call(c, fn, n, a);
+  last_hi = c->r[1];
+  return r;
+}
+/** the high word of the last call's 64-bit result */
+EMSCRIPTEN_KEEPALIVE uint32_t emu_r1(void) { return last_hi; }
 // runs the other threads for about budget instructions; returns how many they ran (0: all of them wait)
 EMSCRIPTEN_KEEPALIVE double emu_tick(int budget) {
   extern uint64_t sched_progress;
@@ -76,6 +127,11 @@ EMSCRIPTEN_KEEPALIVE const char *emu_where(void) {
   static char buf[256];
   Cpu *c = current_thread ? &current_thread->cpu : &main_t.cpu;
   char pc[96];
+  if (c->a64) {
+    snprintf(pc, sizeof pc, "%s", elf_where((uint32_t)c->pc));
+    snprintf(buf, sizeof buf, "%s (A64 state, lr %s, sp 0x%08x)", pc, elf_where((uint32_t)c->x[30]), (uint32_t)c->x[31]);
+    return buf;
+  }
   snprintf(pc, sizeof pc, "%s", elf_where(c->r[15] - (c->t ? 2 : 4)));
   snprintf(buf, sizeof buf, "%s (%s state, lr %s, sp 0x%08x)", pc, c->t ? "Thumb" : "ARM", elf_where(c->r[14]), c->r[13]);
 #ifdef EMU_TRACE

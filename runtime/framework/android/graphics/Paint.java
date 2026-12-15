@@ -410,8 +410,10 @@ public class Paint {
     switch (cursorOpt) {
       case CURSOR_AT: return boundary.test(offset) ? offset : -1;
       case CURSOR_AT_OR_AFTER: if (boundary.test(offset)) return offset;
+        // fall through: the next boundary after
       case CURSOR_AFTER: { int i = offset + 1; while (i < contextEnd && !boundary.test(i)) i++; return i <= contextEnd ? i : -1; }
       case CURSOR_AT_OR_BEFORE: if (boundary.test(offset)) return offset;
+        // fall through: the boundary before (CURSOR_BEFORE)
       default: { int i = offset - 1; while (i > contextStart && !boundary.test(i)) i--; return i >= contextStart ? i : -1; }
     }
   }

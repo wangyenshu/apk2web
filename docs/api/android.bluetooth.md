@@ -69,11 +69,11 @@
 
 ## BluetoothAssignedNumbers — declaration; API 11+ (0 +, 0 *, 0 ~, 0 -)
 
-## BluetoothClass — declaration; API 5+ (9 +, 0 *, 0 ~, 0 -)
+## BluetoothClass — framework; API 5+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 5+]
-+ describeContents(): int  [API 5+]
++ CREATOR [field]  [API 5+]
+~ describeContents(): int  [API 5+]
 + doesClassMatch(int): boolean  [API 33+]
 + equals(Object): boolean  [API 5+]
 + getDeviceClass(): int  [API 5+]
@@ -84,93 +84,93 @@
 + writeToParcel(Parcel, int): void  [API 5+]
 ```
 
-## BluetoothClass.Device — declaration; API 5+ (1 +, 0 *, 0 ~, 0 -)
+## BluetoothClass.Device — framework; API 5+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + Device()  [API 5+]
 ```
 
-## BluetoothClass.Device.Major — declaration; API 5+ (1 +, 0 *, 0 ~, 0 -)
+## BluetoothClass.Device.Major — framework; API 5+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + Major()  [API 5+]
 ```
 
-## BluetoothClass.Service — declaration; API 5+ (1 +, 0 *, 0 ~, 0 -)
+## BluetoothClass.Service — framework; API 5+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + Service()  [API 5+]
 ```
 
-## BluetoothCodecConfig — declaration; API 33+ (6 +, 10 *, 0 ~, 0 -)
+## BluetoothCodecConfig — framework; API 33+ (15 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
 + equals(Object): boolean  [API 33+]
-* getBitsPerSample(): int  [API 33+]
-* getChannelMode(): int  [API 33+]
-* getCodecPriority(): int  [API 33+]
-* getCodecSpecific1(): long  [API 33+]
-* getCodecSpecific2(): long  [API 33+]
-* getCodecSpecific3(): long  [API 33+]
-* getCodecSpecific4(): long  [API 33+]
-* getCodecType(): int  [API 33+, deprecated in 35]
-* getExtendedCodecType(): BluetoothCodecType  [API 35+]
-* getSampleRate(): int  [API 33+]
++ getBitsPerSample(): int  [API 33+]
++ getChannelMode(): int  [API 33+]
++ getCodecPriority(): int  [API 33+]
++ getCodecSpecific1(): long  [API 33+]
++ getCodecSpecific2(): long  [API 33+]
++ getCodecSpecific3(): long  [API 33+]
++ getCodecSpecific4(): long  [API 33+]
++ getCodecType(): int  [API 33+, deprecated in 35]
++ getExtendedCodecType(): BluetoothCodecType  [API 35+]
++ getSampleRate(): int  [API 33+]
 + hashCode(): int  [API 33+]
 + isMandatoryCodec(): boolean  [API 33+]
 + toString(): String  [API 33+]
 + writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## BluetoothCodecConfig.Builder — declaration; API 33+ (0 +, 12 *, 0 ~, 0 -)
+## BluetoothCodecConfig.Builder — framework; API 33+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 33+]
-* build(): BluetoothCodecConfig  [API 33+]
-* setBitsPerSample(int): BluetoothCodecConfig.Builder  [API 33+]
-* setChannelMode(int): BluetoothCodecConfig.Builder  [API 33+]
-* setCodecPriority(int): BluetoothCodecConfig.Builder  [API 33+]
-* setCodecSpecific1(long): BluetoothCodecConfig.Builder  [API 33+]
-* setCodecSpecific2(long): BluetoothCodecConfig.Builder  [API 33+]
-* setCodecSpecific3(long): BluetoothCodecConfig.Builder  [API 33+]
-* setCodecSpecific4(long): BluetoothCodecConfig.Builder  [API 33+]
-* setCodecType(int): BluetoothCodecConfig.Builder  [API 33+, deprecated in 35]
-* setExtendedCodecType(BluetoothCodecType): BluetoothCodecConfig.Builder  [API 35+]
-* setSampleRate(int): BluetoothCodecConfig.Builder  [API 33+]
++ Builder()  [API 33+]
++ build(): BluetoothCodecConfig  [API 33+]
++ setBitsPerSample(int): BluetoothCodecConfig.Builder  [API 33+]
++ setChannelMode(int): BluetoothCodecConfig.Builder  [API 33+]
++ setCodecPriority(int): BluetoothCodecConfig.Builder  [API 33+]
++ setCodecSpecific1(long): BluetoothCodecConfig.Builder  [API 33+]
++ setCodecSpecific2(long): BluetoothCodecConfig.Builder  [API 33+]
++ setCodecSpecific3(long): BluetoothCodecConfig.Builder  [API 33+]
++ setCodecSpecific4(long): BluetoothCodecConfig.Builder  [API 33+]
++ setCodecType(int): BluetoothCodecConfig.Builder  [API 33+, deprecated in 35]
++ setExtendedCodecType(BluetoothCodecType): BluetoothCodecConfig.Builder  [API 35+]
++ setSampleRate(int): BluetoothCodecConfig.Builder  [API 33+]
 ```
 
-## BluetoothCodecStatus — declaration; API 33+ (1 +, 8 *, 0 ~, 0 -)
+## BluetoothCodecStatus — framework; API 33+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 33+]
-* describeContents(): int  [API 33+]
-* equals(Object): boolean  [API 33+]
-* getCodecConfig(): BluetoothCodecConfig  [API 33+]
-* getCodecsLocalCapabilities(): List  [API 33+]
-* getCodecsSelectableCapabilities(): List  [API 33+]
-* hashCode(): int  [API 33+]
+~ describeContents(): int  [API 33+]
++ equals(Object): boolean  [API 33+]
++ getCodecConfig(): BluetoothCodecConfig  [API 33+]
++ getCodecsLocalCapabilities(): List  [API 33+]
++ getCodecsSelectableCapabilities(): List  [API 33+]
++ hashCode(): int  [API 33+]
 + isCodecConfigSelectable(BluetoothCodecConfig): boolean  [API 33+]
-* toString(): String  [API 33+]
-* writeToParcel(Parcel, int): void  [API 33+]
++ toString(): String  [API 33+]
++ writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## BluetoothCodecStatus.Builder — declaration; API 33+ (0 +, 5 *, 0 ~, 0 -)
+## BluetoothCodecStatus.Builder — framework; API 33+ (5 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 33+]
-* build(): BluetoothCodecStatus  [API 33+]
-* setCodecConfig(BluetoothCodecConfig): BluetoothCodecStatus.Builder  [API 33+]
-* setCodecsLocalCapabilities(List): BluetoothCodecStatus.Builder  [API 33+]
-* setCodecsSelectableCapabilities(List): BluetoothCodecStatus.Builder  [API 33+]
++ Builder()  [API 33+]
++ build(): BluetoothCodecStatus  [API 33+]
++ setCodecConfig(BluetoothCodecConfig): BluetoothCodecStatus.Builder  [API 33+]
++ setCodecsLocalCapabilities(List): BluetoothCodecStatus.Builder  [API 33+]
++ setCodecsSelectableCapabilities(List): BluetoothCodecStatus.Builder  [API 33+]
 ```
 
-## BluetoothCodecType — declaration; API 35+ (8 +, 0 *, 0 ~, 0 -)
+## BluetoothCodecType — framework; API 35+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 35+]
-+ describeContents(): int  [API 35+]
++ CREATOR [field]  [API 35+]
+~ describeContents(): int  [API 35+]
 + equals(Object): boolean  [API 35+]
 + getCodecId(): long  [API 35+]
 + getCodecName(): String  [API 35+]
@@ -190,10 +190,10 @@
 + getDevicesMatchingConnectionStates(int[]): List  [API 33+]
 ```
 
-## BluetoothDevice — declaration; API 5+ (26 +, 0 *, 0 ~, 0 -)
+## BluetoothDevice — framework; API 5+ (25 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 5+]
++ CREATOR [field]  [API 5+]
 + connectGatt(Context, boolean, BluetoothGattCallback): BluetoothGatt  [API 18+]
 + connectGatt(Context, boolean, BluetoothGattCallback, int): BluetoothGatt  [API 23+]
 + connectGatt(Context, boolean, BluetoothGattCallback, int, int): BluetoothGatt  [API 26+]
@@ -203,7 +203,7 @@
 + createInsecureRfcommSocketToServiceRecord(UUID): BluetoothSocket  [API 10+]
 + createL2capChannel(int): BluetoothSocket  [API 29+]
 + createRfcommSocketToServiceRecord(UUID): BluetoothSocket  [API 5+]
-+ describeContents(): int  [API 5+]
+~ describeContents(): int  [API 5+]
 + equals(Object): boolean  [API 5+]
 + fetchUuidsWithSdp(): boolean  [API 15+]
 + getAddress(): String  [API 5+]
@@ -275,46 +275,46 @@
 + onServicesDiscovered(BluetoothGatt, int): void  [API 18+]
 ```
 
-## BluetoothGattCharacteristic — declaration; API 18+ (15 +, 6 *, 0 ~, 0 -)
+## BluetoothGattCharacteristic — framework; API 18+ (20 +, 0 *, 1 ~, 0 -)
 
 ```
-* BluetoothGattCharacteristic(UUID, int, int)  [API 18+]
-- CREATOR [field]  [API 24+]
++ BluetoothGattCharacteristic(UUID, int, int)  [API 18+]
++ CREATOR [field]  [API 24+]
 + addDescriptor(BluetoothGattDescriptor): boolean  [API 18+]
-+ describeContents(): int  [API 18+]
+~ describeContents(): int  [API 18+]
 + getDescriptor(UUID): BluetoothGattDescriptor  [API 18+]
 + getDescriptors(): List  [API 18+]
 + getFloatValue(int, int): Float  [API 18+, deprecated in 33]
 + getInstanceId(): int  [API 18+]
 + getIntValue(int, int): Integer  [API 18+, deprecated in 33]
-* getPermissions(): int  [API 18+]
-* getProperties(): int  [API 18+]
++ getPermissions(): int  [API 18+]
++ getProperties(): int  [API 18+]
 + getService(): BluetoothGattService  [API 18+]
 + getStringValue(int): String  [API 18+, deprecated in 33]
-* getUuid(): UUID  [API 18+]
++ getUuid(): UUID  [API 18+]
 + getValue(): byte[]  [API 18+, deprecated in 33]
-* getWriteType(): int  [API 18+]
++ getWriteType(): int  [API 18+]
 + mDescriptors [field]  [API 18+]
 + setValue(String): boolean  [API 18+, deprecated in 33]
 + setValue(byte[]): boolean  [API 18+, deprecated in 33]
 + setValue(int, int, int): boolean  [API 18+, deprecated in 33]
 + setValue(int, int, int, int): boolean  [API 18+, deprecated in 33]
-* setWriteType(int): void  [API 18+]
++ setWriteType(int): void  [API 18+]
 + writeToParcel(Parcel, int): void  [API 18+]
 ```
 
-## BluetoothGattDescriptor — declaration; API 18+ (5 +, 3 *, 0 ~, 0 -)
+## BluetoothGattDescriptor — framework; API 18+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-* BluetoothGattDescriptor(UUID, int)  [API 18+]
-- CREATOR [field]  [API 24+]
-- DISABLE_NOTIFICATION_VALUE [field]  [API 18+]
-- ENABLE_INDICATION_VALUE [field]  [API 18+]
-- ENABLE_NOTIFICATION_VALUE [field]  [API 18+]
-+ describeContents(): int  [API 18+]
++ BluetoothGattDescriptor(UUID, int)  [API 18+]
++ CREATOR [field]  [API 24+]
++ DISABLE_NOTIFICATION_VALUE [field]  [API 18+]
++ ENABLE_INDICATION_VALUE [field]  [API 18+]
++ ENABLE_NOTIFICATION_VALUE [field]  [API 18+]
+~ describeContents(): int  [API 18+]
 + getCharacteristic(): BluetoothGattCharacteristic  [API 18+]
-* getPermissions(): int  [API 18+]
-* getUuid(): UUID  [API 18+]
++ getPermissions(): int  [API 18+]
++ getUuid(): UUID  [API 18+]
 + getValue(): byte[]  [API 18+, deprecated in 33]
 + setValue(byte[]): boolean  [API 18+, deprecated in 33]
 + writeToParcel(Parcel, int): void  [API 18+]
@@ -358,14 +358,14 @@
 + onServiceAdded(int, BluetoothGattService): void  [API 18+]
 ```
 
-## BluetoothGattService — declaration; API 18+ (10 +, 0 *, 0 ~, 1 -)
+## BluetoothGattService — framework; API 18+ (10 +, 0 *, 1 ~, 0 -)
 
 ```
-- BluetoothGattService(UUID, int)  [API 18+]
-- CREATOR [field]  [API 24+]
++ BluetoothGattService(UUID, int)  [API 18+]
++ CREATOR [field]  [API 24+]
 + addCharacteristic(BluetoothGattCharacteristic): boolean  [API 18+]
 + addService(BluetoothGattService): boolean  [API 18+]
-+ describeContents(): int  [API 18+]
+~ describeContents(): int  [API 18+]
 + getCharacteristic(UUID): BluetoothGattCharacteristic  [API 18+]
 + getCharacteristics(): List  [API 18+]
 + getIncludedServices(): List  [API 18+]
@@ -405,15 +405,15 @@
 + unregisterAppConfiguration(BluetoothHealthAppConfiguration): boolean  [API 14+, deprecated in 29]
 ```
 
-## BluetoothHealthAppConfiguration — declaration; API 14+, deprecated in 29 (5 +, 0 *, 0 ~, 0 -)
+## BluetoothHealthAppConfiguration — framework; API 14+, deprecated in 29 (0 +, 0 *, 5 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 14+, deprecated in 29]
-+ describeContents(): int  [API 14+]
-+ getDataType(): int  [API 14+, deprecated in 29]
-+ getName(): String  [API 14+, deprecated in 29]
-+ getRole(): int  [API 14+, deprecated in 29]
-+ writeToParcel(Parcel, int): void  [API 14+]
++ CREATOR [field]  [API 14+, deprecated in 29]
+~ describeContents(): int  [API 14+]
+~ getDataType(): int  [API 14+, deprecated in 29]
+~ getName(): String  [API 14+, deprecated in 29]
+~ getRole(): int  [API 14+, deprecated in 29]
+~ writeToParcel(Parcel, int): void  [API 14+]
 ```
 
 ## BluetoothHealthCallback — declaration; API 14+, deprecated in 29 (3 +, 0 *, 0 ~, 0 -)
@@ -460,33 +460,33 @@
 + onVirtualCableUnplug(BluetoothDevice): void  [API 28+]
 ```
 
-## BluetoothHidDeviceAppQosSettings — declaration; API 28+ (0 +, 9 *, 0 ~, 0 -)
+## BluetoothHidDeviceAppQosSettings — framework; API 28+ (8 +, 0 *, 1 ~, 0 -)
 
 ```
-* BluetoothHidDeviceAppQosSettings(int, int, int, int, int, int)  [API 28+]
++ BluetoothHidDeviceAppQosSettings(int, int, int, int, int, int)  [API 28+]
 + CREATOR [field]  [API 28+]
-* describeContents(): int  [API 28+]
-* getDelayVariation(): int  [API 28+]
-* getLatency(): int  [API 28+]
-* getPeakBandwidth(): int  [API 28+]
-* getServiceType(): int  [API 28+]
-* getTokenBucketSize(): int  [API 28+]
-* getTokenRate(): int  [API 28+]
-* writeToParcel(Parcel, int): void  [API 28+]
+~ describeContents(): int  [API 28+]
++ getDelayVariation(): int  [API 28+]
++ getLatency(): int  [API 28+]
++ getPeakBandwidth(): int  [API 28+]
++ getServiceType(): int  [API 28+]
++ getTokenBucketSize(): int  [API 28+]
++ getTokenRate(): int  [API 28+]
++ writeToParcel(Parcel, int): void  [API 28+]
 ```
 
-## BluetoothHidDeviceAppSdpSettings — declaration; API 28+ (0 +, 8 *, 0 ~, 0 -)
+## BluetoothHidDeviceAppSdpSettings — framework; API 28+ (7 +, 0 *, 1 ~, 0 -)
 
 ```
-* BluetoothHidDeviceAppSdpSettings(String, String, String, byte, byte[])  [API 28+]
++ BluetoothHidDeviceAppSdpSettings(String, String, String, byte, byte[])  [API 28+]
 + CREATOR [field]  [API 28+]
-* describeContents(): int  [API 28+]
-* getDescription(): String  [API 28+]
-* getDescriptors(): byte[]  [API 28+]
-* getName(): String  [API 28+]
-* getProvider(): String  [API 28+]
-* getSubclass(): byte  [API 28+]
-* writeToParcel(Parcel, int): void  [API 28+]
+~ describeContents(): int  [API 28+]
++ getDescription(): String  [API 28+]
++ getDescriptors(): byte[]  [API 28+]
++ getName(): String  [API 28+]
++ getProvider(): String  [API 28+]
++ getSubclass(): byte  [API 28+]
++ writeToParcel(Parcel, int): void  [API 28+]
 ```
 
 ## BluetoothLeAudio — declaration; API 31+ (7 +, 0 *, 0 ~, 0 -)
@@ -501,50 +501,50 @@
 + getGroupId(BluetoothDevice): int  [API 33+]
 ```
 
-## BluetoothLeAudioCodecConfig — declaration; API 33+ (0 +, 15 *, 0 ~, 0 -)
+## BluetoothLeAudioCodecConfig — framework; API 33+ (14 +, 0 *, 1 ~, 0 -)
 
 ```
 + CREATOR [field]  [API 33+]
-* describeContents(): int  [API 33+]
-* equals(Object): boolean  [API 33+]
-* getBitsPerSample(): int  [API 33+]
-* getChannelCount(): int  [API 33+]
-* getCodecName(): String  [API 33+]
-* getCodecPriority(): int  [API 33+]
-* getCodecType(): int  [API 33+]
-* getFrameDuration(): int  [API 33+]
-* getMaxOctetsPerFrame(): int  [API 33+]
-* getMinOctetsPerFrame(): int  [API 33+]
-* getOctetsPerFrame(): int  [API 33+]
-* getSampleRate(): int  [API 33+]
-* hashCode(): int  [API 33+]
-* toString(): String  [API 33+]
-* writeToParcel(Parcel, int): void  [API 33+]
+~ describeContents(): int  [API 33+]
++ equals(Object): boolean  [API 33+]
++ getBitsPerSample(): int  [API 33+]
++ getChannelCount(): int  [API 33+]
++ getCodecName(): String  [API 33+]
++ getCodecPriority(): int  [API 33+]
++ getCodecType(): int  [API 33+]
++ getFrameDuration(): int  [API 33+]
++ getMaxOctetsPerFrame(): int  [API 33+]
++ getMinOctetsPerFrame(): int  [API 33+]
++ getOctetsPerFrame(): int  [API 33+]
++ getSampleRate(): int  [API 33+]
++ hashCode(): int  [API 33+]
++ toString(): String  [API 33+]
++ writeToParcel(Parcel, int): void  [API 33+]
 ```
 
-## BluetoothLeAudioCodecConfig.Builder — declaration; API 33+ (0 +, 12 *, 0 ~, 0 -)
+## BluetoothLeAudioCodecConfig.Builder — framework; API 33+ (12 +, 0 *, 0 ~, 0 -)
 
 ```
-* Builder()  [API 33+]
-* Builder(BluetoothLeAudioCodecConfig)  [API 33+]
-* build(): BluetoothLeAudioCodecConfig  [API 33+]
-* setBitsPerSample(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setChannelCount(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setCodecPriority(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setCodecType(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setFrameDuration(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setMaxOctetsPerFrame(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setMinOctetsPerFrame(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setOctetsPerFrame(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
-* setSampleRate(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ Builder()  [API 33+]
++ Builder(BluetoothLeAudioCodecConfig)  [API 33+]
++ build(): BluetoothLeAudioCodecConfig  [API 33+]
++ setBitsPerSample(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setChannelCount(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setCodecPriority(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setCodecType(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setFrameDuration(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setMaxOctetsPerFrame(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setMinOctetsPerFrame(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setOctetsPerFrame(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
++ setSampleRate(int): BluetoothLeAudioCodecConfig.Builder  [API 33+]
 ```
 
-## BluetoothLeAudioCodecStatus — declaration; API 33+ (13 +, 0 *, 0 ~, 1 -)
+## BluetoothLeAudioCodecStatus — framework; API 33+ (13 +, 0 *, 1 ~, 0 -)
 
 ```
-- BluetoothLeAudioCodecStatus(BluetoothLeAudioCodecConfig, BluetoothLeAudioCodecConfig, List, List, List, List)  [API 33+]
-- CREATOR [field]  [API 33+]
-+ describeContents(): int  [API 33+]
++ BluetoothLeAudioCodecStatus(BluetoothLeAudioCodecConfig, BluetoothLeAudioCodecConfig, List, List, List, List)  [API 33+]
++ CREATOR [field]  [API 33+]
+~ describeContents(): int  [API 33+]
 + equals(Object): boolean  [API 33+]
 + getInputCodecConfig(): BluetoothLeAudioCodecConfig  [API 33+]
 + getInputCodecLocalCapabilities(): List  [API 33+]
@@ -610,11 +610,11 @@
 + toString(): String  [API 5+]
 ```
 
-## BluetoothSocketException — declaration; API 34+ (1 +, 0 *, 0 ~, 2 -)
+## BluetoothSocketException — framework; API 34+ (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- BluetoothSocketException(int)  [API 34+]
-- BluetoothSocketException(int, String)  [API 34+]
++ BluetoothSocketException(int)  [API 34+]
++ BluetoothSocketException(int, String)  [API 34+]
 + getErrorCode(): int  [API 34+]
 ```
 

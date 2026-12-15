@@ -24,18 +24,18 @@
 + openSession(): Session  [API 28+]
 ```
 
-## SEService — declaration; API 28+ (5 +, 0 *, 0 ~, 1 -)
+## SEService — framework; API 28+ (2 +, 0 *, 4 ~, 0 -)
 
 ```
-- SEService(Context, Executor, SEService.OnConnectedListener)  [API 28+]
-+ getReaders(): Reader[]  [API 28+]
++ SEService(Context, Executor, SEService.OnConnectedListener)  [API 28+]
+~ getReaders(): Reader[]  [API 28+]
 + getUiccReader(int): Reader  [API 30+]
-+ getVersion(): String  [API 28+]
-+ isConnected(): boolean  [API 28+]
-+ shutdown(): void  [API 28+]
+~ getVersion(): String  [API 28+]
+~ isConnected(): boolean  [API 28+]
+~ shutdown(): void  [API 28+]
 ```
 
-## SEService.OnConnectedListener — declaration; API 28+ (1 +, 0 *, 0 ~, 0 -)
+## SEService.OnConnectedListener — framework; API 28+ (1 +, 0 *, 0 ~, 0 -)
 
 ```
 + onConnected(): void  [API 28+]

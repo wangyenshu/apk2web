@@ -42,7 +42,7 @@ public final class RemoteConnection {
   public static abstract class Callback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Callback(a2w.Hidden hidden) { }
-    public Callback() { this((a2w.Hidden) null); }
+    public Callback() { super(); }
     public void onAddressChanged(android.telecom.RemoteConnection connection, android.net.Uri address, int presentation) { }
     public void onCallerDisplayNameChanged(android.telecom.RemoteConnection connection, java.lang.String callerDisplayName, int presentation) { }
     public void onConferenceChanged(android.telecom.RemoteConnection connection, android.telecom.RemoteConference conference) { }
@@ -84,7 +84,7 @@ public final class RemoteConnection {
     public static abstract class Callback {
       /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
       public Callback(a2w.Hidden hidden) { }
-      public Callback() { this((a2w.Hidden) null); }
+      public Callback() { super(); }
       public void onCallDataUsageChanged(android.telecom.RemoteConnection.VideoProvider videoProvider, long dataUsage) { }
       public void onCallSessionEvent(android.telecom.RemoteConnection.VideoProvider videoProvider, int event) { }
       public void onCameraCapabilitiesChanged(android.telecom.RemoteConnection.VideoProvider videoProvider, android.telecom.VideoProfile.CameraCapabilities cameraCapabilities) { }

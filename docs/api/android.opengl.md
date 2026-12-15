@@ -500,7 +500,7 @@
 + glWeightPointerOES(int, int, int, Buffer): void [static]  [API 4+]
 ```
 
-## GLES20 — framework; API 8+ (191 +, 0 *, 0 ~, 3 -)
+## GLES20 — framework; API 8+ (194 +, 0 *, 0 ~, 0 -)
 
 ```
 + GLES20()  [API 8+]
@@ -568,11 +568,11 @@
 + glGenTextures(int, int[], int): void [static]  [API 8+]
 + glGenerateMipmap(int): void [static]  [API 8+]
 + glGetActiveAttrib(int, int, IntBuffer, IntBuffer): String [static]  [API 17+]
-- glGetActiveAttrib(int, int, int, IntBuffer, IntBuffer, IntBuffer, byte): void  [API 8-20, removed in 21]
++ glGetActiveAttrib(int, int, int, IntBuffer, IntBuffer, IntBuffer, byte): void  [API 8-20, removed in 21]
 + glGetActiveAttrib(int, int, int, int[], int, int[], int, int[], int, byte[], int): void [static]  [API 8+]
 + glGetActiveAttrib(int, int, int[], int, int[], int): String [static]  [API 17+]
 + glGetActiveUniform(int, int, IntBuffer, IntBuffer): String [static]  [API 17+]
-- glGetActiveUniform(int, int, int, IntBuffer, IntBuffer, IntBuffer, byte): void  [API 8-20, removed in 21]
++ glGetActiveUniform(int, int, int, IntBuffer, IntBuffer, IntBuffer, byte): void  [API 8-20, removed in 21]
 + glGetActiveUniform(int, int, int, int[], int, int[], int, int[], int, byte[], int): void [static]  [API 8+]
 + glGetActiveUniform(int, int, int[], int, int[], int): String [static]  [API 17+]
 + glGetAttachedShaders(int, int, IntBuffer, IntBuffer): void [static]  [API 8+]
@@ -598,7 +598,7 @@
 + glGetShaderPrecisionFormat(int, int, IntBuffer, IntBuffer): void [static]  [API 8+]
 + glGetShaderPrecisionFormat(int, int, int[], int, int[], int): void [static]  [API 8+]
 + glGetShaderSource(int): String [static]  [API 17+]
-- glGetShaderSource(int, int, IntBuffer, byte): void  [API 8-20, removed in 21]
++ glGetShaderSource(int, int, IntBuffer, byte): void  [API 8-20, removed in 21]
 + glGetShaderSource(int, int, int[], int, byte[], int): void [static]  [API 8+]
 + glGetShaderiv(int, int, IntBuffer): void [static]  [API 8+]
 + glGetShaderiv(int, int, int[], int): void [static]  [API 8+]

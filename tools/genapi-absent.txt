@@ -22,7 +22,6 @@ feature android/net/sip/                    SIP calls
 feature android/net/wifi/aware/             Wi-Fi Aware
 feature android/net/wifi/p2p/               Wi-Fi Direct
 feature android/net/wifi/rtt/               Wi-Fi round-trip time
-feature android/media/midi/                 MIDI devices
 feature android/media/tv/                   TV inputs and tuners
 feature android/uwb/                        ultra-wideband
 feature android/ranging/                    ranging
@@ -58,4 +57,3 @@ android/telephony/SubscriptionManager.isUsableSubscriptionId = return subscripti
 android/net/sip/SipManager.isApiSupported = return false;
 android/net/sip/SipManager.isVoipSupported = return false;
 android/net/sip/SipManager.newInstance = return null;
-android/media/midi/MidiManager.getDevices = return new android.media.midi.MidiDeviceInfo[0];

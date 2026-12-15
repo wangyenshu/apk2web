@@ -6,7 +6,7 @@ package android.telephony;
 public class TelephonyCallback {
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public TelephonyCallback(a2w.Hidden hidden) { }
-  public TelephonyCallback() { this((a2w.Hidden) null); }
+  public TelephonyCallback() { super(); }
 
   @a2w.Generated
   public interface ActiveDataSubscriptionIdListener {

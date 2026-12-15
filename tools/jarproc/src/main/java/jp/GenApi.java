@@ -584,7 +584,10 @@ public final class GenApi {
         if (!allNameable(ms)) { problems.add(c.name + ".<init>" + m.desc + ": type"); continue; }
         List<String> names = paramNames(mn, ms.params.size(), true);
         b.append(in2);
-        String pass = throwable ? passThrough(sup, m.desc) : null;
+        // a class whose feature the device lacks is still made as on such a device: a constructor the superclass has
+        // with the same parameters (a view's, a service's) is passed on, any other only makes the object
+        boolean absentCls = isAbsent(c.name);
+        String pass = throwable || absentCls ? passThrough(sup, m.desc) : null;
         boolean trivial = pass == null && m.desc.equals("()V") && callbacksOnly(c);
         String body = derived.get("<init>" + m.desc);
         if (body != null && pass == null) {
@@ -592,13 +595,13 @@ public final class GenApi {
               .append('(').append(params(ms, names, macc)).append(')').append(throwsClause(ms, thr)).append(" { ").append(body).append(" }\n");
           continue;
         }
-        if (pass == null && !trivial) b.append("@a2w.NotImplemented ");
+        if (pass == null && !trivial) b.append(absentCls ? "@a2w.Absent " : "@a2w.NotImplemented ");
         b.append((macc & Opcodes.ACC_PROTECTED) != 0 ? "protected " : "public ").append(renderTParams(ms.tparams)).append(simple).append('(')
             .append(params(ms, names, macc)).append(')').append(throwsClause(ms, thr)).append(" {");
         if (pass != null) b.append(" super(").append(String.join(", ", names)).append(");");
         else {
           b.append(" this((a2w.Hidden) null);");
-          if (!trivial) b.append(" a2w.Stubs.hit(\"").append(qname).append(".<init>\");");
+          if (!trivial && !absentCls) b.append(" a2w.Stubs.hit(\"").append(qname).append(".<init>\");");
         }
         b.append(" }\n");
       }

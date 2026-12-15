@@ -291,7 +291,7 @@
 + SQLiteOutOfMemoryException(String)  [API 11+]
 ```
 
-## SQLiteProgram — framework; API 1+ (9 +, 0 *, 1 ~, 8 -)
+## SQLiteProgram — framework; API 1+ (14 +, 0 *, 4 ~, 0 -)
 
 ```
 + bindAllArgsAsStrings(String[]): void  [API 11+]
@@ -302,18 +302,18 @@
 + bindString(int, String): void  [API 1+]
 + clearBindings(): void  [API 1+]
 + close(): void  [API 1-15, removed in 16]
-- compile(String, boolean): void  [API 1-15, removed in 16, deprecated in 15]
+~ compile(String, boolean): void  [API 1-15, removed in 16, deprecated in 15]
 ~ getUniqueId(): int  [API 1+, deprecated in 15]
 + mDatabase [field]  [API 1-15, removed in 16, deprecated in 15]
-- nHandle [field]  [API 1-15, removed in 16, deprecated in 15]
-- nStatement [field]  [API 1-15, removed in 16, deprecated in 15]
-- native_bind_blob(int, byte[]): void  [API 1-15, removed in 16]
-- native_bind_double(int, double): void  [API 1-15, removed in 16]
-- native_bind_long(int, long): void  [API 1-15, removed in 16]
-- native_bind_null(int): void  [API 1-15, removed in 16]
-- native_bind_string(int, String): void  [API 1-15, removed in 16]
-- native_compile(String): void  [API 1-15, removed in 16, deprecated in 15]
-- native_finalize(): void  [API 1-15, removed in 16, deprecated in 15]
++ nHandle [field]  [API 1-15, removed in 16, deprecated in 15]
++ nStatement [field]  [API 1-15, removed in 16, deprecated in 15]
++ native_bind_blob(int, byte[]): void  [API 1-15, removed in 16]
++ native_bind_double(int, double): void  [API 1-15, removed in 16]
++ native_bind_long(int, long): void  [API 1-15, removed in 16]
++ native_bind_null(int): void  [API 1-15, removed in 16]
++ native_bind_string(int, String): void  [API 1-15, removed in 16]
+~ native_compile(String): void  [API 1-15, removed in 16, deprecated in 15]
+~ native_finalize(): void  [API 1-15, removed in 16, deprecated in 15]
 + onAllReferencesReleased(): void  [API 1+]
 ```
 

@@ -114,28 +114,28 @@
 + onBufferAvailable(Allocation): void  [API 19+, deprecated in 31]
 ```
 
-## AllocationAdapter — framework; API 11+, deprecated in 31 (8 +, 0 *, 1 ~, 10 -)
+## AllocationAdapter — framework; API 11+, deprecated in 31 (18 +, 0 *, 1 ~, 0 -)
 
 ```
 + create1D(RenderScript, Allocation): AllocationAdapter [static]  [API 14+, deprecated in 31]
 + create2D(RenderScript, Allocation): AllocationAdapter [static]  [API 11+, deprecated in 31]
 + createTyped(RenderScript, Allocation, Type): AllocationAdapter [static]  [API 23+, deprecated in 31]
-- readData(float[]): void  [API 11-13, removed in 14]
-- readData(int[]): void  [API 11-13, removed in 14]
++ readData(float[]): void  [API 11-13, removed in 14]
++ readData(int[]): void  [API 11-13, removed in 14]
 ~ resize(int): void  [API 11+]
 + setFace(Type.CubemapFace): void  [API 11+, deprecated in 31]
 + setLOD(int): void  [API 11+, deprecated in 31]
 + setX(int): void  [API 23+, deprecated in 31]
 + setY(int): void  [API 11+, deprecated in 31]
 + setZ(int): void  [API 11+, deprecated in 31]
-- subData(int, FieldPacker): void  [API 11-13, removed in 14]
-- subData1D(int, int, byte[]): void  [API 11-13, removed in 14]
-- subData1D(int, int, float[]): void  [API 11-13, removed in 14]
-- subData1D(int, int, int[]): void  [API 11-13, removed in 14]
-- subData1D(int, int, short[]): void  [API 11-13, removed in 14]
-- subData2D(int, int, int, int, float[]): void  [API 11-13, removed in 14]
-- subData2D(int, int, int, int, int[]): void  [API 11-13, removed in 14]
-- subElementData(int, int, FieldPacker): void  [API 11-13, removed in 14]
++ subData(int, FieldPacker): void  [API 11-13, removed in 14]
++ subData1D(int, int, byte[]): void  [API 11-13, removed in 14]
++ subData1D(int, int, float[]): void  [API 11-13, removed in 14]
++ subData1D(int, int, int[]): void  [API 11-13, removed in 14]
++ subData1D(int, int, short[]): void  [API 11-13, removed in 14]
++ subData2D(int, int, int, int, float[]): void  [API 11-13, removed in 14]
++ subData2D(int, int, int, int, int[]): void  [API 11-13, removed in 14]
++ subElementData(int, int, FieldPacker): void  [API 11-13, removed in 14]
 ```
 
 ## BaseObj — framework; API 11+, deprecated in 31 (6 +, 0 *, 0 ~, 0 -)
@@ -441,31 +441,31 @@
 + subalign(int): void  [API 18+, deprecated in 31]
 ```
 
-## FileA3D — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 6 -)
+## FileA3D — framework; API 11-17, removed in 18, deprecated in 16 (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- createFromAsset(RenderScript, AssetManager, String): FileA3D  [API 11-17, removed in 18, deprecated in 16]
-- createFromFile(RenderScript, File): FileA3D  [API 11-17, removed in 18, deprecated in 16]
-- createFromFile(RenderScript, String): FileA3D  [API 11-17, removed in 18, deprecated in 16]
-- createFromResource(RenderScript, Resources, int): FileA3D  [API 11-17, removed in 18, deprecated in 16]
-- getIndexEntry(int): FileA3D.IndexEntry  [API 11-17, removed in 18, deprecated in 16]
-- getIndexEntryCount(): int  [API 11-17, removed in 18, deprecated in 16]
++ createFromAsset(RenderScript, AssetManager, String): FileA3D  [API 11-17, removed in 18, deprecated in 16]
++ createFromFile(RenderScript, File): FileA3D  [API 11-17, removed in 18, deprecated in 16]
++ createFromFile(RenderScript, String): FileA3D  [API 11-17, removed in 18, deprecated in 16]
++ createFromResource(RenderScript, Resources, int): FileA3D  [API 11-17, removed in 18, deprecated in 16]
++ getIndexEntry(int): FileA3D.IndexEntry  [API 11-17, removed in 18, deprecated in 16]
++ getIndexEntryCount(): int  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## FileA3D.EntryType — declaration; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## FileA3D.EntryType — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): FileA3D.EntryType  [API 11-17, removed in 18]
 + values(): FileA3D.EntryType[]  [API 11-17, removed in 18]
 ```
 
-## FileA3D.IndexEntry — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 4 -)
+## FileA3D.IndexEntry — framework; API 11-17, removed in 18, deprecated in 16 (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- getEntryType(): FileA3D.EntryType  [API 11-17, removed in 18, deprecated in 16]
-- getMesh(): Mesh  [API 11-17, removed in 18, deprecated in 16]
-- getName(): String  [API 11-17, removed in 18, deprecated in 16]
-- getObject(): BaseObj  [API 11-17, removed in 18, deprecated in 16]
++ getEntryType(): FileA3D.EntryType  [API 11-17, removed in 18, deprecated in 16]
++ getMesh(): Mesh  [API 11-17, removed in 18, deprecated in 16]
++ getName(): String  [API 11-17, removed in 18, deprecated in 16]
++ getObject(): BaseObj  [API 11-17, removed in 18, deprecated in 16]
 ```
 
 ## Float2 — framework; API 11+, deprecated in 31 (2 +, 0 *, 0 ~, 0 -)
@@ -498,17 +498,17 @@
 + z [field]  [API 11+, deprecated in 31]
 ```
 
-## Font — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 5 -)
+## Font — framework; API 11-17, removed in 18, deprecated in 16 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- create(RenderScript, Resources, String, Font.Style, float): Font  [API 11-17, removed in 18, deprecated in 16]
-- createFromAsset(RenderScript, Resources, String, float): Font  [API 11-17, removed in 18, deprecated in 16]
-- createFromFile(RenderScript, Resources, File, float): Font  [API 11-17, removed in 18, deprecated in 16]
-- createFromFile(RenderScript, Resources, String, float): Font  [API 11-17, removed in 18, deprecated in 16]
-- createFromResource(RenderScript, Resources, int, float): Font  [API 11-17, removed in 18, deprecated in 16]
++ create(RenderScript, Resources, String, Font.Style, float): Font  [API 11-17, removed in 18, deprecated in 16]
++ createFromAsset(RenderScript, Resources, String, float): Font  [API 11-17, removed in 18, deprecated in 16]
++ createFromFile(RenderScript, Resources, File, float): Font  [API 11-17, removed in 18, deprecated in 16]
++ createFromFile(RenderScript, Resources, String, float): Font  [API 11-17, removed in 18, deprecated in 16]
++ createFromResource(RenderScript, Resources, int, float): Font  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## Font.Style — declaration; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## Font.Style — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): Font.Style  [API 11-17, removed in 18]
@@ -647,245 +647,245 @@
 + transpose(): void  [API 11+, deprecated in 31]
 ```
 
-## Mesh — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 5 -)
+## Mesh — framework; API 11-17, removed in 18, deprecated in 16 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- getIndexSetAllocation(int): Allocation  [API 11-17, removed in 18, deprecated in 16]
-- getPrimitive(int): Mesh.Primitive  [API 11-17, removed in 18, deprecated in 16]
-- getPrimitiveCount(): int  [API 11-17, removed in 18, deprecated in 16]
-- getVertexAllocation(int): Allocation  [API 11-17, removed in 18, deprecated in 16]
-- getVertexAllocationCount(): int  [API 11-17, removed in 18, deprecated in 16]
++ getIndexSetAllocation(int): Allocation  [API 11-17, removed in 18, deprecated in 16]
++ getPrimitive(int): Mesh.Primitive  [API 11-17, removed in 18, deprecated in 16]
++ getPrimitiveCount(): int  [API 11-17, removed in 18, deprecated in 16]
++ getVertexAllocation(int): Allocation  [API 11-17, removed in 18, deprecated in 16]
++ getVertexAllocationCount(): int  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## Mesh.AllocationBuilder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 7 -)
+## Mesh.AllocationBuilder — framework; API 11-17, removed in 18, deprecated in 16 (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- AllocationBuilder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- addIndexSetAllocation(Allocation, Mesh.Primitive): Mesh.AllocationBuilder  [API 11-17, removed in 18, deprecated in 16]
-- addIndexSetType(Mesh.Primitive): Mesh.AllocationBuilder  [API 11-17, removed in 18, deprecated in 16]
-- addVertexAllocation(Allocation): Mesh.AllocationBuilder  [API 11-17, removed in 18, deprecated in 16]
-- create(): Mesh  [API 11-17, removed in 18, deprecated in 16]
-- getCurrentIndexSetIndex(): int  [API 11-17, removed in 18, deprecated in 16]
-- getCurrentVertexTypeIndex(): int  [API 11-17, removed in 18, deprecated in 16]
++ AllocationBuilder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ addIndexSetAllocation(Allocation, Mesh.Primitive): Mesh.AllocationBuilder  [API 11-17, removed in 18, deprecated in 16]
++ addIndexSetType(Mesh.Primitive): Mesh.AllocationBuilder  [API 11-17, removed in 18, deprecated in 16]
++ addVertexAllocation(Allocation): Mesh.AllocationBuilder  [API 11-17, removed in 18, deprecated in 16]
++ create(): Mesh  [API 11-17, removed in 18, deprecated in 16]
++ getCurrentIndexSetIndex(): int  [API 11-17, removed in 18, deprecated in 16]
++ getCurrentVertexTypeIndex(): int  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## Mesh.Builder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 9 -)
+## Mesh.Builder — framework; API 11-17, removed in 18, deprecated in 16 (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(RenderScript, int)  [API 11-17, removed in 18, deprecated in 16]
-- addIndexSetType(Element, int, Mesh.Primitive): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
-- addIndexSetType(Mesh.Primitive): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
-- addIndexSetType(Type, Mesh.Primitive): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
-- addVertexType(Element, int): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
-- addVertexType(Type): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
-- create(): Mesh  [API 11-17, removed in 18, deprecated in 16]
-- getCurrentIndexSetIndex(): int  [API 11-17, removed in 18, deprecated in 16]
-- getCurrentVertexTypeIndex(): int  [API 11-17, removed in 18, deprecated in 16]
++ Builder(RenderScript, int)  [API 11-17, removed in 18, deprecated in 16]
++ addIndexSetType(Element, int, Mesh.Primitive): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
++ addIndexSetType(Mesh.Primitive): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
++ addIndexSetType(Type, Mesh.Primitive): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
++ addVertexType(Element, int): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
++ addVertexType(Type): Mesh.Builder  [API 11-17, removed in 18, deprecated in 16]
++ create(): Mesh  [API 11-17, removed in 18, deprecated in 16]
++ getCurrentIndexSetIndex(): int  [API 11-17, removed in 18, deprecated in 16]
++ getCurrentVertexTypeIndex(): int  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## Mesh.Primitive — declaration; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## Mesh.Primitive — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): Mesh.Primitive  [API 11-17, removed in 18]
 + values(): Mesh.Primitive[]  [API 11-17, removed in 18]
 ```
 
-## Mesh.TriangleMeshBuilder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 8 -)
+## Mesh.TriangleMeshBuilder — framework; API 11-17, removed in 18, deprecated in 16 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- TriangleMeshBuilder(RenderScript, int, int)  [API 11-17, removed in 18, deprecated in 16]
-- addTriangle(int, int, int): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
-- addVertex(float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
-- addVertex(float, float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
-- create(boolean): Mesh  [API 11-17, removed in 18, deprecated in 16]
-- setColor(float, float, float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
-- setNormal(float, float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
-- setTexture(float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
++ TriangleMeshBuilder(RenderScript, int, int)  [API 11-17, removed in 18, deprecated in 16]
++ addTriangle(int, int, int): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
++ addVertex(float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
++ addVertex(float, float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
++ create(boolean): Mesh  [API 11-17, removed in 18, deprecated in 16]
++ setColor(float, float, float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
++ setNormal(float, float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
++ setTexture(float, float): Mesh.TriangleMeshBuilder  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## Program — missing; API 11-17, removed in 18 (0 +, 0 *, 0 ~, 8 -)
+## Program — framework; API 11-17, removed in 18 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- bindConstants(Allocation, int): void  [API 11-17, removed in 18]
-- bindSampler(Sampler, int): void  [API 11-17, removed in 18]
-- bindTexture(Allocation, int): void  [API 11-17, removed in 18]
-- getConstant(int): Type  [API 16-17, removed in 18]
-- getConstantCount(): int  [API 16-17, removed in 18]
-- getTextureCount(): int  [API 16-17, removed in 18]
-- getTextureName(int): String  [API 16-17, removed in 18]
-- getTextureType(int): Program.TextureType  [API 16-17, removed in 18]
++ bindConstants(Allocation, int): void  [API 11-17, removed in 18]
++ bindSampler(Sampler, int): void  [API 11-17, removed in 18]
++ bindTexture(Allocation, int): void  [API 11-17, removed in 18]
++ getConstant(int): Type  [API 16-17, removed in 18]
++ getConstantCount(): int  [API 16-17, removed in 18]
++ getTextureCount(): int  [API 16-17, removed in 18]
++ getTextureName(int): String  [API 16-17, removed in 18]
++ getTextureType(int): Program.TextureType  [API 16-17, removed in 18]
 ```
 
-## Program.BaseProgramBuilder — missing; API 11-17, removed in 18 (0 +, 0 *, 0 ~, 9 -)
+## Program.BaseProgramBuilder — framework; API 11-17, removed in 18 (9 +, 0 *, 0 ~, 0 -)
 
 ```
-- BaseProgramBuilder(RenderScript)  [API 11-17, removed in 18]
-- addConstant(Type): Program.BaseProgramBuilder  [API 11-17, removed in 18]
-- addTexture(Program.TextureType): Program.BaseProgramBuilder  [API 11-17, removed in 18]
-- addTexture(Program.TextureType, String): Program.BaseProgramBuilder  [API 16-17, removed in 18]
-- getCurrentConstantIndex(): int  [API 11-17, removed in 18]
-- getCurrentTextureIndex(): int  [API 11-17, removed in 18]
-- initProgram(Program): void  [API 11-17, removed in 18]
-- setShader(Resources, int): Program.BaseProgramBuilder  [API 11-17, removed in 18]
-- setShader(String): Program.BaseProgramBuilder  [API 11-17, removed in 18]
++ BaseProgramBuilder(RenderScript)  [API 11-17, removed in 18]
++ addConstant(Type): Program.BaseProgramBuilder  [API 11-17, removed in 18]
++ addTexture(Program.TextureType): Program.BaseProgramBuilder  [API 11-17, removed in 18]
++ addTexture(Program.TextureType, String): Program.BaseProgramBuilder  [API 16-17, removed in 18]
++ getCurrentConstantIndex(): int  [API 11-17, removed in 18]
++ getCurrentTextureIndex(): int  [API 11-17, removed in 18]
++ initProgram(Program): void  [API 11-17, removed in 18]
++ setShader(Resources, int): Program.BaseProgramBuilder  [API 11-17, removed in 18]
++ setShader(String): Program.BaseProgramBuilder  [API 11-17, removed in 18]
 ```
 
-## Program.TextureType — declaration; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
+## Program.TextureType — framework; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): Program.TextureType  [API 11-17, removed in 18]
 + values(): Program.TextureType[]  [API 11-17, removed in 18]
 ```
 
-## ProgramFragment — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 0 -)
+## ProgramFragment — framework; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 0 -)
 
-## ProgramFragment.Builder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 2 -)
-
-```
-- Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- create(): ProgramFragment  [API 11-17, removed in 18, deprecated in 16]
-```
-
-## ProgramFragmentFixedFunction — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 0 -)
-
-## ProgramFragmentFixedFunction.Builder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 5 -)
+## ProgramFragment.Builder — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- create(): ProgramFragmentFixedFunction  [API 11-17, removed in 18, deprecated in 16]
-- setPointSpriteTexCoordinateReplacement(boolean): ProgramFragmentFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
-- setTexture(ProgramFragmentFixedFunction.Builder.EnvMode, ProgramFragmentFixedFunction.Builder.Format, int): ProgramFragmentFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
-- setVaryingColor(boolean): ProgramFragmentFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
++ Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ create(): ProgramFragment  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramFragmentFixedFunction.Builder.EnvMode — declaration; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## ProgramFragmentFixedFunction — framework; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 0 -)
+
+## ProgramFragmentFixedFunction.Builder — framework; API 11-17, removed in 18, deprecated in 16 (5 +, 0 *, 0 ~, 0 -)
+
+```
++ Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ create(): ProgramFragmentFixedFunction  [API 11-17, removed in 18, deprecated in 16]
++ setPointSpriteTexCoordinateReplacement(boolean): ProgramFragmentFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
++ setTexture(ProgramFragmentFixedFunction.Builder.EnvMode, ProgramFragmentFixedFunction.Builder.Format, int): ProgramFragmentFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
++ setVaryingColor(boolean): ProgramFragmentFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
+```
+
+## ProgramFragmentFixedFunction.Builder.EnvMode — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): ProgramFragmentFixedFunction.Builder.EnvMode  [API 11-17, removed in 18]
 + values(): ProgramFragmentFixedFunction.Builder.EnvMode[]  [API 11-17, removed in 18]
 ```
 
-## ProgramFragmentFixedFunction.Builder.Format — declaration; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## ProgramFragmentFixedFunction.Builder.Format — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): ProgramFragmentFixedFunction.Builder.Format  [API 11-17, removed in 18]
 + values(): ProgramFragmentFixedFunction.Builder.Format[]  [API 11-17, removed in 18]
 ```
 
-## ProgramRaster — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 5 -)
+## ProgramRaster — framework; API 11-17, removed in 18, deprecated in 16 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- CULL_BACK(RenderScript): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
-- CULL_FRONT(RenderScript): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
-- CULL_NONE(RenderScript): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
-- getCullMode(): ProgramRaster.CullMode  [API 16-17, removed in 18, deprecated in 16]
-- isPointSpriteEnabled(): boolean  [API 16-17, removed in 18, deprecated in 16]
++ CULL_BACK(RenderScript): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
++ CULL_FRONT(RenderScript): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
++ CULL_NONE(RenderScript): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
++ getCullMode(): ProgramRaster.CullMode  [API 16-17, removed in 18, deprecated in 16]
++ isPointSpriteEnabled(): boolean  [API 16-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramRaster.Builder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 4 -)
+## ProgramRaster.Builder — framework; API 11-17, removed in 18, deprecated in 16 (4 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- create(): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
-- setCullMode(ProgramRaster.CullMode): ProgramRaster.Builder  [API 11-17, removed in 18, deprecated in 16]
-- setPointSpriteEnabled(boolean): ProgramRaster.Builder  [API 11-17, removed in 18, deprecated in 16]
++ Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ create(): ProgramRaster  [API 11-17, removed in 18, deprecated in 16]
++ setCullMode(ProgramRaster.CullMode): ProgramRaster.Builder  [API 11-17, removed in 18, deprecated in 16]
++ setPointSpriteEnabled(boolean): ProgramRaster.Builder  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramRaster.CullMode — declaration; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
+## ProgramRaster.CullMode — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): ProgramRaster.CullMode  [API 11-17, removed in 18]
 + values(): ProgramRaster.CullMode[]  [API 11-17, removed in 18]
 ```
 
-## ProgramStore — missing; API 11-17, removed in 18 (0 +, 0 *, 0 ~, 13 -)
+## ProgramStore — framework; API 11-17, removed in 18 (13 +, 0 *, 0 ~, 0 -)
 
 ```
-- BLEND_ALPHA_DEPTH_NONE(RenderScript): ProgramStore  [API 11-17, removed in 18]
-- BLEND_ALPHA_DEPTH_TEST(RenderScript): ProgramStore  [API 11-17, removed in 18]
-- BLEND_NONE_DEPTH_NONE(RenderScript): ProgramStore  [API 11-17, removed in 18]
-- BLEND_NONE_DEPTH_TEST(RenderScript): ProgramStore  [API 11-17, removed in 18]
-- getBlendDstFunc(): ProgramStore.BlendDstFunc  [API 16-17, removed in 18]
-- getBlendSrcFunc(): ProgramStore.BlendSrcFunc  [API 16-17, removed in 18]
-- getDepthFunc(): ProgramStore.DepthFunc  [API 16-17, removed in 18]
-- isColorMaskAlphaEnabled(): boolean  [API 16-17, removed in 18]
-- isColorMaskBlueEnabled(): boolean  [API 16-17, removed in 18]
-- isColorMaskGreenEnabled(): boolean  [API 16-17, removed in 18]
-- isColorMaskRedEnabled(): boolean  [API 16-17, removed in 18]
-- isDepthMaskEnabled(): boolean  [API 16-17, removed in 18]
-- isDitherEnabled(): boolean  [API 16-17, removed in 18]
++ BLEND_ALPHA_DEPTH_NONE(RenderScript): ProgramStore  [API 11-17, removed in 18]
++ BLEND_ALPHA_DEPTH_TEST(RenderScript): ProgramStore  [API 11-17, removed in 18]
++ BLEND_NONE_DEPTH_NONE(RenderScript): ProgramStore  [API 11-17, removed in 18]
++ BLEND_NONE_DEPTH_TEST(RenderScript): ProgramStore  [API 11-17, removed in 18]
++ getBlendDstFunc(): ProgramStore.BlendDstFunc  [API 16-17, removed in 18]
++ getBlendSrcFunc(): ProgramStore.BlendSrcFunc  [API 16-17, removed in 18]
++ getDepthFunc(): ProgramStore.DepthFunc  [API 16-17, removed in 18]
++ isColorMaskAlphaEnabled(): boolean  [API 16-17, removed in 18]
++ isColorMaskBlueEnabled(): boolean  [API 16-17, removed in 18]
++ isColorMaskGreenEnabled(): boolean  [API 16-17, removed in 18]
++ isColorMaskRedEnabled(): boolean  [API 16-17, removed in 18]
++ isDepthMaskEnabled(): boolean  [API 16-17, removed in 18]
++ isDitherEnabled(): boolean  [API 16-17, removed in 18]
 ```
 
-## ProgramStore.BlendDstFunc — declaration; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
+## ProgramStore.BlendDstFunc — framework; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): ProgramStore.BlendDstFunc  [API 11-17, removed in 18]
 + values(): ProgramStore.BlendDstFunc[]  [API 11-17, removed in 18]
 ```
 
-## ProgramStore.BlendSrcFunc — declaration; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
+## ProgramStore.BlendSrcFunc — framework; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): ProgramStore.BlendSrcFunc  [API 11-17, removed in 18]
 + values(): ProgramStore.BlendSrcFunc[]  [API 11-17, removed in 18]
 ```
 
-## ProgramStore.Builder — missing; API 11-17, removed in 18 (0 +, 0 *, 0 ~, 7 -)
+## ProgramStore.Builder — framework; API 11-17, removed in 18 (7 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(RenderScript)  [API 11-17, removed in 18]
-- create(): ProgramStore  [API 11-17, removed in 18]
-- setBlendFunc(ProgramStore.BlendSrcFunc, ProgramStore.BlendDstFunc): ProgramStore.Builder  [API 11-17, removed in 18]
-- setColorMaskEnabled(boolean, boolean, boolean, boolean): ProgramStore.Builder  [API 11-17, removed in 18]
-- setDepthFunc(ProgramStore.DepthFunc): ProgramStore.Builder  [API 11-17, removed in 18]
-- setDepthMaskEnabled(boolean): ProgramStore.Builder  [API 11-17, removed in 18]
-- setDitherEnabled(boolean): ProgramStore.Builder  [API 11-17, removed in 18]
++ Builder(RenderScript)  [API 11-17, removed in 18]
++ create(): ProgramStore  [API 11-17, removed in 18]
++ setBlendFunc(ProgramStore.BlendSrcFunc, ProgramStore.BlendDstFunc): ProgramStore.Builder  [API 11-17, removed in 18]
++ setColorMaskEnabled(boolean, boolean, boolean, boolean): ProgramStore.Builder  [API 11-17, removed in 18]
++ setDepthFunc(ProgramStore.DepthFunc): ProgramStore.Builder  [API 11-17, removed in 18]
++ setDepthMaskEnabled(boolean): ProgramStore.Builder  [API 11-17, removed in 18]
++ setDitherEnabled(boolean): ProgramStore.Builder  [API 11-17, removed in 18]
 ```
 
-## ProgramStore.DepthFunc — declaration; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
+## ProgramStore.DepthFunc — framework; API 11-17, removed in 18 (2 +, 0 *, 0 ~, 0 -)
 
 ```
 + valueOf(String): ProgramStore.DepthFunc  [API 11-17, removed in 18]
 + values(): ProgramStore.DepthFunc[]  [API 11-17, removed in 18]
 ```
 
-## ProgramVertex — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 2 -)
+## ProgramVertex — framework; API 11-17, removed in 18, deprecated in 16 (2 +, 0 *, 0 ~, 0 -)
 
 ```
-- getInput(int): Element  [API 16-17, removed in 18, deprecated in 16]
-- getInputCount(): int  [API 16-17, removed in 18, deprecated in 16]
++ getInput(int): Element  [API 16-17, removed in 18, deprecated in 16]
++ getInputCount(): int  [API 16-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramVertex.Builder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 3 -)
+## ProgramVertex.Builder — framework; API 11-17, removed in 18, deprecated in 16 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- addInput(Element): ProgramVertex.Builder  [API 11-17, removed in 18, deprecated in 16]
-- create(): ProgramVertex  [API 11-17, removed in 18, deprecated in 16]
++ Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ addInput(Element): ProgramVertex.Builder  [API 11-17, removed in 18, deprecated in 16]
++ create(): ProgramVertex  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramVertexFixedFunction — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 1 -)
+## ProgramVertexFixedFunction — framework; API 11-17, removed in 18, deprecated in 16 (1 +, 0 *, 0 ~, 0 -)
 
 ```
-- bindConstants(ProgramVertexFixedFunction.Constants): void  [API 11-17, removed in 18, deprecated in 16]
++ bindConstants(ProgramVertexFixedFunction.Constants): void  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramVertexFixedFunction.Builder — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 3 -)
+## ProgramVertexFixedFunction.Builder — framework; API 11-17, removed in 18, deprecated in 16 (3 +, 0 *, 0 ~, 0 -)
 
 ```
-- Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- create(): ProgramVertexFixedFunction  [API 11-17, removed in 18, deprecated in 16]
-- setTextureMatrixEnable(boolean): ProgramVertexFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
++ Builder(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ create(): ProgramVertexFixedFunction  [API 11-17, removed in 18, deprecated in 16]
++ setTextureMatrixEnable(boolean): ProgramVertexFixedFunction.Builder  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## ProgramVertexFixedFunction.Constants — declaration; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 5 -)
+## ProgramVertexFixedFunction.Constants — framework; API 11-17, removed in 18, deprecated in 16 (5 +, 0 *, 0 ~, 0 -)
 
 ```
-- Constants(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
-- destroy(): void  [API 11-17, removed in 18, deprecated in 16]
-- setModelview(Matrix4f): void  [API 11-17, removed in 18, deprecated in 16]
-- setProjection(Matrix4f): void  [API 11-17, removed in 18, deprecated in 16]
-- setTexture(Matrix4f): void  [API 11-17, removed in 18, deprecated in 16]
++ Constants(RenderScript)  [API 11-17, removed in 18, deprecated in 16]
++ destroy(): void  [API 11-17, removed in 18, deprecated in 16]
++ setModelview(Matrix4f): void  [API 11-17, removed in 18, deprecated in 16]
++ setProjection(Matrix4f): void  [API 11-17, removed in 18, deprecated in 16]
++ setTexture(Matrix4f): void  [API 11-17, removed in 18, deprecated in 16]
 ```
 
 ## RSDriverException — framework; API 11+, deprecated in 31 (1 +, 0 *, 0 ~, 0 -)
@@ -912,30 +912,30 @@
 + RSRuntimeException(String)  [API 11+, deprecated in 31]
 ```
 
-## RSSurfaceView — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 8 -)
+## RSSurfaceView — framework; API 11-17, removed in 18, deprecated in 16 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- RSSurfaceView(Context)  [API 11-17, removed in 18, deprecated in 16]
-- RSSurfaceView(Context, AttributeSet)  [API 11-17, removed in 18, deprecated in 16]
-- createRenderScriptGL(RenderScriptGL.SurfaceConfig): RenderScriptGL  [API 11-17, removed in 18, deprecated in 16]
-- destroyRenderScriptGL(): void  [API 11-17, removed in 18, deprecated in 16]
-- getRenderScriptGL(): RenderScriptGL  [API 11-17, removed in 18, deprecated in 16]
-- pause(): void  [API 11-17, removed in 18, deprecated in 16]
-- resume(): void  [API 11-17, removed in 18, deprecated in 16]
-- setRenderScriptGL(RenderScriptGL): void  [API 11-17, removed in 18, deprecated in 16]
++ RSSurfaceView(Context)  [API 11-17, removed in 18, deprecated in 16]
++ RSSurfaceView(Context, AttributeSet)  [API 11-17, removed in 18, deprecated in 16]
++ createRenderScriptGL(RenderScriptGL.SurfaceConfig): RenderScriptGL  [API 11-17, removed in 18, deprecated in 16]
++ destroyRenderScriptGL(): void  [API 11-17, removed in 18, deprecated in 16]
++ getRenderScriptGL(): RenderScriptGL  [API 11-17, removed in 18, deprecated in 16]
++ pause(): void  [API 11-17, removed in 18, deprecated in 16]
++ resume(): void  [API 11-17, removed in 18, deprecated in 16]
++ setRenderScriptGL(RenderScriptGL): void  [API 11-17, removed in 18, deprecated in 16]
 ```
 
-## RSTextureView — missing; API 14-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 8 -)
+## RSTextureView — framework; API 14-17, removed in 18, deprecated in 16 (8 +, 0 *, 0 ~, 0 -)
 
 ```
-- RSTextureView(Context)  [API 14-17, removed in 18, deprecated in 16]
-- RSTextureView(Context, AttributeSet)  [API 14-17, removed in 18, deprecated in 16]
-- createRenderScriptGL(RenderScriptGL.SurfaceConfig): RenderScriptGL  [API 14-17, removed in 18, deprecated in 16]
-- destroyRenderScriptGL(): void  [API 14-17, removed in 18, deprecated in 16]
-- getRenderScriptGL(): RenderScriptGL  [API 14-17, removed in 18, deprecated in 16]
-- pause(): void  [API 14-17, removed in 18, deprecated in 16]
-- resume(): void  [API 14-17, removed in 18, deprecated in 16]
-- setRenderScriptGL(RenderScriptGL): void  [API 14-17, removed in 18, deprecated in 16]
++ RSTextureView(Context)  [API 14-17, removed in 18, deprecated in 16]
++ RSTextureView(Context, AttributeSet)  [API 14-17, removed in 18, deprecated in 16]
++ createRenderScriptGL(RenderScriptGL.SurfaceConfig): RenderScriptGL  [API 14-17, removed in 18, deprecated in 16]
++ destroyRenderScriptGL(): void  [API 14-17, removed in 18, deprecated in 16]
++ getRenderScriptGL(): RenderScriptGL  [API 14-17, removed in 18, deprecated in 16]
++ pause(): void  [API 14-17, removed in 18, deprecated in 16]
++ resume(): void  [API 14-17, removed in 18, deprecated in 16]
++ setRenderScriptGL(RenderScriptGL): void  [API 14-17, removed in 18, deprecated in 16]
 ```
 
 ## RenderScript — framework; API 11+, deprecated in 31 (16 +, 0 *, 1 ~, 0 -)
@@ -998,32 +998,32 @@
 ~ run(): void  [API 11+]
 ```
 
-## RenderScriptGL — missing; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 12 -)
+## RenderScriptGL — framework; API 11-17, removed in 18, deprecated in 16 (12 +, 0 *, 0 ~, 0 -)
 
 ```
-- RenderScriptGL(Context, RenderScriptGL.SurfaceConfig)  [API 11-17, removed in 18, deprecated in 16]
-- bindProgramFragment(ProgramFragment): void  [API 11-17, removed in 18, deprecated in 16]
-- bindProgramRaster(ProgramRaster): void  [API 11-17, removed in 18, deprecated in 16]
-- bindProgramStore(ProgramStore): void  [API 11-17, removed in 18, deprecated in 16]
-- bindProgramVertex(ProgramVertex): void  [API 11-17, removed in 18, deprecated in 16]
-- bindRootScript(Script): void  [API 11-17, removed in 18, deprecated in 16]
-- getHeight(): int  [API 11-17, removed in 18, deprecated in 16]
-- getWidth(): int  [API 11-17, removed in 18, deprecated in 16]
-- pause(): void  [API 11-17, removed in 18, deprecated in 16]
-- resume(): void  [API 11-17, removed in 18, deprecated in 16]
-- setSurface(SurfaceHolder, int, int): void  [API 11-17, removed in 18, deprecated in 16]
-- setSurfaceTexture(SurfaceTexture, int, int): void  [API 14-17, removed in 18, deprecated in 16]
++ RenderScriptGL(Context, RenderScriptGL.SurfaceConfig)  [API 11-17, removed in 18, deprecated in 16]
++ bindProgramFragment(ProgramFragment): void  [API 11-17, removed in 18, deprecated in 16]
++ bindProgramRaster(ProgramRaster): void  [API 11-17, removed in 18, deprecated in 16]
++ bindProgramStore(ProgramStore): void  [API 11-17, removed in 18, deprecated in 16]
++ bindProgramVertex(ProgramVertex): void  [API 11-17, removed in 18, deprecated in 16]
++ bindRootScript(Script): void  [API 11-17, removed in 18, deprecated in 16]
++ getHeight(): int  [API 11-17, removed in 18, deprecated in 16]
++ getWidth(): int  [API 11-17, removed in 18, deprecated in 16]
++ pause(): void  [API 11-17, removed in 18, deprecated in 16]
++ resume(): void  [API 11-17, removed in 18, deprecated in 16]
++ setSurface(SurfaceHolder, int, int): void  [API 11-17, removed in 18, deprecated in 16]
++ setSurfaceTexture(SurfaceTexture, int, int): void  [API 14-17, removed in 18, deprecated in 16]
 ```
 
-## RenderScriptGL.SurfaceConfig — declaration; API 11-17, removed in 18, deprecated in 16 (0 +, 0 *, 0 ~, 6 -)
+## RenderScriptGL.SurfaceConfig — framework; API 11-17, removed in 18, deprecated in 16 (6 +, 0 *, 0 ~, 0 -)
 
 ```
-- SurfaceConfig()  [API 11-17, removed in 18, deprecated in 16]
-- SurfaceConfig(RenderScriptGL.SurfaceConfig)  [API 11-17, removed in 18, deprecated in 16]
-- setAlpha(int, int): void  [API 11-17, removed in 18, deprecated in 16]
-- setColor(int, int): void  [API 11-17, removed in 18, deprecated in 16]
-- setDepth(int, int): void  [API 11-17, removed in 18, deprecated in 16]
-- setSamples(int, int, float): void  [API 11-17, removed in 18, deprecated in 16]
++ SurfaceConfig()  [API 11-17, removed in 18, deprecated in 16]
++ SurfaceConfig(RenderScriptGL.SurfaceConfig)  [API 11-17, removed in 18, deprecated in 16]
++ setAlpha(int, int): void  [API 11-17, removed in 18, deprecated in 16]
++ setColor(int, int): void  [API 11-17, removed in 18, deprecated in 16]
++ setDepth(int, int): void  [API 11-17, removed in 18, deprecated in 16]
++ setSamples(int, int, float): void  [API 11-17, removed in 18, deprecated in 16]
 ```
 
 ## Sampler — framework; API 11+, deprecated in 31 (14 +, 0 *, 0 ~, 0 -)

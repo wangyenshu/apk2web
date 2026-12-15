@@ -7,7 +7,7 @@ public abstract class ConnectionService extends android.app.Service {
   public static final java.lang.String SERVICE_INTERFACE = "android.telecom.ConnectionService";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public ConnectionService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public ConnectionService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.ConnectionService.<init>"); }
+  public ConnectionService() { super(); }
   @a2w.Absent public final void addConference(android.telecom.Conference conference) {  }
   @a2w.Absent public final void addExistingConnection(android.telecom.PhoneAccountHandle phoneAccountHandle, android.telecom.Connection connection) {  }
   @a2w.Absent public final void conferenceRemoteConnections(android.telecom.RemoteConnection remoteConnection1, android.telecom.RemoteConnection remoteConnection2) {  }

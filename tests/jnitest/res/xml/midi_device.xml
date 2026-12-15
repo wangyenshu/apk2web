@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<devices>
+  <device manufacturer="a2w" product="Echo" tags="test">
+    <input-port name="notes in" />
+    <output-port name="notes out" />
+  </device>
+</devices>

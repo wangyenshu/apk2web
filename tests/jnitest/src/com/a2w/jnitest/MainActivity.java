@@ -269,6 +269,30 @@ public class MainActivity extends Activity {
     new android.os.Handler().postDelayed(() -> SplashChecks.run(this), 45400);
     new android.os.Handler().postDelayed(() -> TelephonyDataChecks.run(this), 45600);
     new android.os.Handler().postDelayed(() -> PhoneNumberChecks.run(this), 45800);
+    new android.os.Handler().postDelayed(() -> AgslChecks.run(this), 46000);
+    new android.os.Handler().postDelayed(() -> MidiChecks.run(this), 46200);
+    new android.os.Handler().postDelayed(() -> DataClassChecks.run(this), 46400);
+    new android.os.Handler().postDelayed(() -> TvSandboxChecks.run(this), 46600);
+    new android.os.Handler().postDelayed(() -> AdServicesChecks.run(this), 46800);
+    new android.os.Handler().postDelayed(() -> ResLoaderChecks.run(this), 47000);
+    new android.os.Handler().postDelayed(() -> AltitudeFaceChecks.run(this), 47200);
+    new android.os.Handler().postDelayed(() -> TelecomNfcChecks.run(this), 47400);
+    new android.os.Handler().postDelayed(() -> MediaEffectChecks.run(this), 47600);
+    new android.os.Handler().postDelayed(() -> RtpChecks.run(this), 47800);
+    new android.os.Handler().postDelayed(() -> JetChecks.run(this), 48000);
+    new android.os.Handler().postDelayed(() -> NativeActivityChecks.run(this), 48200);
+    // (in classes2.dex: Java 21 API)
+    new android.os.Handler().postDelayed(() -> {
+      try {
+        Class.forName("com.a2w.jnitest.LastGapsChecks").getMethod("run", MainActivity.class).invoke(null, this);
+      } catch (Exception e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        Log.e("JNITEST", "last gaps", c);
+        check("Last gaps: unmodifiable sequenced views, TvInputInfo from a TV input service, the Apache connection pool", false, String.valueOf(c));
+      }
+    }, 48400);
+    // (when the other checks have stopped starting activities: the preview's window must stay on top to be tapped)
+    new android.os.Handler().postDelayed(() -> LiveWallpaperChecks.run(this), 60000);
     // (in classes2.dex: invoke-polymorphic needs a newer API level than the rest)
     new android.os.Handler().postDelayed(() -> {
       try {

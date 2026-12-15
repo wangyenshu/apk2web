@@ -30,7 +30,7 @@ public final class RemoteConference {
   public static abstract class Callback {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public Callback(a2w.Hidden hidden) { }
-    public Callback() { this((a2w.Hidden) null); }
+    public Callback() { super(); }
     public void onConferenceableConnectionsChanged(android.telecom.RemoteConference conference, java.util.List<android.telecom.RemoteConnection> conferenceableConnections) { }
     public void onConnectionAdded(android.telecom.RemoteConference conference, android.telecom.RemoteConnection connection) { }
     public void onConnectionCapabilitiesChanged(android.telecom.RemoteConference conference, int connectionCapabilities) { }

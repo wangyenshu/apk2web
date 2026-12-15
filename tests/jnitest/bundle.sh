@@ -17,7 +17,10 @@ rm -rf "$B/bundle" "$B"/jnitest.{aab,apks,xapk,apkm} "$B"/jnitest21.{aab,apks} "
 "$BT/aapt2" link --proto-format -I "$AJ" --manifest AndroidManifest.xml -A assets -o "$B/proto.apk" "$B/res.zip"
 (cd "$B/bundle/base" && unzip -q ../../proto.apk && mkdir manifest dex root && mv AndroidManifest.xml manifest/ && cp ../../apk/classes.dex ../../apk/classes2.dex dex/ \
   && cp -r ../../../javares/. root/)
-for abi in armeabi-v7a arm64-v8a; do mkdir -p "$B/bundle/base/lib/$abi" && cp "$B/apk/lib/armeabi/libjnitest.so" "$B/bundle/base/lib/$abi/"; done
+for abi in armeabi-v7a arm64-v8a; do   # (the armeabi build serves as armeabi-v7a; build.sh makes the arm64-v8a one)
+  src=armeabi; [ $abi = arm64-v8a ] && src=arm64-v8a
+  mkdir -p "$B/bundle/base/lib/$abi" && cp "$B/apk/lib/$src/"*.so "$B/bundle/base/lib/$abi/"
+done
 (cd "$B/bundle/base" && zip -q -r ../base.zip .)
 java -jar "$BUNDLETOOL" build-bundle --modules="$B/bundle/base.zip" --output="$B/jnitest.aab"
 [ -f "$B/test.keystore" ] || keytool -genkeypair -keystore "$B/test.keystore" -storepass android -keypass android -alias test \

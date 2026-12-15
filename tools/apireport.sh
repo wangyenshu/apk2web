@@ -37,7 +37,7 @@ print('LINKER=' + b.linker())
 PY
 get() { grep "^$1=" "$T/deps.txt" | tail -1 | cut -d= -f2-; }
 find runtime/framework runtime/framework-gen runtime/gen-placeholder -name '*.java' > "$T/src.txt"
-javac -nowarn -encoding UTF-8 --release 17 -cp "$(get CP)" -d "$T/fw" @"$T/src.txt"
+javac -nowarn -encoding UTF-8 --release 21 -cp "$(get CP)" -d "$T/fw" @"$T/src.txt"
 args=(--android "$AJ" --fw "$T/fw" --jdk "$(get CLASSLIB)" --versions "$AV" --out docs)
 IFS=: read -r -a libs <<< "$(get LIBS)"
 for l in "${libs[@]}"; do [ -n "$l" ] && args+=(--lib "$l"); done

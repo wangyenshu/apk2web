@@ -52,17 +52,17 @@
 * setFrequencyCapFilters(FrequencyCapFilters): AdFilters.Builder  [API 35+]
 ```
 
-## AdSelectionSignals — declaration; API 34+ (0 +, 0 *, 0 ~, 6 -)
+## AdSelectionSignals — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- EMPTY [field]  [API 34+]
-- describeContents(): int  [API 34+]
-- equals(Object): boolean  [API 34+]
-- fromString(String): AdSelectionSignals [static]  [API 34+]
-- hashCode(): int  [API 34+]
-- toString(): String  [API 34+]
-- writeToParcel(Parcel, int): void  [API 34+]
++ CREATOR [field]  [API 34+]
++ EMPTY [field]  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ fromString(String): AdSelectionSignals [static]  [API 34+]
++ hashCode(): int  [API 34+]
++ toString(): String  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
 ## AdServicesOutcomeReceiver — declaration; API 35+ (2 +, 0 *, 0 ~, 0 -)
@@ -74,16 +74,16 @@
 
 ## AdServicesPermissions — declaration; API 34+ (0 +, 0 *, 0 ~, 0 -)
 
-## AdTechIdentifier — declaration; API 34+ (0 +, 0 *, 0 ~, 6 -)
+## AdTechIdentifier — framework; API 34+ (5 +, 0 *, 1 ~, 0 -)
 
 ```
-- CREATOR [field]  [API 34+]
-- describeContents(): int  [API 34+]
-- equals(Object): boolean  [API 34+]
-- fromString(String): AdTechIdentifier [static]  [API 34+]
-- hashCode(): int  [API 34+]
-- toString(): String  [API 34+]
-- writeToParcel(Parcel, int): void  [API 34+]
++ CREATOR [field]  [API 34+]
+~ describeContents(): int  [API 34+]
++ equals(Object): boolean  [API 34+]
++ fromString(String): AdTechIdentifier [static]  [API 34+]
++ hashCode(): int  [API 34+]
++ toString(): String  [API 34+]
++ writeToParcel(Parcel, int): void  [API 34+]
 ```
 
 ## AppInstallFilters — declaration; API 35+ (0 +, 6 *, 0 ~, 0 -)

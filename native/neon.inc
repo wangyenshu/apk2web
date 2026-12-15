@@ -689,7 +689,7 @@ static int neon_ls(Cpu *c, uint32_t op) {
     int eb = 1 << ((op >> 6) & 3), nel = 8 / eb;
     if (n == 1) {
       if (d + regs > 32) return 0;
-      if (l) memcpy(VB(c, d), G(addr), 8 * regs); else memcpy(G(addr), VB(c, d), 8 * regs);
+      if (l) memcpy(VB(c, d), GM(addr, 8 * regs), 8 * regs); else memcpy(GM(addr, 8 * regs), VB(c, d), 8 * regs);
       total = 8 * regs;
     } else {
       if (eb == 8) return 0;
@@ -698,7 +698,7 @@ static int neon_ls(Cpu *c, uint32_t op) {
         for (int e = 0; e < nel; e++)
           for (int k = 0; k < n; k++, p += eb) {
             uint8_t *reg = VB(c, (d + rr + k * inc) & 31) + e * eb;
-            if (l) memcpy(reg, G(p), eb); else memcpy(G(p), reg, eb);
+            if (l) memcpy(reg, GM(p, eb), eb); else memcpy(GM(p, eb), reg, eb);
           }
       total = p - addr;
     }
@@ -709,7 +709,7 @@ static int neon_ls(Cpu *c, uint32_t op) {
       int sz2 = (op >> 6) & 3, t = (op >> 5) & 1, eb = sz2 == 3 ? 4 : 1 << sz2;
       int regs = n == 1 ? (t ? 2 : 1) : 1, inc = n == 1 ? 1 : (t ? 2 : 1);
       for (int k = 0; k < n; k++) {
-        uint64_t v = ld_el(G(addr + k * eb), eb);
+        uint64_t v = ld_el(GM(addr + k * eb, eb), eb);
         for (int rr = 0; rr < regs; rr++) {
           uint8_t *reg = VB(c, (d + k * inc + rr) & 31);
           for (int i = 0; i < 8 / eb; i++) st_el(reg + i * eb, eb, v);
@@ -722,7 +722,7 @@ static int neon_ls(Cpu *c, uint32_t op) {
       int inc = n == 1 || size == 0 ? 1 : size == 1 ? ((ia >> 1) & 1) + 1 : ((ia >> 2) & 1) + 1;
       for (int k = 0; k < n; k++) {
         uint8_t *reg = VB(c, (d + k * inc) & 31) + idx * eb;
-        if (l) memcpy(reg, G(addr + k * eb), eb); else memcpy(G(addr + k * eb), reg, eb);
+        if (l) memcpy(reg, GM(addr + k * eb, eb), eb); else memcpy(GM(addr + k * eb, eb), reg, eb);
       }
       total = n * eb;
     }

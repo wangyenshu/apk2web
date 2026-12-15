@@ -209,11 +209,12 @@ public class PackageManager {
   String pkg() { return a2w.Res.pkg(); }
 
   public ApplicationInfo getApplicationInfo(String name, int flags) throws NameNotFoundException {
+    if (a2w.gms.Gms.isPackage(name)) return a2w.gms.Gms.applicationInfo(name);   // Google Play services (microG)
     if (!pkg().equals(name)) throw new NameNotFoundException(name);
     return ApplicationInfo.app();
   }
   public android.content.res.Resources getResourcesForApplication(String name) throws NameNotFoundException {
-    if (!pkg().equals(name)) throw new NameNotFoundException(name);
+    if (!pkg().equals(name) && !a2w.gms.Gms.isPackage(name)) throw new NameNotFoundException(name);
     return ctx.getResources();
   }
   public android.content.res.Resources getResourcesForApplication(ApplicationInfo app) throws NameNotFoundException {
@@ -223,6 +224,7 @@ public class PackageManager {
     return getResourcesForApplication(activity.getPackageName());
   }
   public PackageInfo getPackageInfo(String name, int flags) throws NameNotFoundException {
+    if (a2w.gms.Gms.isPackage(name)) return a2w.gms.Gms.packageInfo(name, flags);   // Google Play services (microG)
     if (!pkg().equals(name)) throw new NameNotFoundException(name);
     PackageInfo p = new PackageInfo();
     p.packageName = name;
@@ -230,7 +232,8 @@ public class PackageManager {
     String vc = a2w.Host.config("versionCode");
     p.versionCode = vc == null ? 1 : Integer.parseInt(vc);
     p.applicationInfo = ApplicationInfo.app();
-    p.signatures = new Signature[] {new Signature("00")};
+    p.signatures = new Signature[] {signature()};
+    p.signingInfo = new SigningInfo(signingScheme(), java.util.Collections.singletonList(signature()), null, java.util.Collections.singletonList(signature()));
     if ((flags & GET_PERMISSIONS) != 0) {
       p.requestedPermissions = a2w.Res.permissions();
       p.requestedPermissionsFlags = new int[p.requestedPermissions.length];
@@ -241,14 +244,20 @@ public class PackageManager {
   }
   public Intent getLaunchIntentForPackage(String name) {
     if (!pkg().equals(name)) return null;
+    String launcher = a2w.Res.launcher();
+    if (launcher == null) return null;   // (no launcher activity)
     Intent i = new Intent(Intent.ACTION_MAIN);
     i.addCategory(Intent.CATEGORY_LAUNCHER);
-    i.setClassName(name, a2w.Res.launcher());
+    i.setClassName(name, launcher);
     return i;
   }
   public List<ResolveInfo> queryIntentActivities(Intent i, int flags) { return query(a2w.Intents.ACTIVITIES, i); }
-  public List<ResolveInfo> queryIntentServices(Intent i, int flags) { return query(a2w.Intents.SERVICES, i); }
-  public List<ResolveInfo> queryBroadcastReceivers(Intent i, int flags) { return query(a2w.Intents.RECEIVERS, i); }
+  public List<ResolveInfo> queryIntentServices(Intent i, int flags) {
+    return a2w.gms.Gms.targets(i) ? a2w.gms.Gms.queryServices(i) : query(a2w.Intents.SERVICES, i);
+  }
+  public List<ResolveInfo> queryBroadcastReceivers(Intent i, int flags) {
+    return a2w.gms.Gms.targets(i) ? a2w.gms.Gms.queryReceivers(i) : query(a2w.Intents.RECEIVERS, i);
+  }
   public List<ResolveInfo> queryIntentContentProviders(Intent i, int flags) { return query(a2w.Intents.PROVIDERS, i); }
   public ResolveInfo resolveActivity(Intent i, int flags) { List<ResolveInfo> l = queryIntentActivities(i, flags); return l.isEmpty() ? null : l.get(0); }
   public ResolveInfo resolveService(Intent i, int flags) { List<ResolveInfo> l = queryIntentServices(i, flags); return l.isEmpty() ? null : l.get(0); }
@@ -277,17 +286,20 @@ public class PackageManager {
     if (id == 0) id = a2w.Res.id("drawable", "ic_launcher");
     try { return id == 0 ? new android.graphics.drawable.ColorDrawable(0) : ctx.getResources().getDrawable(id); } catch (RuntimeException e) { return new android.graphics.drawable.ColorDrawable(0); }
   }
-  /** the app itself: other packages are not visible on the page */
+  /** the app itself, and Google Play services when the page has them: other packages are not visible on the page */
   public List<PackageInfo> getInstalledPackages(int flags) {
     ArrayList<PackageInfo> l = new ArrayList<>();
     try { l.add(getPackageInfo(pkg(), flags)); } catch (NameNotFoundException e) { }
+    for (String g : GMS) if (a2w.gms.Gms.isPackage(g)) l.add(a2w.gms.Gms.packageInfo(g, flags));
     return l;
   }
   public List<ApplicationInfo> getInstalledApplications(int flags) {
     ArrayList<ApplicationInfo> l = new ArrayList<>();
     l.add(ApplicationInfo.app());
+    for (String g : GMS) if (a2w.gms.Gms.isPackage(g)) l.add(a2w.gms.Gms.applicationInfo(g));
     return l;
   }
+  static final String[] GMS = {a2w.gms.Gms.PACKAGE, a2w.gms.Gms.GSF, a2w.gms.Gms.VENDING};
   public int checkPermission(String perm, String pkg) { return PERMISSION_GRANTED; }
   /** the features the page has (Device: sensors, location; the screen and touch input) */
   public boolean hasSystemFeature(String f) { return f != null && features().contains(f); }
@@ -298,7 +310,11 @@ public class PackageManager {
       CharSequence l = getText(i.packageName, i.labelRes, i);
       return l != null ? l : i.packageName;
     }
-    return ctx.getString(a2w.Res.id("string", "app_name"));
+    // the app's: its manifest label (text or a string resource), else app_name, else the package name
+    ApplicationInfo a = ApplicationInfo.app();
+    if (a.nonLocalizedLabel != null) return a.nonLocalizedLabel;
+    int id = a.labelRes != 0 ? a.labelRes : a2w.Res.id("string", "app_name");
+    return id != 0 ? ctx.getText(id) : pkg();
   }
   public android.graphics.drawable.Drawable getApplicationIcon(String p) throws NameNotFoundException { return ctx.getResources().getDrawable(a2w.Res.id("drawable", "icon")); }
   public android.graphics.drawable.Drawable getApplicationIcon(ApplicationInfo i) {
@@ -485,6 +501,7 @@ public class PackageManager {
     sEnabled.put(packageName, newState);
   }
   public int getApplicationEnabledSetting(String packageName) {
+    if (a2w.gms.Gms.isPackage(packageName)) return COMPONENT_ENABLED_STATE_DEFAULT;
     if (!pkg().equals(packageName)) throw new IllegalArgumentException("Unknown package: " + packageName);
     Integer s = sEnabled.get(packageName);
     return s == null ? COMPONENT_ENABLED_STATE_DEFAULT : s;
@@ -655,6 +672,8 @@ public class PackageManager {
     return l;
   }
   public ProviderInfo resolveContentProvider(String authority, int flags) {
+    ProviderInfo gms = a2w.gms.Gms.providerInfo(authority);
+    if (gms != null) return gms;
     for (String[] pr : providers()) {
       String cls = pr[0], auth = pr[1];
       for (String a : auth.split(";")) {
@@ -685,9 +704,14 @@ public class PackageManager {
   public List<ProviderInfo> queryContentProviders(String processName, int uid, ComponentInfoFlags flags) { return queryContentProviders(processName, uid, (int) flags.getValue()); }
 
   // ------------------------------------------------------------ the app's identity
-  public String getNameForUid(int uid) { return uid == android.os.Process.myUid() ? pkg() : null; }
-  public String[] getPackagesForUid(int uid) { return uid == android.os.Process.myUid() ? new String[] {pkg()} : null; }
+  public String getNameForUid(int uid) {
+    if (uid == android.os.Process.myUid()) return pkg();
+    String[] g = a2w.gms.Gms.packagesForUid(uid);
+    return g == null ? null : uid == a2w.gms.Gms.UID ? "com.google.uid.shared:" + uid : g[0];
+  }
+  public String[] getPackagesForUid(int uid) { return uid == android.os.Process.myUid() ? new String[] {pkg()} : a2w.gms.Gms.packagesForUid(uid); }
   public int getPackageUid(String packageName, int flags) throws NameNotFoundException {
+    if (a2w.gms.Gms.isPackage(packageName)) return a2w.gms.Gms.uid(packageName);
     if (!pkg().equals(packageName)) throw new NameNotFoundException(packageName);
     return android.os.Process.myUid();
   }
@@ -734,23 +758,41 @@ public class PackageManager {
   public static final List<a2w.jdk.security.cert.Certificate> TRUST_ALL = java.util.Collections.singletonList(null);
   public static final List<a2w.jdk.security.cert.Certificate> TRUST_NONE = java.util.Collections.singletonList(null);
   public int checkSignatures(String packageName1, String packageName2) {
-    return pkg().equals(packageName1) && pkg().equals(packageName2) ? SIGNATURE_MATCH : SIGNATURE_UNKNOWN_PACKAGE;
+    Signature a = signatureOf(packageName1), b = signatureOf(packageName2);
+    return a == null || b == null ? SIGNATURE_UNKNOWN_PACKAGE : a.equals(b) ? SIGNATURE_MATCH : SIGNATURE_NO_MATCH;
   }
   public int checkSignatures(int uid1, int uid2) {
-    int me = android.os.Process.myUid();
-    return uid1 == me && uid2 == me ? SIGNATURE_MATCH : SIGNATURE_UNKNOWN_PACKAGE;
+    String[] a = getPackagesForUid(uid1), b = getPackagesForUid(uid2);
+    return a == null || b == null ? SIGNATURE_UNKNOWN_PACKAGE : checkSignatures(a[0], b[0]);
   }
-  /** the app's certificate (its PackageInfo signature) or its SHA-256 */
+  /** the certificate a package is signed with: the app's own (as the converter found it in the APK), Google's */
+  static Signature signatureOf(String p) {
+    if (p == null) return null;
+    if (p.equals(a2w.Res.pkg())) return signature();
+    return a2w.gms.Gms.isPackage(p) ? a2w.gms.Gms.signature() : null;
+  }
+  /** the app's signing certificate (DER), from the APK's signature (v3, v2 or v1); "00" for an unsigned APK */
+  static Signature signature() {
+    String hex = a2w.Host.config("signature");
+    return new Signature(hex == null || hex.isEmpty() ? "00" : hex);
+  }
+  static int signingScheme() {
+    String v = a2w.Host.config("signatureScheme");
+    return v == null ? SigningInfo.VERSION_SIGNING_BLOCK_V2 : Integer.parseInt(v);
+  }
+  /** a package's certificate (its PackageInfo signature) or its SHA-256 */
   public boolean hasSigningCertificate(String packageName, byte[] certificate, int type) {
-    if (!pkg().equals(packageName) || certificate == null) return false;
-    byte[] mine = new Signature("00").toByteArray();
+    Signature sig = signatureOf(packageName);
+    if (sig == null || certificate == null) return false;
+    byte[] mine = sig.toByteArray();
     if (type == CERT_INPUT_SHA256) {
       try { mine = a2w.jdk.MessageDigest.getInstance("SHA-256").digest(mine); } catch (a2w.jdk.NoSuchAlgorithmException e) { return false; }
     }
     return java.util.Arrays.equals(mine, certificate);
   }
   public boolean hasSigningCertificate(int uid, byte[] certificate, int type) {
-    return uid == android.os.Process.myUid() && hasSigningCertificate(pkg(), certificate, type);
+    String[] p = getPackagesForUid(uid);
+    return p != null && hasSigningCertificate(p[0], certificate, type);
   }
   public void requestChecksums(String packageName, boolean includeSplits, int required, List<a2w.jdk.security.cert.Certificate> trustedInstallers,
       OnChecksumsReadyListener onChecksumsReadyListener) throws a2w.jdk.security.cert.CertificateEncodingException, NameNotFoundException {
@@ -991,18 +1033,62 @@ public class PackageManager {
   public ChangedPackages getChangedPackages(int sequenceNumber) { return null; }
   public InstrumentationInfo getInstrumentationInfo(ComponentName className, int flags) throws NameNotFoundException { throw new NameNotFoundException(className.toString()); }
   public List<InstrumentationInfo> queryInstrumentation(String targetPackage, int flags) { return new ArrayList<>(); }
+  /** a manifest &lt;property&gt; of the application (cls null) or a component, typed as its value reads */
+  private static Property property(String propertyName, String kind, String cls) {
+    String[] kv = a2w.Res.split(a2w.Res.propsJoined(kind, cls));
+    if (kv == null) return null;
+    for (int i = 0; i + 2 < kv.length; i += 3) {
+      if (!kv[i].equals(propertyName)) continue;
+      String k = kv[i + 1], v = kv[i + 2];
+      String c = cls;
+      if ("r".equals(k)) return new Property(propertyName, 4, a2w.Res.pkg(), c, false, a2w.Values.refId(v), 0, null);
+      if (v.equals("true") || v.equals("false")) return new Property(propertyName, 1, a2w.Res.pkg(), c, Boolean.parseBoolean(v), 0, 0, null);
+      if (v.matches("-?\\d+")) {
+        try { return new Property(propertyName, 3, a2w.Res.pkg(), c, false, Integer.parseInt(v), 0, null); } catch (NumberFormatException e) { }
+      }
+      if (v.matches("-?\\d*\\.\\d+([eE][-+]?\\d+)?")) return new Property(propertyName, 2, a2w.Res.pkg(), c, false, 0, Float.parseFloat(v), null);
+      return new Property(propertyName, 5, a2w.Res.pkg(), c, false, 0, 0, v);
+    }
+    return null;
+  }
+  private static final String[] KINDS = {"activities", "services", "receivers", "providers"};
   public Property getProperty(String propertyName, String packageName) throws NameNotFoundException {
-    if (!pkg().equals(packageName)) throw new NameNotFoundException(packageName);
-    throw new NameNotFoundException("Property " + propertyName + " not found in " + packageName);
+    java.util.Objects.requireNonNull(propertyName);
+    if (!a2w.Res.pkg().equals(packageName)) throw new NameNotFoundException(packageName);
+    Property p = property(propertyName, "application", null);
+    if (p == null) throw new NameNotFoundException("Property " + propertyName + " not found in " + packageName);
+    return p;
   }
   public Property getProperty(String propertyName, ComponentName component) throws NameNotFoundException {
-    throw new NameNotFoundException("Property " + propertyName + " not found in " + component);
+    java.util.Objects.requireNonNull(propertyName);
+    if (!a2w.Res.pkg().equals(component.getPackageName())) throw new NameNotFoundException(component.getPackageName());
+    for (String kind : KINDS) {
+      if (a2w.Res.propsJoined(kind, component.getClassName()) == null) continue;
+      Property p = property(propertyName, kind, component.getClassName());
+      if (p != null) return p;
+      throw new NameNotFoundException("Property " + propertyName + " not found in " + component);
+    }
+    throw new NameNotFoundException(component.toString());
   }
-  public List<Property> queryApplicationProperty(String propertyName) { return new ArrayList<>(); }
-  public List<Property> queryActivityProperty(String propertyName) { return new ArrayList<>(); }
-  public List<Property> queryProviderProperty(String propertyName) { return new ArrayList<>(); }
-  public List<Property> queryReceiverProperty(String propertyName) { return new ArrayList<>(); }
-  public List<Property> queryServiceProperty(String propertyName) { return new ArrayList<>(); }
+  private static List<Property> queryProps(String propertyName, String kind) {
+    List<Property> out = new ArrayList<>();
+    if (kind == null) {
+      Property p = property(propertyName, "application", null);
+      if (p != null) out.add(p);
+      return out;
+    }
+    String[] names = a2w.Res.split(a2w.Res.componentNames(kind));
+    if (names != null) for (String n : names) {
+      Property p = property(propertyName, kind, n);
+      if (p != null) out.add(p);
+    }
+    return out;
+  }
+  public List<Property> queryApplicationProperty(String propertyName) { return queryProps(propertyName, null); }
+  public List<Property> queryActivityProperty(String propertyName) { return queryProps(propertyName, "activities"); }
+  public List<Property> queryProviderProperty(String propertyName) { return queryProps(propertyName, "providers"); }
+  public List<Property> queryReceiverProperty(String propertyName) { return queryProps(propertyName, "receivers"); }
+  public List<Property> queryServiceProperty(String propertyName) { return queryProps(propertyName, "services"); }
   static final java.util.HashMap<String, java.util.Set<String>> sMimeGroups = new java.util.HashMap<>();
   public void setMimeGroup(String mimeGroup, java.util.Set<String> mimeTypes) { sMimeGroups.put(mimeGroup, new java.util.HashSet<>(mimeTypes)); }
   public java.util.Set<String> getMimeGroup(String mimeGroup) {
@@ -1011,6 +1097,14 @@ public class PackageManager {
   }
 
   // ------------------------------------------------------------ the device
+  /** (API 1-3) installing needs INSTALL_PACKAGES, a permission only system apps hold */
+  public void installPackage(android.net.Uri packageURI) { installPackage(packageURI, null, 0); }
+  public void installPackage(android.net.Uri packageURI, IPackageInstallObserver observer, int flags) {
+    throw new SecurityException("Neither user " + android.os.Process.myUid()
+        + " nor current process has android.permission.INSTALL_PACKAGES.");
+  }
+  /** @hide the SDK sandbox's package (the page runs no sandbox process from it) */
+  public String getSdkSandboxPackageName() { return "com.android.sdksandbox"; }
   public boolean isSafeMode() { return false; }
   public boolean isDeviceUpgrading() { return false; }
   public boolean isInstantApp() { return false; }
@@ -1057,6 +1151,7 @@ public class PackageManager {
     f.add("android.software.app_widgets");
     f.add("android.software.controls");
     f.add("android.software.companion_device_setup");
+    f.add("android.software.midi");
     android.hardware.SensorManager sm = a2w.SensorManagerImpl.get();
     if (sm.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE) != null) f.add("android.hardware.sensor.gyroscope");
     if (sm.getDefaultSensor(android.hardware.Sensor.TYPE_MAGNETIC_FIELD) != null) f.add("android.hardware.sensor.compass");

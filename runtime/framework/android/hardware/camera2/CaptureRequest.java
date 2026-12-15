@@ -892,6 +892,8 @@ public final class CaptureRequest extends CameraMetadata<CaptureRequest.Key<?>>
         public <T> void set(Key<T> key, T value) {
             mRequest.mLogicalCameraSettings.set(key, value);
         }
+        /** (runtime) a setting by its key's name: native code's capture requests (libandroid's camera) */
+        public void a2w$set(String name, Object value) { mRequest.mLogicalCameraSettings.a2w$set(name, value); }
 
         /**
          * Get a capture request field value. The field definitions can be

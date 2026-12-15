@@ -97,7 +97,7 @@ for g in sorted(groups):
     out.append('\n'.join(lines))
 open(d + 'fields.txt', 'w').write('\n'.join(out) + '\n')
 # errno names and messages from the host (Linux; same numbers and strerror texts as bionic)
-import errno, os
+import os
 en = sorted((vals[n], n) for n in names if n.startswith('E') and n[1:2].isupper() and not n.startswith('EAI_') and not n.startswith('ETH_') and n not in ('EXIT_FAILURE', 'EXIT_SUCCESS'))
 seen = set(); cases = []
 for v, n in en:
@@ -112,7 +112,7 @@ print(len(names), 'fields')
 import os as _os
 msgs = []
 seen = set()
-for v, n in en:
+for v, _n in en:
     if v in seen: continue
     seen.add(v)
     msgs.append('      case %d: return "%s";' % (v, _os.strerror(v).replace('"', '\\"')))

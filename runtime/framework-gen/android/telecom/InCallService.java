@@ -7,7 +7,7 @@ public abstract class InCallService extends android.app.Service {
   public static final java.lang.String SERVICE_INTERFACE = "android.telecom.InCallService";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public InCallService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public InCallService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.InCallService.<init>"); }
+  public InCallService() { super(); }
   @a2w.Absent public final boolean canAddCall() { return false; }
   @a2w.Absent public final android.telecom.CallAudioState getCallAudioState() { return null; }
   @a2w.Absent public final java.util.List<android.telecom.Call> getCalls() { return java.util.Collections.emptyList(); }
@@ -33,7 +33,7 @@ public abstract class InCallService extends android.app.Service {
   public static abstract class VideoCall {
     /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
     public VideoCall(a2w.Hidden hidden) { }
-    public VideoCall() { this((a2w.Hidden) null); }
+    public VideoCall() { super(); }
     public abstract void registerCallback(android.telecom.InCallService.VideoCall.Callback p0);
     public abstract void registerCallback(android.telecom.InCallService.VideoCall.Callback p0, android.os.Handler p1);
     public abstract void requestCallDataUsage();
@@ -52,7 +52,7 @@ public abstract class InCallService extends android.app.Service {
     public static abstract class Callback {
       /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
       public Callback(a2w.Hidden hidden) { }
-      public Callback() { this((a2w.Hidden) null); }
+      public Callback() { super(); }
       public abstract void onCallDataUsageChanged(long p0);
       public abstract void onCallSessionEvent(int p0);
       public abstract void onCameraCapabilitiesChanged(android.telecom.VideoProfile.CameraCapabilities p0);

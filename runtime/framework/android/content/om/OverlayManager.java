@@ -1,10 +1,30 @@
-// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service;
-// members marked @a2w.NotImplemented are stubs.
+// From the Android SDK's declaration (tools/genapi.sh), moved here so the runtime can create it as a system service:
+// AOSP's self-targeting path (an app's own fabricated overlays, OverlayManagerImpl), which is the one an app without
+// the system's overlay permissions has.
 package android.content.om;
 
+import android.content.pm.PackageManager;
+import com.android.internal.content.om.OverlayManagerImpl;
+import java.io.IOException;
+import java.util.List;
+
 public class OverlayManager {
+  private OverlayManagerImpl mImpl;
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public OverlayManager(a2w.Hidden hidden) { }
-  @a2w.NotImplemented public void commit(android.content.om.OverlayManagerTransaction transaction) { a2w.Stubs.hit("android.content.om.OverlayManager.commit"); }
-  @a2w.NotImplemented public java.util.List<android.content.om.OverlayInfo> getOverlayInfosForTarget(java.lang.String targetPackageName) { a2w.Stubs.hit("android.content.om.OverlayManager.getOverlayInfosForTarget"); return null; }
+
+  private synchronized OverlayManagerImpl impl() {
+    if (mImpl == null) mImpl = new OverlayManagerImpl(android.app.ActivityThread.currentApplication());
+    return mImpl;
+  }
+  public void commit(OverlayManagerTransaction transaction) {
+    try {
+      impl().commit(transaction);
+    } catch (PackageManager.NameNotFoundException | IOException e) {
+      throw new RuntimeException(e);
+    }
+  }
+  public List<OverlayInfo> getOverlayInfosForTarget(String targetPackageName) {
+    return impl().getOverlayInfosForTarget(targetPackageName);
+  }
 }

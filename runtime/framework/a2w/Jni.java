@@ -130,11 +130,53 @@ public final class Jni {
   }
   @JSBody(params = {"id", "self", "slots"}, script = "return HW.jni.callNative(id, self, slots);")
   static native int callJS(int id, int self, Int32Array slots);
+
+  // ---- the runtime's libandroid (native/libandroid): its exported functions, called as native methods are
+  /** whether the page has libandroid (the app's libraries use it), loading it first if it is not loaded yet */
+  @JSBody(script = "return HW.jni.ensureAndroid();")
+  public static native boolean androidLoaded();
+  /** calls a function libandroid exports as a native method: (JNIEnv*, self or null, args...), each argument one word
+   *  (an Integer, a Boolean, a Float's bits, or a local reference to any other object) */
+  public static int sym(String name, Object self, Object... args) {
+    enter();
+    int r;
+    try {
+      r = symJS(name, handle(self), Int32Array.copyFromJavaArray(words(args)));
+    } finally {
+      exit();
+    }
+    rethrow();
+    return r;
+  }
+  /** as sym, for a function that returns a reference */
+  public static Object symObject(String name, Object self, Object... args) {
+    enter();
+    Object o;
+    try {
+      o = get(symJS(name, handle(self), Int32Array.copyFromJavaArray(words(args))));
+    } finally {
+      exit();
+    }
+    rethrow();
+    return o;
+  }
+  static int[] words(Object[] args) {
+    int[] w = new int[args.length];
+    for (int i = 0; i < args.length; i++) {
+      Object a = args[i];
+      w[i] = a == null ? 0 : a instanceof Integer ? (Integer) a : a instanceof Boolean ? ((Boolean) a ? 1 : 0)
+          : a instanceof Float ? Float.floatToRawIntBits((Float) a) : handle(a);
+    }
+    return w;
+  }
+  @JSBody(params = {"name", "self", "slots"}, script = "return HW.jni.callSym(name, self, slots);")
+  static native int symJS(String name, int self, Int32Array slots);
   @JSBody(script = "return HW.jni.hi();")
   static native int hiJS();
 
   public static void loadLibrary(String name) {
     if (!loadJS(name)) throw new a2w.jdk.UnsatisfiedLinkError("dlopen failed: library \"lib" + name + ".so\" not found");
+    NativeBridge.prepare();
   }
   public static void load(String path) {
     String n = path.substring(path.lastIndexOf('/') + 1);

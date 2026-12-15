@@ -55,4 +55,19 @@ public abstract class SQLiteProgram extends SQLiteClosable {
     if (bindArgs != null) for (int i = bindArgs.length; i != 0; i--) bindString(i, bindArgs[i - 1]);
   }
   @Override protected void onAllReferencesReleased() { clearBindings(); }
+
+  // API 1-15: the program's native handles and the protected calls subclasses made on them. The statement is compiled
+  // when it runs, so compiling is a no-op and binding is the public binding.
+  /** @deprecated (API 1-15) the database's native handle: the page's statements have none */
+  @Deprecated protected int nHandle;
+  /** @deprecated (API 1-15) the statement's native handle */
+  @Deprecated protected int nStatement;
+  @Deprecated protected void compile(String sql, boolean forceCompilation) { }
+  @Deprecated protected final void native_compile(String sql) { }
+  @Deprecated protected final void native_finalize() { }
+  @Deprecated protected final void native_bind_null(int index) { bindNull(index); }
+  @Deprecated protected final void native_bind_long(int index, long value) { bindLong(index, value); }
+  @Deprecated protected final void native_bind_double(int index, double value) { bindDouble(index, value); }
+  @Deprecated protected final void native_bind_string(int index, String value) { bindString(index, value); }
+  @Deprecated protected final void native_bind_blob(int index, byte[] value) { bindBlob(index, value); }
 }

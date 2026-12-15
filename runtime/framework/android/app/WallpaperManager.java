@@ -26,7 +26,9 @@ import java.util.ArrayList;
  * The device's static wallpapers as WallpaperManagerService keeps them for the one user: the system and lock wallpapers
  * an app sets (bitmaps, resources, streams, with their crop), kept as PNG files beside the app's data, their ids, colors
  * (AOSP's WallpaperColors) and change listeners, and the built-in default (a plain dark image the size of the screen).
- * There is no live wallpaper and nothing draws behind windows, so offsets and commands go nowhere.
+ * The live wallpaper is one of the app's wallpaper services, set from the live wallpaper preview (a2w.Wallpapers, which
+ * shows the wallpaper behind windows that ask for it); setting an image for the system wallpaper replaces it. Offsets,
+ * steps, commands and desired sizes go to the live wallpaper's engine.
  */
 public class WallpaperManager {
   private static final String TAG = "WallpaperManager";
@@ -52,6 +54,8 @@ public class WallpaperManager {
   private static final Rect sPadding = new Rect();
   private static final ArrayList<Object[]> sColorListeners = new ArrayList<>();
   private static Bitmap sBuiltIn;
+  /** the live wallpaper (one of the app's wallpaper services), or null */
+  private static ComponentName sLive;
 
   private final Context mContext;
 
@@ -98,6 +102,8 @@ public class WallpaperManager {
           sResources[FLAG_LOCK] = o.optInt("lockResource", 0);
           sDesiredWidth = o.optInt("desiredWidth", 0);
           sDesiredHeight = o.optInt("desiredHeight", 0);
+          String live = o.optString("live", "");
+          sLive = live.isEmpty() ? null : ComponentName.unflattenFromString(live);
         } catch (Exception e) { /* defaults */ }
       }
     }
@@ -106,7 +112,8 @@ public class WallpaperManager {
   private void saveState() {
     try {
       a2w.Host.prefsSave("a2w.wallpaper", new org.json.JSONObject().put("systemResource", sResources[FLAG_SYSTEM])
-          .put("lockResource", sResources[FLAG_LOCK]).put("desiredWidth", sDesiredWidth).put("desiredHeight", sDesiredHeight).toString());
+          .put("lockResource", sResources[FLAG_LOCK]).put("desiredWidth", sDesiredWidth).put("desiredHeight", sDesiredHeight)
+          .put("live", sLive == null ? "" : sLive.flattenToString()).toString());
     } catch (Exception e) { /* not kept */ }
   }
 
@@ -155,6 +162,7 @@ public class WallpaperManager {
         if ((which & w) == 0) continue;
         sWallpapers[w] = copy;
         sResources[w] = resource;
+        if (w == FLAG_SYSTEM) sLive = null;
         sIds[w] = id = nextId(Math.max(sIds[FLAG_SYSTEM], sIds[FLAG_LOCK]));
         File f = file(w);
         f.getParentFile().mkdirs();
@@ -169,6 +177,7 @@ public class WallpaperManager {
   }
 
   private void changed(int which) {
+    a2w.Wallpapers.wallpaperChanged();
     // the platform's broadcast, and the colors' listeners
     try { context().sendBroadcast(new Intent(Intent.ACTION_WALLPAPER_CHANGED)); } catch (RuntimeException e) { /* no receivers */ }
     ArrayList<Object[]> l;
@@ -244,15 +253,55 @@ public class WallpaperManager {
     load();
     synchronized (sLock) {
       if (which == FLAG_LOCK && sWallpapers[FLAG_LOCK] == null) return -1;   // the lock screen shows the system wallpaper
+      if (which == FLAG_SYSTEM && sLive != null) return sIds[FLAG_SYSTEM];   // the live wallpaper's
       return sWallpapers[which] == null ? 0 : sIds[which];
     }
   }
 
-  /** a static image: no live wallpaper component */
-  public WallpaperInfo getWallpaperInfo() { return null; }
+  /** the live wallpaper's info (null for an image) */
+  public WallpaperInfo getWallpaperInfo() { return getWallpaperInfo(FLAG_SYSTEM); }
   public WallpaperInfo getWallpaperInfo(int which) {
     checkWhich(which);
-    return null;
+    load();
+    ComponentName live;
+    synchronized (sLock) {
+      if (which == FLAG_LOCK && sWallpapers[FLAG_LOCK] != null) return null;   // (the lock screen's own image)
+      live = sLive;
+    }
+    return a2w.Wallpapers.info(live);
+  }
+
+  /** @hide the live wallpaper's component, or null */
+  public static ComponentName a2w$live() {
+    WallpaperManager wm = a2w.ActivityThread.application() != null ? new WallpaperManager(a2w.ActivityThread.application()) : null;
+    if (wm != null) wm.load();
+    synchronized (sLock) { return sLive; }
+  }
+
+  /** @hide the live wallpaper preview's "Set wallpaper" (WallpaperManagerService.setWallpaperComponent) */
+  public static void a2w$setLive(ComponentName c) {
+    WallpaperManager wm = new WallpaperManager(a2w.ActivityThread.application());
+    wm.load();
+    synchronized (sLock) {
+      sLive = c;
+      sIds[FLAG_SYSTEM] = nextId(Math.max(sIds[FLAG_SYSTEM], sIds[FLAG_LOCK]));
+      wm.saveState();
+    }
+    wm.changed(FLAG_SYSTEM | (sWallpapers[FLAG_LOCK] == null ? FLAG_LOCK : 0));
+  }
+
+  /** @hide the live wallpaper's engine computed new colors */
+  public static void a2w$colorsChanged(WallpaperColors colors, int which) {
+    ArrayList<Object[]> l;
+    synchronized (sColorListeners) { l = new ArrayList<>(sColorListeners); }
+    for (int w : new int[] {FLAG_SYSTEM, FLAG_LOCK}) {
+      if ((which & w) == 0) continue;
+      final int kind = w;
+      for (Object[] o : l) {
+        OnColorsChangedListener listener = (OnColorsChangedListener) o[0];
+        ((Handler) o[1]).post(() -> listener.onColorsChanged(colors, kind));
+      }
+    }
   }
 
   public ParcelFileDescriptor getWallpaperFile(int which) {
@@ -276,6 +325,7 @@ public class WallpaperManager {
 
   public WallpaperColors getWallpaperColors(int which) {
     checkWhich(which);
+    if (getWallpaperInfo(which) != null) return a2w.Wallpapers.liveColors();   // (the engine's, once it computed them)
     Bitmap b = current(which);
     return WallpaperColors.fromBitmap(b != null ? b : builtIn());
   }
@@ -337,6 +387,7 @@ public class WallpaperManager {
         if ((which & w) == 0) continue;
         sWallpapers[w] = null;
         sResources[w] = 0;
+        if (w == FLAG_SYSTEM) sLive = null;
         sIds[w] = nextId(Math.max(sIds[FLAG_SYSTEM], sIds[FLAG_LOCK]));
         file(w).delete();
       }
@@ -364,6 +415,7 @@ public class WallpaperManager {
       sDesiredHeight = minimumHeight;
       saveState();
     }
+    a2w.Wallpapers.desiredSizeChanged();
   }
 
   public void setDisplayPadding(Rect padding) {
@@ -373,13 +425,17 @@ public class WallpaperManager {
     synchronized (sLock) { sPadding.set(padding); }
   }
 
-  public void setWallpaperOffsets(IBinder windowToken, float xOffset, float yOffset) { }
+  /** where the wallpaper is scrolled to (0 to 1 each way), for the live wallpaper's engine and the image's panning */
+  public void setWallpaperOffsets(IBinder windowToken, float xOffset, float yOffset) { a2w.Wallpapers.offsets(xOffset, yOffset); }
 
-  public void setWallpaperOffsetSteps(float xStep, float yStep) { }
+  public void setWallpaperOffsetSteps(float xStep, float yStep) { a2w.Wallpapers.offsetSteps(xStep, yStep); }
 
-  public void clearWallpaperOffsets(IBinder windowToken) { }
+  /** the window's offsets go: the wallpaper is centered again */
+  public void clearWallpaperOffsets(IBinder windowToken) { a2w.Wallpapers.offsets(-1, -1); }
 
-  public void sendWallpaperCommand(IBinder windowToken, String action, int x, int y, int z, Bundle extras) { }
+  public void sendWallpaperCommand(IBinder windowToken, String action, int x, int y, int z, Bundle extras) {
+    a2w.Wallpapers.command(action, x, y, z, extras);
+  }
 
   public Intent getCropAndSetWallpaperIntent(Uri imageUri) {
     if (imageUri == null) throw new IllegalArgumentException("Image URI must not be null");

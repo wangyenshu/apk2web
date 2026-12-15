@@ -124,6 +124,16 @@ public class ApplicationInfo extends PackageItemInfo implements Parcelable {
           | FLAG_SUPPORTS_LARGE_SCREENS | FLAG_SUPPORTS_XLARGE_SCREENS | FLAG_RESIZEABLE_FOR_SCREENS | FLAG_SUPPORTS_SCREEN_DENSITIES
           | ("1".equals(a2w.Host.config("debug")) ? FLAG_DEBUGGABLE : 0);
       a.metaData = PackageManager.metaBundle(a2w.Res.metaJoined("application", null));
+      // the modules and asset packs merged into the APK, as bundletool's standalone APKs name them (Google's Play
+      // libraries find them installed)
+      String fused = a2w.Host.config("fusedModules");
+      if (fused != null) {   // (with those the manifest names, as a universal APK's does)
+        if (a.metaData == null) a.metaData = new android.os.Bundle();
+        String had = a.metaData.getString("com.android.dynamic.apk.fused.modules");
+        java.util.LinkedHashSet<String> all = new java.util.LinkedHashSet<>();
+        for (String n : ((had == null ? "" : had) + "," + fused).split(",")) if (!n.trim().isEmpty()) all.add(n.trim());
+        a.metaData.putString("com.android.dynamic.apk.fused.modules", String.join(",", all));
+      }
       a.className = a2w.Res.application();
       a.minSdkVersion = a2w.Res.minSdk();
       a.targetSdkVersion = a2w.Res.targetSdk() > 0 ? a2w.Res.targetSdk() : a2w.Res.deviceSdk();  // the manifest's level

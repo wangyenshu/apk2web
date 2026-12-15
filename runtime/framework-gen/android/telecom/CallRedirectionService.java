@@ -7,7 +7,7 @@ public abstract class CallRedirectionService extends android.app.Service {
   public static final java.lang.String SERVICE_INTERFACE = "android.telecom.CallRedirectionService";
   /** for subclasses, this class's own constructors and the runtime's service objects (not part of the API) */
   public CallRedirectionService(a2w.Hidden hidden) { super(); }
-  @a2w.NotImplemented public CallRedirectionService() { this((a2w.Hidden) null); a2w.Stubs.hit("android.telecom.CallRedirectionService.<init>"); }
+  public CallRedirectionService() { super(); }
   @a2w.Absent public final void cancelCall() {  }
   @a2w.Absent public final android.os.IBinder onBind(android.content.Intent intent) { return null; }
   public abstract void onPlaceCall(android.net.Uri p0, android.telecom.PhoneAccountHandle p1, boolean p2);

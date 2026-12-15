@@ -69,7 +69,7 @@ public class ContentResolver {
       String[] a = p.authorities();
       if (a != null) for (String s : a) if (s.equals(authority)) return p;
     }
-    return null;
+    return a2w.gms.Gms.provider(authority);   // Google Play services' (when the page has them)
   }
   /** wrap(): every call of this resolver goes to the one provider */
   private ContentProvider mWrapped;

@@ -25,9 +25,10 @@ public class SystemProperties {
     P.put("ro.product.device", Build.DEVICE);
     P.put("ro.product.board", Build.BOARD);
     P.put("ro.product.manufacturer", Build.MANUFACTURER);
-    P.put("ro.product.cpu.abi", "armeabi-v7a");
-    P.put("ro.product.cpu.abilist", "armeabi-v7a,armeabi");
-    P.put("ro.product.cpu.abilist32", "armeabi-v7a,armeabi");
+    P.put("ro.product.cpu.abi", Build.CPU_ABI);
+    P.put("ro.product.cpu.abilist", String.join(",", Build.SUPPORTED_ABIS));
+    P.put("ro.product.cpu.abilist32", String.join(",", Build.SUPPORTED_32_BIT_ABIS));
+    P.put("ro.product.cpu.abilist64", String.join(",", Build.SUPPORTED_64_BIT_ABIS));
     P.put("ro.product.locale", java.util.Locale.getDefault().toLanguageTag());
     P.put("ro.hardware", Build.HARDWARE);
     P.put("ro.serialno", "unknown");
@@ -35,6 +36,7 @@ public class SystemProperties {
     P.put("ro.secure", "1");
     P.put("ro.kernel.qemu", "0");
     P.put("ro.sf.lcd_density", String.valueOf(a2w.Screen.DPI));
+    P.put("ro.opengles.version", "196608");   // OpenGL ES 3.0 (WebGL 2)
     P.put("ro.config.low_ram", "false");
     P.put("dalvik.vm.heapgrowthlimit", "256m");
     P.put("dalvik.vm.heapsize", "512m");

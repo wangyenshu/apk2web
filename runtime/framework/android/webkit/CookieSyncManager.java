@@ -72,6 +72,11 @@ public final class CookieSyncManager extends WebSyncManager {
         super(null, null);
     }
 
+    /** (API 1-27) the instance {@link #createInstance} made; the name is the sync thread's */
+    protected CookieSyncManager(Context context, String name) {
+        super(context, name);
+    }
+
     /**
      * Singleton access to a {@link CookieSyncManager}. An
      * IllegalStateException will be thrown if

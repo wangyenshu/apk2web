@@ -75,7 +75,7 @@
 + startSession(Bundle): void  [API 21-22, removed in 23]
 ```
 
-## VoiceInteractionSession — framework; API 21+ (56 +, 0 *, 0 ~, 1 -)
+## VoiceInteractionSession — framework; API 21+ (57 +, 0 *, 0 ~, 0 -)
 
 ```
 + VoiceInteractionSession(Context)  [API 21+]
@@ -96,7 +96,7 @@
 + onComputeInsets(VoiceInteractionSession.Insets): void  [API 23+]
 + onConfigurationChanged(Configuration): void  [API 21+]
 + onCreate(): void  [API 23+]
-- onCreate(Bundle): void  [API 21-22, removed in 23]
++ onCreate(Bundle): void  [API 21-22, removed in 23]
 + onCreateContentView(): View  [API 23+]
 + onDestroy(): void  [API 21+]
 + onDirectActionsInvalidated(VoiceInteractionSession.ActivityId): void  [API 29+]

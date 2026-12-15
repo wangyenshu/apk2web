@@ -9,11 +9,22 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define R8(a) (*(uint8_t *)(uintptr_t)(a))
-#define R16(a) (*(uint16_t *)(uintptr_t)(a))
-#define R32(a) (*(uint32_t *)(uintptr_t)(a))
-#define S8(a) (*(int8_t *)(uintptr_t)(a))
-#define S16(a) (*(int16_t *)(uintptr_t)(a))
+// data accesses (checked: emu.h mem_chk); instruction fetches (F16, F32) are not, the run loop checks the pc
+#define R8(a) (*(uint8_t *)GM((uint32_t)(a), 1))
+#define R16(a) (*(uint16_t *)GM((uint32_t)(a), 2))
+#define R32(a) (*(uint32_t *)GM((uint32_t)(a), 4))
+#define S8(a) (*(int8_t *)GM((uint32_t)(a), 1))
+#define S16(a) (*(int16_t *)GM((uint32_t)(a), 2))
+#define F16(a) (*(uint16_t *)(uintptr_t)(a))
+#define F32(a) (*(uint32_t *)(uintptr_t)(a))
+int mem_faulted;
+uint64_t mem_fault_addr;
+uint8_t mem_scratch[64];
+Cpu *mem_cpu;
+__attribute__((noinline)) uintptr_t mem_bad(uint64_t a, unsigned n) {
+  if (!mem_faulted) { mem_faulted = 1; mem_fault_addr = a; if (mem_cpu) mem_cpu->stop |= 2; }
+  return a + n <= 1024 ? (uintptr_t)a : (uintptr_t)mem_scratch;
+}
 
 // ---------------------------------------------------------------------------
 // hooks: host functions reachable from guest code through a permanently undefined instruction:
@@ -23,22 +34,25 @@
 static HookFn hooks[MAX_HOOKS];
 static const char *hook_names[MAX_HOOKS];
 static int nhooks;
-static uint32_t *stubs;
+static uint32_t *stubs, *stubs64;   // ARM and A64 stubs: one word per hook
+int emu_a64;
 
 static inline uint32_t hook_insn(int id) { return 0xE7F000F0u | ((uint32_t)(id >> 4) << 8) | (id & 15); }
 
 int hook_register(const char *name, HookFn fn) {
   if (!stubs) {
     stubs = aligned_alloc(16, MAX_HOOKS * 4);
-    for (int i = 0; i < MAX_HOOKS; i++) stubs[i] = hook_insn(i);
+    stubs64 = aligned_alloc(16, MAX_HOOKS * 4);
+    for (int i = 0; i < MAX_HOOKS; i++) { stubs[i] = hook_insn(i); stubs64[i] = A64_HOOK_BASE | (uint32_t)i; }
   }
   if (nhooks >= MAX_HOOKS) fatal("too many hooks");
   hooks[nhooks] = fn;
   hook_names[nhooks] = name;
   return nhooks++;
 }
-uint32_t hook_stub_address(int id) { return GA(&stubs[id]); }
+uint32_t hook_stub_address(int id) { return emu_a64 ? GA(&stubs64[id]) : GA(&stubs[id]); }
 void hook_patch(uint32_t addr, int id) {
+  if (emu_a64) { R32(addr) = A64_HOOK_BASE | (uint32_t)id; return; }
   if (addr & 1) {   // Thumb function: a 32-bit UDF.W (the entry is at least 2-aligned)
     addr &= ~1u;
     R16(addr) = (uint16_t)(0xF7F0 | ((id >> 12) & 15));
@@ -50,29 +64,32 @@ void hook_patch(uint32_t addr, int id) {
 const char *hook_name(int id) { return id >= 0 && id < nhooks ? hook_names[id] : "?"; }
 /** the hook whose stub is at addr, or NULL */
 const char *hook_at(uint32_t addr) {
-  if (!stubs || addr < GA(stubs) || addr >= GA(stubs) + 4u * MAX_HOOKS) return NULL;
+  if (!stubs) return NULL;
+  if (addr >= GA(stubs64) && addr < GA(stubs64) + 4u * MAX_HOOKS) return hook_name((int)((addr - GA(stubs64)) / 4));
+  if (addr < GA(stubs) || addr >= GA(stubs) + 4u * MAX_HOOKS) return NULL;
   return hook_name((int)((addr - GA(stubs)) / 4));
 }
 
 void hook_return(Cpu *c) {
+  if (c->a64) { c->pc = c->x[30]; return; }
   uint32_t lr = c->r[14];
   c->t = lr & 1;
   c->r[15] = lr & ~1u;
 }
 
 int current_hook;
-static void run_hook(Cpu *c, int id, uint32_t at) {
+void hook_dispatch(Cpu *c, int id, uint32_t at) {
   if (id >= nhooks || !hooks[id]) fatal("bad hook %d at %08x", id, at);
   current_hook = id;
-  c->r[15] = at;  // a blocked hook retries from here
-  uint32_t before_pc = at;
+  if (c->a64) c->pc = at; else c->r[15] = at;  // a blocked hook retries from here
   extern void host_errno_sync(void);
   errno = 0;
   hooks[id](c);
   host_errno_sync();   // a host function that failed: its errno becomes the guest thread's
   if (c->stop || c->blocked) return;
-  if (c->r[15] == before_pc) hook_return(c);  // hooks that jump set r15 themselves
+  if (cpu_pc(c) == at) hook_return(c);  // hooks that jump set the pc themselves
 }
+#define run_hook hook_dispatch
 
 // ---------------------------------------------------------------------------
 
@@ -165,6 +182,7 @@ static inline int32_t sat32(Cpu *c, int64_t v) {
 
 // thumb: 0 ARM, 1 16-bit Thumb, 2 32-bit Thumb
 static void undefined(Cpu *c, uint32_t pc, uint32_t op, int thumb) {
+  if (host_fault(c, pc, FAULT_ILL, pc)) return;   // (the app's SIGILL handler runs)
   fatal("undefined %s instruction %0*x at %s: not an ARMv7-A (ARM, Thumb-2, VFPv4, NEON) instruction the emulator knows",
         thumb ? "thumb" : "arm", thumb == 1 ? 4 : 8, op, elf_where(pc));
 }
@@ -813,23 +831,27 @@ uint32_t trace_pc[256], trace_pos;
 #endif
 
 void cpu_run(Cpu *c, uint64_t budget) {
+  if (c->a64) { a64_run(c, budget); return; }
   c->stop = 0;
+  Cpu *outer = mem_cpu;
+  mem_cpu = c;
   uint64_t end = c->icount + budget;
   while (!c->stop && !c->blocked && c->icount < end) {
     // a batch of instructions between checks of stop/blocked
     for (int i = 0; i < 64; i++) {
       uint32_t pc = c->r[15];
       TRACE(pc);
-      if (pc >= 0xFFFF0000u) {   // not memory: the kernel helpers
-        if (!kuser(c, pc)) fatal("jump to 0x%08x (outside memory) from %s", pc, elf_where(c->r[14]));
+      if (__builtin_expect(pc < 1024 || pc >= 0x80000000u, 0)) {   // (memory is at most 2 GB)
+        if (pc >= 0xFFFF0000u && kuser(c, pc)) continue;   // not memory: the kernel helpers
+        if (!host_fault(c, pc, FAULT_FETCH, pc)) fatal("jump to 0x%08x (outside memory) from %s", pc, elf_where(c->r[14]));
         continue;
       }
       if (c->t) {
-        uint32_t op = R16(pc), it = c->it;
+        uint32_t op = F16(pc), it = c->it;
         if (it) c->it = (it & 7) ? ((it & 0xE0) | ((it << 1) & 0x1F)) : 0;   // ITAdvance
         if (op >= 0xE800) {
           c->r[15] = pc + 4;
-          if (!it || cond_ok(c, it >> 4)) thumb32_step(c, pc, (op << 16) | R16(pc + 2));
+          if (!it || cond_ok(c, it >> 4)) thumb32_step(c, pc, (op << 16) | F16(pc + 2));
         } else {
           c->r[15] = pc + 2;
           if (!it) thumb_step(c, pc, op);
@@ -842,28 +864,27 @@ void cpu_run(Cpu *c, uint64_t budget) {
           }
         }
       } else {
-        uint32_t op = R32(pc);
+        uint32_t op = F32(pc);
         c->r[15] = pc + 4;
         arm_step(c, pc, op);
       }
-      if (c->stop | c->blocked) { c->icount += i + 1; return; }
+      if (c->stop | c->blocked) {
+        if (c->stop & 2) {   // a bad load or store (mem_bad)
+          c->stop &= ~2; mem_faulted = 0;
+          host_fault(c, pc, FAULT_DATA, mem_fault_addr);
+          if (!(c->stop | c->blocked)) continue;
+        }
+        c->icount += i + 1; mem_cpu = outer;
+        return;
+      }
     }
     c->icount += 64;
   }
+  mem_cpu = outer;
 }
 
-// call a guest function from the host; the guest returns into hook 0
-uint32_t guest_call(Cpu *c, uint32_t fn, int nargs, const uint32_t *args) {
-  Cpu saved = *c;
-  uint32_t sp = (c->r[13] - 64) & ~7u;  // keep a little red zone
-  int nstack = nargs > 4 ? nargs - 4 : 0;
-  sp -= ((nstack * 4) + 7) & ~7u;
-  for (int i = 0; i < nstack; i++) R32(sp + 4 * i) = args[4 + i];
-  for (int i = 0; i < 4 && i < nargs; i++) c->r[i] = args[i];
-  c->r[13] = sp;
-  c->r[14] = hook_stub_address(HOOK_RETURN_TO_HOST);
-  c->t = fn & 1;
-  c->r[15] = fn & ~1u;
+// run a call set up by guest_call(64) until the guest returns into hook 0, the other threads interleaved
+static void run_call(Cpu *c, uint32_t fn) {
   int was_running = c->thread ? c->thread->running : 0;
   if (c->thread) c->thread->running = 1;
   uint64_t slices = 0;
@@ -898,6 +919,29 @@ uint32_t guest_call(Cpu *c, uint32_t fn, int nargs, const uint32_t *args) {
     } else idle = 0;
   }
   if (c->thread) c->thread->running = was_running;
+}
+
+// call a guest function from the host; the guest returns into hook 0
+uint32_t guest_call(Cpu *c, uint32_t fn, int nargs, const uint32_t *args) {
+  if (c->a64) {
+    uint64_t a[32];
+    char k[33];
+    if (nargs > 32) fatal("guest_call: %d arguments", nargs);
+    for (int i = 0; i < nargs; i++) { a[i] = args[i]; k[i] = 'i'; }
+    k[nargs] = 0;
+    return (uint32_t)guest_call64(c, fn, nargs, a, k);
+  }
+  Cpu saved = *c;
+  uint32_t sp = (c->r[13] - 64) & ~7u;  // keep a little red zone
+  int nstack = nargs > 4 ? nargs - 4 : 0;
+  sp -= ((nstack * 4) + 7) & ~7u;
+  for (int i = 0; i < nstack; i++) R32(sp + 4 * i) = args[4 + i];
+  for (int i = 0; i < 4 && i < nargs; i++) c->r[i] = args[i];
+  c->r[13] = sp;
+  c->r[14] = hook_stub_address(HOOK_RETURN_TO_HOST);
+  c->t = fn & 1;
+  c->r[15] = fn & ~1u;
+  run_call(c, fn);
   uint32_t r0 = c->r[0], r1 = c->r[1];
   uint64_t ic = c->icount;
   *c = saved;
@@ -905,4 +949,30 @@ uint32_t guest_call(Cpu *c, uint32_t fn, int nargs, const uint32_t *args) {
   c->r[0] = r0;
   c->r[1] = r1;
   return r0;
+}
+
+uint64_t guest_call64(Cpu *c, uint64_t fn, int nargs, const uint64_t *args, const char *kinds) {
+  Cpu saved = *c;
+  uint64_t stack[32];
+  int ngr = 0, nfr = 0, nst = 0;
+  for (int i = 0; i < nargs; i++) {
+    int fp = kinds[i] == 'f' || kinds[i] == 'd';
+    uint64_t v = kinds[i] == 'f' ? (uint32_t)args[i] : args[i];
+    if (fp && nfr < 8) { c->vr[nfr][0] = v; c->vr[nfr][1] = 0; nfr++; }
+    else if (!fp && ngr < 8) c->x[ngr++] = v;
+    else if (nst < 32) stack[nst++] = v;
+    else fatal("guest_call64: too many arguments");
+  }
+  uint64_t sp = (c->x[31] - 128) & ~15ull;   // below the caller's red zone, 16-aligned
+  sp -= (uint64_t)((nst * 8 + 15) & ~15);
+  for (int i = 0; i < nst; i++) memcpy(G((uint32_t)(sp + 8 * (uint64_t)i)), &stack[i], 8);
+  c->x[31] = sp;
+  c->x[30] = hook_stub_address(HOOK_RETURN_TO_HOST);
+  c->pc = fn;
+  run_call(c, (uint32_t)fn);
+  uint64_t x0 = c->x[0], v0 = c->vr[0][0], v1 = c->vr[0][1], ic = c->icount;
+  *c = saved;
+  c->icount = ic;
+  c->x[0] = x0; c->vr[0][0] = v0; c->vr[0][1] = v1;
+  return x0;
 }
