@@ -11,10 +11,24 @@ addToLibrary({
       return p;
     },
     slots(p, n) { return n ? HEAP32.slice(p >> 2, (p >> 2) + n) : new Int32Array(0); },
-    // direct buffers: native memory mirrors of java.nio buffers, synchronized at the outermost native call boundaries
+    // direct buffers: native memory mirrors of java.nio buffers. They are kept coherent lazily (a2w.Jni): Java's
+    // copies go into native memory when native code starts running (the outermost native call, or native code going
+    // on after a call into Java) only if Java wrote a buffer since; native memory comes back to Java's copies only
+    // when Java touches a buffer after native code ran (HW.jni.refreshMirrors)
     mirrors: new Map(),   // global handle -> { ptr, cap, owned }
-    syncIn() { for (const [h, m] of JNI.mirrors) HEAP8.set(Module.java.jniBufferBytes(h), m.ptr); },
-    syncOut() { for (const [h, m] of JNI.mirrors) Module.java.jniBufferSet(h, HEAP8.slice(m.ptr, m.ptr + m.cap)); },
+    syncIn() { if (Module.java.jniNativeEnter() && JNI.mirrors.size) for (const [h, m] of JNI.mirrors) JNI.toNative(h, m); },
+    syncOut() { Module.java.jniNativeExit(); },
+    toNative(h, m) {
+      const v = Module.java.jniBufferView(h);   // the buffer's storage in TeaVM's linear memory: one copy
+      if (v) HEAP8.set(v.length > m.cap ? v.subarray(0, m.cap) : v, m.ptr);
+      else { const b = Module.java.jniBufferBytes(h); if (b) HEAP8.set(b.length > m.cap ? b.subarray(0, m.cap) : b, m.ptr); }
+    },
+    toJava(h, m) {
+      const v = Module.java.jniBufferView(h);
+      if (v) v.set(HEAP8.subarray(m.ptr, m.ptr + Math.min(m.cap, v.length)));
+      else Module.java.jniBufferSet(h, HEAP8.slice(m.ptr, m.ptr + m.cap));
+    },
+    refresh() { for (const [h, m] of JNI.mirrors) JNI.toJava(h, m); },
   },
   js_need_library: (name, lenp) => {
     const b = Module.needLibrary && Module.needLibrary(UTF8ToString(name));
@@ -35,9 +49,10 @@ addToLibrary({
   jj_member: (c, name, sig, method) => (method ? Module.java.jniMethodId(c, UTF8ToString(name), UTF8ToString(sig))
     : Module.java.jniFieldId(c, UTF8ToString(name), UTF8ToString(sig))),
   jj_call__deps: ['$JNI'],
-  jj_call: (id, target, p, n) => Module.java.jniCall(id, target, JNI.slots(p, n)),
+  // a call into Java runs Java code: buffers it wrote reach native memory before native code goes on
+  jj_call: (id, target, p, n) => { const r = Module.java.jniCall(id, target, JNI.slots(p, n)); JNI.syncIn(); return r; },
   jj_new_object__deps: ['$JNI'],
-  jj_new_object: (id, p, n) => Module.java.jniNewObject(id, JNI.slots(p, n)),
+  jj_new_object: (id, p, n) => { const r = Module.java.jniNewObject(id, JNI.slots(p, n)); JNI.syncIn(); return r; },
   jj_alloc_object: (c) => Module.java.jniAllocObject(c),
   jj_get_field: (id, t) => Module.java.jniGetField(id, t),
   jj_set_field: (id, t, lo, hi) => Module.java.jniSetField(id, t, lo, hi),
@@ -103,9 +118,11 @@ addToLibrary({
     Module.java.jniBufferMirror(h, g);
     return h;
   },
-  // native memory under direct buffers was freed: their mirrors go (the buffers keep their last bytes)
+  // native memory under direct buffers is about to be freed: their mirrors go, and the buffers keep its last bytes
   jj_freed__deps: ['$JNI'],
-  jj_freed: (p, size) => { for (const [g, m] of JNI.mirrors) if (m.owned && m.ptr >= p && m.ptr < p + size) JNI.mirrors.delete(g); },
+  jj_freed: (p, size) => {
+    for (const [g, m] of JNI.mirrors) if (m.owned && m.ptr >= p && m.ptr < p + size) { JNI.toJava(g, m); JNI.mirrors.delete(g); }
+  },
   jj_direct_address__deps: ['$JNI'],
   jj_direct_address: (h) => {
     let g = Module.java.jniBufferMirrorOf(h);

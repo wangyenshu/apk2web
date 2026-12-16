@@ -3667,6 +3667,8 @@ function inJniFrame(fn, javaFrame = false) {
   }
 }
 HW.jni = {
+  /** Java touches a buffer after native code ran: native memory comes back to the mirrored buffers (a2w.Jni) */
+  refreshMirrors() { if (M && M.JNI) M.JNI.refresh(); },
   /** a buffer's native mirror address, made on first use (as GetDirectBufferAddress; java.nio.NIOAccess) */
   directAddress(h) {
     let g = HW.java.jniBufferMirrorOf(h);

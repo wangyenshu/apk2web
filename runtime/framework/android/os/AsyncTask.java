@@ -27,8 +27,12 @@ public abstract class AsyncTask<Params, Progress, Result> {
 
   private volatile Status status = Status.PENDING;
   private volatile boolean cancelled;
+  // the outcome of doInBackground, set by the worker (get() must not wait for the main thread: apps call it there)
   private Result result;
+  private Throwable failure;
   private boolean done;
+  /** cancelled before doInBackground finished (as FutureTask): get() throws CancellationException */
+  private boolean futureCancelled;
 
   public static void setDefaultExecutor(Executor e) { defaultExecutor = e; }
   public static void execute(Runnable r) { defaultExecutor.execute(r); }
@@ -43,7 +47,17 @@ public abstract class AsyncTask<Params, Progress, Result> {
 
   public final Status getStatus() { return status; }
   public final boolean isCancelled() { return cancelled; }
-  public final boolean cancel(boolean interrupt) { cancelled = true; return true; }
+  /** marks the task cancelled (onCancelled then runs instead of onPostExecute); as FutureTask.cancel, false when
+   *  doInBackground already finished or the task was cancelled before, else get() throws CancellationException */
+  public final boolean cancel(boolean interrupt) {
+    synchronized (this) {
+      cancelled = true;
+      if (done || futureCancelled) return false;
+      futureCancelled = true;
+      notifyAll();
+      return true;
+    }
+  }
 
   @SafeVarargs public final AsyncTask<Params, Progress, Result> execute(Params... params) { return executeOnExecutor(defaultExecutor, params); }
 
@@ -54,11 +68,23 @@ public abstract class AsyncTask<Params, Progress, Result> {
     onPreExecute();
     exec.execute(() -> {
       Result r = null;
+      Throwable err = null;
+      synchronized (AsyncTask.this) {
+        if (futureCancelled) { done = true; notifyAll(); handler.post(() -> finish(null)); return; }   // never ran
+      }
       try {
         r = doInBackground(params);
       } catch (Throwable t) {
-        a2w.Host.uncaught(t);
+        err = t;
       }
+      boolean report;
+      synchronized (AsyncTask.this) {
+        report = !futureCancelled;
+        if (report) { result = r; failure = err; }
+        done = true;
+        notifyAll();
+      }
+      if (err != null && report) { a2w.Host.uncaught(err); return; }   // as on a device: the worker dies, no callback
       final Result fr = r;
       handler.post(() -> finish(fr));
     });
@@ -66,7 +92,6 @@ public abstract class AsyncTask<Params, Progress, Result> {
   }
 
   private void finish(Result r) {
-    synchronized (this) { result = r; done = true; notifyAll(); }
     if (cancelled) onCancelled(r); else onPostExecute(r);
     status = Status.FINISHED;
   }
@@ -75,10 +100,26 @@ public abstract class AsyncTask<Params, Progress, Result> {
     if (!cancelled) handler.post(() -> onProgressUpdate(values));
   }
 
-  public final Result get() throws InterruptedException {
-    synchronized (this) { while (!done) wait(); return result; }
+  /** waits for doInBackground (not for onPostExecute: get() is often called on the main thread) */
+  public final Result get() throws InterruptedException, java.util.concurrent.ExecutionException {
+    synchronized (this) { while (!done && !futureCancelled) wait(); }
+    return outcome();
   }
-  public final Result get(long timeout, java.util.concurrent.TimeUnit unit) throws InterruptedException {
-    synchronized (this) { if (!done) wait(unit.toMillis(timeout)); return result; }
+  public final Result get(long timeout, java.util.concurrent.TimeUnit unit)
+      throws InterruptedException, java.util.concurrent.ExecutionException, java.util.concurrent.TimeoutException {
+    long end = System.currentTimeMillis() + unit.toMillis(timeout);
+    synchronized (this) {
+      while (!done && !futureCancelled) {
+        long left = end - System.currentTimeMillis();
+        if (left <= 0) throw new java.util.concurrent.TimeoutException();
+        wait(left);
+      }
+    }
+    return outcome();
+  }
+  private synchronized Result outcome() throws java.util.concurrent.ExecutionException {
+    if (futureCancelled) throw new java.util.concurrent.CancellationException();
+    if (failure != null) throw new java.util.concurrent.ExecutionException(failure);
+    return result;
   }
 }

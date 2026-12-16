@@ -5038,14 +5038,33 @@ var JNI = {
   },
   mirrors: new Map,
   syncIn() {
-    for (const [h, m] of JNI.mirrors) HEAP8.set(Module.java.jniBufferBytes(h), m.ptr);
+    if (Module.java.jniNativeEnter() && JNI.mirrors.size) for (const [h, m] of JNI.mirrors) JNI.toNative(h, m);
   },
   syncOut() {
-    for (const [h, m] of JNI.mirrors) Module.java.jniBufferSet(h, HEAP8.slice(m.ptr, m.ptr + m.cap));
+    Module.java.jniNativeExit();
+  },
+  toNative(h, m) {
+    const v = Module.java.jniBufferView(h);
+    // the buffer's storage in TeaVM's linear memory: one copy
+    if (v) HEAP8.set(v.length > m.cap ? v.subarray(0, m.cap) : v, m.ptr); else {
+      const b = Module.java.jniBufferBytes(h);
+      if (b) HEAP8.set(b.length > m.cap ? b.subarray(0, m.cap) : b, m.ptr);
+    }
+  },
+  toJava(h, m) {
+    const v = Module.java.jniBufferView(h);
+    if (v) v.set(HEAP8.subarray(m.ptr, m.ptr + Math.min(m.cap, v.length))); else Module.java.jniBufferSet(h, HEAP8.slice(m.ptr, m.ptr + m.cap));
+  },
+  refresh() {
+    for (const [h, m] of JNI.mirrors) JNI.toJava(h, m);
   }
 };
 
-var _jj_call = (id, target, p, n) => Module.java.jniCall(id, target, JNI.slots(p, n));
+var _jj_call = (id, target, p, n) => {
+  const r = Module.java.jniCall(id, target, JNI.slots(p, n));
+  JNI.syncIn();
+  return r;
+};
 
 var _jj_delete_global = h => {
   const m = JNI.mirrors.get(h);
@@ -5087,7 +5106,10 @@ var _jj_exception_describe = () => Module.java.jniExceptionDescribe();
 var _jj_find_class = p => Module.java.jniFindClass(UTF8ToString(p));
 
 var _jj_freed = (p, size) => {
-  for (const [g, m] of JNI.mirrors) if (m.owned && m.ptr >= p && m.ptr < p + size) JNI.mirrors.delete(g);
+  for (const [g, m] of JNI.mirrors) if (m.owned && m.ptr >= p && m.ptr < p + size) {
+    JNI.toJava(g, m);
+    JNI.mirrors.delete(g);
+  }
 };
 
 var _jj_get_element = (a, i) => Module.java.jniGetObjectElement(a, i);
@@ -5118,7 +5140,11 @@ var _jj_new_global = h => Module.java.jniNewGlobalRef(h);
 
 var _jj_new_local = h => Module.java.jniNewLocalRef(h);
 
-var _jj_new_object = (id, p, n) => Module.java.jniNewObject(id, JNI.slots(p, n));
+var _jj_new_object = (id, p, n) => {
+  const r = Module.java.jniNewObject(id, JNI.slots(p, n));
+  JNI.syncIn();
+  return r;
+};
 
 var _jj_new_object_array = (len, c, init) => Module.java.jniNewObjectArray(len, c, init);
 

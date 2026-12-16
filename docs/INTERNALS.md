@@ -27,7 +27,10 @@ android-4.1.1.4 jar (for shapes and constant values). It resolves every class, m
   SDK's return type in the framework; `javac` adds the bridge for the inherited descriptor.
 * An Android or JDK class the framework does not write is taken from `runtime/framework-gen` (below), linked only
   when the app reaches it; a class the app carries replaces that declaration. A class no jar defines is generated
-  from how the app uses it (interface or class, throwable or not, supertypes inferred from data flow).
+  from how the app uses it (interface or class, throwable or not, supertypes inferred from data flow). A value of an
+  app class whose superclass chain ends in such a class, returned, stored or passed as another missing type, makes
+  that type a supertype of the generated class at the top of the chain (protobuf builders a library carries without
+  protobuf, whose `javac` bridges return them as `Message.Builder` and `MessageLite.Builder`).
 * A missing member becomes a stub that logs `W/apk2web: not implemented: ...` once and returns a default (`this` for
   builder-style methods). A missing constructor delegates to the closest existing one. A missing field of a framework
   class is added, with its constant value from the template jar.
@@ -121,10 +124,18 @@ android-4.1.1.4 jar (for shapes and constant values). It resolves every class, m
 * The linker's source analyses (where a `NEW` is initialized, a constructor made by a factory) first grow a method's
   declared stack when dex2jar's falls short (it undercounts some array initializations).
 * App methods the verifier rejects become stubs that throw `LinkageError`; methods TeaVM turns into invalid
-  WebAssembly are stubbed in another round. ASM's computed maximum stack size can fall short for some of dex2jar's
+  WebAssembly are stubbed in another round (binaryen tells same-named overloads apart with a suffix, `clone_1`: the
+  name without it is stubbed too). ASM's computed maximum stack size can fall short for some of dex2jar's
   try/catch layouts: such a method gets the size the analysis finds instead of a stub. With `A2W_VERIFY_DEBUG` set,
   the linker prints the code of each method it rejects.
 * Every backward jump in app code calls `a2w.Preempt.tick()` (thread time slices).
+* In an app with native code, every call of app or framework code that reads or writes a `java.nio` buffer's contents
+  (`get`/`put` and the like, and library methods taking buffers, such as `FileChannel.read`) goes through a method of
+  the generated `a2w.gen.BufferHooks` that first calls `a2w.Jni.bufferTouch`, which keeps native mirrors coherent
+  (Native code, below). Position, limit and views are left alone, as are calls of the app's and the framework's own
+  methods (instrumented themselves) and of native methods (the page synchronizes those).
+* `--trace PREFIX` (debugging) logs every call of the app's methods in matching classes with its thread
+  (`a2w.Trace`: `> thread method` at entry, `< thread method` at return or throw).
 
 Generated per app (`jp.Gen`), split over companion classes to stay within class-file limits:
 
@@ -436,7 +447,9 @@ level of android.jar's JDK types: Java 21's sequenced collections are in its sig
   watchers and span watchers hear edits; batch operations have calls, extras, back references and allowed exceptions,
   and cross parcels). Messages, messengers and result receivers cross parcels within the app (a messenger's binder
   leads back to its handler). `TestLooperManager` is AOSP's design: a message blocks the held looper's thread, which
-  runs only what the test hands it. `StorageManager.openProxyFileDescriptor` reads the callback's content into a
+  runs only what the test hands it. `AsyncTask.get` returns once `doInBackground` has (as FutureTask: its exception as
+  `ExecutionException`, `CancellationException` after a cancel that came first, `TimeoutException`), so a main-thread
+  caller does not wait for `onPostExecute`, which runs on that thread. `StorageManager.openProxyFileDescriptor` reads the callback's content into a
   private file and writes it back when a writable descriptor closes. The battery (`a2w.Battery`) is the browser's
   Battery Status API where there is one, a plugged-in full battery otherwise: `BatteryManager` and the sticky
   `ACTION_BATTERY_CHANGED`, with power and low-battery broadcasts on changes. `RestrictionsManager` reads the app's
@@ -1571,8 +1584,15 @@ qemu-arm and qemu-aarch64. Libraries load on demand (`System.loadLibrary`, `dlop
 host implementations of libc, libm, libdl, liblog, libz, GLES 1 to 3 and EGL; 32-bit `dlopen` handles have bionic's
 `soinfo` layout (64-bit ones are opaque, as on Android 7 and later). A missing host function logs once and fails
 with `ENOSYS`. The host provides preemptive threads, pthread synchronisation, signals, `mmap`, the ARM kernel helpers
-and `/proc` files, with Linux error numbers. JNI implements every `JNIEnv` function; direct buffers are mirrored and
-synchronised at native-call boundaries. Symbols are looked up through a hash table per library, built on first use.
+and `/proc` files, with Linux error numbers. JNI implements every `JNIEnv` function. A direct buffer native code
+sees (`NewDirectByteBuffer`, `GetDirectBufferAddress`) has a mirror in the emulator's memory, kept coherent with the
+Java buffer lazily: when native code starts running (the outermost native call, or native code going on after a call
+into Java), the mirrors are copied in only if Java wrote a buffer since (`a2w.Jni.bufferTouch`, which the linker puts
+before buffer accesses); Java's copies are refreshed only when Java touches a buffer after native code ran. A copy is
+one typed-array copy between TeaVM's linear memory, where a direct buffer's storage is, and the emulator's (byte
+buffers and little-endian views; others go through `a2w.Buffers`). Native memory under a buffer that is freed gives
+the buffer its last bytes. libGDX games, whose pixmaps are such buffers and whose GL calls are native methods, would
+otherwise copy every pixmap twice per GL call. Symbols are looked up through a hash table per library, built on first use.
 A library's references bind to the host (the platform's libraries), its own definitions, then the other libraries in
 load order (its dependencies are loaded before it), as Android's linker looks: two libraries each with their own copy
 of a static library keep their own. `dlopen` of a file built for the other

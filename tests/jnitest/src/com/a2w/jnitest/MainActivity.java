@@ -29,6 +29,12 @@ public class MainActivity extends Activity {
   static native void nativeThrow();                            // ThrowNew(IllegalStateException)
   static native int[] nativeSquares(int[] in);
   static native long nativeLong(long a, long b);
+  static native java.nio.ByteBuffer nativeBufNew(int n);         // NewDirectByteBuffer over malloc'd bytes i * 3
+  static native void nativeBufFill(int v, int n);                // writes v into those bytes
+  static native int nativeBufSum(java.nio.Buffer b);             // GetDirectBufferAddress: the sum of the bytes
+  static native int nativeBufCallback(java.nio.ByteBuffer b);    // b[0] = 11, bufCallback(b), then 1000 * seen + b[1]
+  static native void nativeBufFree(int v, int n);                // writes v, frees the bytes
+  static int bufCallback(java.nio.ByteBuffer b) { int seen = b.get(0) & 0xff; b.put(1, (byte) 22); return seen; }
 
   final StringBuilder report = new StringBuilder();
   int passed, failed;
@@ -81,6 +87,34 @@ public class MainActivity extends Activity {
       long l = nativeLong(0x7fffffffL, 0x100000001L);
       check("long args and result", l == 0x7fffffffL + 0x100000001L, Long.toHexString(l));
     } catch (Throwable t) { check("nativeLong", false, String.valueOf(t)); }
+    try {
+      StringBuilder d = new StringBuilder();
+      java.nio.ByteBuffer nb = nativeBufNew(16);
+      boolean ok = nb.isDirect() && nb.capacity() == 16 && (nb.get(5) & 0xff) == 15;
+      nativeBufFill(9, 16);                          // native code writes in a later call: Java sees it
+      ok &= nb.get(0) == 9 && nb.get(15) == 9;
+      d.append(ok);
+      nb.put(2, (byte) 100);                         // Java writes: native code sees it
+      int sum = nativeBufSum(nb);
+      ok &= sum == 9 * 15 + 100;
+      d.append(' ').append(sum);
+      java.nio.ByteBuffer jb = java.nio.ByteBuffer.allocateDirect(8).order(java.nio.ByteOrder.nativeOrder());
+      jb.put(0, (byte) 1).put(7, (byte) 2);
+      sum = nativeBufSum(jb);                        // a Java buffer's mirror, made on first use
+      ok &= sum == 3;
+      d.append(' ').append(sum);
+      jb.asIntBuffer().put(1, 0x01010101);           // written through a view once mirrored
+      sum = nativeBufSum(jb);
+      ok &= sum == 5;
+      d.append(' ').append(sum);
+      int cb = nativeBufCallback(jb);                // native code, Java in a callback, native code again
+      ok &= cb == 11022 && jb.get(0) == 11 && jb.get(1) == 22;
+      d.append(' ').append(cb);
+      nativeBufFree(77, 16);                         // freed native memory: the buffer keeps its last bytes
+      ok &= nb.get(3) == 77;
+      d.append(' ').append(nb.get(3));
+      check("direct buffers: native mirrors kept coherent", ok, d.toString());
+    } catch (Throwable t) { check("direct buffers: native mirrors kept coherent", false, String.valueOf(t)); }
     check("field written by native code", counter == 42, String.valueOf(counter));
     check("static field written by native code", "native".equals(label), label);
     try {

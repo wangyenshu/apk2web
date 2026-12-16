@@ -135,6 +135,9 @@ public final class Main {
   @JSExport public static int jniBufferCapacity(int h) { return Jni.bufferCapacity(h); }
   @JSExport public static void jniBufferMirror(int h, int g) { Jni.bufferMirror(h, g); }
   @JSExport public static int jniBufferMirrorOf(int h) { return Jni.bufferMirrorOf(h); }
+  @JSExport public static org.teavm.jso.typedarrays.Int8Array jniBufferView(int h) { return Jni.bufferView(h); }
+  @JSExport public static boolean jniNativeEnter() { return Jni.nativeEnter(); }
+  @JSExport public static void jniNativeExit() { Jni.nativeExit(); }
   @JSExport public static void jniEnter() { Jni.enter(); }
   @JSExport public static void jniExit() { Jni.exit(); }
 }

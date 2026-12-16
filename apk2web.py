@@ -493,6 +493,7 @@ class Build:
         for t in deps['templates']: cmd += ['--template', t]
         for s in sos + self.asset_libs() + self.managed_strings() + self.android_libs(): cmd += ['--so', s]   # strings for the JNI tables
         for p in self.a.drop or []: cmd += ['--drop', p.replace('.', '/').rstrip('/') + '/']
+        for p in self.a.trace or []: cmd += ['--trace', p.replace('.', '/')]
         for p in self.a.keep or []: cmd += ['--keep', p.replace('.', '/').rstrip('/') + '/']
         run(cmd)
         return out
@@ -569,7 +570,15 @@ class Build:
         if node:
             r3 = subprocess.run([node, '-e', check, wasm], capture_output=True, text=True)
             bad.update(re.findall(r'Compiling function #\d+:"([^"]+)" failed', r3.stdout or ''))
-        methods = sorted(set(b.replace('.', '/').replace('::', '.') for b in bad if '::' in b))
+        methods = set()
+        for b in bad:
+            if '::' not in b or b.endswith('...'): continue   # V8 cuts long names short
+            m = b.replace('.', '/').replace('::', '.')
+            methods.add(m)
+            # binaryen tells same-named overloads (covariant bridges) apart with a suffix: clone_1 is a clone
+            s = re.match(r'(.*\.[^./]+?)_\d+$', m)
+            if s: methods.add(s.group(1))
+        methods = sorted(methods)
         if not methods:
             raise SystemExit('app.wasm does not validate (TeaVM emitted mistyped code):\n' + (r.stdout or '')[-3000:])
         return methods
@@ -1083,6 +1092,8 @@ def main():
     p.add_argument('--android-jar', help='android.jar for the shapes of SDK classes (default: newest in $ANDROID_HOME)')
     p.add_argument('--drop', action='append', help='package whose classes are replaced by no-op stubs (repeatable)')
     p.add_argument('--keep', action='append', help='package to keep although it is on the default SDK drop list')
+    p.add_argument('--trace', action='append', metavar='PREFIX',
+                   help='debugging: log every call of the app\'s methods in classes whose names start with PREFIX (repeatable)')
     p.add_argument('--title', help='page title (default: the app label)')
     p.add_argument('--opt', default='SIMPLE', choices=('NONE', 'SIMPLE', 'ADVANCED', 'FULL'), help='TeaVM optimization')
     p.add_argument('--max-rounds', type=int, default=6, help='link/compile rounds for TeaVM-reported gaps')

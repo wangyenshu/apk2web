@@ -444,9 +444,45 @@ public final class Jni {
   static int popFrame(int h) { Object o = get(h); exit(); return handle(o); }
   static void throwUnsatisfied(String msg) { pending = new a2w.jdk.UnsatisfiedLinkError(msg); }
 
-  // ---- direct buffers: the page keeps a native-memory mirror per buffer object (library_jni.js)
+  // ---- direct buffers: the page keeps a native-memory mirror per buffer object (library_jni.js). The two copies are
+  // kept coherent lazily: Java's are copied into native memory at a native call only when Java wrote a buffer since,
+  // and refreshed from native memory only when Java touches a buffer after native code ran. The linker puts a
+  // bufferTouch before every java.nio call of the app and the framework that reads or writes buffer contents.
   static final java.util.IdentityHashMap<Object, Integer> mirrors = new java.util.IdentityHashMap<>();
-  static void bufferMirror(int h, int g) { Object o = get(h); if (o != null) mirrors.put(o, g); }
+  /** Java wrote (or may have written) a buffer since the mirrors were last copied into native memory */
+  static boolean buffersWritten;
+  /** native code ran since Java's copies of the mirrored buffers were last refreshed */
+  static boolean buffersStale;
+  /** some mirror is of a buffer that is not direct (Android has none; the page makes them), so those count too */
+  static boolean heapMirrors;
+  static void bufferMirror(int h, int g) {
+    Object o = get(h);
+    if (o == null) return;
+    mirrors.put(o, g);
+    if (o instanceof java.nio.Buffer && !((java.nio.Buffer) o).isDirect()) heapMirrors = true;
+  }
+  /** before Java code reads (write false) or writes the contents of b */
+  public static void bufferTouch(Object b, boolean write) {
+    if (!(b instanceof java.nio.Buffer)) return;
+    if (!((java.nio.Buffer) b).isDirect() && !(heapMirrors && mirrors.containsKey(b))) return;
+    if (buffersStale) { buffersStale = false; refreshMirrors(); }
+    if (write) buffersWritten = true;
+  }
+  public static void bufferTouchAll(Object[] bs, boolean write) { if (bs != null) for (Object b : bs) bufferTouch(b, write); }
+  @org.teavm.jso.JSBody(script = "HW.jni.refreshMirrors();")
+  static native void refreshMirrors();
+  /** native code is about to run (a native method, or after a call into Java returns to it): whether Java wrote
+   *  buffers, whose mirrors the page then copies into native memory; Java's copies go stale */
+  static boolean nativeEnter() { boolean w = buffersWritten; buffersWritten = false; buffersStale = true; return w; }
+  static void nativeExit() { buffersStale = true; }
+  /** a view of a buffer's storage in linear memory when its bytes are what native code sees (a byte buffer, or a
+   *  little-endian view), else null (the page then copies through bufferBytes/bufferSet) */
+  static Int8Array bufferView(int h) {
+    Object o = get(h);
+    if (!(o instanceof java.nio.Buffer) || !((java.nio.Buffer) o).isDirect()) return null;
+    if (!(o instanceof java.nio.ByteBuffer) && Buffers.order(o) != java.nio.ByteOrder.LITTLE_ENDIAN) return null;
+    try { return Int8Array.fromJavaBuffer((java.nio.Buffer) o); } catch (RuntimeException e) { return null; }
+  }
   static int bufferMirrorOf(int h) { Object o = get(h); Integer g = o == null ? null : mirrors.get(o); return g == null ? 0 : g; }
   static int newDirectBuffer(Int8Array data) {
     byte[] b = data.copyToJavaArray();
@@ -463,10 +499,10 @@ public final class Jni {
   /** a buffer's whole contents (0..capacity) as little-endian bytes */
   static Int8Array bufferBytes(int h) {
     Object o = get(h);
-    byte[] b = Buffers.bytes(o, 0, -1);
+    byte[] b = Buffers.rawBytes(o, 0, -1);
     return b == null ? null : Int8Array.copyFromJavaArray(b);
   }
-  static void bufferSet(int h, Int8Array data) { Buffers.set(get(h), 0, data.copyToJavaArray()); }
+  static void bufferSet(int h, Int8Array data) { Buffers.rawSet(get(h), 0, data.copyToJavaArray()); }
 
   // ---- exceptions
   static int throwObject(int h) { Object o = get(h); if (o instanceof Throwable) { pending = (Throwable) o; return 0; } return -1; }

@@ -35,6 +35,7 @@ python3 -m http.server -d OUT          # serve over HTTP; file:// URLs do not wo
 | `--gms` / `--no-gms` | give the app Google Play services (microG's, below) or not (default: when it uses Google Play services' or Firebase's client libraries) |
 | `--android-jar PATH` | android.jar for class shapes |
 | `--drop PKG` / `--keep PKG` | add to / remove from the SDK packages replaced by no-op stubs (ads, analytics, crash reporting) |
+| `--trace PREFIX` | debugging: log every call of the app's methods in classes whose names start with PREFIX, with its thread |
 | `--title TEXT` | page title (default: the app label) |
 | `--opt LEVEL` | TeaVM optimisation level (default `SIMPLE`) |
 | `--max-rounds N` | link/compile rounds for members TeaVM cannot compile (default 6) |
@@ -430,7 +431,7 @@ Implemented areas:
   beside android.jar) builds
   `tests/jnitest/jnitest.apk` (its method handle checks in `classes2.dex`, built for Android 8.0's invoke-polymorphic,
   and Java resources at the APK's root; its native libraries for `armeabi` and `arm64-v8a`). Converted and opened,
-  it runs 274 checks: of JNI, the Java library and the platform
+  it runs 275 checks: of JNI, the Java library and the platform
   (resources, themes, text, graphics, widgets, input, services, saved state, sensor and location math, location
   providers, vibration, notifications, package manager, network state, audio and media, RenderScript, accessibility,
   `java.net` and loopback sockets, `android.icu`, JUnit, a native activity built with `native_app_glue`, native OpenSL ES and AAudio, the native camera and

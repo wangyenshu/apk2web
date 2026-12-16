@@ -2,13 +2,21 @@ package a2w;
 
 import java.nio.*;
 
-/** java.nio buffers as little-endian bytes (what native code and WebGL see), and back. */
+/**
+ * java.nio buffers as little-endian bytes (what native code and WebGL see), and back. The public helpers first bring a
+ * direct buffer up to date with native memory (Jni.bufferTouch); the native-mirror synchronization itself uses the raw
+ * ones. The linker leaves this class's own buffer calls alone.
+ */
 public final class Buffers {
   private Buffers() {}
 
   /** little-endian bytes of count elements from element index start (count -1: up to the capacity); null when o is
    *  not a buffer */
   public static byte[] bytes(Object o, int start, int count) {
+    Jni.bufferTouch(o, false);
+    return rawBytes(o, start, count);
+  }
+  static byte[] rawBytes(Object o, int start, int count) {
     if (!(o instanceof Buffer)) return null;
     Buffer buf = (Buffer) o;
     int end = count < 0 ? buf.capacity() : start + count;
@@ -64,6 +72,17 @@ public final class Buffers {
     Buffer b = (Buffer) o;
     return bytes(o, b.position(), b.limit() - b.position());
   }
+  /** the byte order of any buffer, or null */
+  static ByteOrder order(Object o) {
+    if (o instanceof ByteBuffer) return ((ByteBuffer) o).order();
+    if (o instanceof FloatBuffer) return ((FloatBuffer) o).order();
+    if (o instanceof IntBuffer) return ((IntBuffer) o).order();
+    if (o instanceof ShortBuffer) return ((ShortBuffer) o).order();
+    if (o instanceof CharBuffer) return ((CharBuffer) o).order();
+    if (o instanceof LongBuffer) return ((LongBuffer) o).order();
+    if (o instanceof DoubleBuffer) return ((DoubleBuffer) o).order();
+    return null;
+  }
   /** element size in bytes */
   public static int elementSize(Object o) {
     if (o instanceof ByteBuffer) return 1;
@@ -71,10 +90,13 @@ public final class Buffers {
     if (o instanceof LongBuffer || o instanceof DoubleBuffer) return 8;
     return 4;
   }
-  /** write little-endian bytes into the buffer from element index start (absolute; position unchanged) */
   /** writes little-endian bytes into a buffer from element index start (absolute puts on a duplicate, so the
    *  buffer's position and limit stay; read-only buffers are left alone) */
   public static void set(Object o, int start, byte[] b) {
+    Jni.bufferTouch(o, true);
+    rawSet(o, start, b);
+  }
+  static void rawSet(Object o, int start, byte[] b) {
     if (!(o instanceof Buffer) || ((Buffer) o).isReadOnly()) return;
     if (o instanceof ByteBuffer) {
       ByteBuffer d = ((ByteBuffer) o).duplicate();

@@ -152,6 +152,44 @@ JNIEXPORT jintArray JNICALL Java_com_a2w_jnitest_MainActivity_nativeSquares(JNIE
 }
 JNIEXPORT jlong JNICALL Java_com_a2w_jnitest_MainActivity_nativeLong(JNIEnv *env, jclass c, jlong a, jlong b) { return a + b; }
 
+// direct buffers: the page mirrors them in native memory and keeps the copies coherent lazily
+void *malloc(__SIZE_TYPE__);
+void free(void *);
+static unsigned char *dbuf;
+JNIEXPORT jobject JNICALL Java_com_a2w_jnitest_MainActivity_nativeBufNew(JNIEnv *env, jclass c, jint n) {
+  dbuf = malloc(n);
+  for (int i = 0; i < n; i++) dbuf[i] = (unsigned char)(i * 3);
+  return (*env)->NewDirectByteBuffer(env, dbuf, n);
+}
+JNIEXPORT void JNICALL Java_com_a2w_jnitest_MainActivity_nativeBufFill(JNIEnv *env, jclass c, jint v, jint n) {
+  for (int i = 0; i < n; i++) dbuf[i] = (unsigned char)v;
+}
+JNIEXPORT jint JNICALL Java_com_a2w_jnitest_MainActivity_nativeBufSum(JNIEnv *env, jclass c, jobject b) {
+  unsigned char *p = (*env)->GetDirectBufferAddress(env, b);
+  jlong n = (*env)->GetDirectBufferCapacity(env, b);
+  if (!p) return -1;
+  jint s = 0;
+  for (jlong i = 0; i < n; i++) s += p[i];
+  return s;
+}
+// native code writes, Java reads in a callback and writes, native code reads Java's write
+JNIEXPORT jint JNICALL Java_com_a2w_jnitest_MainActivity_nativeBufCallback(JNIEnv *env, jclass c, jobject b) {
+  unsigned char *p = (*env)->GetDirectBufferAddress(env, b);
+  if (!p) return -1;
+  p[0] = 11;
+  jmethodID m = (*env)->GetStaticMethodID(env, c, "bufCallback", "(Ljava/nio/ByteBuffer;)I");
+  jint seen = m ? (*env)->CallStaticIntMethod(env, c, m, b) : -1;
+  return seen * 1000 + p[1];
+}
+// the memory under a buffer is written and freed: the buffer keeps those bytes (volatile: the compiler would drop
+// stores to memory freed right after)
+JNIEXPORT void JNICALL Java_com_a2w_jnitest_MainActivity_nativeBufFree(JNIEnv *env, jclass c, jint v, jint n) {
+  volatile unsigned char *p = dbuf;
+  for (int i = 0; i < n; i++) p[i] = (unsigned char)v;
+  free(dbuf);
+  dbuf = 0;
+}
+
 static jint registered_add(JNIEnv *env, jobject self, jint a, jint b) { return a + b; }
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
   JNIEnv *env;

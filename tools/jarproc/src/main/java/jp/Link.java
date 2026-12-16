@@ -60,6 +60,7 @@ public class Link {
   final TreeSet<String> stubbedClasses = new TreeSet<>(), unknownClasses = new TreeSet<>(), redirects = new TreeSet<>();
   int droppedDup, droppedPkg;
   final Set<String> drop = new LinkedHashSet<>();   // package prefixes whose classes are dropped
+  final List<String> trace = new ArrayList<>();      // class name prefixes whose methods log their calls (a2w.Trace)
   final List<String[]> natives = new ArrayList<>();   // cls, name, desc, static
   ClassNode missing;   // a2w/gen/Missing
 
@@ -131,6 +132,7 @@ public class Link {
         case "--roots": rootsFile = a[++i]; break;
         case "--so": sos.add(a[++i]); break;
         case "--drop": drop.add(a[++i]); break;
+        case "--trace": trace.add(a[++i]); break;
         case "--keep": drop.remove(a[++i]); break;
         case "--missing": missingFile = a[++i]; break;
         case "--out": out = a[++i]; break;
@@ -234,6 +236,18 @@ public class Link {
     fillAbstractHoles();
     while (!worklist.isEmpty()) { CI c = worklist.remove(worklist.size() - 1); if (done.add(c)) resolveClass(c); }
 
+    // direct buffers stay coherent with their native mirrors (apps with native code)
+    if (!sos.isEmpty() && world.containsKey("a2w/Jni")) {
+      ensureClass("a2w/Jni");
+      bufferHooks();
+      while (!worklist.isEmpty()) { CI c = worklist.remove(worklist.size() - 1); if (done.add(c)) resolveClass(c); }
+    }
+    // debugging: calls of the traced classes' methods are logged
+    if (!trace.isEmpty() && world.containsKey("a2w/Trace")) {
+      for (CI c : world.values()) if (c.origin == APP && c.mutable() && trace.stream().anyMatch(c.name::startsWith)) traced(c.node);
+      ensureClass("a2w/Trace");
+      while (!worklist.isEmpty()) { CI c = worklist.remove(worklist.size() - 1); if (done.add(c)) resolveClass(c); }
+    }
     // time slices for the app's Java threads (a2w.Preempt): a call on every backward jump
     if (world.containsKey("a2w/Preempt")) for (CI c : world.values()) if (c.origin == APP && c.node != null) preemptible(c.node);
 
@@ -276,6 +290,129 @@ public class Link {
 
   /** inserts a2w.Preempt.tick() before every backward jump (loops) of the class's methods (not class initializers:
    *  TeaVM runs those where a thread cannot always suspend) */
+  // ================================================================ direct buffers and their native mirrors
+  static final Set<String> NIO_BUFFERS = Set.of("java/nio/Buffer", "java/nio/ByteBuffer", "java/nio/CharBuffer",
+      "java/nio/ShortBuffer", "java/nio/IntBuffer", "java/nio/LongBuffer", "java/nio/FloatBuffer", "java/nio/DoubleBuffer",
+      "java/nio/MappedByteBuffer");
+  /** java.nio buffer methods that do not touch the contents */
+  static final Set<String> NIO_META = Set.of("position", "limit", "capacity", "remaining", "hasRemaining", "mark", "reset",
+      "clear", "flip", "rewind", "isDirect", "isReadOnly", "hasArray", "arrayOffset", "order", "slice", "duplicate",
+      "asReadOnlyBuffer", "asCharBuffer", "asShortBuffer", "asIntBuffer", "asLongBuffer", "asFloatBuffer", "asDoubleBuffer",
+      "alignmentOffset", "alignedSlice", "allocate", "allocateDirect", "wrap", "getClass", "length", "isEmpty",
+      "subSequence", "isLoaded");
+  static final Set<String> NIO_READ = Set.of("equals", "compareTo", "hashCode", "mismatch", "charAt", "toString", "chars",
+      "codePoints");
+  static boolean nioBuffer(Type t) { return t.getSort() == Type.OBJECT && NIO_BUFFERS.contains(t.getInternalName()); }
+  static boolean nioBufferArray(Type t) { return t.getSort() == Type.ARRAY && t.getDimensions() == 1 && nioBuffer(t.getElementType()); }
+
+  /**
+   * Native code sees a direct buffer through a mirror in its own memory, kept coherent lazily (a2w.Jni): every call of
+   * the app's and the framework's code that reads or writes buffer contents goes through a generated method that first
+   * calls Jni.bufferTouch(buffer, write). That covers java.nio's own methods (get/put and the like; position, limit
+   * and views are left alone) and the library methods that take buffers (FileChannel.read, CharsetEncoder.encode...).
+   * The app's and the framework's methods are instrumented themselves, and a native method is synchronized by the
+   * page, so calls of those stay as they are.
+   */
+  void bufferHooks() {
+    ClassNode hooks = newClass("a2w/gen/BufferHooks", "java/lang/Object", Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SYNTHETIC);
+    Map<String, String> made = new HashMap<>();
+    for (CI c : new ArrayList<>(world.values())) {
+      if ((c.origin != APP && c.origin != FW) || !c.mutable() || c.name.equals("a2w/Jni") || c.name.equals("a2w/Buffers")) continue;
+      for (MethodNode m : c.node.methods) {
+        if (m.instructions == null) continue;
+        for (AbstractInsnNode n : m.instructions.toArray()) {
+          if (!(n instanceof MethodInsnNode mi) || mi.getOpcode() == Opcodes.INVOKESPECIAL) continue;
+          boolean stat = mi.getOpcode() == Opcodes.INVOKESTATIC;
+          Type[] args = Type.getArgumentTypes(mi.desc);
+          // per slot of the hook (the receiver first): -1 nothing, 0 read, 1 write
+          int[] plan = new int[args.length + (stat ? 0 : 1)];
+          Arrays.fill(plan, -1);
+          boolean any = false;
+          if (NIO_BUFFERS.contains(mi.owner)) {
+            if (NIO_META.contains(mi.name)) continue;
+            int recv = mi.name.startsWith("get") || NIO_READ.contains(mi.name) ? 0 : 1;
+            if (!stat) { plan[0] = recv; any = true; }
+            for (int k = 0; k < args.length; k++)
+              if (nioBuffer(args[k]) || nioBufferArray(args[k]) || args[k].getDescriptor().equals("Ljava/lang/Object;")) { plan[k + (stat ? 0 : 1)] = 0; any = true; }
+          } else {
+            boolean takes = false;
+            for (Type a : args) takes |= nioBuffer(a) || nioBufferArray(a);
+            if (!takes) continue;
+            CI owner = world.get(mi.owner);
+            CI decl = owner == null ? null : findMethod(owner, mi.name, mi.desc);
+            if (decl != null && (decl.origin == APP || decl.origin == FW)) {
+              Integer acc = decl.methods.get(mi.name + mi.desc);
+              boolean nat = acc != null && (acc & Opcodes.ACC_NATIVE) != 0;
+              if (decl.origin == APP || !nat) continue;   // instrumented itself, or the page synchronizes (JNI)
+            }
+            for (int k = 0; k < args.length; k++) if (nioBuffer(args[k]) || nioBufferArray(args[k])) { plan[k + (stat ? 0 : 1)] = 1; any = true; }
+          }
+          if (!any) continue;
+          String key = mi.getOpcode() + " " + mi.owner + " " + mi.name + mi.desc + " " + mi.itf + " " + Arrays.toString(plan);
+          String hook = made.get(key);
+          String hdesc = stat ? mi.desc : "(" + Type.getObjectType(mi.owner).getDescriptor() + mi.desc.substring(1);
+          if (hook == null) {
+            hook = "touch" + made.size();
+            made.put(key, hook);
+            MethodNode h = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, hook, hdesc, null, null);
+            Type[] hargs = Type.getArgumentTypes(hdesc);
+            int slot = 0;
+            for (int k = 0; k < hargs.length; k++) {
+              if (plan[k] >= 0) {
+                h.instructions.add(new VarInsnNode(Opcodes.ALOAD, slot));
+                h.instructions.add(new InsnNode(plan[k] == 1 ? Opcodes.ICONST_1 : Opcodes.ICONST_0));
+                h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/Jni", hargs[k].getSort() == Type.ARRAY ? "bufferTouchAll" : "bufferTouch",
+                    hargs[k].getSort() == Type.ARRAY ? "([Ljava/lang/Object;Z)V" : "(Ljava/lang/Object;Z)V", false));
+              }
+              slot += hargs[k].getSize();
+            }
+            slot = 0;
+            for (Type a : hargs) { h.instructions.add(new VarInsnNode(a.getOpcode(Opcodes.ILOAD), slot)); slot += a.getSize(); }
+            h.instructions.add(new MethodInsnNode(mi.getOpcode(), mi.owner, mi.name, mi.desc, mi.itf));
+            Type r = Type.getReturnType(mi.desc);
+            h.instructions.add(new InsnNode(r.getSort() == Type.VOID ? Opcodes.RETURN : r.getOpcode(Opcodes.IRETURN)));
+            h.maxLocals = slot;
+            h.maxStack = Math.max(slot + 2, 3);
+            hooks.methods.add(h);
+          }
+          m.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, hooks.name, hook, hdesc, false));
+        }
+      }
+    }
+    if (made.isEmpty()) return;
+    addInfo(hooks, GEN).node = hooks;
+    resolveClass(world.get(hooks.name));
+  }
+
+  /** a2w.Trace.enter at every entry of the class's methods, a2w.Trace.exit before every return and throw */
+  static void traced(ClassNode cn) {
+    for (MethodNode m : cn.methods) {
+      if (m.instructions == null || m.instructions.size() == 0) continue;
+      String name = cn.name.replace('/', '.') + "." + m.name + m.desc;
+      for (AbstractInsnNode n : m.instructions.toArray()) {
+        int op = n.getOpcode();
+        if ((op >= Opcodes.IRETURN && op <= Opcodes.RETURN) || op == Opcodes.ATHROW) {
+          m.instructions.insertBefore(n, new LdcInsnNode(name));
+          m.instructions.insertBefore(n, new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/Trace", "exit", "(Ljava/lang/String;)V", false));
+        }
+      }
+      InsnList in = new InsnList();
+      in.add(new LdcInsnNode(name));
+      in.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "a2w/Trace", "enter", "(Ljava/lang/String;)V", false));
+      // a constructor logs after its super/this call (the object does not exist before it)
+      AbstractInsnNode at = m.name.equals("<init>") ? superCall(cn, m) : null;
+      if (at != null) m.instructions.insert(at, in); else m.instructions.insert(in);
+      m.maxStack += 1;
+    }
+  }
+  /** the constructor's call of its superclass's or its own other constructor, or null */
+  static AbstractInsnNode superCall(ClassNode cn, MethodNode m) {
+    for (AbstractInsnNode n : m.instructions)
+      if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESPECIAL && mi.name.equals("<init>")
+          && (mi.owner.equals(cn.superName) || mi.owner.equals(cn.name))) return n;
+    return null;
+  }
+
   static void preemptible(ClassNode cn) {
     for (MethodNode m : cn.methods) {
       if (m.instructions == null || m.instructions.size() == 0 || m.name.equals("<clinit>")) continue;
@@ -1136,11 +1273,11 @@ public class Link {
               Type[] args = Type.getArgumentTypes(mi.desc);
               int base = f.getStackSize() - args.length;
               for (int k = 0; k < args.length; k++)
-                for (String x : producedTypes(m, frames, i, base + k, 0)) if (constrain(x, args[k], changed)) any = true;
+                for (String x : producedTypes(c.name, m, frames, i, base + k, 0)) if (constrain(x, args[k], changed)) any = true;
             } else if (n instanceof FieldInsnNode fi && (n.getOpcode() == Opcodes.PUTFIELD || n.getOpcode() == Opcodes.PUTSTATIC)) {
-              for (String x : producedTypes(m, frames, i, f.getStackSize() - 1, 0)) if (constrain(x, Type.getType(fi.desc), changed)) any = true;
+              for (String x : producedTypes(c.name, m, frames, i, f.getStackSize() - 1, 0)) if (constrain(x, Type.getType(fi.desc), changed)) any = true;
             } else if (n.getOpcode() == Opcodes.ARETURN) {
-              for (String x : producedTypes(m, frames, i, f.getStackSize() - 1, 0)) if (constrain(x, Type.getReturnType(m.desc), changed)) any = true;
+              for (String x : producedTypes(c.name, m, frames, i, f.getStackSize() - 1, 0)) if (constrain(x, Type.getReturnType(m.desc), changed)) any = true;
             }
           }
         }
@@ -1150,16 +1287,23 @@ public class Link {
     return changed;
   }
   boolean looseStub(String n) { CI c = world.get(n); return c != null && c.origin == STUB && !c.templated && c.mutable() && !c.isInterface(); }
+  boolean looseStub(Type t) { return t.getSort() == Type.OBJECT && looseStub(t.getInternalName()); }
   boolean mentionsLooseStub(MethodNode m) {
+    // the method's own return type: javac's bridges return the real method's result as the bridged (missing) type
+    if (looseStub(Type.getReturnType(m.desc))) return true;
     for (AbstractInsnNode n : m.instructions) {
       if (n instanceof TypeInsnNode t && looseStub(t.desc)) return true;
-      if (n instanceof MethodInsnNode mi) { Type r = Type.getReturnType(mi.desc); if (r.getSort() == Type.OBJECT && looseStub(r.getInternalName())) return true; }
-      if (n instanceof FieldInsnNode fi) { Type t = Type.getType(fi.desc); if (t.getSort() == Type.OBJECT && looseStub(t.getInternalName())) return true; }
+      if (n instanceof MethodInsnNode mi) {
+        if (looseStub(Type.getReturnType(mi.desc))) return true;
+        for (Type a : Type.getArgumentTypes(mi.desc)) if (looseStub(a)) return true;
+      }
+      if (n instanceof FieldInsnNode fi && looseStub(Type.getType(fi.desc))) return true;
     }
     return false;
   }
-  /** the static types of the value in a stack slot before instruction i (through locals and DUPs) */
-  Set<String> producedTypes(MethodNode m, org.objectweb.asm.tree.analysis.Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames, int i, int slot, int depth) {
+  /** the static types of the value in a stack slot before instruction i (through locals and DUPs; this and the
+   *  parameters by their declared types) */
+  Set<String> producedTypes(String owner, MethodNode m, org.objectweb.asm.tree.analysis.Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames, int i, int slot, int depth) {
     Set<String> out = new HashSet<>();
     if (depth > 6 || slot < 0 || frames[i] == null || slot >= frames[i].getStackSize()) return out;
     for (AbstractInsnNode src : frames[i].getStack(slot).insns) {
@@ -1172,13 +1316,16 @@ public class Link {
           break;
         }
         case Opcodes.GETFIELD: case Opcodes.GETSTATIC: { Type t = Type.getType(((FieldInsnNode) src).desc); if (t.getSort() == Type.OBJECT) out.add(t.getInternalName()); break; }
-        case Opcodes.DUP: if (frames[si] != null) out.addAll(producedTypes(m, frames, si, frames[si].getStackSize() - 1, depth + 1)); break;
+        case Opcodes.DUP: if (frames[si] != null) out.addAll(producedTypes(owner, m, frames, si, frames[si].getStackSize() - 1, depth + 1)); break;
         case Opcodes.ALOAD: {
           var fr = frames[si];
           if (fr == null) break;
-          for (AbstractInsnNode st : fr.getLocal(((VarInsnNode) src).var).insns) {
+          int var = ((VarInsnNode) src).var;
+          var local = fr.getLocal(var);
+          if (local.insns.isEmpty()) { String p = parameterType(owner, m, var); if (p != null) out.add(p); }
+          for (AbstractInsnNode st : local.insns) {
             int sti = m.instructions.indexOf(st);
-            if (st.getOpcode() == Opcodes.ASTORE && frames[sti] != null) out.addAll(producedTypes(m, frames, sti, frames[sti].getStackSize() - 1, depth + 1));
+            if (st.getOpcode() == Opcodes.ASTORE && frames[sti] != null) out.addAll(producedTypes(owner, m, frames, sti, frames[sti].getStackSize() - 1, depth + 1));
           }
           break;
         }
@@ -1187,8 +1334,27 @@ public class Link {
     }
     return out;
   }
+  /** the declared type of local var at a method's entry (this, then the parameters), or null */
+  static String parameterType(String owner, MethodNode m, int var) {
+    int slot = 0;
+    if ((m.access & Opcodes.ACC_STATIC) == 0) { if (var == 0) return owner; slot = 1; }
+    for (Type a : Type.getArgumentTypes(m.desc)) {
+      if (slot == var) return a.getSort() == Type.OBJECT ? a.getInternalName() : null;
+      slot += a.getSize();
+    }
+    return null;
+  }
   boolean constrain(String x, Type p, Set<CI> changed) {
-    if (p.getSort() != Type.OBJECT || !looseStub(x)) return false;
+    if (p.getSort() != Type.OBJECT) return false;
+    if (!looseStub(x)) {
+      // a class below a generated one (an app class extending a library class the APK lacks): the generated class at
+      // the top of its superclass chain takes the supertype (protobuf builders return themselves as Message.Builder)
+      CI xc = world.get(x);
+      if (xc == null || isSubclass(x, p.getInternalName())) return false;
+      CI top = null;
+      for (CI k : supers(xc)) if (k != xc && "java/lang/Object".equals(k.sup)) top = k;
+      return top != null && looseStub(top.name) && constrain(top.name, p, changed);
+    }
     String pn = p.getInternalName();
     if (pn.equals("java/lang/Object") || pn.equals(x) || isSubclass(x, pn)) return false;
     CI xc = world.get(x), pc = world.get(pn);
