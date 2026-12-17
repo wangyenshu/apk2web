@@ -121,10 +121,40 @@ public class WebView extends AbsoluteLayout implements android.view.ViewTreeObse
     started(url);
     postJS(mId, url, postData == null ? "" : new String(postData, java.nio.charset.StandardCharsets.UTF_8));
   }
-  public void loadData(String data, String mime, String enc) { loadDataWithBaseURL(null, data, mime, enc, null); }
+  /** the data is a data: URL's content: base64 when the encoding is "base64", else URL-encoded (%xx escapes) */
+  public void loadData(String data, String mime, String enc) {
+    boolean base64 = enc != null && enc.trim().equalsIgnoreCase("base64");
+    loadDataWithBaseURL(null, dataUrlContent(data, mime, base64), mime, "utf-8", null);
+  }
+  /** the data as it is (encoding: its charset); with a data: base URL, as loadData (the history URL is ignored) */
   public void loadDataWithBaseURL(String base, String data, String mime, String enc, String historyUrl) {
+    if (base != null && base.regionMatches(true, 0, "data:", 0, 5)) { loadData(data, mime, enc); return; }
     mHistoryTarget = -1;
     load(historyUrl != null ? historyUrl : "about:blank", null, data == null ? "" : data, base);
+  }
+  /** the text a data: URL's content stands for: base64, or %xx escapes as octets (other characters as UTF-8), read in
+   *  the charset the MIME type names (UTF-8 when none); content that is not base64 shows nothing, as in Chromium */
+  static String dataUrlContent(String data, String mime, boolean base64) {
+    if (data == null) return "";
+    java.nio.charset.Charset cs = java.nio.charset.StandardCharsets.UTF_8;
+    int at = mime == null ? -1 : mime.toLowerCase(java.util.Locale.ROOT).indexOf("charset=");
+    if (at >= 0) {
+      try { cs = java.nio.charset.Charset.forName(mime.substring(at + 8).split("[;\\s]")[0].replace("\"", "")); }
+      catch (RuntimeException e) { /* an unknown charset: UTF-8 */ }
+    }
+    byte[] b;
+    if (base64) {
+      try { b = android.util.Base64.decode(data, android.util.Base64.DEFAULT); } catch (IllegalArgumentException e) { return ""; }
+    } else {
+      byte[] in = data.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+      java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(in.length);
+      for (int i = 0; i < in.length; i++) {
+        int h = i + 2 < in.length && in[i] == '%' ? Character.digit(in[i + 1], 16) : -1, l = h >= 0 ? Character.digit(in[i + 2], 16) : -1;
+        if (l >= 0) { out.write(h * 16 + l); i += 2; } else out.write(in[i]);
+      }
+      b = out.toByteArray();
+    }
+    return new String(b, cs);
   }
   private void load(String url, String original, String data, String base) {
     mUrl = data != null ? (base != null && !base.startsWith("data:") ? base : "about:blank") : url;
@@ -557,7 +587,14 @@ public class WebView extends AbsoluteLayout implements android.view.ViewTreeObse
   public void setDownloadListener(DownloadListener listener) { mDownloadListener = listener; }
   @Deprecated public void setPictureListener(PictureListener listener) { mPictureListener = listener; }
   public void setScrollBarStyle(int s) { super.setScrollBarStyle(s); }
-  public void setBackgroundColor(int c) { super.setBackgroundColor(c); }
+  /** the page's base color, where the page paints no background of its own (white, as in Android; apps over a
+   *  GLSurfaceView often make it transparent) */
+  private int mBaseColor = 0xFFFFFFFF;
+  public void setBackgroundColor(int c) {
+    super.setBackgroundColor(c);
+    mBaseColor = c;
+    if (mCreated) baseColorJS(mId, c);
+  }
   public void clearCache(boolean includeDiskFiles) {}
   public void clearFormData() {}
   public void clearSslPreferences() {}
@@ -686,6 +723,7 @@ public class WebView extends AbsoluteLayout implements android.view.ViewTreeObse
       createJS(mId);
       for (String n : mInterfaces.keySet()) ifaceJS(mId, n, true);
       if (mScale != 1) zoomJS(mId, mScale);
+      if (mBaseColor != 0xFFFFFFFF) baseColorJS(mId, mBaseColor);
       if (mPendingUrl != null) { String u = mPendingUrl; mPendingUrl = null; load(u, mLoadingOriginal, null, null); }
       else if (mPendingData != null) { String d = mPendingData; mPendingData = null; load(mLoadingUrl, null, d, mBase); }
     }
@@ -824,6 +862,7 @@ public class WebView extends AbsoluteLayout implements android.view.ViewTreeObse
   @JSBody(params = {"id", "c", "u"}, script = "return HW.web.js(id, c, u);") static native String evalJS(int id, String c, boolean urlEncoded);
   @JSBody(params = {"id", "x", "y", "w", "h", "v"}, script = "HW.web.place(id, x, y, w, h, v);") static native void placeJS(int id, int x, int y, int w, int h, boolean v);
   @JSBody(params = {"id", "s"}, script = "HW.web.zoom(id, s);") static native void zoomJS(int id, float s);
+  @JSBody(params = {"id", "c"}, script = "HW.web.baseColor(id, c);") static native void baseColorJS(int id, int argb);
   @JSBody(params = {"id", "t"}, script = "return HW.web.find(id, t);") static native int findJS(int id, String t);
   @JSBody(params = {"id", "t", "f"}, script = "HW.web.findNext(id, t, f);") static native void findNextJS(int id, String t, boolean forward);
   @JSBody(params = "id", script = "HW.web.clearFind(id);") static native void clearFindJS(int id);

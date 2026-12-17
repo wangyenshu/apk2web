@@ -389,6 +389,8 @@ export function createGLES(gl, log = console.warn) {
         case 0x0BA8: return ff.tex[ff.unit][ff.tex[ff.unit].length - 1];
         case 0x0BA0: return ff.mode;     // MATRIX_MODE
         default: {
+          const f = ffGet(pname);
+          if (f !== undefined) return f;
           const v = gl.getParameter(pname);
           if (v === null && gl.getError()) setErr(0x500);
           return v == null ? 0 : v;
@@ -444,9 +446,9 @@ export function createGLES(gl, log = console.warn) {
     },
     getVertexAttribfv(i, pname, u8, off) { const v = gl.getVertexAttrib(i, pname); writeF32(u8, off, typeof v === 'object' && v && v.length ? Array.from(v) : [+v]); },
     getVertexAttribiv(i, pname, u8, off) { const v = gl.getVertexAttrib(i, pname); writeI32(u8, off, v && typeof v === 'object' ? (v.length ? Array.from(v) : [idOf(v)]) : [+v]); },
-    hint: (t, m) => { if (t !== 0x0C50 && t !== 0x0C51 && t !== 0x0C52 && t !== 0x0C53 && t !== 0x0C54) gl.hint(t, m); },
+    hint: (t, m) => { if (t >= 0x0C50 && t <= 0x0C54) ff.hints[t] = m; else gl.hint(t, m); },   // GLES 1's hints: kept for glGet
     isBuffer: (b) => is(b, 'buffer'),
-    isEnabled: (c) => (fixedCaps.has(c) ? !!ff.caps[c] : c === 0x8D69 || gl.isEnabled(c)),
+    isEnabled: (c) => (fixedCaps.has(c) ? !!ff.caps[c] : c === 0x8074 || c === 0x8075 || c === 0x8076 || c === 0x8078 || c === 0x8B9C ? ffGet(c) : c === 0x8D69 || gl.isEnabled(c)),
     isFramebuffer: (f) => is(f, 'fb'),
     isProgram: (p) => is(p, 'program'),
     isRenderbuffer: (r) => is(r, 'rb'),
@@ -635,6 +637,15 @@ export function createGLES(gl, log = console.warn) {
     renderbufferStorageMultisample: (t, samples, ifmt, w, h) => gl.renderbufferStorageMultisample(t, samples, ifmt, w, h),
     framebufferTextureLayer: (t, a, x, level, layer) => gl.framebufferTextureLayer(t, a, get(x, 'tex'), level, layer),
     invalidateFramebuffer(t, n, u8, off) { gl.invalidateFramebuffer(t, Array.from(i32view(u8, off, n))); },
+    // program binaries: there are no formats (NUM_PROGRAM_BINARY_FORMATS is 0), so none is written or taken
+    getProgramBinary(p, n, lu8, loff, fu8, foff) { if (lu8) writeI32(lu8, loff, [0]); if (fu8) writeI32(fu8, foff, [0]); },
+    programBinary() { setErr(0x500); },
+    // EXT_discard_framebuffer: the page's own framebuffer keeps its color (it is shown when the task ends, not at eglSwapBuffers)
+    discardFramebufferEXT(t, n, u8, off) {
+      const fb = gl.getParameter(t === 0x8CA8 ? gl.READ_FRAMEBUFFER_BINDING : gl.DRAW_FRAMEBUFFER_BINDING);
+      const list = Array.from(i32view(u8, off, n)).filter((a) => fb || a !== 0x1800);
+      if (list.length) gl.invalidateFramebuffer(t === 0x8D40 ? gl.FRAMEBUFFER : t, list);
+    },
     invalidateSubFramebuffer(t, n, u8, off, x, y, w, h) { gl.invalidateSubFramebuffer(t, Array.from(i32view(u8, off, n)), x, y, w, h); },
     clearBufferiv(b, db, u8, off) { gl.clearBufferiv(b, db, i32view(u8, off, b === 0x1802 ? 1 : 4)); },
     clearBufferuiv(b, db, u8, off) { gl.clearBufferuiv(b, db, u32view(u8, off, 4)); },
@@ -795,14 +806,22 @@ export function createGLES(gl, log = console.warn) {
     color: [1, 1, 1, 1], normal: [0, 0, 1], texcoord: [[0, 0, 0, 1], [0, 0, 0, 1]],
     caps: {}, arrays: { v: null, c: null, n: null, t0: null, t1: null, p: null },
     alphaFunc: 0x0207, alphaRef: 0, texEnv: [0x2100, 0x2100], envColor: [[0, 0, 0, 0], [0, 0, 0, 0]],
+    // GL_COMBINE: functions (rgb, alpha), sources and operands of the three arguments, scales (rgb, alpha)
+    comb: [0, 1].map(() => ({ fn: [0x2100, 0x2100], srcC: [0x1702, 0x8578, 0x8576], srcA: [0x1702, 0x8578, 0x8576],
+      opC: [0x0300, 0x0300, 0x0302], opA: [0x0302, 0x0302, 0x0302], scale: [1, 1] })),
     fog: { mode: 0x0800, density: 1, start: 0, end: 1, color: [0, 0, 0, 0] },
-    lights: Array.from({ length: 8 }, (_, i) => ({ amb: [0, 0, 0, 1], dif: i ? [0, 0, 0, 1] : [1, 1, 1, 1], spec: i ? [0, 0, 0, 1] : [1, 1, 1, 1], pos: [0, 0, 1, 0], att: [1, 0, 0] })),
-    mat: { amb: [0.2, 0.2, 0.2, 1], dif: [0.8, 0.8, 0.8, 1], spec: [0, 0, 0, 1], emi: [0, 0, 0, 1], shin: 0 }, lightAmb: [0.2, 0.2, 0.2, 1],
+    lights: Array.from({ length: 8 }, (_, i) => ({ amb: [0, 0, 0, 1], dif: i ? [0, 0, 0, 1] : [1, 1, 1, 1], spec: i ? [0, 0, 0, 1] : [1, 1, 1, 1], pos: [0, 0, 1, 0], att: [1, 0, 0],
+      sdir: [0, 0, -1], sexp: 0, scut: 180 })),
+    mat: { amb: [0.2, 0.2, 0.2, 1], dif: [0.8, 0.8, 0.8, 1], spec: [0, 0, 0, 1], emi: [0, 0, 0, 1], shin: 0 }, lightAmb: [0.2, 0.2, 0.2, 1], twoSide: false,
+    shade: 0x1D01, logicOp: 0x1503, hints: {},
+    clip: Array.from({ length: 6 }, () => [0, 0, 0, 0]),   // user clip planes, in eye coordinates
+    point: { min: 0, max: 0, fade: 1, att: [1, 0, 0] },    // point parameters (max: the implementation's, until set)
     pointSize: 1, crop: [0, 0, 0, 0], progs: new Map(), active: false,
   };
+  const pointMax = () => ff.point.max || ((gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 1])[1]);
   // capabilities the fixed-function emulation handles itself (WebGL doesn't know them)
   const fixedCaps = new Set([0x0DE1, 0x0BC0, 0x0B60, 0x0B50, 0x4000, 0x4001, 0x4002, 0x4003, 0x4004, 0x4005, 0x4006, 0x4007, 0x0B57, 0x0BA1, 0x803A,
-    0x8861, 0x0B10, 0x0B20, 0x809D, 0x0BF2, 0x3000, 0x3001, 0x3002, 0x3003, 0x3004, 0x3005]);
+    0x8861, 0x0B10, 0x0B20, 0x809D, 0x809F, 0x0BF2, 0x3000, 0x3001, 0x3002, 0x3003, 0x3004, 0x3005]);
   const stack = () => (ff.mode === 0x1700 ? ff.mv : ff.mode === 0x1701 ? ff.proj : ff.tex[ff.unit]);
   const top = () => { const s = stack(); return s[s.length - 1]; };
   const setTop = (m) => { const s = stack(); s[s.length - 1] = m; };
@@ -812,50 +831,89 @@ export function createGLES(gl, log = console.warn) {
   function ffProgram(key) {
     let p = ff.progs.get(key);
     if (p) return p;
-    const [tex0, tex1, light, nlights, alphaTest, fog, pointSprite] = key.split(',').map(Number);
+    const [tex0, tex1, light, nlights, alphaTest, fog, pointSprite, clipMask, flat, colorMat, twoSide] = key.split(',').map(Number);
+    const fl = flat ? 'flat ' : '';
+    // lighting (ES 1.1 section 2.12.1): the color of one side, n the normal towards it
+    const lit = (out, n) => `{ vec4 c = uMatEmi + mAmb * uLightAmb;
+  for (int i = 0; i < ${nlights}; i++) {
+    bool dir = uLPos[i].w == 0.0;
+    vec3 L = dir ? normalize(uLPos[i].xyz) : normalize(uLPos[i].xyz - e.xyz);
+    float d = dir ? 0.0 : length(uLPos[i].xyz - e.xyz);
+    float att = dir ? 1.0 : 1.0 / max(uLAtt[i].x + uLAtt[i].y * d + uLAtt[i].z * d * d, 1e-6);
+    if (uLCut[i] > -1.5) { float sd = dot(-L, normalize(uLSpot[i].xyz)); att *= sd >= uLCut[i] ? pow(max(sd, 0.0), uLSpot[i].w) : 0.0; }
+    float nl = max(dot(${n}, L), 0.0);
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+    float sp = nl > 0.0 ? pow(max(dot(${n}, H), 0.0), max(uShin, 0.0001)) : 0.0;
+    c += att * (mAmb * uLAmb[i] + nl * mDif * uLDif[i] + sp * uMatSpec * uLSpec[i]);
+  }
+  ${out} = clamp(vec4(c.rgb, mDif.a), 0.0, 1.0); }`;
     const vs = `#version 300 es
 in vec4 aV; in vec4 aC; in vec3 aN; in vec4 aT0; in vec4 aT1; in float aP;
-uniform mat4 uMV, uP, uT0, uT1; uniform float uPS;
+uniform mat4 uMV, uP, uT0, uT1; uniform float uPS; uniform vec3 uPAtt; uniform vec2 uPRange;
 uniform vec4 uMatAmb, uMatDif, uMatSpec, uMatEmi, uLightAmb; uniform float uShin;
-uniform vec4 uLAmb[8], uLDif[8], uLSpec[8], uLPos[8]; uniform vec3 uLAtt[8];
-out vec4 vC; out vec4 vT0; out vec4 vT1; out float vFog;
+uniform vec4 uLAmb[8], uLDif[8], uLSpec[8], uLPos[8], uLSpot[8]; uniform vec3 uLAtt[8]; uniform float uLCut[8];
+${fl}out vec4 vC; ${fl}out vec4 vCb; out vec4 vT0; out vec4 vT1; out float vFog; out vec4 vEye;
 void main() {
   vec4 e = uMV * aV;
   gl_Position = uP * e;
-  gl_PointSize = aP > 0.0 ? aP : uPS;
+  float pd = length(e.xyz);
+  gl_PointSize = clamp((aP > 0.0 ? aP : uPS) * inversesqrt(max(uPAtt.x + uPAtt.y * pd + uPAtt.z * pd * pd, 1e-6)), uPRange.x, uPRange.y);
   vT0 = uT0 * aT0; vT1 = uT1 * aT1;
-  vFog = length(e.xyz);
-  ${light ? `vec3 n = normalize(mat3(uMV) * aN);
-  vec4 c = uMatEmi + uMatAmb * uLightAmb;
-  for (int i = 0; i < ${nlights}; i++) {
-    vec3 L = uLPos[i].w == 0.0 ? normalize(uLPos[i].xyz) : normalize(uLPos[i].xyz - e.xyz);
-    float d = uLPos[i].w == 0.0 ? 0.0 : length(uLPos[i].xyz - e.xyz);
-    float att = 1.0 / (uLAtt[i].x + uLAtt[i].y * d + uLAtt[i].z * d * d);
-    float nl = max(dot(n, L), 0.0);
-    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-    float sp = nl > 0.0 ? pow(max(dot(n, H), 0.0), max(uShin, 0.0001)) : 0.0;
-    c += att * (uMatAmb * uLAmb[i] + nl * uMatDif * uLDif[i] + sp * uMatSpec * uLSpec[i]);
-  }
-  vC = vec4(c.rgb, uMatDif.a);` : 'vC = aC;'}
+  vFog = pd; vEye = e; vCb = vec4(0.0);
+  ${light ? `vec3 n = normalize(transpose(inverse(mat3(uMV))) * aN);
+  vec4 mAmb = ${colorMat ? 'aC' : 'uMatAmb'}, mDif = ${colorMat ? 'aC' : 'uMatDif'};
+  ${lit('vC', 'n')}
+  ${twoSide ? lit('vCb', '-n') : ''}` : 'vC = aC;'}
 }`;
+    // one texture stage (ES 1.1 table 3.15; GL_COMBINE: section 3.7.12): an ALPHA texture leaves the color as it is
+    // (but MODULATE's product with white), an RGB or LUMINANCE one REPLACEs the color only
     const env = (i) => `{ vec4 t = texture(uS${i}, ${pointSprite ? 'gl_PointCoord' : `vT${i}.xy / (vT${i}.w == 0.0 ? 1.0 : vT${i}.w)`});
-  int m = uEnv${i};
-  if (uFmt${i} == 1) t = vec4(1.0, 1.0, 1.0, t.a);          // GL_ALPHA texture
-  else if (uFmt${i} == 2) t = vec4(t.rgb, 1.0);            // no alpha
-  if (m == 0x1E01) c = t;                                   // REPLACE
-  else if (m == 0x2101) c = vec4(mix(c.rgb, t.rgb, t.a), c.a);   // DECAL
-  else if (m == 0x0104) c = vec4(c.rgb + t.rgb, c.a * t.a);      // ADD
-  else if (m == 0x0BE2) c = vec4(mix(c.rgb, uEnvC${i}.rgb, t.rgb), c.a * t.a);  // BLEND
-  else c *= t; }`;
+  int m = uEnv${i}, fm = uFmt${i};
+  if (m == 0x8570) {                                         // COMBINE (an ALPHA texture's color is black, as sampled)
+    vec4 s0 = cmbSrc(uSrcC${i}.x, t, c, prim, uEnvC${i}), s1 = cmbSrc(uSrcC${i}.y, t, c, prim, uEnvC${i}), s2 = cmbSrc(uSrcC${i}.z, t, c, prim, uEnvC${i});
+    vec4 a0 = cmbSrc(uSrcA${i}.x, t, c, prim, uEnvC${i}), a1 = cmbSrc(uSrcA${i}.y, t, c, prim, uEnvC${i}), a2 = cmbSrc(uSrcA${i}.z, t, c, prim, uEnvC${i});
+    vec3 rgb = cmbRgb(uCmb${i}.x, cmbOpC(uOpC${i}.x, s0), cmbOpC(uOpC${i}.y, s1), cmbOpC(uOpC${i}.z, s2));
+    float a = cmbAlpha(uCmb${i}.y, cmbOpA(uOpA${i}.x, a0), cmbOpA(uOpA${i}.y, a1), cmbOpA(uOpA${i}.z, a2));
+    if (uCmb${i}.x == 0x86AF) a = rgb.r;                     // DOT3_RGBA: the product in alpha too
+    c = clamp(vec4(rgb * uScale${i}.x, a * uScale${i}.y), 0.0, 1.0);
+  } else {
+    vec4 f = c;
+    if (fm == 1) t = vec4(1.0, 1.0, 1.0, t.a);              // GL_ALPHA texture
+    else if (fm == 2) t = vec4(t.rgb, 1.0);                 // no alpha
+    if (m == 0x1E01) c = t;                                 // REPLACE
+    else if (m == 0x2101) c = vec4(mix(c.rgb, t.rgb, t.a), c.a);   // DECAL
+    else if (m == 0x0104) c = vec4(c.rgb + t.rgb, c.a * t.a);      // ADD
+    else if (m == 0x0BE2) c = vec4(mix(c.rgb, uEnvC${i}.rgb, t.rgb), c.a * t.a);  // BLEND
+    else c *= t;
+    if (fm == 1 && m != 0x2100) c.rgb = f.rgb;
+    else if (fm == 2 && m == 0x1E01) c.a = f.a;
+    c = clamp(c, 0.0, 1.0);
+  } }`;
+    const combineFns = `
+vec4 cmbSrc(int s, vec4 t, vec4 prev, vec4 prim, vec4 k) { return s == 0x8576 ? k : s == 0x8577 ? prim : s == 0x8578 ? prev : t; }
+vec3 cmbOpC(int o, vec4 v) { return o == 0x0301 ? 1.0 - v.rgb : o == 0x0302 ? vec3(v.a) : o == 0x0303 ? vec3(1.0 - v.a) : v.rgb; }
+float cmbOpA(int o, vec4 v) { return o == 0x0303 ? 1.0 - v.a : v.a; }
+vec3 cmbRgb(int f, vec3 x, vec3 y, vec3 z) {
+  return f == 0x1E01 ? x : f == 0x0104 ? x + y : f == 0x8574 ? x + y - 0.5 : f == 0x8575 ? x * z + y * (1.0 - z) :
+    f == 0x84E7 ? x - y : (f == 0x86AE || f == 0x86AF) ? vec3(4.0 * dot(x - 0.5, y - 0.5)) : x * y;
+}
+float cmbAlpha(int f, float x, float y, float z) {
+  return f == 0x1E01 ? x : f == 0x0104 ? x + y : f == 0x8574 ? x + y - 0.5 : f == 0x8575 ? x * z + y * (1.0 - z) : f == 0x84E7 ? x - y : x * y;
+}`;
     const fs = `#version 300 es
 precision mediump float;
-in vec4 vC; in vec4 vT0; in vec4 vT1; in float vFog;
+${fl}in vec4 vC; ${fl}in vec4 vCb; in vec4 vT0; in vec4 vT1; in float vFog; in highp vec4 vEye;
+uniform highp vec4 uClip[6];
 uniform sampler2D uS0, uS1; uniform int uEnv0, uEnv1, uFmt0, uFmt1; uniform vec4 uEnvC0, uEnvC1;
+uniform ivec2 uCmb0, uCmb1; uniform ivec3 uSrcC0, uSrcC1, uSrcA0, uSrcA1, uOpC0, uOpC1, uOpA0, uOpA1; uniform vec2 uScale0, uScale1;
 uniform int uAlphaFunc; uniform float uAlphaRef;
 uniform int uFogMode; uniform float uFogDensity, uFogStart, uFogEnd; uniform vec4 uFogColor;
 out vec4 o;
+${tex0 || tex1 ? combineFns : ''}
 void main() {
-  vec4 c = vC;
+  ${[0, 1, 2, 3, 4, 5].filter((k) => clipMask & (1 << k)).map((k) => `if (dot(vEye, uClip[${k}]) < 0.0) discard;`).join('\n  ')}
+  vec4 prim = ${light && twoSide ? 'gl_FrontFacing ? vC : vCb' : 'vC'};
+  vec4 c = prim;
   ${tex0 ? env(0) : ''}
   ${tex1 ? env(1) : ''}
   ${alphaTest ? `float a = c.a, r = uAlphaRef; bool pass = uAlphaFunc == 0x0207 || (uAlphaFunc == 0x0201 && a < r) || (uAlphaFunc == 0x0202 && a == r) ||
@@ -890,18 +948,28 @@ void main() {
     const light = !!ff.caps[0x0B50];
     let nl = 0;
     if (light) for (let i = 0; i < 8; i++) if (ff.caps[0x4000 + i]) nl = i + 1;
-    const key = [tex0 ? 1 : 0, tex1 ? 1 : 0, light ? 1 : 0, nl, ff.caps[0x0BC0] ? 1 : 0, ff.caps[0x0B60] ? 1 : 0, ff.caps[0x8861] && ff.pointSpriteReplace ? 1 : 0].join(',');
+    let clipMask = 0;
+    for (let i = 0; i < 6; i++) if (ff.caps[0x3000 + i]) clipMask |= 1 << i;
+    const key = [tex0 ? 1 : 0, tex1 ? 1 : 0, light ? 1 : 0, nl, ff.caps[0x0BC0] ? 1 : 0, ff.caps[0x0B60] ? 1 : 0, ff.caps[0x8861] && ff.pointSpriteReplace ? 1 : 0,
+      clipMask, ff.shade === 0x1D00 ? 1 : 0, light && ff.caps[0x0B57] ? 1 : 0, light && ff.twoSide ? 1 : 0].join(',');
     const { prog, u } = ffProgram(key);
     gl.useProgram(prog);
     const m = (n, v) => u[n] && gl.uniformMatrix4fv(u[n], false, v);
     m('uMV', ff.mv[ff.mv.length - 1]); m('uP', ff.proj[ff.proj.length - 1]);
     m('uT0', ff.tex[0][ff.tex[0].length - 1]); m('uT1', ff.tex[1][ff.tex[1].length - 1]);
     if (u.uPS) gl.uniform1f(u.uPS, ff.pointSize);
+    if (u.uPAtt) { gl.uniform3fv(u.uPAtt, ff.point.att); gl.uniform2f(u.uPRange, Math.max(ff.point.min, 1), Math.max(Math.min(pointMax(), (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 1])[1]), 1)); }
+    if (clipMask && u.uClip) gl.uniform4fv(u.uClip, new Float32Array(ff.clip.flat()));
     const prevUnit = activeTex;
     for (let i = 0; i < 2; i++) {
       if (u['uS' + i]) gl.uniform1i(u['uS' + i], i);
       if (u['uEnv' + i]) gl.uniform1i(u['uEnv' + i], ff.texEnv[i]);
       if (u['uEnvC' + i]) gl.uniform4fv(u['uEnvC' + i], ff.envColor[i]);
+      if (u['uCmb' + i] && ff.texEnv[i] === 0x8570) {
+        const k = ff.comb[i];
+        gl.uniform2i(u['uCmb' + i], k.fn[0], k.fn[1]); gl.uniform2f(u['uScale' + i], k.scale[0], k.scale[1]);
+        gl.uniform3i(u['uSrcC' + i], ...k.srcC); gl.uniform3i(u['uSrcA' + i], ...k.srcA); gl.uniform3i(u['uOpC' + i], ...k.opC); gl.uniform3i(u['uOpA' + i], ...k.opA);
+      }
       if (u['uFmt' + i]) { gl.activeTexture(gl.TEXTURE0 + i); gl.uniform1i(u['uFmt' + i], boundTexFormat(i)); }
     }
     gl.activeTexture(gl.TEXTURE0 + prevUnit);
@@ -911,8 +979,12 @@ void main() {
       const mt = ff.mat;
       gl.uniform4fv(u.uMatAmb, mt.amb); gl.uniform4fv(u.uMatDif, mt.dif); gl.uniform4fv(u.uMatSpec, mt.spec); gl.uniform4fv(u.uMatEmi, mt.emi);
       gl.uniform1f(u.uShin, mt.shin); gl.uniform4fv(u.uLightAmb, ff.lightAmb);
-      const cat = (k) => new Float32Array(ff.lights.flatMap((l) => l[k]));
-      gl.uniform4fv(u.uLAmb, cat('amb')); gl.uniform4fv(u.uLDif, cat('dif')); gl.uniform4fv(u.uLSpec, cat('spec')); gl.uniform4fv(u.uLPos, cat('pos')); gl.uniform3fv(u.uLAtt, cat('att'));
+      // a disabled light below the last enabled one adds nothing
+      const cat = (k) => new Float32Array(ff.lights.flatMap((l, i) => (ff.caps[0x4000 + i] || k === 'pos' ? l[k] : [0, 0, 0, 0])));
+      gl.uniform4fv(u.uLAmb, cat('amb')); gl.uniform4fv(u.uLDif, cat('dif')); gl.uniform4fv(u.uLSpec, cat('spec')); gl.uniform4fv(u.uLPos, cat('pos'));
+      gl.uniform3fv(u.uLAtt, new Float32Array(ff.lights.flatMap((l) => l.att)));
+      if (u.uLSpot) gl.uniform4fv(u.uLSpot, new Float32Array(ff.lights.flatMap((l) => [...l.sdir, l.sexp])));
+      if (u.uLCut) gl.uniform1fv(u.uLCut, new Float32Array(ff.lights.map((l) => (l.scut === 180 ? -2 : Math.cos((l.scut * Math.PI) / 180)))));
     }
     // attributes: arrays, or the current values
     const set = (slot, arr, cur) => {
@@ -937,6 +1009,87 @@ void main() {
     ff.arrays[k] = Object.assign(ff.arrays[k] || { enabled: false }, { size, type, stride, u8: arrayBuf ? null : u8, off, buf: arrayBuf });
   };
   const arrayKey = { 0x8074: 'v', 0x8076: 'c', 0x8075: 'n', 0x8078: 't', 0x8B9C: 'p' };
+  const toFixed = (x) => Math.max(-0x80000000, Math.min(0x7fffffff, Math.round(x * 65536)));
+  /** n 16.16 fixed-point values as the bytes of floats (for the float version of a call) */
+  const fixedToFloat = (u8, off, n) => new Uint8Array(Float32Array.from(i32view(u8, off, n), (x) => x / 65536).buffer);
+  const inverse4 = (m) => {
+    const a = Array.from(m), o = new Float32Array(16);
+    const [a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23, a30, a31, a32, a33] = a;
+    const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+    const b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12, b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+    const b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    const det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+    if (!det) return I4();
+    const d = 1 / det;
+    o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * d; o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * d; o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * d; o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * d;
+    o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * d; o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * d; o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * d; o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * d;
+    o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * d; o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * d; o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * d; o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * d;
+    o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * d; o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * d; o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * d; o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * d;
+    return o;
+  };
+  function lightGet(l, p) {
+    const L = ff.lights[l - 0x4000];
+    if (!L) { setErr(0x500); return null; }
+    switch (p) {
+      case 0x1200: return L.amb.slice(); case 0x1201: return L.dif.slice(); case 0x1202: return L.spec.slice(); case 0x1203: return L.pos.slice();
+      case 0x1204: return L.sdir.slice(); case 0x1205: return [L.sexp]; case 0x1206: return [L.scut];
+      case 0x1207: case 0x1208: case 0x1209: return [L.att[p - 0x1207]];
+      default: setErr(0x500); return null;
+    }
+  }
+  function materialGet(p) {
+    const mt = ff.mat;
+    switch (p) {
+      case 0x1200: return mt.amb.slice(); case 0x1201: return mt.dif.slice(); case 0x1202: return mt.spec.slice(); case 0x1600: return mt.emi.slice(); case 0x1601: return [mt.shin];
+      default: setErr(0x500); return null;
+    }
+  }
+  /** the fixed-function state glGet* reads (undefined: not such state) */
+  function ffGet(pname) {
+    const arr = (k) => ff.arrays[k] || {};
+    const tk = ff.cunit ? 't1' : 't0';
+    const bits = (m) => new Int32Array(new Float32Array(m).buffer);
+    switch (pname) {
+      case 0x0B00: return ff.color; case 0x0B02: return ff.normal; case 0x0B03: return ff.texcoord[ff.unit];
+      case 0x0BA3: return ff.mv.length; case 0x0BA4: return ff.proj.length; case 0x0BA5: return ff.tex[ff.unit].length;
+      case 0x898D: return bits(ff.mv[ff.mv.length - 1]); case 0x898E: return bits(ff.proj[ff.proj.length - 1]); case 0x898F: return bits(ff.tex[ff.unit][ff.tex[ff.unit].length - 1]);
+      case 0x0BC1: return ff.alphaFunc; case 0x0BC2: return ff.alphaRef;
+      case 0x0B62: return ff.fog.density; case 0x0B63: return ff.fog.start; case 0x0B64: return ff.fog.end; case 0x0B65: return ff.fog.mode; case 0x0B66: return ff.fog.color;
+      case 0x0B52: return ff.twoSide; case 0x0B53: return ff.lightAmb; case 0x0B54: return ff.shade; case 0x0BF0: return ff.logicOp;
+      case 0x0B11: return ff.pointSize; case 0x8126: return ff.point.min; case 0x8127: return pointMax(); case 0x8128: return ff.point.fade; case 0x8129: return ff.point.att;
+      case 0x0B12: return gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); case 0x0B22: return gl.getParameter(gl.ALIASED_LINE_WIDTH_RANGE);
+      case 0x0B13: case 0x0B23: return 1;   // SMOOTH_POINT_SIZE_GRANULARITY, SMOOTH_LINE_WIDTH_GRANULARITY
+      case 0x84E1: return 0x84C0 + ff.cunit;   // CLIENT_ACTIVE_TEXTURE
+      case 0x0C50: case 0x0C51: case 0x0C52: case 0x0C53: case 0x0C54: return ff.hints[pname] || 0x1100;
+      case 0x8074: case 0x8075: case 0x8076: case 0x8B9C: return !!arr(arrayKey[pname]).enabled;
+      case 0x8078: return !!arr(tk).enabled;
+      case 0x807A: return arr('v').size || 4; case 0x807B: return arr('v').type || 0x1406; case 0x807C: return arr('v').stride || 0;
+      case 0x807E: return arr('n').type || 0x1406; case 0x807F: return arr('n').stride || 0;
+      case 0x8081: return arr('c').size || 4; case 0x8082: return arr('c').type || 0x1406; case 0x8083: return arr('c').stride || 0;
+      case 0x8088: return arr(tk).size || 4; case 0x8089: return arr(tk).type || 0x1406; case 0x808A: return arr(tk).stride || 0;
+      case 0x898A: return arr('p').type || 0x1406; case 0x898B: return arr('p').stride || 0;
+      case 0x8896: return arr('v').buf || 0; case 0x8897: return arr('n').buf || 0; case 0x8898: return arr('c').buf || 0; case 0x889A: return arr(tk).buf || 0; case 0x8B9F: return arr('p').buf || 0;
+      default:
+        if (pname === 0x0DE1) return !!ff.caps['tex' + ff.unit];
+        if (fixedCaps.has(pname)) return !!ff.caps[pname];
+        return undefined;
+    }
+  }
+  /** glGetTexEnv: the values of a parameter of the active unit's environment, or null (an error) */
+  function texEnvGet(t, p) {
+    const i = activeTex & 1, k = ff.comb[i];
+    if (t === 0x8861 && p === 0x8862) return [ff.pointSpriteReplace ? 1 : 0];
+    if (t !== 0x2300) { setErr(0x500); return null; }
+    if (p === 0x2200) return [ff.texEnv[i]];
+    if (p === 0x2201) return ff.envColor[i].slice();
+    if (p === 0x8571 || p === 0x8572) return [k.fn[p - 0x8571]];
+    if (p >= 0x8580 && p <= 0x8582) return [k.srcC[p - 0x8580]];
+    if (p >= 0x8588 && p <= 0x858A) return [k.srcA[p - 0x8588]];
+    if (p >= 0x8590 && p <= 0x8592) return [k.opC[p - 0x8590]];
+    if (p >= 0x8598 && p <= 0x859A) return [k.opA[p - 0x8598]];
+    if (p === 0x8573 || p === 0x0D1C) return [k.scale[p === 0x8573 ? 0 : 1]];
+    setErr(0x500); return null;
+  }
   Object.assign(G, {
     matrixMode(m) { touch(); ff.mode = m; },
     loadIdentity() { touch(); setTop(I4()); },
@@ -971,28 +1124,88 @@ void main() {
     disableClientState(a) { let k = arrayKey[a]; if (k === 't') k = ff.cunit ? 't1' : 't0'; if (k && ff.arrays[k]) ff.arrays[k].enabled = false; },
     alphaFunc(f, r) { ff.alphaFunc = f; ff.alphaRef = r; },
     alphaFuncx(f, r) { ff.alphaFunc = f; ff.alphaRef = r / 65536; },
-    texEnvf(t, p, v) { if (p === 0x2200) ff.texEnv[activeTex & 1] = v | 0; else if (t === 0x8861 && p === 0x8862) ff.pointSpriteReplace = !!v; },
+    texEnvf(t, p, v) {
+      const i = activeTex & 1, k = ff.comb[i];
+      if (t === 0x8861) { if (p === 0x8862) ff.pointSpriteReplace = !!v; else setErr(0x500); return; }
+      if (t !== 0x2300) { setErr(0x500); return; }
+      if (p === 0x2200) ff.texEnv[i] = v | 0;
+      else if (p === 0x8571 || p === 0x8572) k.fn[p - 0x8571] = v | 0;
+      else if (p >= 0x8580 && p <= 0x8582) k.srcC[p - 0x8580] = v | 0;
+      else if (p >= 0x8588 && p <= 0x858A) k.srcA[p - 0x8588] = v | 0;
+      else if (p >= 0x8590 && p <= 0x8592) k.opC[p - 0x8590] = v | 0;
+      else if (p >= 0x8598 && p <= 0x859A) k.opA[p - 0x8598] = v | 0;
+      else if (p === 0x8573 || p === 0x0D1C) { if (v !== 1 && v !== 2 && v !== 4) { setErr(0x501); return; } k.scale[p === 0x8573 ? 0 : 1] = v; }
+      else setErr(0x500);
+    },
     texEnvi(t, p, v) { G.texEnvf(t, p, v); },
-    texEnvx(t, p, v) { G.texEnvf(t, p, v); },
+    // fixed point: the enums as they are, the scales and the color in 16.16
+    texEnvx(t, p, v) { G.texEnvf(t, p, p === 0x8573 || p === 0x0D1C ? v / 65536 : v); },
     texEnvfv(t, p, u8, off) { if (p === 0x2201) ff.envColor[activeTex & 1] = Array.from(f32view(u8, off, 4)); else G.texEnvf(t, p, f32view(u8, off, 1)[0]); },
-    texEnviv(t, p, u8, off) { G.texEnvf(t, p, i32view(u8, off, 1)[0]); },
-    shadeModel() {},
-    pointSize(s) { ff.pointSize = s; },
+    texEnviv(t, p, u8, off) {
+      if (p === 0x2201) ff.envColor[activeTex & 1] = Array.from(i32view(u8, off, 4), (x) => Math.max(0, x) / 0x7fffffff); else G.texEnvf(t, p, i32view(u8, off, 1)[0]);
+    },
+    texEnvxv(t, p, u8, off) {
+      if (p === 0x2201) ff.envColor[activeTex & 1] = Array.from(i32view(u8, off, 4), (x) => x / 65536); else G.texEnvx(t, p, i32view(u8, off, 1)[0]);
+    },
+    getTexEnvfv(t, p, u8, off) { const v = texEnvGet(t, p); if (v) writeF32(u8, off, v); },
+    getTexEnviv(t, p, u8, off) { const v = texEnvGet(t, p); if (v) writeI32(u8, off, p === 0x2201 ? v.map((x) => Math.round(x * 0x7fffffff)) : v.map((x) => Math.round(x))); },
+    getTexEnvxv(t, p, u8, off) { const v = texEnvGet(t, p); if (v) writeI32(u8, off, p === 0x2201 || p === 0x8573 || p === 0x0D1C ? v.map((x) => Math.round(x * 65536)) : v); },
+    shadeModel(m) { if (m === 0x1D00 || m === 0x1D01) ff.shade = m; else setErr(0x500); },
+    pointSize(s) { if (s <= 0) setErr(0x501); else ff.pointSize = s; },
+    pointParameterf(p, v) {
+      if (p === 0x8126) { if (v < 0) setErr(0x501); else ff.point.min = v; }
+      else if (p === 0x8127) { if (v < 0) setErr(0x501); else ff.point.max = v; }
+      else if (p === 0x8128) { if (v < 0) setErr(0x501); else ff.point.fade = v; }
+      else setErr(0x500);
+    },
+    pointParameterfv(p, u8, off) { if (p === 0x8129) ff.point.att = Array.from(f32view(u8, off, 3)); else G.pointParameterf(p, f32view(u8, off, 1)[0]); },
+    pointParameterx(p, v) { G.pointParameterf(p, v / 65536); },
+    pointParameterxv(p, u8, off) { G.pointParameterfv(p, fixedToFloat(u8, off, p === 0x8129 ? 3 : 1), 0); },
+    fogxv(p, u8, off) { if (p === 0x0B66) G.fogfv(p, fixedToFloat(u8, off, 4), 0); else G.fogx(p, i32view(u8, off, 1)[0]); },
+    lightxv(l, p, u8, off) { G.lightfv(l, p, fixedToFloat(u8, off, 4), 0); },
+    materialxv(f, p, u8, off) { G.materialfv(f, p, fixedToFloat(u8, off, 4), 0); },
+    lightModelx(p, v) { G.lightModelf(p, p === 0x0B52 ? v : v / 65536); },
+    lightModelxv(p, u8, off) { if (p === 0x0B52) G.lightModelf(p, i32view(u8, off, 1)[0]); else G.lightModelfv(p, fixedToFloat(u8, off, 4), 0); },
+    getLightfv(l, p, u8, off) { const v = lightGet(l, p); if (v) writeF32(u8, off, v); },
+    getLightxv(l, p, u8, off) { const v = lightGet(l, p); if (v) writeI32(u8, off, v.map(toFixed)); },
+    getMaterialfv(f, p, u8, off) { const v = materialGet(p); if (v) writeF32(u8, off, v); },
+    getMaterialxv(f, p, u8, off) { const v = materialGet(p); if (v) writeI32(u8, off, v.map(toFixed)); },
+    // user clip planes: the equation, in eye coordinates (by the inverse of the modelview matrix at the call)
+    clipPlanef(p, u8, off) {
+      const i = p - 0x3000;
+      if (i < 0 || i > 5) { setErr(0x500); return; }
+      const e = Array.from(f32view(u8, off, 4)), m = inverse4(ff.mv[ff.mv.length - 1]);
+      ff.clip[i] = [0, 1, 2, 3].map((c) => e[0] * m[c * 4] + e[1] * m[c * 4 + 1] + e[2] * m[c * 4 + 2] + e[3] * m[c * 4 + 3]);
+    },
+    clipPlanex(p, u8, off) { G.clipPlanef(p, fixedToFloat(u8, off, 4), 0); },
+    getClipPlanef(p, u8, off) { const i = p - 0x3000; if (i < 0 || i > 5) setErr(0x500); else writeF32(u8, off, ff.clip[i]); },
+    getClipPlanex(p, u8, off) { const i = p - 0x3000; if (i < 0 || i > 5) setErr(0x500); else writeI32(u8, off, ff.clip[i].map(toFixed)); },
+    getFixedv(pname, u8, off) { const v = G.getv(pname); writeI32(u8, off, (Array.isArray(v) || ArrayBuffer.isView(v) ? Array.from(v) : [v]).map((x) => toFixed(+x))); },
+    // OES_query_matrix: the current matrix as mantissas (16.16) and exponents (all 0)
+    queryMatrixxOES(mu8, moff, eu8, eoff) { const m = top(); writeI32(mu8, moff, Array.from(m, toFixed)); writeI32(eu8, eoff, new Array(16).fill(0)); return 0; },
     fogf(p, v) { if (p === 0x0B65) ff.fog.mode = v | 0; else if (p === 0x0B62) ff.fog.density = v; else if (p === 0x0B63) ff.fog.start = v; else if (p === 0x0B64) ff.fog.end = v; },
     fogfv(p, u8, off) { if (p === 0x0B66) ff.fog.color = Array.from(f32view(u8, off, 4)); else G.fogf(p, f32view(u8, off, 1)[0]); },
     fogx(p, v) { G.fogf(p, p === 0x0B65 ? v : v / 65536); },
-    lightf(l, p, v) { const L = ff.lights[l - 0x4000]; if (!L) return; if (p === 0x1207) L.att[0] = v; else if (p === 0x1208) L.att[1] = v; else if (p === 0x1209) L.att[2] = v; },
+    lightf(l, p, v) {
+      const L = ff.lights[l - 0x4000];
+      if (!L) { setErr(0x500); return; }
+      if (p === 0x1205) { if (v < 0 || v > 128) setErr(0x501); else L.sexp = v; }
+      else if (p === 0x1206) { if ((v < 0 || v > 90) && v !== 180) setErr(0x501); else L.scut = v; }
+      else if (p >= 0x1207 && p <= 0x1209) { if (v < 0) setErr(0x501); else L.att[p - 0x1207] = v; }
+      else setErr(0x500);
+    },
     lightfv(l, p, u8, off) {
       const L = ff.lights[l - 0x4000];
       if (!L) return;
       const v = Array.from(f32view(u8, off, 4));
       if (p === 0x1200) L.amb = v; else if (p === 0x1201) L.dif = v; else if (p === 0x1202) L.spec = v;
       else if (p === 0x1203) { const m = ff.mv[ff.mv.length - 1]; L.pos = [0, 1, 2, 3].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r] * v[3]); }
+      else if (p === 0x1204) { const m = ff.mv[ff.mv.length - 1]; L.sdir = [0, 1, 2].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2]); }
       else G.lightf(l, p, v[0]);
     },
-    lightModelfv(p, u8, off) { if (p === 0x0B53) ff.lightAmb = Array.from(f32view(u8, off, 4)); },
-    lightModelf() {},
-    materialf(f, p, v) { if (p === 0x1601) ff.mat.shin = v; },
+    lightModelfv(p, u8, off) { if (p === 0x0B53) ff.lightAmb = Array.from(f32view(u8, off, 4)); else G.lightModelf(p, f32view(u8, off, 1)[0]); },
+    lightModelf(p, v) { if (p === 0x0B52) ff.twoSide = v !== 0; else setErr(0x500); },
+    materialf(f, p, v) { if (p !== 0x1601) setErr(0x500); else if (v < 0 || v > 128) setErr(0x501); else ff.mat.shin = v; },
     materialfv(f, p, u8, off) {
       const v = Array.from(f32view(u8, off, 4));
       if (p === 0x1200) ff.mat.amb = v; else if (p === 0x1201) ff.mat.dif = v; else if (p === 0x1202) ff.mat.spec = v;
@@ -1022,8 +1235,11 @@ void main() {
     drawTexiOES(x, y, z, w, h) { G.drawTexfOES(x, y, z, w, h); },
     drawTexsOES(x, y, z, w, h) { G.drawTexfOES(x, y, z, w, h); },
     drawTexxOES(x, y, z, w, h) { G.drawTexfOES(x / 65536, y / 65536, z / 65536, w / 65536, h / 65536); },
-    clipPlanef() { warn('glClipPlane'); },
-    logicOp() { warn('glLogicOp'); },
+    drawTexfvOES(u8, off) { G.drawTexfOES(...f32view(u8, off, 5)); },
+    drawTexivOES(u8, off) { G.drawTexfOES(...i32view(u8, off, 5)); },
+    drawTexsvOES(u8, off) { const b = u8view(u8, off, 10); const dv = new DataView(b.buffer, b.byteOffset, 10); G.drawTexfOES(...[0, 1, 2, 3, 4].map((i) => dv.getInt16(i * 2, true))); },
+    drawTexxvOES(u8, off) { G.drawTexfOES(...Array.from(i32view(u8, off, 5), (x) => x / 65536)); },
+    logicOp(op) { ff.logicOp = op; if (op !== 0x1503) warn('glLogicOp (only COPY is drawn)'); },
   });
   // texture units, crop rectangles and formats the emulation needs to know
   const texSize = new Map();
@@ -1066,6 +1282,11 @@ void main() {
     orthox: (l, r, b, t, n, f) => G.orthof(X(l), X(r), X(b), X(t), X(n), X(f)), frustumx: (l, r, b, t, n, f) => G.frustumf(X(l), X(r), X(b), X(t), X(n), X(f)),
     normal3x: (x, y, z) => G.normal3f(X(x), X(y), X(z)), multiTexCoord4x: (t, s, tt, r, q) => G.multiTexCoord4f(t, X(s), X(tt), X(r), X(q)),
     texParameterx: (t, p, v) => G.texParameteri(t, p, v), sampleCoveragex: (v, i) => gl.sampleCoverage(X(v), !!i),
+    // the x versions of texture parameters take enums and the crop rectangle as they are
+    texParameterxv: (t, p, u8, off) => (p === 0x8B9D ? G.texParameteriv(t, p, u8, off) : G.texParameteri(t, p, i32view(u8, off, 1)[0])),
+    getTexParameterxv: (t, p, u8, off) => (p === 0x8B9D ? writeI32(u8, off, ff.crop.map((x) => Math.round(x))) : G.getTexParameteriv(t, p, u8, off)),
+    // no EGLImage can be made here (eglCreateImageKHR isn't offered): any image is an invalid one
+    eGLImageTargetTexture2DOES: () => setErr(0x502), eGLImageTargetRenderbufferStorageOES: () => setErr(0x502),
     lightx: (l, p, v) => G.lightf(l, p, X(v)), materialx: (f, p, v) => G.materialf(f, p, X(v)),
   });
   return G;

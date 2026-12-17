@@ -2378,6 +2378,11 @@ HW.web = {
   focusNode(id) { const w = webs.get(id); return w ? [w.hitUrl || '', w.hitTitle || '', w.hitSrc || ''].join('|') : '||'; },
   hasImages(id) { const w = webs.get(id); const d = w && webDoc(w); return !!(d && d.images && d.images.length); },
   zoom(id, s) { const w = webs.get(id); if (w) { w.scale = s; w.place(); } },
+  /** WebView.setBackgroundColor: the color under the page (the frame's own background; white by default) */
+  baseColor(id, c) {
+    const w = webs.get(id); if (!w) return;
+    w.f.style.background = 'rgba(' + ((c >>> 16) & 255) + ',' + ((c >>> 8) & 255) + ',' + (c & 255) + ',' + ((c >>> 24) / 255).toFixed(3) + ')';
+  },
   /** matches of the text in a same-origin page (case-insensitive) */
   find(id, t) {
     const w = webs.get(id); const d = w && webDoc(w); if (!d || !t) return 0;
@@ -3857,7 +3862,8 @@ async function boot() {
     locateFile: (p) => p,
     needLibrary: (name) => libFiles.get(name) || null,
   });
-  M.registerNative = (key, fn) => { registeredNatives.set(key, fn); nativeFns.clear(); };
+  HW.emu = M;   // debugging (the console): the emulator's memory and state
+  M.registerNative =(key, fn) => { registeredNatives.set(key, fn); nativeFns.clear(); };
   M.systemProperty = (name) => (HW.java && HW.java.systemProperty ? HW.java.systemProperty(name) : null);   // __system_property_get
   FS = M.FS;
   FS.mkdirTree('/data/app');
@@ -3901,13 +3907,21 @@ async function boot() {
     console.warn('WebGL 2 is not available: OpenGL ES rendering is off');
     HW.GLES = M.GLES = new Proxy({}, { get: () => () => 0 });
   }
-  if (gl && /[?&]gltrace/.test(location.search)) {   // debugging: every GL call, in the log
-    const G = M.GLES;
+  const trace = /[?&]gltrace(?:=(\d+))?/.exec(location.search);
+  if (gl && trace) {   // debugging: GL calls in the log (?gltrace=N: 20000 calls after the first N), with errors
+    const G = M.GLES, skip = +(trace[1] || 0);
     let n = 0;
     for (const k of Object.keys(G)) {
       const f = G[k];
       if (typeof f !== 'function') continue;
-      G[k] = (...a) => { if (n++ < 20000) HW.log(4, 'GL ' + k + '(' + a.map((x) => (typeof x === 'object' && x ? '[' + (x.length ?? 'obj') + ']' : x)).join(', ') + ')'); return f(...a); };
+      G[k] = (...a) => {
+        const on = n >= skip && n < skip + 20000;
+        n++;
+        const r = f(...a);
+        if (on) HW.log(4, 'GL ' + k + '(' + a.map((x) => (typeof x === 'object' && x ? '[' + (x.length ?? 'obj') + ']' : x)).join(', ') + ')'
+          + (r !== undefined && r !== 0 ? ' = ' + r : ''));
+        return r;
+      };
     }
   }
   M.canvasSize = () => [glCanvas.width, glCanvas.height];

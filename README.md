@@ -431,7 +431,7 @@ Implemented areas:
   beside android.jar) builds
   `tests/jnitest/jnitest.apk` (its method handle checks in `classes2.dex`, built for Android 8.0's invoke-polymorphic,
   and Java resources at the APK's root; its native libraries for `armeabi` and `arm64-v8a`). Converted and opened,
-  it runs 275 checks: of JNI, the Java library and the platform
+  it runs 277 checks: of JNI, the Java library and the platform
   (resources, themes, text, graphics, widgets, input, services, saved state, sensor and location math, location
   providers, vibration, notifications, package manager, network state, audio and media, RenderScript, accessibility,
   `java.net` and loopback sockets, `android.icu`, JUnit, a native activity built with `native_app_glue`, native OpenSL ES and AAudio, the native camera and

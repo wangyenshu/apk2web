@@ -146,11 +146,32 @@ public class Link {
     for (String t : templateJars) android.add(new ZipFile(t));
 
     // declarations generated from the SDK are linked only when something refers to them
-    for (ClassNode cn : readJar(fw)) { reparent(cn); add(cn, FW).lazy = ApiReport.generated(cn); }
+    List<ClassNode> fwNodes = readJar(fw);
+    Set<String> fwNames = new HashSet<>();
+    for (ClassNode cn : fwNodes) fwNames.add(cn.name);
     for (ClassNode cn : readJar(jdk)) {
       if (!cn.name.startsWith("org/teavm/classlib/") && !jdkExtra(cn.name)) continue;
       ClassNode m = jdkMapped(cn);
-      if (m != null && !world.containsKey(m.name)) addInfo(m, JDK);
+      if (m != null && !fwNames.contains(m.name) && !world.containsKey(m.name)) addInfo(m, JDK);
+    }
+    // the framework is compiled against the JDK: its references to JDK classes TeaVM lacks name the hand-written
+    // replacements, as the app's do (else they would link to stubs, and objects passed between the two would differ)
+    Remapper fwMapper = new Remapper() {
+      final Map<String, String> memo = new HashMap<>();
+      @Override public String map(String n) {
+        // what javac's invokedynamic sites name (string concatenation, records, lambdas) stays: TeaVM links those
+        if (fwNames.contains(n) || world.containsKey(n) || n.startsWith("java/lang/invoke/") || n.startsWith("java/lang/runtime/")) return n;
+        return memo.computeIfAbsent(n, k -> { String r = replacementOf(k, fwNames); return r == null ? k : r; });
+      }
+    };
+    for (ClassNode cn : fwNodes) {
+      reparent(cn);
+      ClassNode use = cn;
+      if (!cn.name.startsWith("a2w/jdk/") && !cn.name.startsWith("a2w/jdkx/") && !cn.name.startsWith("a2w/xml/")) {
+        use = new ClassNode();
+        cn.accept(new ClassRemapper(use, fwMapper));
+      }
+      add(use, FW).lazy = ApiReport.generated(use);
     }
     for (String l : libs) for (ClassNode cn : readJar(l)) if (!world.containsKey(cn.name)) addInfo(cn, LIB);
 
@@ -783,6 +804,15 @@ public class Link {
     if (c.sup != null) ensureClass(c.sup);
     for (String i : c.itfs) ensureClass(i);
     return c;
+  }
+  /** the framework's hand-written replacement of a JDK class (in names), or null */
+  static String replacementOf(String n, Set<String> names) {
+    for (String[] r : PREFERRED_REMAP) if (r[0].equals(n) && names.contains(r[1])) return r[1];
+    if (n.startsWith("java/security/")) { String s = "a2w/jdk/sec/" + n.substring("java/security/".length()); if (names.contains(s)) return s; }
+    if (n.startsWith("java/") && names.contains("a2w/jdk/" + n.substring(5))) return "a2w/jdk/" + n.substring(5);
+    for (String[] pp : PREFERRED_PREFIX)
+      if (n.startsWith(pp[0]) && names.contains(pp[1] + n.substring(pp[0].length()))) return pp[1] + n.substring(pp[0].length());
+    return null;
   }
   /** a name as the linked world spells it: JDK classes TeaVM lacks get their replacement (computed on first use,
    *  for names only android.jar shapes mention) */

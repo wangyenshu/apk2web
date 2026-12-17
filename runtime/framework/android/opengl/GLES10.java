@@ -412,11 +412,13 @@ public class GLES10 {
   }
 
   public static void glFogxv(int a0, int[] a1, int a2) {
-    a2w.Stubs.hit("GLES10.glFogxv");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js900_glFogxv(a0, p1);
   }
 
   public static void glFogxv(int a0, java.nio.IntBuffer a1) {
-    a2w.Stubs.hit("GLES10.glFogxv");
+    Int8Array p1 = GLBridge.in(a1);
+    js901_glFogxv(a0, p1);
   }
 
   public static void glFrontFace(int a0) {
@@ -484,15 +486,17 @@ public class GLES10 {
   }
 
   public static void glLightModelx(int a0, int a1) {
-    a2w.Stubs.hit("GLES10.glLightModelx");
+    js902_glLightModelx(a0, a1);
   }
 
   public static void glLightModelxv(int a0, int[] a1, int a2) {
-    a2w.Stubs.hit("GLES10.glLightModelxv");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js903_glLightModelxv(a0, p1);
   }
 
   public static void glLightModelxv(int a0, java.nio.IntBuffer a1) {
-    a2w.Stubs.hit("GLES10.glLightModelxv");
+    Int8Array p1 = GLBridge.in(a1);
+    js904_glLightModelxv(a0, p1);
   }
 
   public static void glLightf(int a0, int a1, float a2) {
@@ -514,11 +518,13 @@ public class GLES10 {
   }
 
   public static void glLightxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES10.glLightxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js905_glLightxv(a0, a1, p2);
   }
 
   public static void glLightxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES10.glLightxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js906_glLightxv(a0, a1, p2);
   }
 
   public static void glLineWidth(float a0) {
@@ -576,11 +582,13 @@ public class GLES10 {
   }
 
   public static void glMaterialxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES10.glMaterialxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js907_glMaterialxv(a0, a1, p2);
   }
 
   public static void glMaterialxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES10.glMaterialxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js908_glMaterialxv(a0, a1, p2);
   }
 
   public static void glMatrixMode(int a0) {
@@ -740,11 +748,13 @@ public class GLES10 {
   }
 
   public static void glTexEnvxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES10.glTexEnvxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js909_glTexEnvxv(a0, a1, p2);
   }
 
   public static void glTexEnvxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES10.glTexEnvxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js910_glTexEnvxv(a0, a1, p2);
   }
 
   public static void glTexImage2D(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, java.nio.Buffer a8) {
@@ -1119,4 +1129,37 @@ public class GLES10 {
   @JSBody(params = {"a0", "a1", "a2", "a3"}, script = "HW.GLES.viewport(a0, a1, a2, a3);")
   private static native void js112_glViewport(int a0, int a1, int a2, int a3);
 
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.fogxv(a0, p1, 0);")
+  private static native void js900_glFogxv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.fogxv(a0, p1, 0);")
+  private static native void js901_glFogxv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "a1"}, script = "HW.GLES.lightModelx(a0, a1);")
+  private static native void js902_glLightModelx(int a0, int a1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.lightModelxv(a0, p1, 0);")
+  private static native void js903_glLightModelxv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.lightModelxv(a0, p1, 0);")
+  private static native void js904_glLightModelxv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.lightxv(a0, a1, p2, 0);")
+  private static native void js905_glLightxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.lightxv(a0, a1, p2, 0);")
+  private static native void js906_glLightxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.materialxv(a0, a1, p2, 0);")
+  private static native void js907_glMaterialxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.materialxv(a0, a1, p2, 0);")
+  private static native void js908_glMaterialxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.texEnvxv(a0, a1, p2, 0);")
+  private static native void js909_glTexEnvxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.texEnvxv(a0, a1, p2, 0);")
+  private static native void js910_glTexEnvxv(int a0, int a1, Int8Array p2);
 }

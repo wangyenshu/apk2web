@@ -1053,16 +1053,29 @@ public class GLES30 extends GLES20 {
   }
 
   public static void glGetProgramBinary(int a0, int a1, int[] a2, int a3, int[] a4, int a5, java.nio.Buffer a6) {
-    a2w.Stubs.hit("GLES30.glGetProgramBinary");
+    Int8Array p2 = GLBridge.in(a2, a3), p4 = GLBridge.in(a4, a5), p6 = GLBridge.in(a6);
+    jsPB_glGetProgramBinary(a0, a1, p2, p4, p6);
+    GLBridge.out(p2, a2, a3);
+    GLBridge.out(p4, a4, a5);
+    GLBridge.out(p6, a6);
   }
 
   public static void glGetProgramBinary(int a0, int a1, java.nio.IntBuffer a2, java.nio.IntBuffer a3, java.nio.Buffer a4) {
-    a2w.Stubs.hit("GLES30.glGetProgramBinary");
+    Int8Array p2 = GLBridge.in(a2), p3 = GLBridge.in(a3), p4 = GLBridge.in(a4);
+    jsPB_glGetProgramBinary(a0, a1, p2, p3, p4);
+    GLBridge.out(p2, a2);
+    GLBridge.out(p3, a3);
+    GLBridge.out(p4, a4);
   }
 
   public static void glProgramBinary(int a0, int a1, java.nio.Buffer a2, int a3) {
-    a2w.Stubs.hit("GLES30.glProgramBinary");
+    jsPB_glProgramBinary(a0, a1, GLBridge.in(a2), a3);
   }
+
+  @JSBody(params = {"p", "n", "len", "fmt", "bin"}, script = "HW.GLES.getProgramBinary(p, n, len, 0, fmt, 0, bin, 0);")
+  private static native void jsPB_glGetProgramBinary(int p, int n, Int8Array len, Int8Array fmt, Int8Array bin);
+  @JSBody(params = {"p", "f", "bin", "n"}, script = "HW.GLES.programBinary(p, f, bin, 0, n);")
+  private static native void jsPB_glProgramBinary(int p, int f, Int8Array bin, int n);
 
   public static void glProgramParameteri(int a0, int a1, int a2) {
     js472_glProgramParameteri(a0, a1, a2);

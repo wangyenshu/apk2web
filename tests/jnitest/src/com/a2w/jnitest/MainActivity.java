@@ -169,6 +169,7 @@ public class MainActivity extends Activity {
     new android.os.Handler().postDelayed(() -> TransitionChecks.delayed(this), 700);
     new android.os.Handler().postDelayed(() -> TransitionChecks.layoutTransition(this), 800);
     new android.os.Handler().postDelayed(() -> WebChecks.run(this), 900);
+    new android.os.Handler().postDelayed(() -> WebChecks.runData(this), 1100);
     new android.os.Handler().postDelayed(() -> RecordChecks.run(this), 1500);
     new android.os.Handler().postDelayed(() -> TrackChecks.run(this), 2000);
     // ICU's formatters load their data on first use (heavy on the main thread): after the timed, recording and animation checks

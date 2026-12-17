@@ -67,4 +67,44 @@ final class WebChecks {
       new android.os.Handler().postDelayed(() -> { if (step[0] < 3) t.check("WebView", false, "stuck at " + step[0] + ": " + log); }, 8000);
     } catch (Throwable e) { t.check("WebView", false, String.valueOf(e)); android.util.Log.e("JNITEST", "web", e); }
   }
+
+  /** WebView.loadData: the data is a data: URL's content, URL-encoded (%xx) or base64 */
+  static void runData(final MainActivity t) {
+    final String title = "WebView.loadData: URL-encoded and base64 content; setBackgroundColor under the page";
+    try {
+      final WindowManager wm = (WindowManager) t.getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
+      final FrameLayout frame = new FrameLayout(t);
+      final WebView web = new WebView(t);
+      web.getSettings().setJavaScriptEnabled(true);
+      frame.addView(web, new FrameLayout.LayoutParams(200, 200));
+      final StringBuilder log = new StringBuilder();
+      final int[] step = {0};
+      final String b64 = android.util.Base64.encodeToString(
+          "<html><head><title>B64</title></head><body><p id=p>ok \u2713</p></body></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+          android.util.Base64.NO_WRAP);
+      web.setWebViewClient(new WebViewClient() {
+        @Override public void onPageFinished(final WebView view, String url) {
+          final int n = ++step[0];
+          view.evaluateJavascript("document.getElementById('p').textContent", text -> {
+            log.append(view.getTitle()).append('=').append(text).append(' ');
+            if (n == 1) view.loadData(b64, "text/html; charset=utf-8", "base64");
+            else {
+              // a transparent WebView over the app's own drawing (a game's panel behind its EULA page)
+              view.setBackgroundColor(0);
+              view.evaluateJavascript("getComputedStyle(frameElement).backgroundColor", bg -> {
+                log.append("bg=").append(bg);
+                wm.removeView(frame);
+                t.check(title, log.toString().equals("Enc=\"50% caf\u00e9\" B64=\"ok \u2713\" bg=\"rgba(0, 0, 0, 0)\""), log.toString());
+              });
+            }
+          });
+        }
+      });
+      wm.addView(frame, new WindowManager.LayoutParams(220, 220, WindowManager.LayoutParams.TYPE_APPLICATION, 0, PixelFormat.OPAQUE));
+      // %3C is '<', %25 a literal '%', %C3%A9 the UTF-8 bytes of an e with an acute accent
+      web.loadData("%3Chtml%3E%3Chead%3E%3Ctitle%3EEnc%3C/title%3E%3C/head%3E%3Cbody%3E%3Cp%20id=p%3E50%25%20caf%C3%A9%3C/p%3E%3C/body%3E%3C/html%3E",
+          "text/html", "utf-8");
+      new android.os.Handler().postDelayed(() -> { if (step[0] < 2) t.check(title, false, "stuck at " + step[0] + ": " + log); }, 8000);
+    } catch (Throwable e) { t.check(title, false, String.valueOf(e)); }
+  }
 }

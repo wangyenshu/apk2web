@@ -110,6 +110,36 @@ public class GLActivity extends Activity implements GLSurfaceView.Renderer {
       gl.glDrawArrays(GL10.GL_TRIANGLES, 0, 3);
       check("GL10 fixed function (center yellow)", pixel(w / 2, h / 2) == 0xffffff00, hex(pixel(w / 2, h / 2)));
       check("GL10 clear (corner blue)", pixel(2, 2) == 0xff0000ff, hex(pixel(2, 2)));
+      // GLES 1.1 through GLES11: a user clip plane (x >= 0 keeps the right half), the texture combiner, light and point
+      // state, and fixed-point queries
+      final String gles11 = "GLES11 clip planes, combiners, light and point state, fixed-point queries";
+      try {
+        android.opengl.GLES11.glClipPlanef(android.opengl.GLES11.GL_CLIP_PLANE0, new float[] {1, 0, 0, 0}, 0);
+        android.opengl.GLES11.glEnable(android.opengl.GLES11.GL_CLIP_PLANE0);
+        gl.glColor4f(0, 1, 0, 1);
+        gl.glVertexPointer(2, GL10.GL_FLOAT, 0, floats(-1, -1, 1, -1, -1, 1, 1, 1));
+        gl.glDrawArrays(GL10.GL_TRIANGLE_STRIP, 0, 4);
+        android.opengl.GLES11.glDisable(android.opengl.GLES11.GL_CLIP_PLANE0);
+        float[] plane = new float[4];
+        android.opengl.GLES11.glGetClipPlanef(android.opengl.GLES11.GL_CLIP_PLANE0, plane, 0);
+        android.opengl.GLES11.glTexEnvi(GL10.GL_TEXTURE_ENV, GL10.GL_TEXTURE_ENV_MODE, android.opengl.GLES11.GL_COMBINE);
+        android.opengl.GLES11.glTexEnvi(GL10.GL_TEXTURE_ENV, android.opengl.GLES11.GL_COMBINE_RGB, android.opengl.GLES11.GL_INTERPOLATE);
+        int[] env = new int[2];
+        android.opengl.GLES11.glGetTexEnviv(GL10.GL_TEXTURE_ENV, GL10.GL_TEXTURE_ENV_MODE, env, 0);
+        android.opengl.GLES11.glGetTexEnviv(GL10.GL_TEXTURE_ENV, android.opengl.GLES11.GL_COMBINE_RGB, env, 1);
+        android.opengl.GLES11.glTexEnvi(GL10.GL_TEXTURE_ENV, GL10.GL_TEXTURE_ENV_MODE, GL10.GL_MODULATE);
+        gl.glLightf(GL10.GL_LIGHT0, GL10.GL_SPOT_CUTOFF, 30);
+        float[] cut = new float[1];
+        android.opengl.GLES11.glGetLightfv(GL10.GL_LIGHT0, GL10.GL_SPOT_CUTOFF, cut, 0);
+        android.opengl.GLES11.glPointParameterf(android.opengl.GLES11.GL_POINT_SIZE_MIN, 2);
+        float[] pmin = new float[1];
+        android.opengl.GLES11.glGetFloatv(android.opengl.GLES11.GL_POINT_SIZE_MIN, pmin, 0);
+        int[] fixed = new int[4];
+        android.opengl.GLES11.glGetFixedv(android.opengl.GLES11.GL_CURRENT_COLOR, fixed, 0);
+        String got = hex(pixel(2, 2)) + " " + hex(pixel(w - 3, 2)) + " " + plane[0] + " " + env[0] + " " + env[1] + " " + cut[0] + " "
+            + pmin[0] + " " + fixed[1] + " " + GLES20.glGetError();
+        check(gles11, got.equals("ff0000ff ff00ff00 1.0 34160 34165 30.0 2.0 65536 0"), got);
+      } catch (Throwable t) { check(gles11, false, String.valueOf(t)); }
       Log.i("JNITEST", "GL DONE");
       view.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
     }

@@ -139,8 +139,10 @@ public final class SslSocketImpl extends SSLSocket {
   private void openRaw() throws IOException {
     if (rawIn != null) return;
     if (delegate != null) {
+      // the framework's own SequenceInputStream: framework code is not renamed by the linker, and TeaVM has no
+      // java.io.SequenceInputStream (without an android.jar the linker would make a shapeless stub of it)
       InputStream in = delegate.getInputStream();
-      rawIn = consumed != null ? new java.io.SequenceInputStream(consumed, in) : in;
+      rawIn = consumed != null ? new a2w.jdk.io.SequenceInputStream(consumed, in) : in;
       rawOut = delegate.getOutputStream();
     } else {
       rawIn = super.getInputStream();

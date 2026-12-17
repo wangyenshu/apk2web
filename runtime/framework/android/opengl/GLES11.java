@@ -153,11 +153,13 @@ public class GLES11 extends GLES10 {
   }
 
   public static void glClipPlanex(int a0, int[] a1, int a2) {
-    a2w.Stubs.hit("GLES11.glClipPlanex");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js150_glClipPlanex(a0, p1);
   }
 
   public static void glClipPlanex(int a0, java.nio.IntBuffer a1) {
-    a2w.Stubs.hit("GLES11.glClipPlanex");
+    Int8Array p1 = GLBridge.in(a1);
+    js151_glClipPlanex(a0, p1);
   }
 
   public static void glColor4ub(byte a0, byte a1, byte a2, byte a3) {
@@ -221,27 +223,39 @@ public class GLES11 extends GLES10 {
   }
 
   public static void glGetClipPlanef(int a0, float[] a1, int a2) {
-    a2w.Stubs.hit("GLES11.glGetClipPlanef");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js152_glGetClipPlanef(a0, p1);
+    GLBridge.out(p1, a1, a2);
   }
 
   public static void glGetClipPlanef(int a0, java.nio.FloatBuffer a1) {
-    a2w.Stubs.hit("GLES11.glGetClipPlanef");
+    Int8Array p1 = GLBridge.in(a1);
+    js153_glGetClipPlanef(a0, p1);
+    GLBridge.out(p1, a1);
   }
 
   public static void glGetClipPlanex(int a0, int[] a1, int a2) {
-    a2w.Stubs.hit("GLES11.glGetClipPlanex");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js154_glGetClipPlanex(a0, p1);
+    GLBridge.out(p1, a1, a2);
   }
 
   public static void glGetClipPlanex(int a0, java.nio.IntBuffer a1) {
-    a2w.Stubs.hit("GLES11.glGetClipPlanex");
+    Int8Array p1 = GLBridge.in(a1);
+    js155_glGetClipPlanex(a0, p1);
+    GLBridge.out(p1, a1);
   }
 
   public static void glGetFixedv(int a0, int[] a1, int a2) {
-    a2w.Stubs.hit("GLES11.glGetFixedv");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js156_glGetFixedv(a0, p1);
+    GLBridge.out(p1, a1, a2);
   }
 
   public static void glGetFixedv(int a0, java.nio.IntBuffer a1) {
-    a2w.Stubs.hit("GLES11.glGetFixedv");
+    Int8Array p1 = GLBridge.in(a1);
+    js157_glGetFixedv(a0, p1);
+    GLBridge.out(p1, a1);
   }
 
   public static void glGetFloatv(int a0, float[] a1, int a2) {
@@ -257,59 +271,87 @@ public class GLES11 extends GLES10 {
   }
 
   public static void glGetLightfv(int a0, int a1, float[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetLightfv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js158_glGetLightfv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetLightfv(int a0, int a1, java.nio.FloatBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetLightfv");
+    Int8Array p2 = GLBridge.in(a2);
+    js159_glGetLightfv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetLightxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetLightxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js160_glGetLightxv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetLightxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetLightxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js161_glGetLightxv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetMaterialfv(int a0, int a1, float[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetMaterialfv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js162_glGetMaterialfv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetMaterialfv(int a0, int a1, java.nio.FloatBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetMaterialfv");
+    Int8Array p2 = GLBridge.in(a2);
+    js163_glGetMaterialfv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetMaterialxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetMaterialxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js164_glGetMaterialxv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetMaterialxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetMaterialxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js165_glGetMaterialxv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetTexEnvfv(int a0, int a1, float[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetTexEnvfv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js166_glGetTexEnvfv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetTexEnvfv(int a0, int a1, java.nio.FloatBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetTexEnvfv");
+    Int8Array p2 = GLBridge.in(a2);
+    js167_glGetTexEnvfv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetTexEnviv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetTexEnviv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js168_glGetTexEnviv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetTexEnviv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetTexEnviv");
+    Int8Array p2 = GLBridge.in(a2);
+    js169_glGetTexEnviv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetTexEnvxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetTexEnvxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js170_glGetTexEnvxv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetTexEnvxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetTexEnvxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js171_glGetTexEnvxv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static void glGetTexParameterfv(int a0, int a1, float[] a2, int a3) {
@@ -337,11 +379,15 @@ public class GLES11 extends GLES10 {
   }
 
   public static void glGetTexParameterxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glGetTexParameterxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js172_glGetTexParameterxv(a0, a1, p2);
+    GLBridge.out(p2, a2, a3);
   }
 
   public static void glGetTexParameterxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES11.glGetTexParameterxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js173_glGetTexParameterxv(a0, a1, p2);
+    GLBridge.out(p2, a2);
   }
 
   public static boolean glIsBuffer(int a0) {
@@ -365,27 +411,31 @@ public class GLES11 extends GLES10 {
   }
 
   public static void glPointParameterf(int a0, float a1) {
-    a2w.Stubs.hit("GLES11.glPointParameterf");
+    js174_glPointParameterf(a0, a1);
   }
 
   public static void glPointParameterfv(int a0, float[] a1, int a2) {
-    a2w.Stubs.hit("GLES11.glPointParameterfv");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js175_glPointParameterfv(a0, p1);
   }
 
   public static void glPointParameterfv(int a0, java.nio.FloatBuffer a1) {
-    a2w.Stubs.hit("GLES11.glPointParameterfv");
+    Int8Array p1 = GLBridge.in(a1);
+    js176_glPointParameterfv(a0, p1);
   }
 
   public static void glPointParameterx(int a0, int a1) {
-    a2w.Stubs.hit("GLES11.glPointParameterx");
+    js177_glPointParameterx(a0, a1);
   }
 
   public static void glPointParameterxv(int a0, int[] a1, int a2) {
-    a2w.Stubs.hit("GLES11.glPointParameterxv");
+    Int8Array p1 = GLBridge.in(a1, a2);
+    js178_glPointParameterxv(a0, p1);
   }
 
   public static void glPointParameterxv(int a0, java.nio.IntBuffer a1) {
-    a2w.Stubs.hit("GLES11.glPointParameterxv");
+    Int8Array p1 = GLBridge.in(a1);
+    js179_glPointParameterxv(a0, p1);
   }
 
   public static void glPointSizePointerOES(int a0, int a1, java.nio.Buffer a2) {
@@ -438,11 +488,13 @@ public class GLES11 extends GLES10 {
   }
 
   public static void glTexParameterxv(int a0, int a1, int[] a2, int a3) {
-    a2w.Stubs.hit("GLES11.glTexParameterxv");
+    Int8Array p2 = GLBridge.in(a2, a3);
+    js180_glTexParameterxv(a0, a1, p2);
   }
 
   public static void glTexParameterxv(int a0, int a1, java.nio.IntBuffer a2) {
-    a2w.Stubs.hit("GLES11.glTexParameterxv");
+    Int8Array p2 = GLBridge.in(a2);
+    js181_glTexParameterxv(a0, a1, p2);
   }
 
   public static void glVertexPointer(int a0, int a1, int a2, int a3) {
@@ -561,4 +613,100 @@ public class GLES11 extends GLES10 {
   @JSBody(params = {"a0", "a1", "a2", "a3"}, script = "HW.GLES.vertexPointer(a0, a1, a2, null, a3);")
   private static native void js149_glVertexPointer(int a0, int a1, int a2, int a3);
 
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.clipPlanex(a0, p1, 0);")
+  private static native void js150_glClipPlanex(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.clipPlanex(a0, p1, 0);")
+  private static native void js151_glClipPlanex(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.getClipPlanef(a0, p1, 0);")
+  private static native void js152_glGetClipPlanef(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.getClipPlanef(a0, p1, 0);")
+  private static native void js153_glGetClipPlanef(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.getClipPlanex(a0, p1, 0);")
+  private static native void js154_glGetClipPlanex(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.getClipPlanex(a0, p1, 0);")
+  private static native void js155_glGetClipPlanex(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.getFixedv(a0, p1, 0);")
+  private static native void js156_glGetFixedv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.getFixedv(a0, p1, 0);")
+  private static native void js157_glGetFixedv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getLightfv(a0, a1, p2, 0);")
+  private static native void js158_glGetLightfv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getLightfv(a0, a1, p2, 0);")
+  private static native void js159_glGetLightfv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getLightxv(a0, a1, p2, 0);")
+  private static native void js160_glGetLightxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getLightxv(a0, a1, p2, 0);")
+  private static native void js161_glGetLightxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getMaterialfv(a0, a1, p2, 0);")
+  private static native void js162_glGetMaterialfv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getMaterialfv(a0, a1, p2, 0);")
+  private static native void js163_glGetMaterialfv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getMaterialxv(a0, a1, p2, 0);")
+  private static native void js164_glGetMaterialxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getMaterialxv(a0, a1, p2, 0);")
+  private static native void js165_glGetMaterialxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexEnvfv(a0, a1, p2, 0);")
+  private static native void js166_glGetTexEnvfv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexEnvfv(a0, a1, p2, 0);")
+  private static native void js167_glGetTexEnvfv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexEnviv(a0, a1, p2, 0);")
+  private static native void js168_glGetTexEnviv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexEnviv(a0, a1, p2, 0);")
+  private static native void js169_glGetTexEnviv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexEnvxv(a0, a1, p2, 0);")
+  private static native void js170_glGetTexEnvxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexEnvxv(a0, a1, p2, 0);")
+  private static native void js171_glGetTexEnvxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexParameterxv(a0, a1, p2, 0);")
+  private static native void js172_glGetTexParameterxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.getTexParameterxv(a0, a1, p2, 0);")
+  private static native void js173_glGetTexParameterxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1"}, script = "HW.GLES.pointParameterf(a0, a1);")
+  private static native void js174_glPointParameterf(int a0, float a1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.pointParameterfv(a0, p1, 0);")
+  private static native void js175_glPointParameterfv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.pointParameterfv(a0, p1, 0);")
+  private static native void js176_glPointParameterfv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "a1"}, script = "HW.GLES.pointParameterx(a0, a1);")
+  private static native void js177_glPointParameterx(int a0, int a1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.pointParameterxv(a0, p1, 0);")
+  private static native void js178_glPointParameterxv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "p1"}, script = "HW.GLES.pointParameterxv(a0, p1, 0);")
+  private static native void js179_glPointParameterxv(int a0, Int8Array p1);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.texParameterxv(a0, a1, p2, 0);")
+  private static native void js180_glTexParameterxv(int a0, int a1, Int8Array p2);
+
+  @JSBody(params = {"a0", "a1", "p2"}, script = "HW.GLES.texParameterxv(a0, a1, p2, 0);")
+  private static native void js181_glTexParameterxv(int a0, int a1, Int8Array p2);
 }
